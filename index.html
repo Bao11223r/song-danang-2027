@@ -1,126 +1,13 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sóng – Trợ lý quỹ chuyến đi Đà Nẵng</title>
-    <meta name="claude:search" content="Ứng dụng trợ lý góp quỹ cho chuyến du lịch Đà Nẵng của nhóm. Mỗi người tạo tài khoản, trò chuyện với linh vật Sóng để lập kế hoạch chi phí riêng, lịch đóng quỹ, thời khóa biểu 3 ngày 2 đêm và menu món ăn, địa điểm kèm giá. Trưởng nhóm xem tiến độ đóng quỹ của cả nhóm." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=3" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content="0; url=./app/">
+  <title>Sóng AI</title>
 </head>
 <body>
-  <div class="app">
-    <header class="hero">
-      <div class="mascot" id="mascot" title="Sóng nè!">
-        <svg viewBox="0 0 160 170" class="mascot-svg" aria-label="Sóng, trợ lý AI">
-          <defs>
-            <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#6FF0FF" />
-              <stop offset="1" stop-color="#1E88E5" />
-            </linearGradient>
-          </defs>
-          <ellipse class="shadow" cx="80" cy="163" rx="40" ry="6" fill="rgba(0,0,0,.15)" />
-          <g class="arm-left">
-            <path d="M40 112 Q20 118 24 136" stroke="#1E88E5" stroke-width="12" stroke-linecap="round" fill="none" />
-          </g>
-          <g class="arm-right">
-            <path d="M120 104 Q140 90 142 66" stroke="#2A9DF4" stroke-width="12" stroke-linecap="round" fill="none" />
-            <circle cx="142" cy="62" r="9" fill="#6FF0FF" />
-          </g>
-          <g class="body-group">
-            <path d="M80 14 C104 50 130 74 130 108 C130 138 108 158 80 158 C52 158 30 138 30 108 C30 74 56 50 80 14 Z" fill="url(#bodyGrad)" />
-            <ellipse cx="58" cy="78" rx="6" ry="13" fill="#fff" opacity=".35" transform="rotate(25 58 78)" />
-            <g class="glasses">
-              <rect x="54" y="58" width="22" height="12" rx="6" fill="#FFB300" />
-              <rect x="84" y="58" width="22" height="12" rx="6" fill="#FFB300" />
-              <rect x="74" y="62" width="12" height="3" fill="#FFB300" />
-            </g>
-            <g class="eyes">
-              <ellipse cx="66" cy="98" rx="7" ry="9" fill="#fff" />
-              <ellipse cx="94" cy="98" rx="7" ry="9" fill="#fff" />
-              <circle cx="67" cy="100" r="4" fill="#12324a" />
-              <circle cx="95" cy="100" r="4" fill="#12324a" />
-            </g>
-            <ellipse cx="55" cy="116" rx="7" ry="4" fill="#FF8FAB" opacity=".75" />
-            <ellipse cx="105" cy="116" rx="7" ry="4" fill="#FF8FAB" opacity=".75" />
-            <path d="M70 116 Q80 128 90 116 Z" stroke="#12324a" stroke-width="3" fill="#FF6B81" stroke-linejoin="round" />
-          </g>
-        </svg>
-      </div>
-      <div class="hero-text">
-        <div class="hero-top">
-          <div class="trip-tag">🏖️ Đà Nẵng · 3N2Đ · Hè 2027</div>
-          <button class="logout" id="btnLogout" hidden>Đăng xuất</button>
-        </div>
-        <h1 id="heroTitle">Xin chào bạn!</h1>
-        <div class="countdown" id="countdown"></div>
-        <div class="progress"><div class="bar" id="bar"></div></div>
-        <div class="progress-label" id="progressLabel"></div>
-        <div class="progress-label cloud" id="cloudStatus"></div>
-      </div>
-    </header>
-
-    <nav class="tabs">
-      <button class="tab active" data-tab="chat">💬 Trò chuyện</button>
-      <button class="tab" data-tab="menu">📖 Menu Đà Nẵng</button>
-      <button class="tab" data-tab="explore">🗓️ Kế hoạch</button>
-      <button class="tab" data-tab="profile">🙋 Hồ sơ</button>
-      <button class="tab" data-tab="admin" hidden>👑 Trưởng nhóm</button>
-    </nav>
-
-    <section id="chat" class="panel active">
-      <div class="messages" id="messages"></div>
-      <div class="chips" id="chips"></div>
-      <form class="composer" id="composer">
-        <input id="input" placeholder="Nhắn cho Sóng... (vd: góp 500k, chi phí, lịch đóng)" autocomplete="off" />
-        <button type="submit">Gửi</button>
-      </form>
-    </section>
-
-    <section id="menu" class="panel">
-      <div id="menuBody"></div>
-    </section>
-
-    <section id="explore" class="panel">
-      <div id="exploreBody"></div>
-    </section>
-
-    <section id="profile" class="panel">
-      <div id="profileBody"></div>
-    </section>
-
-    <section id="admin" class="panel">
-      <div id="adminBody"></div>
-    </section>
-  </div>
-
-  <div class="auth" id="auth" style="overflow-y:auto;place-items:safe center;padding-top:56px">
-    <div class="auth-card">
-      <div class="auth-mascot" id="authMascot"></div>
-      <h2>Chào bạn, mình là Sóng! 👋</h2>
-      <p>Trợ lý riêng giúp bạn để dành tiền đi Đà Nẵng hè 2027.</p>
-      <a href="./app/" style="display:block;text-decoration:none;background:#00697a;color:white;padding:13px;border-radius:14px;font-weight:700;text-align:center;margin:0 0 12px">Mở Sóng mới · Tạo hồ sơ riêng →</a>
-      <div class="auth-tabs">
-        <button class="auth-tab active" data-mode="login">Đăng nhập</button>
-        <button class="auth-tab" data-mode="signup">Tạo tài khoản</button>
-      </div>
-      <form id="authForm">
-        <input id="authUser" placeholder="Tên đăng nhập" autocomplete="username" required />
-        <input id="authPass" type="password" placeholder="Mật khẩu (ít nhất 4 ký tự)" autocomplete="current-password" required />
-        <input id="authPass2" type="password" placeholder="Nhập lại mật khẩu" autocomplete="new-password" hidden />
-        <label class="auth-admin" id="authAdminRow" hidden><input type="checkbox" id="authAdmin" /> Tôi là trưởng nhóm (xem tiến độ cả nhóm)</label>
-        <div class="auth-error" id="authError"></div>
-        <button type="submit" id="authSubmit">Đăng nhập</button>
-      </form>
-      <small class="auth-note">Biểu mẫu này dành cho phiên bản cũ. Hồ sơ bản mới lưu riêng trên trình duyệt.</small>
-    </div>
-  </div>
-
-  <script src="firebase-config.js?v=3"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script src="data.js?v=3"></script>
-  <script src="app.js?v=3"></script>
+  <p><a href="./app/">Mở Sóng AI</a></p>
+  <p><a href="./legacy.html">Mở tài khoản phiên bản cũ</a></p>
 </body>
 </html>
