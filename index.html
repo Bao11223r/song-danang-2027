@@ -1,13 +1,214 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="refresh" content="0; url=./app/">
-  <title>Sóng AI</title>
+  <!-- Bản này giống hệt app/index.html, chỉ thêm base để mở Sóng ngay tại link gốc. Sửa app/index.html rồi chép lại. -->
+  <base href="./app/">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sóng – Trợ lý quỹ chuyến đi Đà Nẵng</title>
+    <meta name="claude:search" content="Ứng dụng trợ lý góp quỹ cho chuyến du lịch Đà Nẵng của nhóm. Mỗi người tạo tài khoản, trò chuyện với linh vật Sóng để lập kế hoạch chi phí riêng, lịch đóng quỹ, thời khóa biểu 3 ngày 2 đêm và menu món ăn, địa điểm kèm giá. Trưởng nhóm xem tiến độ đóng quỹ của cả nhóm." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=6" />
+  <link rel="stylesheet" href="coast.css?v=2" />
+  <link rel="stylesheet" href="auth.css?v=3" />
 </head>
 <body>
-  <p><a href="./app/">Mở Sóng AI</a></p>
-  <p><a href="./legacy.html">Mở tài khoản phiên bản cũ</a></p>
+  <div class="app">
+    <header class="hero">
+      <div class="mascot" id="mascot" title="Sóng nè!">
+        <svg viewBox="0 0 160 170" class="mascot-svg" aria-label="Sóng, trợ lý AI">
+          <defs>
+            <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#6FF0FF" />
+              <stop offset="1" stop-color="#1E88E5" />
+            </linearGradient>
+          </defs>
+          <ellipse class="shadow" cx="80" cy="163" rx="40" ry="6" fill="rgba(0,0,0,.15)" />
+          <g class="arm-left">
+            <path d="M40 112 Q20 118 24 136" stroke="#1E88E5" stroke-width="12" stroke-linecap="round" fill="none" />
+          </g>
+          <g class="arm-right">
+            <path d="M120 104 Q140 90 142 66" stroke="#2A9DF4" stroke-width="12" stroke-linecap="round" fill="none" />
+            <circle cx="142" cy="62" r="9" fill="#6FF0FF" />
+          </g>
+          <g class="body-group">
+            <path d="M80 14 C104 50 130 74 130 108 C130 138 108 158 80 158 C52 158 30 138 30 108 C30 74 56 50 80 14 Z" fill="url(#bodyGrad)" />
+            <ellipse cx="58" cy="78" rx="6" ry="13" fill="#fff" opacity=".35" transform="rotate(25 58 78)" />
+            <g class="glasses">
+              <rect x="54" y="58" width="22" height="12" rx="6" fill="#FFB300" />
+              <rect x="84" y="58" width="22" height="12" rx="6" fill="#FFB300" />
+              <rect x="74" y="62" width="12" height="3" fill="#FFB300" />
+            </g>
+            <g class="eyes">
+              <ellipse cx="66" cy="98" rx="7" ry="9" fill="#fff" />
+              <ellipse cx="94" cy="98" rx="7" ry="9" fill="#fff" />
+              <circle cx="67" cy="100" r="4" fill="#12324a" />
+              <circle cx="95" cy="100" r="4" fill="#12324a" />
+            </g>
+            <ellipse cx="55" cy="116" rx="7" ry="4" fill="#FF8FAB" opacity=".75" />
+            <ellipse cx="105" cy="116" rx="7" ry="4" fill="#FF8FAB" opacity=".75" />
+            <path d="M70 116 Q80 128 90 116 Z" stroke="#12324a" stroke-width="3" fill="#FF6B81" stroke-linejoin="round" />
+          </g>
+        </svg>
+      </div>
+      <div class="hero-text">
+        <div class="hero-top">
+          <div class="trip-tag">Đà Nẵng · 3N2Đ · Hè 2027</div>
+          <button class="logout" id="btnLogout" hidden>Khóa hồ sơ</button>
+        </div>
+        <h1 id="heroTitle">Xin chào bạn!</h1>
+        <div class="countdown" id="countdown"></div>
+        <div class="progress"><div class="bar" id="bar"></div></div>
+        <div class="progress-label" id="progressLabel"></div>
+        <div class="progress-label cloud" id="cloudStatus"></div>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Điều hướng chính">
+      <button class="tab" data-tab="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Tổng quan</button>
+      <button class="tab active" data-tab="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11a9 8 0 0 1-9 8H9l-6 3 1-7a9 8 0 1 1 17-4Z M8 10h8M8 14h5"/></svg>Trò chuyện</button>
+      <button class="tab" data-tab="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z M16 8l-3 6-5 2 3-6Z"/></svg>Khám phá</button>
+      <button class="tab" data-tab="explore"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4z M8 3v4m8-4v4M4 10h16M8 15l3 3 5-5"/></svg>Kế hoạch</button>
+      <button class="tab" data-tab="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z M4 21a8 7 0 0 1 16 0"/></svg>Hồ sơ</button>
+      <button class="tab" data-tab="admin" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z M2 20a7 6 0 0 1 14 0 M16 4a4 4 0 0 1 0 8m1 2q5 1 5 6"/></svg>Nhóm</button>
+    </nav>
+
+    <section id="overview" class="panel" aria-label="Tổng quan"></section>
+    <section id="chat" class="panel active">
+      <div class="messages" id="messages"></div>
+      <div class="chips" id="chips"></div>
+      <form class="composer" id="composer">
+        <input id="input" placeholder="Nhắn cho Sóng... (vd: góp 500k, chi phí, lịch đóng)" autocomplete="off" />
+        <button type="submit">Gửi</button>
+      </form>
+    </section>
+
+    <section id="menu" class="panel">
+      <div id="menuBody"></div>
+    </section>
+
+    <section id="explore" class="panel">
+      <div id="exploreBody"></div>
+    </section>
+
+    <section id="profile" class="panel">
+      <div id="profileBody"></div>
+    </section>
+
+    <section id="admin" class="panel">
+      <div id="adminBody"></div>
+    </section>
+  </div>
+
+  <div class="auth" id="auth">
+    <div class="auth-card">
+      <div class="postcard" aria-hidden="true">
+        <div class="scene">
+          <i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i>
+          <i class="bird b1"></i><i class="bird b2"></i>
+          <svg class="waves" viewBox="0 0 1200 120" preserveAspectRatio="none">
+            <path class="w1" d="M0 60 Q75 30 150 60 T300 60 T450 60 T600 60 T750 60 T900 60 T1050 60 T1200 60 V120 H0Z"/>
+            <path class="w2" d="M0 75 Q75 50 150 75 T300 75 T450 75 T600 75 T750 75 T900 75 T1050 75 T1200 75 V120 H0Z"/>
+            <path class="w3" d="M0 92 Q75 74 150 92 T300 92 T450 92 T600 92 T750 92 T900 92 T1050 92 T1200 92 V120 H0Z"/>
+          </svg>
+          <i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i>
+        </div>
+        <span class="tag">ĐÀ NẴNG &nbsp;/&nbsp; HÈ 2027</span>
+        <b class="headline"><em>Hẹn</em> <em>nhau</em><br><em>ở</em> <em>biển!</em></b>
+        <div class="countdown-pill" id="authCountdown"></div>
+        <div class="auth-mascot" id="authMascot"></div>
+      </div>
+      <div class="welcome">
+        <h2 id="authTitle">Chào bạn, mình là Sóng! 👋</h2>
+        <p id="authLead">Mình cùng để dành từng chút cho chuyến đi Đà Nẵng nhé.</p>
+        <div class="auth-tabs" role="tablist">
+          <i class="tab-pill" aria-hidden="true"></i>
+          <button type="button" class="auth-tab" data-mode="open" role="tab">Đăng nhập</button>
+          <button type="button" class="auth-tab" data-mode="create" role="tab">Tạo tài khoản</button>
+          <button type="button" class="auth-tab" data-mode="restore" role="tab" hidden>Khôi phục</button>
+        </div>
+        <div class="saved" id="savedProfiles" hidden></div>
+        <form id="authForm" novalidate>
+          <div class="field">
+            <input id="alias" placeholder=" " required autocomplete="username" maxlength="32" autocapitalize="off" spellcheck="false">
+            <label for="alias">Tên đăng nhập</label>
+            <small class="hint" id="aliasHint">Ví dụ: bao2027. Gõ có dấu cũng được, Sóng tự sửa.</small>
+          </div>
+          <div class="field pw">
+            <input type="password" id="password" placeholder=" " minlength="8" required>
+            <label for="password">Mật khẩu (từ 8 ký tự)</label>
+            <button type="button" class="eye" data-for="password" aria-label="Hiện mật khẩu">👁️</button>
+            <div class="meter" data-only-create><i id="pwMeter"></i></div>
+          </div>
+          <div class="field pw" data-only="create">
+            <input type="password" id="repeatPass" placeholder=" " autocomplete="new-password">
+            <label for="repeatPass">Nhập lại mật khẩu</label>
+            <span class="match" id="pwMatch" aria-live="polite"></span>
+          </div>
+          <label class="leader" data-only="create">
+            <input id="createTeam" type="checkbox">
+            <span class="switch" aria-hidden="true"></span>
+            <span><b>👑 Tôi là trưởng nhóm</b><small>Tạo nhóm và xem tiến độ góp quỹ của mọi người</small></span>
+          </label>
+          <label class="drop" data-only="restore" hidden>
+            <input id="backupFile" type="file" accept=".json">
+            <b>📂 Chọn tệp sao lưu</b>
+            <small id="backupName">Tệp .json bạn đã tải ở mục Hồ sơ → Sao lưu</small>
+          </label>
+          <div id="authError" role="alert" class="auth-error"></div>
+          <button id="openProfile" type="submit"><span class="label">Đăng nhập</span><i class="spinner" aria-hidden="true"></i></button>
+        </form>
+        <p class="swap" id="swapLine"></p>
+        <details class="auth-help">
+          <summary>🔒 Tài khoản được lưu ở đâu?</summary>
+          <p>Tài khoản được mã hóa và chỉ lưu trên trình duyệt này. Hãy dùng mật khẩu riêng và sao lưu trước khi đổi máy hoặc xóa dữ liệu. Sóng không thể cấp lại mật khẩu.</p>
+        </details>
+        <p class="auth-links"><a href="../legacy.html">Tài khoản phiên bản cũ</a> · <a href="../demo/">Dùng thử không cần tài khoản</a></p>
+      </div>
+    </div>
+  </div>
+  <dialog id="sizeDialog" aria-labelledby="sizeTitle">
+    <form id="sizeForm">
+      <small>SÓNG HỎI TRƯỞNG NHÓM</small>
+      <h2 id="sizeTitle">Nhóm mình có bao nhiêu người đi Đà Nẵng?</h2>
+      <p>Tính cả bạn trong tổng số người đi nhé. Bạn có thể đổi số này trong mục Nhóm.</p>
+      <label for="sizeInput">Tổng số người đi</label>
+      <input type="text" inputmode="numeric" id="sizeInput" placeholder="Nhập số người" required autofocus />
+      <div id="sizeError" role="status"></div>
+      <div class="actions"><button id="sizeLater" type="button">Để sau</button><button id="sizeSave">Xác nhận</button></div>
+    </form>
+  </dialog>
+  <dialog id="calendarDialog" aria-labelledby="calendarTitle">
+    <form method="dialog"><button aria-label="Đóng" class="close">×</button></form>
+    <small>QUỸ ĐÀ NẴNG · 2027</small>
+    <h2 id="calendarTitle">Liên kết với Lịch iPhone</h2>
+    <div class="cal-status" id="calendarStatus" hidden></div>
+    <ol class="cal-steps">
+      <li><b>Chọn giờ nhắc</b> rồi cho phép liên kết.</li>
+      <li>Bấm <b>Thêm vào Lịch</b>, máy mở app Lịch.</li>
+      <li>Chọn <b>Thêm tất cả</b> là xong. Mỗi kỳ góp quỹ thành một sự kiện có chuông báo.</li>
+    </ol>
+    <label class="when">Giờ nhắc <input type="time" id="remindTime" required /></label>
+    <label><input type="checkbox" id="earlyAlarm" /> Nhắc thêm trước 3 ngày nếu còn kịp</label>
+    <label><input type="checkbox" id="includeAmount" /> Hiện số tiền trong tên sự kiện</label>
+    <p id="calendarPreview" aria-live="polite"></p>
+    <label class="consent"><input type="checkbox" id="calendarConsent" /> <span>Tôi cho phép Sóng thêm các sự kiện nhắc góp quỹ vào app Lịch trên máy này</span></label>
+    <button id="saveCalendar">📅 Thêm vào Lịch</button>
+    <button id="shareCalendar" class="ghost" hidden>Chia sẻ sang app Lịch</button>
+    <p id="calendarHelp"></p>
+    <div id="calendarNote" role="status"></div>
+    <button id="unlinkCalendar" class="link-btn" hidden>Huỷ liên kết</button>
+  </dialog>
+  <script src="calendar.js?v=2"></script>
+  <script src="data.js?v=7"></script>
+  <script src="functions/budget.js"></script>
+  <script src="assistant.js"></script>
+  <script src="vault.js?v=3"></script>
+  <script src="group.js"></script>
+  <script src="app.js?v=11"></script>
+  <script src="dashboard.js?v=8"></script>
+  <script src="auth.js?v=2"></script>
 </body>
 </html>

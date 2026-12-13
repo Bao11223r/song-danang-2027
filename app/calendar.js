@@ -1,7 +1,7 @@
 const appleMobile = () => /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
   (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const calendarLabel = () => U()?.calendarLink ? "📅 Cập nhật Lịch" : appleMobile() ? "📅 Liên kết Lịch iPhone" : "📅 Liên kết lịch điện thoại";
-const APP_URL = "https://bao11223r.github.io/song-danang-2027/app/";
+const APP_URL = "https://bao11223r.github.io/song-danang-2027/";
 const twoDigits = n => String(n).padStart(2,"0");
 function dateKey(d) {
   return [d.getFullYear(),twoDigits(d.getMonth()+1),twoDigits(d.getDate())].join("");
