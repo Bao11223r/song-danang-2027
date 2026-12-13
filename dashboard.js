@@ -1,10 +1,83 @@
 let team = null, hasGroup = false, teamError = false;
 const callServer = (name,data) => firebase.app().functions("asia-southeast1").httpsCallable(name)(data).then(r=>r.data);
+let teamRequest=0, askedSize=false;
+const groupSize=()=>team?.size ?? null;
+function teamCaption() {
+  if (!hasGroup) return "Chưa được gán nhóm";
+  if (teamError) return "Không tải được tiến độ";
+  if (!team) return "Đang tải…";
+  if (!groupSize()) return U().role==="admin"?"Chưa chốt số người đi":"Chờ trưởng nhóm xác nhận số người đi";
+  return team.count>groupSize() ? team.count+" người chia sẻ, nhiều hơn "+groupSize()+" người dự kiến"
+    : team.count+"/"+groupSize()+" người chia sẻ tiến độ";
+}
+function sizeButton() {
+  return hasGroup && team && U()?.role==="admin"
+    ? '<button type="button" data-size-edit>'+(groupSize()?"Đổi số người đi":"Nhập số người đi")+'</button>' : "";
+}
+function askSize() {
+  if (!team || !hasGroup || U()?.role!=="admin") return;
+  const dialog=$("#sizeDialog");
+  dialog.dataset.previous=groupSize()??"";
+  $("#sizeInput").value=dialog.dataset.previous;
+  $("#sizeError").textContent="";
+  dialog.showModal();
+}
+document.addEventListener("click",e=>{
+  if (e.target.closest("[data-size-edit]")) askSize();
+});
+$("#sizeLater").addEventListener("click",()=>$("#sizeDialog").close());
+$("#sizeForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const dialog=$("#sizeDialog"), field=$("#sizeInput"), error=$("#sizeError");
+  if (!team || !hasGroup || U()?.role!=="admin") return;
+  const size=Number(field.value);
+  if (!/^\d+$/.test(field.value) || !Number.isSafeInteger(size) || size<1) {
+    error.textContent="Bạn nhập số nguyên từ 1 trở lên nhé.";
+    return;
+  }
+  const previous=Number(dialog.dataset.previous)||null;
+  if (size===previous) return dialog.close();
+  const submit=$("#sizeSave");
+  if (submit.disabled) return;
+  submit.disabled=$("#sizeLater").disabled=true;
+  error.textContent="Đang lưu…";
+  try {
+    await callServer("setGroupSize",{size,previous});
+    ++teamRequest;
+    if (team) team.size=size;
+    dialog.close();
+    db.groupDoneNotified=false;
+    renderDashboard();
+    renderAdmin();
+    bot("Mình đã ghi nhận nhóm mình có <b>"+size+" người</b> đi Đà Nẵng.");
+    await loadTeam();
+  } catch (ex) {
+    if (ex.code==="functions/aborted") {
+      await loadTeam();
+      dialog.dataset.previous=groupSize()??"";
+      error.textContent="Số người vừa được cập nhật thành "+(groupSize()??"chưa rõ")+". Hãy kiểm tra trước khi lưu lại.";
+    } else error.textContent="Chưa lưu được. Bạn hãy kiểm tra kết nối và quyền trưởng nhóm.";
+  } finally { submit.disabled=$("#sizeLater").disabled=false; }
+});
 async function loadTeam() {
   if (!hasGroup) return;
-  try { team=await callServer("groupProgress",{}); teamError=false; }
-  catch { team=null; teamError=true; }
+  const id=++teamRequest;
+  try {
+    const result=await callServer("groupProgress",{});
+    if (id!==teamRequest) return;
+    team=result;
+    teamError=false;
+  } catch {
+    if (id!==teamRequest) return;
+    team=null;
+    teamError=true;
+  }
   renderDashboard();
+  renderAdmin();
+  if (team && U()?.role==="admin" && !groupSize() && !askedSize) {
+    askedSize=true;
+    askSize();
+  }
 }
 function renderDashboard() {
   const panel=$("#overview"), u=U();
@@ -41,9 +114,9 @@ function renderDashboard() {
         ${next ? "Kỳ "+next.date.toLocaleDateString("vi-VN")+" còn "+fmt(next.cum-paidNow) : "Đã hoàn thành"}
         <div><button data-go="pay">＋ Góp tiền</button> <button data-go="schedule">Xem lịch</button></div>
         ${next ? `<button class="calendarLink" data-dl="ics">${calendarLabel()} ↗</button>`:""}</article>
-      <article><small>Tiến độ nhóm</small><strong>${team?.fund?ratio(team.paid,team.fund):"—"}</strong>
-        ${!hasGroup?"Chưa được gán nhóm":teamError?"Không tải được tiến độ":team?team.count+"/"+TRIP.groupSize+" thành viên chia sẻ":"Đang tải…"}
-        ${hasGroup?'<div><button data-go="sync">Cập nhật</button></div>':""}</article>
+      <article><small>${team?.count && team.count!==groupSize()?"Tiến độ của người đã chia sẻ":"Tiến độ nhóm"}</small><strong>${team?.fund?ratio(team.paid,team.fund):"—"}</strong>
+        ${teamCaption()}
+        ${hasGroup?`<div><button data-go="sync">Cập nhật</button>${sizeButton()}</div>`:""}</article>
       <article class="insight wide"><b>Sóng nhắn bạn</b>
         <p>${gap!==null && gap>=0 && gap<=3 ? (gap?"Còn "+gap+" ngày":"Hôm nay")+" đến kỳ góp "+fmt(next.cum-paidNow)+". " : ""}${forecast(u)}</p>
         ${u.profile.income?"Mức cần dành mỗi tháng khoảng "+fmt(Math.ceil(remaining(u)/monthsLeft()))+", tương đương "+Math.round(remaining(u)/monthsLeft()/u.profile.income*100)+"% thu nhập.":""}

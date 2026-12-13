@@ -1111,7 +1111,7 @@ function memberStatus(u) {
   return { cls: "ok", text: "✅ Đúng lịch" };
 }
 function groupDone(members) {
-  return members.length >= TRIP.groupSize && members.every(({ u }) => remaining(u) === 0);
+  return groupSize()!==null && members.length === groupSize() && members.every(({ u }) => remaining(u) === 0);
 }
 function renderAdmin() {
   const u = U();
@@ -1135,11 +1135,12 @@ function renderAdmin() {
     })
     .join("");
   $("#adminBody").innerHTML = `
+    <div class="actions">${sizeButton()} ${hasGroup?'<button id="syncSize">Cập nhật nhóm</button>':""}</div>
     ${done
       ? `<div class="done-banner">🎉 Nhóm đã đủ tiền để đi Đà Nẵng rồi! Triển thôi! 🏖️</div>`
-      : `<div class="sticky-total">Cần đủ ${TRIP.groupSize} người đóng xong. Hiện có ${members.length}/${TRIP.groupSize} người, đã gom <b>${fmt(got)}</b> / ${fmt(total)} (${pct}%).</div>`}
+      : `<div class="sticky-total">${groupSize()?"Dự kiến "+groupSize()+" người đi.":teamCaption()+"."} ${members.length} hồ sơ đã ghi nhận, đã gom <b>${fmt(got)}</b> / ${fmt(total)} (${pct}%).</div>`}
     <div class="stats">
-      <div class="stat"><span>${members.length}/${TRIP.groupSize}</span>thành viên</div>
+      <div class="stat"><span>${members.length}${groupSize()?"/"+groupSize():""}</span>thành viên</div>
       <div class="stat"><span>${members.filter(({ u }) => remaining(u) === 0).length}</span>người đã đủ quỹ</div>
       <div class="stat"><span>${members.filter(({ u }) => memberStatus(u).cls === "bad").length}</span>người trễ hạn</div>
     </div>
@@ -1148,6 +1149,7 @@ function renderAdmin() {
       <label class="btn-like">📥 Nhập file tiến độ của thành viên<input type="file" id="adminImport" accept=".json" multiple hidden /></label>
     </div>
     <p class="note">Thành viên bấm <b>📤 Gửi tiến độ cho trưởng nhóm</b> ở tab Hồ sơ rồi gửi file cho bạn; bạn nhập file là cập nhật.</p>`;
+  if ($("#syncSize")) $("#syncSize").onclick=loadTeam;
   $("#adminImport").onchange = async (e) => {
     db.imported = db.imported || {};
     for (const f of e.target.files) {

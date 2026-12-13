@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css?v=6" />
-  <link rel="stylesheet" href="coast.css?v=1" />
+  <link rel="stylesheet" href="coast.css?v=2" />
 </head>
 <body>
   <div class="app">
@@ -124,6 +124,17 @@
     </div>
   </div>
 
+  <dialog id="sizeDialog" aria-labelledby="sizeTitle">
+    <form id="sizeForm">
+      <small>SÓNG HỎI TRƯỞNG NHÓM</small>
+      <h2 id="sizeTitle">Nhóm mình có bao nhiêu người đi Đà Nẵng?</h2>
+      <p>Tính cả bạn nếu bạn cũng đi nhé. Bạn có thể đổi số này trong mục Nhóm.</p>
+      <label for="sizeInput">Tổng số người đi</label>
+      <input type="text" inputmode="numeric" id="sizeInput" placeholder="Nhập số người" required autofocus />
+      <div id="sizeError" role="status"></div>
+      <div class="actions"><button id="sizeLater" type="button">Để sau</button><button id="sizeSave">Xác nhận</button></div>
+    </form>
+  </dialog>
   <dialog id="calendarDialog" aria-labelledby="calendarTitle">
     <form method="dialog"><button aria-label="Đóng" class="close">×</button></form>
     <small>QUỸ ĐÀ NẴNG · 2027</small>
@@ -143,11 +154,11 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script src="data.js?v=5"></script>
+  <script src="data.js?v=7"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
   <script src="functions/budget.js"></script>
   <script src="assistant.js"></script>
-  <script src="app.js?v=6"></script>
-  <script src="dashboard.js?v=6"></script>
+  <script src="app.js?v=7"></script>
+  <script src="dashboard.js?v=7"></script>
 </body>
 </html>

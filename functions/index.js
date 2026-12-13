@@ -45,7 +45,8 @@ exports.saveMember = callable(async (input,uid,group,admin) => {
 exports.groupProgress = callable(async (_,uid,group) => {
   if (!group) throw new HttpsError("permission-denied","No group");
   const rows = await db.collection("progress").where("group","==",group).get();
-  const result = {count:rows.size,fund:0,paid:0,votes:{}};
+  const settings = await db.collection("tripGroups").doc(group).get();
+  const result = {size:settings.get("size") ?? null,count:rows.size,fund:0,paid:0,votes:{}};
   for (const doc of rows.docs) {
     const {fund,paid,vote} = doc.data();
     result.fund += fund;
@@ -53,4 +54,19 @@ exports.groupProgress = callable(async (_,uid,group) => {
     if (vote) result.votes[vote] = (result.votes[vote]||0)+1;
   }
   return result;
+});
+
+exports.setGroupSize = callable(async (input,uid,group,admin) => {
+  if (!admin || !group) throw new HttpsError("permission-denied","Group leader required");
+  const size=input?.size;
+  if (!Number.isSafeInteger(size) || size<1)
+    throw new HttpsError("invalid-argument","Expected a positive integer");
+  const ref=db.collection("tripGroups").doc(group);
+  await db.runTransaction(async tx=>{
+    const current=await tx.get(ref);
+    if ((current.get("size") ?? null)!==input.previous)
+      throw new HttpsError("aborted","Group size has changed");
+    tx.set(ref,{size,updatedBy:uid,updatedAt:FieldValue.serverTimestamp()},{merge:true});
+  });
+  return {size};
 });

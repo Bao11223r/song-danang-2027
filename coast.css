@@ -131,3 +131,12 @@ button:active { transform:scale(.97); }
  .hero { margin-bottom:10px; }
  .tabs .tab.active { background:#d7f5f1; color:#045f6d; box-shadow:none; }
 }
+#sizeDialog { width:min(420px,92vw); border:none; border-radius:24px; color:var(--ink); padding:26px; background:linear-gradient(#def8f6,white 55%); }
+#sizeDialog::backdrop { background:#04233f80; backdrop-filter:blur(4px); }
+#sizeDialog small { color:#056876; font-weight:800; letter-spacing:.08em; }
+#sizeDialog h2 { margin:12px 0; font-size:22px; }
+#sizeDialog p,#sizeDialog label,#sizeError { font-size:14px; line-height:1.6; }
+#sizeInput { display:block; width:100%; border-radius:14px; padding:12px; margin:6px 0; font-size:16px; border:1px solid #86c1c9; }
+#sizeDialog button { flex:1; font-size:15px; padding:12px; }
+#sizeDialog #sizeLater { background:#eaf4f6; color:#164461; }
+#sizeDialog #sizeSave { background:#07687a; color:white; }

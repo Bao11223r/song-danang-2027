@@ -17,7 +17,8 @@ Sóng tính xem mức đóng chiếm bao nhiêu % thu nhập và cảnh báo n�
 kỳ đó chuyển sang ✅ Đã đóng.
 
 **Trưởng nhóm** được cấp custom claim admin qua Firebase Admin SDK. Tab trưởng nhóm hiển thị tiến độ đã nhập,
-ai trễ hạn, tổng quỹ cả nhóm. Khi đủ 12 người và ai cũng đóng đủ, app báo "Nhóm đã đủ tiền, triển thôi!".
+ai trễ hạn, tổng quỹ cả nhóm. Khi số hồ sơ khớp với số người đi do trưởng nhóm xác nhận và ai cũng đóng đủ, app báo "Nhóm đã đủ tiền, triển thôi!".
+Khi nhóm chưa chốt số người, Sóng hỏi trưởng nhóm đã được gán nhóm sau khi đăng nhập. Chọn **Để sau** để trả lời vào lần đăng nhập tới hoặc vào **Nhóm → Nhập số người đi**. Số người tính cả trưởng nhóm nếu có đi. Thành viên bấm **Cập nhật** để lấy số mới.
 Thành viên dùng máy khác bấm "Gửi tiến độ cho trưởng nhóm" (file .json) để trưởng nhóm nhập vào.
 
 Tab **📖 Menu Đà Nẵng** là phụ lục: ảnh + giá từng món ăn, đồ uống, địa điểm, khách sạn.
@@ -70,7 +71,7 @@ danangfantasticity.com (bảng giá vé tham quan 2026), sunparadiseland.com (B�
 1. Kiểm tra các collection khác trước khi triển khai. Bộ rules này chỉ cho phép đọc trực tiếp hồ sơ của chính mình tại members/{uid}, chặn cả accounts cũ. Sao lưu riêng dữ liệu cũ và rules, tạm ngừng ghi khi chuyển. Không đưa bản sao vào Git.
 2. Bật Authentication → Email/Password. Kiểm thử trên dự án thử nghiệm với hai UID. Chạy node tests/session.cjs để kiểm tra logic mô phỏng. Kiểm tra riêng bằng Rules Playground rằng khách, UID khác, truy vấn danh sách và bản ghi sai revision bị từ chối.
 3. Xác minh chủ sở hữu từng tài khoản cũ ngoài ứng dụng. Chỉ chuyển sau khi xác nhận UID mới và email đã xác minh. Dùng Admin SDK trong môi trường tin cậy để tạo tài liệu mới chưa tồn tại với revision bằng 1 và rec là chuỗi JSON chứa member gồm profile, plan, contributions và createdAt đã kiểm tra. Không chuyển pass, role hoặc dữ liệu tài khoản khác. Đối chiếu số tiền với thành viên. Cấp claim admin=true riêng cho trưởng nhóm đã xác thực.
-4. Triển khai hai callable saveMember và groupProgress tại asia-southeast1 cùng rules và bản web. Xác minh gói thanh toán và đặt cảnh báo chi phí trước khi phát hành. Bản web cũ sẽ mất quyền truy cập. Xoá khóa dnTrip.v2 trên từng trình duyệt sau khi xác nhận sao lưu và chuyển dữ liệu. Yêu cầu đổi mật khẩu cũ nếu đã dùng lại ở nơi khác.
+4. Triển khai ba callable saveMember, setGroupSize và groupProgress tại asia-southeast1 cùng rules và bản web. Xác minh gói thanh toán và đặt cảnh báo chi phí trước khi phát hành. Bản web cũ sẽ mất quyền truy cập. Xoá khóa dnTrip.v2 trên từng trình duyệt sau khi xác nhận sao lưu và chuyển dữ liệu. Yêu cầu đổi mật khẩu cũ nếu đã dùng lại ở nơi khác.
 5. Gán custom claim group cho các UID đã xác minh trong cùng nhóm. Mỗi người chọn chia sẻ tại Tổng quan và có một phiếu. Chỉ tổng đã đóng, tổng mục tiêu, số người chia sẻ và số phiếu được trả về. Với nhóm nhỏ, người xem có thể suy ra dữ liệu cá nhân. Khi đổi nhóm hoặc thu hồi quyền cần xóa progress/{uid} cũ và làm mới token.
 6. Bảng chi tiết của trưởng nhóm dùng file được gửi tự nguyện. File xuất chứa tên, kế hoạch và giao dịch. Không xuất thu nhập, nguồn thu, hội thoại và sổ chi. Nhật ký chỉnh sửa trong members/{uid}/audit chỉ dành cho quản trị máy chủ, vẫn còn sau khi xóa hồ sơ. Thống nhất chính sách lưu giữ trước khi sử dụng thật.
 7. Mã cấu hình Firebase Web công khai đã có trong dự án. Không lưu khóa riêng Admin SDK hoặc khóa API mô hình trên GitHub. Cấu hình yêu cầu mật khẩu tối thiểu 8 ký tự trong Firebase Authentication trước khi mở đăng ký, vì kiểm tra trên giao diện chỉ áp dụng cho trình duyệt dùng giao diện này.

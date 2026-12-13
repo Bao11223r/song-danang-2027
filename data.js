@@ -12,7 +12,6 @@ const TRIP = {
   duration: "3 ngày 2 đêm",
   targetPerPerson: 5000000, // mức team dự kiến mỗi người
   reminderDay: 1, // ngày nhắc góp quỹ hằng tháng
-  groupSize: 12, // số người trong nhóm, đủ người đủ tiền thì báo trưởng nhóm
 };
 
 /* Tần suất đóng quỹ */
