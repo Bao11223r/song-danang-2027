@@ -1,8 +1,9 @@
-// Dán cấu hình Firebase của nhóm vào đây (Firebase console → Project settings → Your apps → Web app).
-// Để trống thì app vẫn chạy, nhưng dữ liệu chỉ lưu trên từng máy.
+// Cấu hình Firebase của nhóm (project song-danang). Đoạn này được phép công khai.
 window.FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  appId: ""
+  apiKey: "AIzaSyCGJ6_W-nwAJLb8op96kqEwCkUKMzEBbjI",
+  authDomain: "song-danang.firebaseapp.com",
+  projectId: "song-danang",
+  storageBucket: "song-danang.firebasestorage.app",
+  messagingSenderId: "1033814407419",
+  appId: "1:1033814407419:web:bbc7c29c44b17f240e585e"
 };
