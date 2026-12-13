@@ -105,21 +105,21 @@
         <button class="auth-tab" data-mode="signup">Tạo tài khoản</button>
       </div>
       <form id="authForm">
-        <input id="authUser" placeholder="Tên đăng nhập" autocomplete="username" required />
-        <input id="authPass" type="password" placeholder="Mật khẩu (ít nhất 4 ký tự)" autocomplete="current-password" required />
+        <input id="authUser" type="email" placeholder="Email" autocomplete="username" required />
+        <input id="authPass" type="password" placeholder="Mật khẩu" autocomplete="current-password" required />
         <input id="authPass2" type="password" placeholder="Nhập lại mật khẩu" autocomplete="new-password" hidden />
-        <label class="auth-admin" id="authAdminRow" hidden><input type="checkbox" id="authAdmin" /> Tôi là trưởng nhóm (xem tiến độ cả nhóm)</label>
         <div class="auth-error" id="authError"></div>
         <button type="submit" id="authSubmit">Đăng nhập</button>
       </form>
-      <small class="auth-note">Tài khoản được lưu chung cho cả nhóm.</small>
+      <small class="auth-note">Dùng email và mật khẩu từ 8 ký tự khi đăng ký. Tài khoản cũ cần được chuyển riêng.</small>
     </div>
   </div>
 
   <script src="firebase-config.js?v=3"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="data.js?v=3"></script>
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

@@ -1,10 +1,10 @@
 /* =========================================================
    Sóng – trợ lý AI cá nhân để dành tiền đi Đà Nẵng
-   Mỗi người một tài khoản; dữ liệu lưu ở localStorage của trình duyệt.
+   Mỗi người một tài khoản; hồ sơ riêng theo Firebase UID.
    ========================================================= */
 
 const $ = (s) => document.querySelector(s);
-const STORE = "dnTrip.v2";
+
 const fmt = (n) => Math.round(n).toLocaleString("vi-VN") + "đ";
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -13,88 +13,39 @@ const sum = (arr, f = (x) => x.amount) => arr.reduce((s, x) => s + f(x), 0);
 const roundK = (n) => Math.ceil(n / 1000) * 1000;
 const monthLabel = (d) => `Tháng ${d.getMonth() + 1}/${d.getFullYear()}`;
 
-let db = loadDb();
+let db = { users: {}, session: null };
 let flow = null;
 let pendingAmount = 0;
 let pick = []; // lựa chọn tạm cho các câu hỏi chọn nhiều
 
 /* ---------------- Lưu trữ & tài khoản ---------------- */
-function loadDb() {
-  try {
-    const d = JSON.parse(localStorage.getItem(STORE));
-    if (d && d.users) return d;
-  } catch (e) {}
-  return { users: {}, session: null };
-}
-function saveDb() {
-  if (db.session && db.users[db.session]) db.users[db.session].updatedAt = Date.now();
-  try { localStorage.setItem(STORE, JSON.stringify(db)); } catch (e) {}
-  pushCloud();
-}
-
-/* ---------------- Đồng bộ nhóm qua link chia sẻ ----------------
-   Khi app chạy trong link Claude, tài khoản của mọi người được lưu chung
-   (collection "accounts") để đăng nhập ở máy nào cũng được và trưởng nhóm thấy cả nhóm.
-   Mở bằng file trên máy thì vẫn chạy như cũ, chỉ lưu trên máy này. */
-let cloud = null, cloudReady = false;
-const pushed = {};
-function cloudStatus(text) { const el = $("#cloudStatus"); if (el) el.textContent = text; }
-function pushCloud() {
-  if (!cloud) return;
-  for (const [name, u] of Object.entries(db.users)) {
-    const json = JSON.stringify(u);
-    if (pushed[name] === json) continue;
-    pushed[name] = json;
-    cloud.doc("accounts/" + name).set({ name, rec: json, at: Date.now() })
-      .then(() => cloudStatus("☁️ Đã đồng bộ với cả nhóm"))
-      .catch(() => { delete pushed[name]; cloudStatus("⚠️ Chưa lưu lên nhóm được, dữ liệu vẫn nằm trên máy này"); });
-  }
-}
-(async () => {
-  try {
-    let d = null;
-    if (window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.projectId && window.firebase) {
-      firebase.initializeApp(window.FIREBASE_CONFIG);   // bản đăng trên GitHub Pages: lưu chung qua Firebase
-      d = firebase.firestore();
-    } else if (window.claude && claude.use) {
-      d = await claude.use("db");                       // bản đăng trong Claude
-    } else return;                                      // mở file trên máy: chỉ lưu trên máy
-    if (!d) { cloudStatus("📱 Chỉ lưu trên máy này"); return; }
-    cloud = d;
-    cloud.collection("accounts").onSnapshot((snap) => {
-      let changed = false;
-      for (const doc of snap.docs) {
-        const v = doc.data();
-        if (!v || !v.name || !v.rec) continue;
-        let rec; try { rec = JSON.parse(v.rec); } catch (e) { continue; }
-        if (pushed[v.name] === v.rec) continue;
-        const local = db.users[v.name];
-        if (!local || (rec.updatedAt || 0) > (local.updatedAt || 0)) {
-          db.users[v.name] = rec; pushed[v.name] = v.rec; changed = true;
-        } else if ((local.updatedAt || 0) === (rec.updatedAt || 0)) pushed[v.name] = v.rec;
-      }
-      if (!snap.metadata || !snap.metadata.fromCache) cloudReady = true;
-      try { localStorage.setItem(STORE, JSON.stringify(db)); } catch (e) {}
-      cloudStatus("☁️ Đã đồng bộ với cả nhóm");
-      if (changed) { if (U()) { refreshHeader(); renderProfile(); renderAdmin(); } }
-      pushCloud();
-    }, () => cloudStatus("⚠️ Không tải được dữ liệu nhóm"));
-  } catch (e) { cloudStatus("📱 Chỉ lưu trên máy này"); }
-})();
+let auth, cloud, ref, revision = 0, pending = 0, failed = false;
+let writes = Promise.resolve();
 const U = () => db.users[db.session] || null;
 const P = () => U().profile;
+function cloudStatus(text) { $("#cloudStatus").textContent = text; }
 
-async function hashPass(user, pass) {
-  const text = user.toLowerCase() + "::" + pass;
-  try {
-    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-    return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
-  } catch (e) {
-    let h = 0;
-    for (const c of text) h = (h * 31 + c.charCodeAt(0)) | 0;
-    return "x" + h;
-  }
+function saveDb() {
+  if (!U()) return;
+  const { role, ...member } = U();
+  const rec = JSON.stringify({ member, imported: db.imported, groupDoneNotified: db.groupDoneNotified });
+  pending++;
+  cloudStatus("Đang lưu…");
+  writes = writes.then(async () => {
+    if (failed) return;
+    await ref.set({ rec, revision: revision + 1 });
+    revision++;
+  }).catch(() => {
+    failed = true;
+  }).finally(() => {
+    if (--pending === 0) cloudStatus(failed
+      ? "Chưa lưu. Kiểm tra mạng hoặc thay đổi trên máy khác rồi đăng nhập lại."
+      : "Đã lưu trên Firebase");
+  });
 }
+window.addEventListener("beforeunload", e => {
+  if (pending || failed) { e.preventDefault(); e.returnValue = ""; }
+});
 
 /* ---------------- Tính chi phí cá nhân ---------------- */
 function autoPlan(p) {
@@ -1132,14 +1083,11 @@ function renderProfile() {
 $("#profileBody").addEventListener("click", (e) => {
   const act = e.target.dataset && e.target.dataset.act;
   if (act === "redo") { switchTab("chat"); redoSurvey(); }
-  if (act === "export") exportForAdmin();
+  if (act === "export" && confirm("File chứa hồ sơ, thu nhập nếu đã khai báo và lịch đóng quỹ. Tiếp tục tải xuống?")) exportForAdmin();
   if (act === "delete") {
     const b = e.target;
     if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Bấm lần nữa để xoá hẳn"; return; }
-    const name = db.session;
-    delete db.users[name];
-    if (cloud) { delete pushed[name]; cloud.doc("accounts/" + name).delete().catch(() => {}); }
-    logout();
+    logout(true);
   }
 });
 
@@ -1236,7 +1184,7 @@ function renderAdmin() {
     <div class="actions">
       <label class="btn-like">📥 Nhập file tiến độ của thành viên<input type="file" id="adminImport" accept=".json" multiple hidden /></label>
     </div>
-    <p class="note">Thành viên dùng chung máy này sẽ tự hiện ở đây. Thành viên dùng máy khác bấm <b>📤 Gửi tiến độ cho trưởng nhóm</b> ở tab Hồ sơ rồi gửi file cho bạn; bạn nhập file là cập nhật.</p>`;
+    <p class="note">Thành viên bấm <b>📤 Gửi tiến độ cho trưởng nhóm</b> ở tab Hồ sơ rồi gửi file cho bạn; bạn nhập file là cập nhật.</p>`;
   $("#adminImport").onchange = async (e) => {
     db.imported = db.imported || {};
     for (const f of e.target.files) {
@@ -1299,7 +1247,7 @@ document.querySelectorAll(".auth-tab").forEach((b) =>
     authMode = b.dataset.mode;
     document.querySelectorAll(".auth-tab").forEach((x) => x.classList.toggle("active", x === b));
     $("#authPass2").hidden = authMode !== "signup";
-    $("#authAdminRow").hidden = authMode !== "signup";
+    $("#authPass").autocomplete = authMode === "signup" ? "new-password" : "current-password";
     $("#authSubmit").textContent = authMode === "signup" ? "Tạo tài khoản" : "Đăng nhập";
     $("#authError").textContent = "";
   })
@@ -1309,32 +1257,65 @@ $("#authForm").addEventListener("submit", async (e) => {
   const user = $("#authUser").value.trim().toLowerCase();
   const pass = $("#authPass").value;
   const err = (m) => ($("#authError").textContent = m);
-  if (!/^[a-z0-9._-]{3,20}$/.test(user)) return err("Tên đăng nhập 3–20 ký tự, chỉ chữ không dấu, số, . _ -");
-  if (pass.length < 4) return err("Mật khẩu ít nhất 4 ký tự");
-  const h = await hashPass(user, pass);
-  if (cloud && !cloudReady && !db.users[user]) return err("Đang tải dữ liệu nhóm, chờ vài giây rồi bấm lại nhé");
-  if (authMode === "signup") {
-    if (db.users[user]) return err("Tên đăng nhập đã có người dùng");
-    if (pass !== $("#authPass2").value) return err("Hai mật khẩu chưa khớp");
-    db.users[user] = { pass: h, role: $("#authAdmin").checked ? "admin" : "member", createdAt: new Date().toISOString(), profile: {}, plan: {}, contributions: [] };
-  } else {
-    if (!db.users[user] || db.users[user].pass !== h) return err("Sai tên đăng nhập hoặc mật khẩu");
-  }
-  db.session = user;
-  saveDb();
-  $("#authForm").reset();
-  enterApp();
+  const signup = authMode === "signup";
+  if (signup && pass.length < 8) return err("Mật khẩu cần ít nhất 8 ký tự");
+  if (signup && pass !== $("#authPass2").value) return err("Hai mật khẩu chưa khớp");
+  const submit = $("#authSubmit");
+  if (submit.disabled) return;
+  submit.disabled = true;
+  err("Đang kết nối…");
+  try {
+    if (!auth) {
+      if (!firebase.apps.length) firebase.initializeApp(window.FIREBASE_CONFIG);
+      cloud = firebase.firestore();
+      auth = firebase.auth();
+    }
+    await auth.setPersistence(firebase.auth.Auth.Persistence.NONE);
+    const { user: account } = signup
+      ? await auth.createUserWithEmailAndPassword(user, pass)
+      : await auth.signInWithEmailAndPassword(user, pass);
+    $("#authForm").reset();
+    const uid = account.uid;
+    ref = cloud.doc("members/" + uid);
+    const snap = await ref.get({ source: "server" });
+    const admin = (await account.getIdTokenResult()).claims.admin === true;
+    const data = snap.exists ? JSON.parse(snap.data().rec) : {
+      member: { createdAt: new Date().toISOString(), profile: {}, plan: {}, contributions: [] }
+    };
+    revision = snap.exists ? snap.data().revision : 0;
+    db = { session: uid, users: { [uid]: { ...data.member, role: admin ? "admin" : "member" } },
+      imported: admin ? data.imported : undefined, groupDoneNotified: admin && data.groupDoneNotified };
+    err("");
+    cloudStatus("Đã tải hồ sơ riêng");
+    enterApp();
+    if (!snap.exists) saveDb();
+  } catch (error) {
+    db = { users: {}, session: null };
+    $("#auth").hidden = false;
+    if (auth?.currentUser) {
+      await auth.signOut().catch(() => {});
+      err("Không tải được hồ sơ. Kiểm tra Firebase rồi đăng nhập lại bằng tài khoản đã tạo.");
+    } else {
+      err(error.code === "auth/invalid-credential" ? "Email hoặc mật khẩu chưa đúng."
+        : "Không thể kết nối hoặc xác thực. Kiểm tra email, mật khẩu và cấu hình Firebase.");
+    }
+  } finally { submit.disabled = false; }
 });
 
-function logout() {
-  db.session = null;
-  saveDb();
-  flow = null;
-  msgs.innerHTML = "";
-  setChips([]);
-  $("#auth").hidden = false;
-  document.querySelector('.auth-tab[data-mode="login"]').click();
-  refreshAll();
+async function logout(remove = false) {
+  if (pending) return alert("Vui lòng đợi lưu xong.");
+  if (failed && !confirm("Có thay đổi chưa lưu. Bạn muốn bỏ các thay đổi này?")) return;
+  failed = false;
+  document.body.inert = true;
+  try {
+    if (remove === true) {
+      await ref.delete();
+      try { await auth.currentUser.delete(); }
+      catch { alert("Đã xoá hồ sơ. Hãy đăng nhập lại để xoá tài khoản xác thực."); }
+    }
+    await auth.signOut();
+  } catch { alert("Thao tác chưa hoàn tất. Vui lòng đăng nhập lại."); }
+  location.reload();
 }
 
 function enterApp() {
@@ -1355,13 +1336,4 @@ function enterApp() {
   maybeNotify();
 }
 
-/* ---------------- Khởi động ---------------- */
-for (const u of Object.values(db.users)) {
-  const p = u.profile || {};
-  if (p.onboarded && (!OCCUPATION[p.occupation] || !p.freq || !p.travel)) p.onboarded = false;
-}
-saveDb();
-if (U()) enterApp();
-else { $("#auth").hidden = false; refreshAll(); }
-// mở thẳng một tab bằng đường dẫn, ví dụ index.html#menu
-if (U() && location.hash && document.querySelector(`.tab[data-tab="${location.hash.slice(1)}"]`)) switchTab(location.hash.slice(1));
+refreshAll();

@@ -16,7 +16,7 @@ Sóng tính xem mức đóng chiếm bao nhiêu % thu nhập và cảnh báo n�
 **Lịch đóng quỹ**: tải về máy dạng Excel (CSV) hoặc thêm vào lịch điện thoại (.ics). Đóng xong bấm **Đánh dấu đã đóng**,
 kỳ đó chuyển sang ✅ Đã đóng.
 
-**Trưởng nhóm**: khi tạo tài khoản tick "Tôi là trưởng nhóm" để có tab 👑 Trưởng nhóm: xem từng người đã đóng chưa,
+**Trưởng nhóm** được cấp custom claim admin qua Firebase Admin SDK. Tab trưởng nhóm hiển thị tiến độ đã nhập,
 ai trễ hạn, tổng quỹ cả nhóm. Khi đủ 12 người và ai cũng đóng đủ, app báo "Nhóm đã đủ tiền, triển thôi!".
 Thành viên dùng máy khác bấm "Gửi tiến độ cho trưởng nhóm" (file .json) để trưởng nhóm nhập vào.
 
@@ -32,8 +32,8 @@ Giá tham khảo tra cứu 12/2026 từ: vnexpress.net (food tour), vietnambooki
 danangfantasticity.com (bảng giá vé tham quan 2026), sunparadiseland.com (Bà Nà, khách sạn), kayak.com, vinwonders.com.
 
 ## Giới hạn
-- Tài khoản và dữ liệu lưu trên trình duyệt của máy đang dùng (localStorage). Muốn đăng nhập từ nhiều máy cần thêm backend (Firebase, Supabase...).
-- Sóng hiểu câu bằng luật (rule-based), chạy offline miễn phí. Có thể nối thêm LLM qua backend; không đặt API key trong code chạy ở trình duyệt.
+- Hồ sơ lưu theo UID trong Firestore. Đăng nhập lại sau khi tải lại trang. Khi có xung đột, ghi lại thay đổi chưa lưu trước khi đăng nhập lại.
+- Sóng hiểu câu bằng luật (rule-based). Đăng nhập và lưu cần mạng. Có thể nối thêm LLM qua backend; không đặt API key trong code chạy ở trình duyệt.
 - Muốn tự nhắn nhắc qua Zalo/Telegram/email khi không mở app thì cần server chạy lịch.
 
 ## Cập nhật mới
@@ -41,4 +41,11 @@ danangfantasticity.com (bảng giá vé tham quan 2026), sunparadiseland.com (B�
 - Mỗi thành viên tự chọn cách đi: ✈️ máy bay (~2,1tr khứ hồi), 🚌 xe khách giường nằm (~800k), 🛏️ limousine (~1tr). Tiền vé được tính vào quỹ và hiện trong thời khóa biểu.
 - Bắt buộc thuê xe máy: đi chung 2 người 1 xe (~230k) hoặc đi riêng (~450k).
 - Ảnh thật từ Wikimedia Commons cho từng địa điểm/món ăn. Mục nào chưa có ảnh riêng thì hiện thẻ TikTok để bấm vào xem video. Mỗi ảnh đều có nút 🎬 TikTok.
-- Mở `xem-menu.html` để vào thẳng tab Menu.
+
+## Chuyển sang Firebase Auth
+
+1. Kiểm tra các collection khác trước khi triển khai. Bộ rules này chỉ cho phép thao tác riêng trên members/{uid}, chặn cả accounts cũ. Sao lưu riêng dữ liệu cũ và rules, tạm ngừng ghi khi chuyển. Không đưa bản sao vào Git.
+2. Bật Authentication → Email/Password. Kiểm thử trên dự án thử nghiệm với hai UID. Chạy node tests/session.cjs để kiểm tra logic mô phỏng. Kiểm tra riêng bằng Rules Playground rằng khách, UID khác, truy vấn danh sách và bản ghi sai revision bị từ chối.
+3. Xác minh chủ sở hữu từng tài khoản cũ ngoài ứng dụng. Chỉ chuyển sau khi xác nhận UID mới và email đã xác minh. Dùng Admin SDK trong môi trường tin cậy để tạo tài liệu mới chưa tồn tại với revision bằng 1 và rec là chuỗi JSON chứa member gồm profile, plan, contributions và createdAt đã kiểm tra. Không chuyển pass, role hoặc dữ liệu tài khoản khác. Đối chiếu số tiền với thành viên. Cấp claim admin=true riêng cho trưởng nhóm đã xác thực.
+4. Triển khai rules cùng đợt phát hành web. Bản web cũ sẽ mất quyền truy cập. Xoá khóa dnTrip.v2 trên từng trình duyệt sau khi xác nhận sao lưu và chuyển dữ liệu. Yêu cầu đổi mật khẩu cũ nếu đã dùng lại ở nơi khác.
+5. Trưởng nhóm chỉ xem file tiến độ được chia sẻ thủ công. File có thể chứa thu nhập và thông tin cá nhân.
