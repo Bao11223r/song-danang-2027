@@ -31,22 +31,23 @@ function renderDashboard() {
   const status=memberStatus(u);
   panel.innerHTML=`
     <div class="board">
-      <article class="fundbox wide">
-        <div class="rowline"><span>QUỸ DU LỊCH CỦA BẠN</span><span class="pill">${status.text}</span></div>
+      <article class="fundbox wide"><div class="fundcopy">
+        <div class="rowline"><span>Quỹ đi Đà Nẵng</span><span class="pill">${status.text}</span></div>
         <strong>${fmt(paidNow)}</strong> / ${fmt(fund)}
         <progress value="${Math.min(paidNow,fund)}" max="${fund}"></progress>
         <div class="rowline"><b>${ratio(paidNow,fund)} hoàn thành</b><span>Còn thiếu ${fmt(remaining(u))}</span></div>
-      </article>
+      </div></article>
       <article><small>Đã đóng tháng này</small><strong>${fmt(monthly)}</strong>
         ${next ? "Kỳ "+next.date.toLocaleDateString("vi-VN")+" còn "+fmt(next.cum-paidNow) : "Đã hoàn thành"}
-        <div><button data-go="pay">Góp tiền</button> <button data-go="schedule">Xem lịch</button></div></article>
+        <div><button data-go="pay">＋ Góp tiền</button> <button data-go="schedule">Xem lịch</button></div>
+        ${next ? `<button class="calendarLink" data-dl="ics">${calendarLabel()} ↗</button>`:""}</article>
       <article><small>Tiến độ nhóm</small><strong>${team?.fund?ratio(team.paid,team.fund):"—"}</strong>
         ${!hasGroup?"Chưa được gán nhóm":teamError?"Không tải được tiến độ":team?team.count+"/"+TRIP.groupSize+" thành viên chia sẻ":"Đang tải…"}
         ${hasGroup?'<div><button data-go="sync">Cập nhật</button></div>':""}</article>
-      <article class="insight wide"><b>Nhận xét từ Sóng</b>
+      <article class="insight wide"><b>Sóng nhắn bạn</b>
         <p>${gap!==null && gap>=0 && gap<=3 ? (gap?"Còn "+gap+" ngày":"Hôm nay")+" đến kỳ góp "+fmt(next.cum-paidNow)+". " : ""}${forecast(u)}</p>
         ${u.profile.income?"Mức cần dành mỗi tháng khoảng "+fmt(Math.ceil(remaining(u)/monthsLeft()))+", tương đương "+Math.round(remaining(u)/monthsLeft()/u.profile.income*100)+"% thu nhập.":""}
-        <div><button data-go="shift">Điều chỉnh kỳ đóng</button> <button data-dl="ics">Tải lịch nhắc</button></div></article>
+        <div><button data-go="shift">Điều chỉnh kỳ đóng</button></div></article>
       <article><h3>Phân bổ ngân sách</h3>
         <div class="parts">${[...groups].map(([,n],i)=>`<i style="flex:${n};background:${colors[i%colors.length]}"></i>`).join("")}</div>
         ${[...groups].map(([k,n],i)=>`<div class="rowline lineitem"><span><i style="background:${colors[i%colors.length]}"></i>${esc(k.replace(/^\S+ /u,k==="Quỹ dự phòng"?"Quỹ ":""))}</span><b>${fmt(n)}</b></div>`).join("")}

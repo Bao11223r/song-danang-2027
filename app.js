@@ -633,7 +633,7 @@ function scheduleHtml(u, compact) {
   return `<div class="card"><div class="card-title">📅 Lịch đóng quỹ ${f.label.toLowerCase().replace(/^\S+\s/, "")} · ${rows.length} kỳ, khoảng ${fmt(rows[0].amount)}/${f.unit}</div>
     <table>${body}</table>
     ${compact && rows.length > list.length ? `<small class="hint">…và ${rows.length - list.length} kỳ nữa. Xem đủ ở tab Hồ sơ.</small>` : ""}
-    <div class="actions"><button data-dl="csv">⬇️ Tải lịch (Excel)</button><button data-dl="ics">📅 Thêm vào lịch điện thoại</button></div></div>`;
+    <div class="actions"><button data-dl="csv">⬇️ Tải lịch (Excel)</button><button data-dl="ics">${calendarLabel()}</button></div></div>`;
 }
 function affordText(u) {
   const p = u.profile;
@@ -716,7 +716,7 @@ function reminderInfo() {
   const u = U();
   bot(
     `⏰ Mỗi lần bạn mở app, Sóng sẽ nhắc nếu ${periodWord(u)} chưa đóng đủ. Muốn chắc ăn hơn thì:<br>• <b>Thêm vào lịch điện thoại</b>: mỗi kỳ đóng là một lời nhắc trên điện thoại/Google Calendar.<br>• <b>Tải lịch (Excel)</b> để lưu danh sách các kỳ đóng.<br>• <b>Bật thông báo</b> trên trình duyệt.`,
-    [{ label: "📅 Thêm vào lịch điện thoại", value: "__ics" }, { label: "⬇️ Tải lịch (Excel)", value: "__csv" }, { label: "🔔 Bật thông báo", value: "__notify" }, ...menuChips().slice(0, 2)]
+    [{ label: calendarLabel(), value: "__ics" }, { label: "⬇️ Tải lịch (Excel)", value: "__csv" }, { label: "🔔 Bật thông báo", value: "__notify" }, ...menuChips().slice(0, 2)]
   );
 }
 async function downloadFile(name, content, type) {
@@ -729,8 +729,10 @@ async function downloadFile(name, content, type) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([content], { type }));
   a.download = name;
+  document.body.appendChild(a);
   a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
 function downloadCsv(silent) {
   const u = U();
@@ -743,28 +745,6 @@ function downloadCsv(silent) {
   lines.push("", [q("Tổng cần đóng"), "", computePlan(u).fund].join(","));
   downloadFile(`lich-dong-quy-${db.session}.csv`, "﻿" + lines.join("\r\n"), "text/csv;charset=utf-8");
   if (!silent) bot("Đã tải file lịch đóng quỹ ⬇️ Mở bằng Excel hoặc Google Sheets là thấy đủ từng kỳ nha!", menuChips());
-}
-function downloadIcs(silent) {
-  const u = U();
-  const pad = (x) => String(x).padStart(2, "0");
-  const stamp = new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
-  const ev = schedule(u)
-    .filter((r) => !r.done)
-    .map((r, i) => {
-      const outstanding=Math.min(r.amount,r.cum-paid(u));
-      const d = r.date < new Date() ? new Date() : r.date;
-      return [
-        "BEGIN:VEVENT", `UID:${db.session}-${i}-${Date.now()}@danang-trip`, `DTSTAMP:${stamp}`,
-        `DTSTART:${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T200000`, "DURATION:PT15M",
-        `SUMMARY:Đóng quỹ Đà Nẵng: ${fmt(outstanding)}`,
-        `DESCRIPTION:Sóng nhắc đóng ${fmt(outstanding)} (luỹ kế ${fmt(r.cum)}).`,
-        ...(freqOf(u)!=="day" && d-new Date()>3*86400000 ? ["BEGIN:VALARM","TRIGGER:-P3D","ACTION:DISPLAY","DESCRIPTION:Sắp đến kỳ góp quỹ","END:VALARM"] : []),
-        "BEGIN:VALARM", "TRIGGER:PT0M", "ACTION:DISPLAY", "DESCRIPTION:Đóng quỹ Đà Nẵng", "END:VALARM", "END:VEVENT",
-      ].join("\r\n");
-    });
-  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//DaNangTrip//Song//VI", ...ev, "END:VCALENDAR"].join("\r\n");
-  downloadFile(`nhac-dong-quy-${db.session}.ics`, ics, "text/calendar");
-  if (!silent) bot("Đã tải file lịch 📅 Mở file đó để thêm từng kỳ nhắc vào điện thoại hoặc Google Calendar nha!", menuChips());
 }
 function markRow(i) {
   const u = U();
@@ -1190,7 +1170,7 @@ function renderAdmin() {
 /* ---------------- Header & tabs ---------------- */
 function refreshHeader() {
   const u = U();
-  $("#countdown").textContent = `⏳ Còn ${daysLeft()} ngày · ${monthsLeft()} tháng nữa là đi biển!`;
+  $("#countdown").textContent = `Còn ${daysLeft()} ngày nữa là đi biển!`;
   $("#btnLogout").hidden = !u;
   if (!u || !P().onboarded) {
     $("#heroTitle").textContent = u && P().name ? `Chào ${P().name}! 👋` : "Xin chào bạn! 👋";
@@ -1210,6 +1190,7 @@ function switchTab(name) {
   document.querySelectorAll(".tab, .panel").forEach((el) => el.classList.remove("active"));
   document.querySelector(`.tab[data-tab="${name}"]`).classList.add("active");
   $("#" + name).classList.add("active");
+  $(".tab.active").scrollIntoView({block:"nearest",inline:"nearest"});
 }
 document.querySelectorAll(".tab").forEach((tab) => tab.addEventListener("click", () => switchTab(tab.dataset.tab)));
 
@@ -1223,6 +1204,7 @@ $("#mascot").addEventListener("click", wave);
 $("#btnLogout").addEventListener("click", logout);
 
 /* ---------------- Đăng nhập / đăng ký ---------------- */
+$(".app").inert=true;
 let authMode = "login";
 $("#authMascot").innerHTML = $("#mascot").innerHTML.replace(/bodyGrad/g, "bodyGrad2");
 document.querySelectorAll(".auth-tab").forEach((b) =>
@@ -1267,6 +1249,8 @@ $("#authForm").addEventListener("submit", async (e) => {
     const data = snap.exists ? JSON.parse(snap.data().rec) : {
       member: { createdAt: new Date().toISOString(), profile: {}, plan: {}, contributions: [] }
     };
+    const needsCalendarId=!data.member.calendarId;
+    data.member.calendarId ||= crypto.randomUUID();
     revision = snap.exists ? snap.data().revision : 0;
     db = { session: uid, users: { [uid]: { ...data.member, role: admin ? "admin" : "member" } },
       imported: admin ? data.imported : undefined, groupDoneNotified: admin && data.groupDoneNotified };
@@ -1274,7 +1258,7 @@ $("#authForm").addEventListener("submit", async (e) => {
     cloudStatus("Đã tải hồ sơ riêng");
     enterApp();
     if (hasGroup) loadTeam();
-    if (!snap.exists) saveDb();
+    if (!snap.exists || needsCalendarId) saveDb();
   } catch (error) {
     db = { users: {}, session: null };
     $("#auth").hidden = false;
@@ -1306,6 +1290,7 @@ async function logout(remove = false) {
 
 function enterApp() {
   $("#auth").hidden = true;
+  $(".app").inert=false;
   msgs.innerHTML = "";
   switchTab("chat");
   const p = P();

@@ -74,3 +74,15 @@ danangfantasticity.com (bảng giá vé tham quan 2026), sunparadiseland.com (B�
 5. Gán custom claim group cho các UID đã xác minh trong cùng nhóm. Mỗi người chọn chia sẻ tại Tổng quan và có một phiếu. Chỉ tổng đã đóng, tổng mục tiêu, số người chia sẻ và số phiếu được trả về. Với nhóm nhỏ, người xem có thể suy ra dữ liệu cá nhân. Khi đổi nhóm hoặc thu hồi quyền cần xóa progress/{uid} cũ và làm mới token.
 6. Bảng chi tiết của trưởng nhóm dùng file được gửi tự nguyện. File xuất chứa tên, kế hoạch và giao dịch. Không xuất thu nhập, nguồn thu, hội thoại và sổ chi. Nhật ký chỉnh sửa trong members/{uid}/audit chỉ dành cho quản trị máy chủ, vẫn còn sau khi xóa hồ sơ. Thống nhất chính sách lưu giữ trước khi sử dụng thật.
 7. Mã cấu hình Firebase Web công khai đã có trong dự án. Không lưu khóa riêng Admin SDK hoặc khóa API mô hình trên GitHub. Cấu hình yêu cầu mật khẩu tối thiểu 8 ký tự trong Firebase Authentication trước khi mở đăng ký, vì kiểm tra trên giao diện chỉ áp dụng cho trình duyệt dùng giao diện này.
+
+## Giao diện Sóng và Lịch iPhone
+
+Các ảnh dưới đây dùng dữ liệu minh họa. Giao diện điện thoại được kiểm tra ở chiều rộng 320–430 px bằng Chromium với nhận diện iPhone mô phỏng.
+
+[Đăng nhập](docs/dang-nhap.jpg) · [Tổng quan](docs/tong-quan.jpg) · [Điện thoại](docs/dien-thoai.jpg) · [Lịch iPhone](docs/lich-iphone.jpg)
+
+1. Mở **Tổng quan → Thêm vào Lịch iPhone**, chọn giờ địa phương và tùy chọn báo trước ba ngày. Mặc định tiêu đề không có số tiền.
+2. Tải tệp hoặc dùng Chia sẻ nếu máy hỗ trợ. Mở tệp và xác nhận thêm các sự kiện. Nếu Safari chỉ tải tệp, có thể gửi cho chính mình và mở tệp đính kèm trong [Mail trên iPhone](https://support.apple.com/en-ie/guide/iphone/ipha0d932e96/ios).
+3. Kiểm tra cảnh báo và quyền thông báo của Lịch. File chỉ phản ánh thời điểm xuất. Khi đổi kế hoạch hoặc đã đóng tiền, chỉnh hoặc xóa sự kiện cũ trước khi nhập lại. Có thể dùng lịch riêng cho chuyến đi để dễ quản lý.
+
+Lịch bỏ qua các kỳ đã đủ tiền. Kỳ quá hạn được gộp vào lần nhắc gần nhất còn ở tương lai. Tệp được tạo trên thiết bị, không đưa lên máy chủ. Kiểm tra tạo lịch bằng `node tests/calendar.cjs`.

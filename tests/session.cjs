@@ -28,10 +28,10 @@ const firebase = { apps: [], initializeApp(){}, auth: () => auth, firestore: () 
   }
 }) };
 firebase.auth.Auth = { Persistence: { NONE: "none" } };
-const context = vm.createContext({document, firebase, console, window:{addEventListener(){}}, setTimeout(){}});
+const context = vm.createContext({crypto,navigator:{userAgent:""},document, firebase, console, window:{addEventListener(){}}, setTimeout(){}});
 firebase.app=()=>({functions:()=>({httpsCallable:()=>async data=>{await firebase.firestore().doc(path).set(data);return {data:{}}}})});
 const run = code => vm.runInContext(code, context);
-for (const file of ["data.js","functions/budget.js","assistant.js","app.js","dashboard.js"]) run(fs.readFileSync(file,"utf8"));
+for (const file of ["data.js","calendar.js","functions/budget.js","assistant.js","app.js","dashboard.js"]) run(fs.readFileSync(file,"utf8"));
 (async () => {
   run('authMode="signup"; enterApp = () => {}');
   querySelector("#authUser").value = "test@example.org";

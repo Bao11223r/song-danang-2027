@@ -7,7 +7,8 @@
     <meta name="claude:search" content="Ứng dụng trợ lý góp quỹ cho chuyến du lịch Đà Nẵng của nhóm. Mỗi người tạo tài khoản, trò chuyện với linh vật Sóng để lập kế hoạch chi phí riêng, lịch đóng quỹ, thời khóa biểu 3 ngày 2 đêm và menu món ăn, địa điểm kèm giá. Trưởng nhóm xem tiến độ đóng quỹ của cả nhóm." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=5" />
+  <link rel="stylesheet" href="style.css?v=6" />
+  <link rel="stylesheet" href="coast.css?v=1" />
 </head>
 <body>
   <div class="app">
@@ -50,7 +51,7 @@
       </div>
       <div class="hero-text">
         <div class="hero-top">
-          <div class="trip-tag">🏖️ Đà Nẵng · 3N2Đ · Hè 2027</div>
+          <div class="trip-tag">Đà Nẵng · 3N2Đ · Hè 2027</div>
           <button class="logout" id="btnLogout" hidden>Đăng xuất</button>
         </div>
         <h1 id="heroTitle">Xin chào bạn!</h1>
@@ -61,13 +62,13 @@
       </div>
     </header>
 
-    <nav class="tabs">
-      <button class="tab" data-tab="overview">Tổng quan</button>
-      <button class="tab active" data-tab="chat">💬 Trò chuyện</button>
-      <button class="tab" data-tab="menu">📖 Menu Đà Nẵng</button>
-      <button class="tab" data-tab="explore">🗓️ Kế hoạch</button>
-      <button class="tab" data-tab="profile">🙋 Hồ sơ</button>
-      <button class="tab" data-tab="admin" hidden>👑 Trưởng nhóm</button>
+    <nav class="tabs" aria-label="Điều hướng chính">
+      <button class="tab" data-tab="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Tổng quan</button>
+      <button class="tab active" data-tab="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11a9 8 0 0 1-9 8H9l-6 3 1-7a9 8 0 1 1 17-4Z M8 10h8M8 14h5"/></svg>Trò chuyện</button>
+      <button class="tab" data-tab="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z M16 8l-3 6-5 2 3-6Z"/></svg>Khám phá</button>
+      <button class="tab" data-tab="explore"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4z M8 3v4m8-4v4M4 10h16M8 15l3 3 5-5"/></svg>Kế hoạch</button>
+      <button class="tab" data-tab="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z M4 21a8 7 0 0 1 16 0"/></svg>Hồ sơ</button>
+      <button class="tab" data-tab="admin" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z M2 20a7 6 0 0 1 14 0 M16 4a4 4 0 0 1 0 8m1 2q5 1 5 6"/></svg>Nhóm</button>
     </nav>
 
     <section id="overview" class="panel" aria-label="Tổng quan"></section>
@@ -99,24 +100,45 @@
 
   <div class="auth" id="auth">
     <div class="auth-card">
-      <div class="auth-mascot" id="authMascot"></div>
-      <h2>Chào bạn, mình là Sóng! 👋</h2>
-      <p>Trợ lý riêng giúp bạn để dành tiền đi Đà Nẵng hè 2027.</p>
+      <div class="postcard">
+        <span>ĐÀ NẴNG &nbsp; / &nbsp; HÈ 2027</span>
+        <b>Hẹn nhau<br>ở biển!</b>
+        <div class="auth-mascot" id="authMascot"></div>
+      </div>
+      <div class="welcome">
+      <h2>Chào bạn, mình là Sóng!</h2>
+      <p>Mình cùng để dành từng chút cho chuyến đi Đà Nẵng nhé.</p>
       <div class="auth-tabs">
         <button class="auth-tab active" data-mode="login">Đăng nhập</button>
         <button class="auth-tab" data-mode="signup">Tạo tài khoản</button>
       </div>
       <form id="authForm">
-        <input id="authUser" type="email" placeholder="Email" autocomplete="username" required />
-        <input id="authPass" type="password" placeholder="Mật khẩu" autocomplete="current-password" required />
-        <input id="authPass2" type="password" placeholder="Nhập lại mật khẩu" autocomplete="new-password" hidden />
-        <div class="auth-error" id="authError"></div>
+        <input id="authUser" aria-label="Email" type="email" placeholder="Email" autocomplete="username" required />
+        <input id="authPass" aria-label="Mật khẩu" type="password" placeholder="Mật khẩu" autocomplete="current-password" required />
+        <input id="authPass2" aria-label="Nhập lại mật khẩu" type="password" placeholder="Nhập lại mật khẩu" autocomplete="new-password" hidden />
+        <div class="auth-error" id="authError" role="alert"></div>
         <button type="submit" id="authSubmit">Đăng nhập</button>
       </form>
       <small class="auth-note">Dùng email và mật khẩu từ 8 ký tự khi đăng ký. Tài khoản cũ cần được chuyển riêng.</small>
+      </div>
     </div>
   </div>
 
+  <dialog id="calendarDialog" aria-labelledby="calendarTitle">
+    <form method="dialog"><button aria-label="Đóng" class="close">×</button></form>
+    <small>QUỸ ĐÀ NẴNG · 2027</small>
+    <h2 id="calendarTitle">Tạo lịch nhắc</h2>
+    <label class="when">Giờ nhắc trên máy <input type="time" id="remindTime" required /></label>
+    <label><input type="checkbox" id="earlyAlarm" /> Nhắc thêm trước 3 ngày nếu còn kịp</label>
+    <label><input type="checkbox" id="includeAmount" /> Hiện số tiền trong tiêu đề sự kiện</label>
+    <p id="calendarPreview" aria-live="polite"></p>
+    <p id="calendarHelp"></p>
+    <p>Chỉ tạo lịch cho các kỳ chưa đủ tiền. Nếu đổi kế hoạch, hãy xóa lịch nhắc cũ trước khi nhập lại để tránh trùng.</p>
+    <button id="shareCalendar" hidden>Chia sẻ tệp lịch</button>
+    <button id="saveCalendar">Tải tệp .ics</button>
+    <div id="calendarNote" role="status"></div>
+  </dialog>
+  <script src="calendar.js?v=1"></script>
   <script src="firebase-config.js?v=3"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -125,7 +147,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
   <script src="functions/budget.js"></script>
   <script src="assistant.js"></script>
-  <script src="app.js?v=5"></script>
-  <script src="dashboard.js"></script>
+  <script src="app.js?v=6"></script>
+  <script src="dashboard.js?v=6"></script>
 </body>
 </html>
