@@ -299,3 +299,6 @@ const TIKTOK_Q = {
   stay_mid: "khách sạn 3 sao Mỹ Khê Đà Nẵng",
   stay_high: "khách sạn view biển Đà Nẵng",
 };
+
+const budgetData = { TRIP, TRAVEL_OPTIONS, FIXED_COSTS, TRANSPORT_OPTIONS, STAY_TIERS, CATALOG, CAT_LABEL, CONTINGENCY_RATE, GEAR, GEAR_LEVEL_LABEL, SHOPPING_BUDGET };
+if (typeof module !== "undefined") module.exports = budgetData;

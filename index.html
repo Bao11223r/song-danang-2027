@@ -7,7 +7,7 @@
     <meta name="claude:search" content="Ứng dụng trợ lý góp quỹ cho chuyến du lịch Đà Nẵng của nhóm. Mỗi người tạo tài khoản, trò chuyện với linh vật Sóng để lập kế hoạch chi phí riêng, lịch đóng quỹ, thời khóa biểu 3 ngày 2 đêm và menu món ăn, địa điểm kèm giá. Trưởng nhóm xem tiến độ đóng quỹ của cả nhóm." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=3" />
+  <link rel="stylesheet" href="style.css?v=5" />
 </head>
 <body>
   <div class="app">
@@ -62,6 +62,7 @@
     </header>
 
     <nav class="tabs">
+      <button class="tab" data-tab="overview">Tổng quan</button>
       <button class="tab active" data-tab="chat">💬 Trò chuyện</button>
       <button class="tab" data-tab="menu">📖 Menu Đà Nẵng</button>
       <button class="tab" data-tab="explore">🗓️ Kế hoạch</button>
@@ -69,6 +70,7 @@
       <button class="tab" data-tab="admin" hidden>👑 Trưởng nhóm</button>
     </nav>
 
+    <section id="overview" class="panel" aria-label="Tổng quan"></section>
     <section id="chat" class="panel active">
       <div class="messages" id="messages"></div>
       <div class="chips" id="chips"></div>
@@ -119,7 +121,11 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script src="data.js?v=3"></script>
-  <script src="app.js?v=4"></script>
+  <script src="data.js?v=5"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
+  <script src="functions/budget.js"></script>
+  <script src="assistant.js"></script>
+  <script src="app.js?v=5"></script>
+  <script src="dashboard.js"></script>
 </body>
 </html>

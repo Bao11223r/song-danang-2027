@@ -1,1 +1,25 @@
-{"firestore":{"rules":"firestore.rules"}}
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "functions": {
+    "source": "functions",
+    "predeploy": [
+      "node -e \"require('fs').copyFileSync('data.js','functions/data.js')\""
+    ]
+  },
+  "emulators": {
+    "ui": {
+      "enabled": false
+    },
+    "functions": {
+      "port": 5001
+    },
+    "auth": {
+      "port": 9099
+    },
+    "firestore": {
+      "port": 8080
+    }
+  }
+}

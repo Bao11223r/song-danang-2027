@@ -33,7 +33,8 @@ function saveDb() {
   cloudStatus("Đang lưu…");
   writes = writes.then(async () => {
     if (failed) return;
-    await ref.set({ rec, revision: revision + 1 });
+    await callServer("saveMember", { rec, revision: revision + 1 });
+    if (hasGroup && pending===1 && U().profile.onboarded) loadTeam();
     revision++;
   }).catch(() => {
     failed = true;
@@ -87,45 +88,12 @@ const periodWord = (u) => FREQ_OPTIONS[freqOf(u)].word;
 function affordability(u) {
   const p = u.profile;
   const fund = computePlan(u).fund;
-  const perMonth = fund / monthsLeft();
+  const perMonth = Math.max(0,fund-paid(u)) / monthsLeft();
   const share = p.income ? perMonth / p.income : 0;
   return { perMonth, share, over: share > OCCUPATION[p.occupation].maxShare };
 }
 
-function computePlan(u) {
-  const p = u.profile;
-  const lines = [];
-  const tv = TRAVEL_OPTIONS[p.travel] || TRAVEL_OPTIONS.plane;
-  lines.push({ group: "🚌 Đi lại", label: "Hà Nội ⇄ Đà Nẵng: " + tv.label, amount: tv.amount, note: tv.note });
-  FIXED_COSTS.forEach((c) => lines.push({ group: "🚌 Đi lại", label: c.label, amount: c.amount, note: c.note }));
-  const t = TRANSPORT_OPTIONS[p.transport] || TRANSPORT_OPTIONS.share;
-  lines.push({ group: "🚌 Đi lại", label: "Thuê xe máy 3 ngày: " + t.label.replace(/^\S+\s/, ""), amount: t.amount });
-  const st = STAY_TIERS[p.stay];
-  lines.push({
-    group: "🏨 Chỗ ở",
-    label: `${st.name} · ${TRIP.nights} đêm · ${p.room} người/phòng`,
-    amount: roundK((st.perNight * TRIP.nights) / p.room),
-    note: `~${fmt(st.perNight)}/phòng/đêm`,
-  });
-  for (const it of CATALOG) {
-    const q = u.plan[it.id] || 0;
-    if (!q) continue;
-    lines.push({
-      group: CAT_LABEL[it.cat],
-      label: `${it.emoji} ${it.name}${q > 1 ? ` × ${q}` : ""}`,
-      amount: it.price * q,
-      note: it.price ? `${fmt(it.price)}/${it.unit}` : it.unit,
-    });
-  }
-  const subtotal = sum(lines);
-  const contingency = roundK(subtotal * CONTINGENCY_RATE);
-  const fund = subtotal + contingency;
-  const g = GEAR[p.gender] || GEAR.other;
-  const personal = [{ label: `👙 Đồ đi biển (${GEAR_LEVEL_LABEL[p.gear]}): ${g.items}`, amount: g.levels[p.gear] || 0 }];
-  if (p.shopping) personal.push({ label: "🛍️ Quà lưu niệm, mua sắm", amount: SHOPPING_BUDGET });
-  return { lines, subtotal, contingency, fund, personal, personalTotal: sum(personal) };
-}
-
+const computePlan = u => calculateBudget(budgetData, u);
 const paid = (u) => sum(u.contributions);
 const remaining = (u) => Math.max(0, computePlan(u).fund - paid(u));
 function monthsLeft() {
@@ -152,12 +120,10 @@ function schedule(u) {
   } else {
     periodMs = 31 * DAY;
     const pd = p.payday || TRIP.reminderDay;
-    let d = new Date(start.getFullYear(), start.getMonth(), pd);
-    if (d < new Date(start.getFullYear(), start.getMonth(), start.getDate())) d = new Date(start.getFullYear(), start.getMonth() + 1, pd);
-    for (; d < dep; d = new Date(d.getFullYear(), d.getMonth() + 1, pd)) dates.push(d);
-    if (!dates.length) dates.push(new Date(start));
-    // ngày lương đầu tiên còn xa thì cho đóng ngay từ bây giờ
-    if (dates[0] > start) dates[0] = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+    // Start today, then retain every subsequent month's payday.
+    dates.push(new Date(start.getFullYear(), start.getMonth(), start.getDate()));
+    for (let d=new Date(start.getFullYear(),start.getMonth()+1,pd); d<dep;
+         d=new Date(d.getFullYear(),d.getMonth()+1,pd)) dates.push(d);
   }
   if (!dates.length) dates.push(new Date(start));
   const n = dates.length;
@@ -169,6 +135,13 @@ function schedule(u) {
     cum += amount;
     rows.push({ date: d, amount, cum });
   });
+  for (let i=0; i+1<rows.length; i++) {
+    const shift=u.shifts?.[i];
+    if (!Number.isSafeInteger(shift) || shift<=0 || shift>rows[i].amount) continue;
+    rows[i].amount-=shift;
+    rows[i].cum-=shift;
+    rows[i+1].amount+=shift;
+  }
   const pd = paid(u);
   const now = new Date();
   rows.forEach((r, i) => {
@@ -206,7 +179,7 @@ function parseAmount(text) {
     : parseFloat(m[1].replace(",", "."));
   if (/^(k|nghìn|ngàn)$/.test(unit)) num *= 1000;
   else if (big) num *= 1e6;
-  else if (num < 10000) num *= 1000;
+  else if (!unit && num < 10000) num *= 1000;
   return Math.round(num);
 }
 
@@ -312,6 +285,12 @@ function handle(raw, label) {
   if (!text || !U()) return;
   addMsg(esc(label || text), "user");
   setChips([]);
+  if (confirmProposal(normalized(text))) return;
+  if (P().onboarded && !text.startsWith("__") && !flow && text.length>3) {
+    remember(U(),text);
+    saveDb();
+    renderDashboard();
+  }
   route(text);
 }
 
@@ -323,15 +302,17 @@ function route(text) {
   if (flow === "amount") {
     const a = parseAmount(t);
     flow = null;
-    if (a > 0) return confirmPay(a);
+    if (a > 0 && !/-\s*\d/.test(t)) return confirmPay(a);
   }
   if (flow === "confirmPay") {
     flow = null;
-    if (/^(__yes|đúng|ok|có|yes|ừ|uh|chuẩn)/.test(t)) return doPay();
+    if (/^(__yes|đúng|đúng rồi|ok|có|yes|ừ|uh|chuẩn|đồng ý|xác nhận)$/.test(t)) return doPay();
     if (/^(__no|huỷ|hủy|không|ko|thôi)/.test(t)) return bot("Ok, mình huỷ rồi nha. Lúc nào sẵn sàng thì góp sau cũng được 😉", menuChips());
   }
   if (!P().onboarded) return ask(nextStep());
 
+  if (flow==="shift" && !/^\s*\d/.test(t)) flow=null;
+  if (understand(text)) return;
   if (t === "__other_amount") { flow = "amount"; return bot("Bạn muốn góp bao nhiêu nè? Gõ kiểu <b>500k</b>, <b>1tr2</b>... 💬"); }
   if (t === "__ics") return downloadIcs();
   if (t === "__csv" || /tải lịch|excel|tải về/.test(t)) return downloadCsv();
@@ -351,11 +332,12 @@ function route(text) {
 
   const amt = parseAmount(t);
   const looksLikeMoney = /^\s*[\d.,]+\s*(k|tr|triệu|nghìn|ngàn|củ|đ)?\s*\d*\s*$/.test(t);
+  if (/-\s*\d/.test(t)) return bot("Hãy nhập số tiền dương.",menuChips());
   if (amt > 0 && (/góp|đóng|nộp|chuyển|gửi|bỏ|thêm/.test(t) || looksLikeMoney)) return confirmPay(amt);
   if (/góp|đóng|nộp/.test(t)) { flow = "amount"; return bot("Bạn muốn góp bao nhiêu nè? 💸"); }
   if (/^(hi|hello|chào|xin chào|alo|hế lô|hey)/.test(t)) return greet();
   if (/cảm ơn|cám ơn|thanks|thank/.test(t)) return bot("Không có gì nha! Sóng luôn ở đây 💙", menuChips());
-  return bot("Hmm, Sóng chưa hiểu lắm 😅 Bạn thử mấy cái này nha:", menuChips());
+  return classifyQuestion(text);
 }
 
 function nextStep() {
@@ -567,6 +549,8 @@ function finishSurvey() {
   const u = U();
   flow = null;
   u.plan = autoPlan(u.profile);
+  if (u.profile.noSeafood) avoidSeafood(u.plan);
+  delete u.shifts;
   u.profile.onboarded = true;
   saveDb();
   refreshAll();
@@ -699,6 +683,7 @@ function progress() {
 }
 
 function confirmPay(a) {
+  if (!Number.isSafeInteger(a) || a<=0 || a>1e9) return bot("Số tiền chưa hợp lệ.",menuChips());
   flow = "confirmPay";
   pendingAmount = a;
   bot(`Xác nhận ghi nhận góp <b>${fmt(a)}</b> vào quỹ nhé?`, [
@@ -709,23 +694,16 @@ function confirmPay(a) {
 function doPay() {
   const u = U();
   u.contributions.push({ amount: pendingAmount, date: new Date().toISOString() });
-  saveDb();
-  refreshAll();
   jump();
-  const r = remaining(u);
-  bot(
-    `🎉 Đã ghi ${fmt(pendingAmount)}. Tổng: <b>${fmt(paid(u))}</b> / ${fmt(computePlan(u).fund)}. ` +
-      (r > 0 ? `Còn ${fmt(r)} 💪` : "Đủ rồi 🏆"),
-    menuChips()
-  );
+  commitAction("Đã ghi "+fmt(pendingAmount)+". Tổng đã góp "+fmt(paid(u))+". Còn thiếu "+fmt(remaining(u))+".");
 }
 function undoLast() {
-  const u = U();
-  const last = u.contributions.pop();
-  if (!last) return bot("Bạn chưa có lần góp nào để hoàn tác cả 😊", menuChips());
-  saveDb();
-  refreshAll();
-  bot(`Đã xoá lần góp ${fmt(last.amount)} ngày ${new Date(last.date).toLocaleDateString("vi-VN")} ↩️`, menuChips());
+  const u=U(), last=u.contributions.at(-1);
+  if (!last) return bot("Chưa có khoản góp để hoàn tác.",menuChips());
+  propose("Xóa khoản góp cuối "+fmt(last.amount)+" ngày "+new Date(last.date).toLocaleDateString("vi-VN")+"?",()=>{
+    u.contributions.pop();
+    commitAction("Đã hoàn tác. Tổng đã góp "+fmt(paid(u))+".");
+  });
 }
 function history() {
   const u = U();
@@ -773,12 +751,14 @@ function downloadIcs(silent) {
   const ev = schedule(u)
     .filter((r) => !r.done)
     .map((r, i) => {
+      const outstanding=Math.min(r.amount,r.cum-paid(u));
       const d = r.date < new Date() ? new Date() : r.date;
       return [
         "BEGIN:VEVENT", `UID:${db.session}-${i}-${Date.now()}@danang-trip`, `DTSTAMP:${stamp}`,
         `DTSTART:${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T200000`, "DURATION:PT15M",
-        `SUMMARY:Đóng quỹ Đà Nẵng: ${fmt(r.amount)}`,
-        `DESCRIPTION:Sóng nhắc ${u.profile.name} đóng ${fmt(r.amount)} (luỹ kế ${fmt(r.cum)}).`,
+        `SUMMARY:Đóng quỹ Đà Nẵng: ${fmt(outstanding)}`,
+        `DESCRIPTION:Sóng nhắc đóng ${fmt(outstanding)} (luỹ kế ${fmt(r.cum)}).`,
+        ...(freqOf(u)!=="day" && d-new Date()>3*86400000 ? ["BEGIN:VALARM","TRIGGER:-P3D","ACTION:DISPLAY","DESCRIPTION:Sắp đến kỳ góp quỹ","END:VALARM"] : []),
         "BEGIN:VALARM", "TRIGGER:PT0M", "ACTION:DISPLAY", "DESCRIPTION:Đóng quỹ Đà Nẵng", "END:VALARM", "END:VEVENT",
       ].join("\r\n");
     });
@@ -791,12 +771,9 @@ function markRow(i) {
   const r = schedule(u)[i];
   const need = r ? r.cum - paid(u) : 0;
   if (need <= 0) return;
-  u.contributions.push({ amount: need, date: new Date().toISOString(), installment: i + 1 });
-  saveDb();
-  refreshAll();
-  jump();
-  addMsg(esc(`Đã đóng kỳ ${i + 1}`), "user");
-  bot(`✅ Kỳ ${i + 1} (${fmt(need)}) đã đóng!${remaining(u) === 0 ? " 🏆 Bạn đã đủ quỹ!" : ""}`, menuChips());
+  switchTab("chat");
+  proposal=null;
+  confirmPay(need);
 }
 document.addEventListener("click", (e) => {
   const m = e.target.closest("[data-mark]");
@@ -1044,6 +1021,12 @@ $("#exploreBody").addEventListener("click", (e) => {
   const u = U();
   if (!u) return;
   const inc = e.target.closest("[data-inc]"), dec = e.target.closest("[data-dec]"), stay = e.target.closest("[data-stay]");
+  if (inc && P().noSeafood && ["haisan","bunchaca","bunmam"].includes(inc.dataset.inc))
+    return alert("Bạn đang tránh hải sản. Nhắn Sóng “ăn lại hải sản” nếu muốn đổi.");
+  if ((inc || dec || stay || e.target.id==="changeRoom") && u.shifts) {
+    if (!confirm("Đổi dự toán sẽ chia lại lịch và bỏ phần đã dời kỳ. Tiếp tục?")) return;
+    delete u.shifts;
+  }
   if (inc) u.plan[inc.dataset.inc] = Math.min(9, (u.plan[inc.dataset.inc] || 0) + 1);
   else if (dec) u.plan[dec.dataset.dec] = Math.max(0, (u.plan[dec.dataset.dec] || 0) - 1);
   else if (stay) P().stay = stay.dataset.stay;
@@ -1083,10 +1066,10 @@ function renderProfile() {
 $("#profileBody").addEventListener("click", (e) => {
   const act = e.target.dataset && e.target.dataset.act;
   if (act === "redo") { switchTab("chat"); redoSurvey(); }
-  if (act === "export" && confirm("File chứa hồ sơ, thu nhập nếu đã khai báo và lịch đóng quỹ. Tiếp tục tải xuống?")) exportForAdmin();
+  if (act === "export" && confirm("File chứa tên, lựa chọn chuyến đi và lịch sử đóng quỹ. Tiếp tục tải xuống?")) exportForAdmin();
   if (act === "delete") {
     const b = e.target;
-    if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Bấm lần nữa để xoá hẳn"; return; }
+    if (!confirm("Xóa tài khoản, hồ sơ và tiến độ chia sẻ? Nhật ký giao dịch trên máy chủ vẫn được giữ.")) return;
     logout(true);
   }
 });
@@ -1125,7 +1108,7 @@ $("#menuBody").addEventListener("click", (e) => {
 /* ---------------- Trưởng nhóm (admin) ---------------- */
 function exportForAdmin() {
   const u = U();
-  const data = { type: "song-member", username: db.session, exportedAt: new Date().toISOString(), member: { ...u, pass: undefined } };
+  const data = { type: "song-member", username: db.session, exportedAt: new Date().toISOString(), member: { profile: {...u.profile,income:undefined,sources:undefined,age:undefined}, createdAt:u.createdAt, plan:u.plan, shifts:u.shifts, contributions:u.contributions } };
   downloadFile(`tien-do-${db.session}.json`, JSON.stringify(data, null, 2), "application/json");
   if (P().onboarded) bot("Đã tải file tiến độ 📤 Gửi file này cho trưởng nhóm (Zalo/Messenger) để trưởng nhóm cập nhật nha.", menuChips());
 }
@@ -1221,7 +1204,7 @@ function refreshHeader() {
   $("#bar").style.width = pct + "%";
   $("#progressLabel").textContent = `Đã góp ${fmt(pd)} / ${fmt(fund)} (${pct}%)`;
 }
-function refreshAll() { refreshHeader(); renderExplore(); renderProfile(); renderMenu(); renderAdmin(); }
+function refreshAll() { renderDashboard(); refreshHeader(); renderExplore(); renderProfile(); renderMenu(); renderAdmin(); }
 
 function switchTab(name) {
   document.querySelectorAll(".tab, .panel").forEach((el) => el.classList.remove("active"));
@@ -1278,7 +1261,9 @@ $("#authForm").addEventListener("submit", async (e) => {
     const uid = account.uid;
     ref = cloud.doc("members/" + uid);
     const snap = await ref.get({ source: "server" });
-    const admin = (await account.getIdTokenResult()).claims.admin === true;
+    const {claims} = await account.getIdTokenResult();
+    const admin = claims.admin === true;
+    hasGroup = Boolean(claims.group);
     const data = snap.exists ? JSON.parse(snap.data().rec) : {
       member: { createdAt: new Date().toISOString(), profile: {}, plan: {}, contributions: [] }
     };
@@ -1288,6 +1273,7 @@ $("#authForm").addEventListener("submit", async (e) => {
     err("");
     cloudStatus("Đã tải hồ sơ riêng");
     enterApp();
+    if (hasGroup) loadTeam();
     if (!snap.exists) saveDb();
   } catch (error) {
     db = { users: {}, session: null };
@@ -1309,7 +1295,7 @@ async function logout(remove = false) {
   document.body.inert = true;
   try {
     if (remove === true) {
-      await ref.delete();
+      await callServer("saveMember",{remove:true,revision:revision+1});
       try { await auth.currentUser.delete(); }
       catch { alert("Đã xoá hồ sơ. Hãy đăng nhập lại để xoá tài khoản xác thực."); }
     }
@@ -1332,8 +1318,7 @@ function enterApp() {
     }
     return ask(nextStep());
   }
+  switchTab("overview");
   greet();
   maybeNotify();
 }
-
-refreshAll();

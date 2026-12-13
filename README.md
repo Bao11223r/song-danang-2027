@@ -24,7 +24,30 @@ Tab **📖 Menu Đà Nẵng** là phụ lục: ảnh + giá từng món ăn, đ�
 Tab **🧮 Kế hoạch** có ảnh, mô tả và giá từng địa điểm, món ăn, đồ uống, khách sạn. Bấm + / − để thêm bớt, tổng tiền tự cập nhật.
 
 ## Chạy thử
-Mở `index.html` bằng trình duyệt (hoặc Live Server trong VS Code). Ảnh lấy từ Wikipedia nên cần có mạng.
+Sau khi cấu hình Firebase, phục vụ thư mục web qua HTTPS hoặc localhost. Tài khoản mới trả lời khảo sát trước khi có số liệu. Lần đăng nhập sau mở Tổng quan.
+
+### Kiểm thử với dự án demo
+
+Dùng Node.js 22, Java 21 và Firebase CLI. Tại thư mục gốc chạy
+
+```sh
+npm ci --prefix functions
+node -e "require('fs').copyFileSync('data.js','functions/data.js')"
+node tests/session.cjs
+node tests/ledger.cjs
+firebase emulators:exec --project demo-song --only auth,firestore "node tests/emulator.cjs"
+```
+
+Bản web đọc firebase-config.js của dự án thật. Chạy các bài test ở trên độc lập với trang web. Khi đổi bảng giá, cần triển khai lại Functions và web cùng nhau.
+
+### Thử hội thoại
+
+- “Tháng này tôi chỉ đóng được 300k, tháng sau bù được không?” áp dụng cho lịch tháng. Sóng hỏi lại nếu chưa có số tiền. Đồng ý chỉ dời phần thiếu, không ghi nhận một khoản thanh toán.
+- “Góp 300k”, “Sửa lần cuối 250k”, “Hoàn tác” đều yêu cầu xác nhận. “Chi 45k ăn sáng” và “Hoàn tác chi” dùng sổ chi riêng.
+- “Tôi không thích ăn hải sản” đề xuất thay một số món trong danh mục. Đây là bộ lọc sở thích, không bảo đảm nguyên liệu cho người bị dị ứng. “Ăn lại hải sản” bỏ ghi nhớ.
+- “Liệu mình có đạt mục tiêu?” dùng mức góp trung bình tối đa 30 ngày. Hồ sơ dưới 7 ngày chỉ hiển thị mức cần góp. Dự báo giả định tốc độ đóng quỹ không đổi.
+- Mục Sóng ghi nhớ lưu tối đa 12 tin nhắn gần đây ngoài khảo sát, mỗi tin tối đa 240 ký tự. Có thể xóa ở Tổng quan. Nhập lại lịch .ics khi đổi kế hoạch, xóa lịch cũ để tránh nhắc trùng.
+
 
 ## Chỉnh số liệu
 Mọi giá nằm trong `data.js` (mục `CATALOG`, `STAY_TIERS`, `FIXED_COSTS`...). Mỗi mục có ghi nguồn.
@@ -33,7 +56,7 @@ danangfantasticity.com (bảng giá vé tham quan 2026), sunparadiseland.com (B�
 
 ## Giới hạn
 - Hồ sơ lưu theo UID trong Firestore. Đăng nhập lại sau khi tải lại trang. Khi có xung đột, ghi lại thay đổi chưa lưu trước khi đăng nhập lại.
-- Sóng hiểu câu bằng luật (rule-based). Đăng nhập và lưu cần mạng. Có thể nối thêm LLM qua backend; không đặt API key trong code chạy ở trình duyệt.
+- Sóng kết hợp luật, trạng thái hội thoại và tìm câu mẫu gần nhất bằng bộ ba ký tự. Kết quả tìm gần đúng chỉ gọi chức năng đọc. Đăng nhập và lưu cần mạng. Có thể nối thêm LLM qua backend; không đặt API key trong code chạy ở trình duyệt.
 - Muốn tự nhắn nhắc qua Zalo/Telegram/email khi không mở app thì cần server chạy lịch.
 
 ## Cập nhật mới
@@ -44,8 +67,10 @@ danangfantasticity.com (bảng giá vé tham quan 2026), sunparadiseland.com (B�
 
 ## Chuyển sang Firebase Auth
 
-1. Kiểm tra các collection khác trước khi triển khai. Bộ rules này chỉ cho phép thao tác riêng trên members/{uid}, chặn cả accounts cũ. Sao lưu riêng dữ liệu cũ và rules, tạm ngừng ghi khi chuyển. Không đưa bản sao vào Git.
+1. Kiểm tra các collection khác trước khi triển khai. Bộ rules này chỉ cho phép đọc trực tiếp hồ sơ của chính mình tại members/{uid}, chặn cả accounts cũ. Sao lưu riêng dữ liệu cũ và rules, tạm ngừng ghi khi chuyển. Không đưa bản sao vào Git.
 2. Bật Authentication → Email/Password. Kiểm thử trên dự án thử nghiệm với hai UID. Chạy node tests/session.cjs để kiểm tra logic mô phỏng. Kiểm tra riêng bằng Rules Playground rằng khách, UID khác, truy vấn danh sách và bản ghi sai revision bị từ chối.
 3. Xác minh chủ sở hữu từng tài khoản cũ ngoài ứng dụng. Chỉ chuyển sau khi xác nhận UID mới và email đã xác minh. Dùng Admin SDK trong môi trường tin cậy để tạo tài liệu mới chưa tồn tại với revision bằng 1 và rec là chuỗi JSON chứa member gồm profile, plan, contributions và createdAt đã kiểm tra. Không chuyển pass, role hoặc dữ liệu tài khoản khác. Đối chiếu số tiền với thành viên. Cấp claim admin=true riêng cho trưởng nhóm đã xác thực.
-4. Triển khai rules cùng đợt phát hành web. Bản web cũ sẽ mất quyền truy cập. Xoá khóa dnTrip.v2 trên từng trình duyệt sau khi xác nhận sao lưu và chuyển dữ liệu. Yêu cầu đổi mật khẩu cũ nếu đã dùng lại ở nơi khác.
-5. Trưởng nhóm chỉ xem file tiến độ được chia sẻ thủ công. File có thể chứa thu nhập và thông tin cá nhân.
+4. Triển khai hai callable saveMember và groupProgress tại asia-southeast1 cùng rules và bản web. Xác minh gói thanh toán và đặt cảnh báo chi phí trước khi phát hành. Bản web cũ sẽ mất quyền truy cập. Xoá khóa dnTrip.v2 trên từng trình duyệt sau khi xác nhận sao lưu và chuyển dữ liệu. Yêu cầu đổi mật khẩu cũ nếu đã dùng lại ở nơi khác.
+5. Gán custom claim group cho các UID đã xác minh trong cùng nhóm. Mỗi người chọn chia sẻ tại Tổng quan và có một phiếu. Chỉ tổng đã đóng, tổng mục tiêu, số người chia sẻ và số phiếu được trả về. Với nhóm nhỏ, người xem có thể suy ra dữ liệu cá nhân. Khi đổi nhóm hoặc thu hồi quyền cần xóa progress/{uid} cũ và làm mới token.
+6. Bảng chi tiết của trưởng nhóm dùng file được gửi tự nguyện. File xuất chứa tên, kế hoạch và giao dịch. Không xuất thu nhập, nguồn thu, hội thoại và sổ chi. Nhật ký chỉnh sửa trong members/{uid}/audit chỉ dành cho quản trị máy chủ, vẫn còn sau khi xóa hồ sơ. Thống nhất chính sách lưu giữ trước khi sử dụng thật.
+7. Mã cấu hình Firebase Web công khai đã có trong dự án. Không lưu khóa riêng Admin SDK hoặc khóa API mô hình trên GitHub. Cấu hình yêu cầu mật khẩu tối thiểu 8 ký tự trong Firebase Authentication trước khi mở đăng ký, vì kiểm tra trên giao diện chỉ áp dụng cho trình duyệt dùng giao diện này.
