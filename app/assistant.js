@@ -6,44 +6,52 @@ function remember(u,text) {
 }
 function forecast(u, now = new Date()) {
   const left = remaining(u);
-  if (!left) return "Bạn đã đủ quỹ. Hãy kiểm tra lại ngân sách trước ngày đi.";
+  if (!left) return "Bạn đã góp đủ quỹ rồi 🏆 Chắc chắn kịp!";
   const end = new Date(TRIP.departureDate);
   const days = Math.ceil((end-now)/86400000);
-  if (days <= 0) return "Đã đến ngày đi. Quỹ còn thiếu " + fmt(left) + ".";
+  if (days <= 0) return "Đã tới ngày đi rồi, quỹ của bạn còn thiếu " + fmt(left) + ".";
+  const rows = schedule(u), f = FREQ_OPTIONS[freqOf(u)];
+  const per = rows.find(r => !r.done)?.amount || rows[0].amount;
+  const due = dueNow(u);
+  const plan = due > per
+    ? "Hiện bạn đang chậm <b>" + fmt(due) + "</b> so với lịch. Góp bù khoản này rồi giữ mức khoảng " + fmt(per) + " mỗi " + f.unit + " là vẫn kịp."
+    : due > 0
+    ? "Kịp nha 👍 " + up1(periodWord(u)) + " bạn góp <b>" + fmt(due) + "</b>, sau đó giữ mức khoảng " + fmt(per) + " mỗi " + f.unit + " là đủ quỹ trước ngày đi (" + end.toLocaleDateString("vi-VN") + ")."
+    : "Bạn đang đúng lịch 👍 Cứ góp khoảng <b>" + fmt(per) + "</b> mỗi " + f.unit + " là đủ quỹ trước ngày đi (" + end.toLocaleDateString("vi-VN") + ").";
   const age = Math.min(30, Math.floor((now-new Date(u.createdAt))/86400000));
-  const needed = "Cần thêm trung bình " + fmt(Math.ceil(left/days)) + "/ngày để đủ quỹ trước chuyến đi.";
-  if (age < 7) return needed + " Sóng cần ít nhất 7 ngày lịch sử để dự báo.";
+  if (age < 14) return plan;
   const recent = sum(u.contributions.filter(c => now-new Date(c.date) <= age*86400000 && new Date(c.date)<=now));
-  if (!recent) return needed + " Chưa có khoản góp trong " + age + " ngày qua.";
+  if (!recent) return plan + "<br>" + age + " ngày qua bạn chưa ghi khoản góp nào, nhớ góp đều nha.";
   const rate = recent/age;
   const missing = Math.ceil(left-rate*days);
-  return "Theo mức góp " + fmt(recent) + " trong " + age + " ngày qua, " +
-    (missing>0 ? "bạn có thể thiếu " + fmt(missing) + ". " + needed :
-      "bạn có thể đủ quỹ sau khoảng " + Math.ceil(left/rate) + " ngày.");
+  return plan + "<br>Theo tốc độ " + age + " ngày qua (" + fmt(recent) + "), " +
+    (missing>0 ? "nếu giữ nguyên bạn sẽ thiếu khoảng <b>" + fmt(Math.ceil(missing/1000)*1000) + "</b>." : "bạn sẽ đủ quỹ sau khoảng " + Math.ceil(left/rate) + " ngày nữa 🎉");
 }
 function shiftProposal(u, amount) {
   const rows = schedule(u);
   const i = rows.findIndex(r=>r.current);
-  if (freqOf(u)!=="month" || i<0 || !rows[i+1] || daysLeft()===0)
-    return {error:"Cần lịch tháng và ít nhất một kỳ sau để chuyển phần còn thiếu."};
+  if (freqOf(u)!=="month")
+    return {error:"Bạn đang góp theo "+FREQ_OPTIONS[freqOf(u)].unit+" nên không cần dời kỳ: "+periodWord(u)+" góp được bao nhiêu thì ghi bấy nhiêu, phần thiếu Sóng sẽ cộng dồn vào các kỳ sau."};
+  if (i<0 || !rows[i+1] || daysLeft()===0)
+    return {error:"Đây là kỳ góp cuối rồi nên không dời sang kỳ sau được. Bạn cố góp đủ trước ngày đi nha."};
   const row = rows[i], next = rows[i+1];
   const due = row.cum-paid(u);
-  if (due>row.amount) return {error:"Bạn còn nợ kỳ trước. Hãy xử lý khoản đó trước khi đổi lịch."};
+  if (due>row.amount) return {error:"Bạn còn thiếu tiền từ kỳ trước. Góp bù kỳ đó trước rồi mới dời kỳ này được nha."};
   if (amount<0 || !Number.isSafeInteger(amount) || amount>=due)
-    return {error:"Kỳ này còn " + fmt(Math.max(0,due)) + ". Không cần chuyển phần thiếu sang kỳ sau."};
+    return {error:"Kỳ này bạn chỉ còn thiếu " + fmt(Math.max(0,due)) + ", số bạn góp được đã đủ nên không cần dời."};
   return {i,delta:due-amount, amount, next:next.amount+due-amount, date:next.date.toLocaleDateString("vi-VN")};
 }
 function propose(text,apply) {
   const snapshot=JSON.stringify(U());
   proposal={snapshot,apply};
-  bot(text,[{label:"Đồng ý cập nhật",value:"__apply"},{label:"Hủy",value:"__cancel"}]);
+  bot(text,[{label:"✅ Đồng ý",value:"__apply"},{label:"✖️ Thôi",value:"__cancel"}]);
 }
 function confirmProposal(t) {
   if (!proposal) return false;
   const request=proposal;
   proposal=null;
-  if (/^(__cancel|huy|thoi|khong|bo qua)$/.test(t)) { bot("Đã hủy. Dữ liệu giữ nguyên.",menuChips()); return true; }
-  if (!/^(__apply|dong y( cap nhat)?|xac nhan|ok)$/.test(t)) return false;
+  if (/^(__cancel|huy|thoi|khong|ko|bo qua)$/.test(t)) { bot("Ok, mình giữ nguyên như cũ nha.",menuChips()); return true; }
+  if (!/^(__apply|dong y( cap nhat)?|xac nhan|ok|co|u|uh)$/.test(t)) return false;
   if (request.snapshot!==JSON.stringify(U()) || failed) {
     bot("Hồ sơ đã thay đổi hoặc chưa lưu. Hãy kiểm tra lại trước khi xác nhận.",menuChips()); return true;
   }
@@ -80,7 +88,7 @@ function understand(text) {
   } else if (/thang sau.*bu|bu.*thang (sau|toi)|doi.*thang sau|thang nay.*(chi|toi da)|chi.*thang nay/.test(t) || flow==="shift") {
     flow=null;
     if (!/\d/.test(t)) {
-      flow="shift"; bot("Bạn còn có thể góp thêm bao nhiêu trong tháng này? Nhập 0 nếu muốn dời toàn bộ."); return true;
+      flow="shift"; bot("Tháng này bạn còn góp được bao nhiêu nữa? Phần thiếu mình dời sang kỳ sau. Gõ 0 nếu muốn dời hết."); return true;
     }
     if (/\d.*\s+.*\d/.test(t) || /-\s*\d/.test(t)) {bot("Hãy nhập một số tiền duy nhất cho tháng này.",menuChips());return true;}
     const change=shiftProposal(u,money);
@@ -140,7 +148,7 @@ function classifyQuestion(text) {
     case "schedule": return showSchedule();
     case "forecast": return bot(forecast(U()),menuChips());
     case "food": return mealIdeas();
-    default: return bot("Mình chưa chắc bạn muốn làm gì. Bạn có thể hỏi “Liệu mình có đạt mục tiêu?” hoặc “Tháng này chỉ đóng được 300k, tháng sau bù được không?”",menuChips());
+    default: return bot("Mình chưa hiểu ý bạn lắm 😅 Bạn thử hỏi kiểu “còn thiếu bao nhiêu?”, “góp 200k” hoặc “mì Quảng bao nhiêu?”, hay bấm <b>❓ Sóng làm được gì</b> để xem hết nha.",menuChips());
   }
 }
 function mealIdeas() {
