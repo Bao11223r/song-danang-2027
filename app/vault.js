@@ -63,7 +63,7 @@ function setupVault(){
     $("#backupFile").required=mode==="restore";
     $("#repeatPass").required=mode==="create";
     $("#password").autocomplete=mode==="create"?"new-password":"current-password";
-    (submit.querySelector(".label")||submit).textContent={create:"Bắt đầu cùng Sóng",open:"Mở hồ sơ",restore:"Khôi phục trên máy này"}[mode];
+    (submit.querySelector(".label")||submit).textContent={create:"Tạo tài khoản",open:"Đăng nhập",restore:"Khôi phục và đăng nhập"}[mode];
     msg.textContent="";
   }
   document.querySelectorAll(".auth-tab").forEach(b=>b.onclick=()=>choose(b.dataset.mode));
@@ -73,18 +73,18 @@ function setupVault(){
     e.preventDefault();
     if(submit.disabled)return;
     const name=$("#alias").value.trim().toLowerCase(),pass=$("#password").value;
-    if(!/^[a-z0-9._-]{3,32}$/.test(name)) {msg.textContent="Tên hồ sơ cần 3–32 ký tự gồm chữ không dấu, số, dấu chấm, gạch ngang hoặc gạch dưới.";return;}
+    if(!/^[a-z0-9._-]{3,32}$/.test(name)) {msg.textContent="Tên đăng nhập cần 3–32 ký tự gồm chữ không dấu, số, dấu chấm, gạch ngang hoặc gạch dưới.";return;}
     if(pass.length<8){msg.textContent="Mật khẩu cần ít nhất 8 ký tự.";return;}
     if(mode==="create" && pass!==$("#repeatPass").value){msg.textContent="Hai mật khẩu chưa khớp.";return;}
     if(mode==="restore" && !$("#backupFile").files[0]){msg.textContent="Hãy chọn tệp sao lưu (.json).";return;}
     if(!crypto.subtle){msg.textContent="Hãy mở trang bằng HTTPS.";return;}
     for(const b of document.querySelectorAll(".auth-tab,#openProfile"))b.disabled=true;
-    msg.textContent="Đang mở hồ sơ…";
+    msg.textContent=mode==="create"?"Đang tạo tài khoản…":"Đang đăng nhập…";
     try{
       storageId="song.v1."+name;
       previous=localStorage.getItem(storageId);
-      if(mode!=="open" && previous!==null){msg.textContent="Tên đã tồn tại trên máy. Chọn tên khác hoặc Mở hồ sơ.";return;}
-      if(mode==="open" && previous===null){msg.textContent="Chưa có hồ sơ này trên trình duyệt. Hãy tạo mới hoặc khôi phục bản sao lưu.";return;}
+      if(mode!=="open" && previous!==null){msg.textContent="Tên đăng nhập này đã có trên máy. Chọn tên khác hoặc chuyển sang Đăng nhập.";return;}
+      if(mode==="open" && previous===null){msg.textContent="Chưa có tài khoản này trên máy. Hãy tạo tài khoản, hoặc khôi phục từ tệp sao lưu nếu bạn đổi máy.";return;}
       if(mode==="create"){
         salt=random(16);
         vaultKey=await derive(pass,salt);
@@ -115,7 +115,7 @@ function setupVault(){
       if(hasGroup)loadTeam();
     }catch{
       $("#auth").hidden=false;$(".app").inert=true;
-      msg.textContent="Không mở được hồ sơ. Kiểm tra mật khẩu, tệp sao lưu và quyền lưu trên trình duyệt.";
+      msg.textContent="Sai mật khẩu, hoặc tệp sao lưu không đúng. Bạn kiểm tra lại nhé.";
     }finally{
       for(const b of document.querySelectorAll(".auth-tab,#openProfile"))b.disabled=false;
     }

@@ -5,11 +5,11 @@
   const alias = $("#alias"), pass = $("#password"), pass2 = $("#repeatPass");
   const btn = $("#openProfile"), err = $("#authError");
   const TEXT = {
-    create: ["Chào bạn, mình là Sóng! 👋", "Lần đầu ghé? Đặt tên hồ sơ và mật khẩu là bắt đầu được rồi."],
-    open: ["Mừng bạn quay lại! 🌊", "Chọn hồ sơ của bạn bên dưới rồi nhập mật khẩu nhé."],
-    restore: ["Đổi máy mới à? 📦", "Chọn tệp sao lưu và nhập mật khẩu cũ để mang hồ sơ sang máy này."],
+    create: ["Tạo tài khoản 👋", "Chỉ cần tên đăng nhập và mật khẩu là bắt đầu cùng Sóng được rồi."],
+    open: ["Chào mừng quay lại! 🌊", "Đăng nhập để xem quỹ đi Đà Nẵng của bạn."],
+    restore: ["Đăng nhập trên máy mới 📦", "Chọn tệp sao lưu và nhập mật khẩu cũ để mang tài khoản sang máy này."],
   };
-  const mode = () => document.querySelector(".auth-tab.active")?.dataset.mode || "create";
+  const mode = () => ["restore", "create", "open"].find((m) => document.querySelector(`.auth-tab[data-mode="${m}"]`).classList.contains("active")) || "open";
 
   // Đếm ngược tới ngày đi
   try {
@@ -22,7 +22,7 @@
   try { saved = Object.keys(localStorage).filter((k) => k.startsWith("song.v1.")).map((k) => k.slice(8)).sort(); } catch {}
   const savedBox = $("#savedProfiles");
   if (saved.length) {
-    savedBox.innerHTML = "<span>Hồ sơ trên máy này:</span>";
+    savedBox.innerHTML = "<span>Tài khoản trên máy này:</span>";
     for (const name of saved.slice(0, 6)) {
       const b = document.createElement("button");
       b.type = "button"; b.textContent = "🙋 " + name;
@@ -33,18 +33,25 @@
 
   // Đổi chế độ: chữ chào, thanh trượt, ô hiện/ẩn
   function sync() {
-    const m = mode(), i = ["create", "open", "restore"].indexOf(m);
+    const m = mode(), i = m === "create" ? 1 : 0;
     $(".tab-pill").style.transform = `translateX(${i * 100}%)`;
+    document.querySelector('.auth-tab[data-mode="open"]').classList.toggle("active", m !== "create");
+    $("#swapLine").innerHTML = m === "create"
+      ? 'Đã có tài khoản? <button type="button" data-go="open">Đăng nhập</button>'
+      : m === "open"
+        ? 'Chưa có tài khoản? <button type="button" data-go="create">Tạo tài khoản</button><br>Đổi máy mới? <button type="button" data-go="restore">Khôi phục từ tệp sao lưu</button>'
+        : '<button type="button" data-go="open">← Quay lại đăng nhập</button>';
     const [t, l] = TEXT[m];
     $("#authTitle").textContent = t; $("#authLead").textContent = l;
-    savedBox.hidden = m !== "open" || !saved.length;
+    savedBox.hidden = m === "create" || !saved.length;
     document.querySelectorAll("[data-only-create]").forEach((el) => (el.hidden = m !== "create"));
     $("#password").nextElementSibling.textContent = m === "create" ? "Đặt mật khẩu (từ 8 ký tự)" : "Mật khẩu";
-    if (m === "open" && saved.length === 1 && !alias.value) { alias.value = saved[0]; alias.dispatchEvent(new Event("input")); }
+    if (m !== "create" && saved.length === 1 && !alias.value) { alias.value = saved[0]; alias.dispatchEvent(new Event("input")); }
     err.className = "auth-error";
     meter(); match();
   }
-  document.querySelectorAll(".auth-tab").forEach((b) => b.addEventListener("click", () => { sync(); setTimeout(() => (mode() === "open" && alias.value ? pass : alias).focus(), 50); }));
+  document.querySelectorAll(".auth-tab").forEach((b) => b.addEventListener("click", () => { sync(); setTimeout(() => (mode() !== "create" && alias.value ? pass : alias).focus(), 50); }));
+  $("#swapLine").addEventListener("click", (e) => { const go = e.target.dataset?.go; if (go) document.querySelector(`.auth-tab[data-mode="${go}"]`).click(); });
 
   // Tên hồ sơ: tự bỏ dấu, viết thường, bỏ khoảng trắng
   const clean = (v) => v.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase().replace(/\s+/g, "").replace(/[^a-z0-9._-]/g, "").slice(0, 32);
@@ -52,10 +59,10 @@
     const c = clean(alias.value);
     if (c !== alias.value) { alias.value = c; }
     const hint = $("#aliasHint");
-    if (!c) { hint.textContent = "Ví dụ: bao2027. Có dấu, có cách cũng được, Sóng tự sửa."; hint.className = "hint"; }
+    if (!c) { hint.textContent = "Ví dụ: bao2027. Gõ có dấu cũng được, Sóng tự sửa."; hint.className = "hint"; }
     else if (c.length < 3) { hint.textContent = "Thêm vài ký tự nữa nha (ít nhất 3)."; hint.className = "hint"; }
-    else if (mode() === "create" && saved.includes(c)) { hint.textContent = "Tên này đã có trên máy, hãy chọn tab “Đã có hồ sơ”."; hint.className = "hint"; }
-    else { hint.textContent = "✓ Tên hồ sơ: " + c; hint.className = "hint ok"; }
+    else if (mode() === "create" && saved.includes(c)) { hint.textContent = "Tên này đã có trên máy, bạn bấm Đăng nhập nhé."; hint.className = "hint"; }
+    else { hint.textContent = "✓ Tên đăng nhập: " + c; hint.className = "hint ok"; }
   });
 
   // Hiện/ẩn mật khẩu

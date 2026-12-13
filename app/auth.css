@@ -56,13 +56,13 @@
 .welcome > *:nth-child(6) { animation-delay: .3s; } .welcome > *:nth-child(7) { animation-delay: .36s; }
 .welcome h2 { transition: opacity .2s; }
 
-.auth-tabs { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; padding: 5px; border-radius: 16px; }
+.auth-tabs { position: relative; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0; padding: 5px; border-radius: 16px; }
 .auth-tab { position: relative; z-index: 1; background: none !important; box-shadow: none !important; display: flex; flex-direction: column;
-  align-items: center; gap: 2px; font-weight: 700; color: #47707c; transition: color .25s; min-height: 54px; }
+  align-items: center; justify-content: center; font-weight: 700; font-size: 15px; color: #47707c; transition: color .25s; min-height: 46px; }
 .auth-tab span { font-size: 18px; transition: transform .3s; }
 .auth-tab.active { color: #07687a; }
 .auth-tab.active span { transform: scale(1.2) rotate(-8deg); }
-.tab-pill { position: absolute; z-index: 0; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / 3); border-radius: 12px;
+.tab-pill { position: absolute; z-index: 0; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / 2); border-radius: 12px;
   background: #fff; box-shadow: 0 4px 14px #07687a22; transition: transform .35s cubic-bezier(.3,1.3,.5,1); }
 
 .saved { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: -4px 0 14px; font-size: 13px; color: #47707c; }
@@ -144,3 +144,5 @@
 #authForm .eye:hover { background: #eef7f8; }
 .cloud { opacity: .6; }
 .waves { height: 20%; }
+.swap { margin: 14px 0 0; text-align: center; font-size: 14px; color: #47707c; line-height: 1.9; }
+.swap button { background: none; border: 0; padding: 0; color: #07687a; font-weight: 800; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; font-size: 14px; }

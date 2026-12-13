@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css?v=6" />
   <link rel="stylesheet" href="coast.css?v=2" />
-  <link rel="stylesheet" href="auth.css?v=1" />
+  <link rel="stylesheet" href="auth.css?v=2" />
 </head>
 <body>
   <div class="app">
@@ -123,16 +123,16 @@
         <p id="authLead">Mình cùng để dành từng chút cho chuyến đi Đà Nẵng nhé.</p>
         <div class="auth-tabs" role="tablist">
           <i class="tab-pill" aria-hidden="true"></i>
-          <button type="button" class="auth-tab" data-mode="create" role="tab"><span>✨</span>Lần đầu</button>
-          <button type="button" class="auth-tab" data-mode="open" role="tab"><span>🔑</span>Đã có hồ sơ</button>
-          <button type="button" class="auth-tab" data-mode="restore" role="tab"><span>📦</span>Đổi máy</button>
+          <button type="button" class="auth-tab" data-mode="open" role="tab">Đăng nhập</button>
+          <button type="button" class="auth-tab" data-mode="create" role="tab">Tạo tài khoản</button>
+          <button type="button" class="auth-tab" data-mode="restore" role="tab" hidden>Khôi phục</button>
         </div>
         <div class="saved" id="savedProfiles" hidden></div>
         <form id="authForm" novalidate>
           <div class="field">
             <input id="alias" placeholder=" " required autocomplete="username" maxlength="32" autocapitalize="off" spellcheck="false">
-            <label for="alias">Tên hồ sơ</label>
-            <small class="hint" id="aliasHint">Ví dụ: bao2027. Có dấu, có cách cũng được, Sóng tự sửa.</small>
+            <label for="alias">Tên đăng nhập</label>
+            <small class="hint" id="aliasHint">Ví dụ: bao2027. Gõ có dấu cũng được, Sóng tự sửa.</small>
           </div>
           <div class="field pw">
             <input type="password" id="password" placeholder=" " minlength="8" required>
@@ -156,11 +156,12 @@
             <small id="backupName">Tệp .json bạn đã tải ở mục Hồ sơ → Sao lưu</small>
           </label>
           <div id="authError" role="alert" class="auth-error"></div>
-          <button id="openProfile" type="submit"><span class="label">Bắt đầu cùng Sóng</span><i class="spinner" aria-hidden="true"></i></button>
+          <button id="openProfile" type="submit"><span class="label">Đăng nhập</span><i class="spinner" aria-hidden="true"></i></button>
         </form>
+        <p class="swap" id="swapLine"></p>
         <details class="auth-help">
-          <summary>🔒 Dữ liệu của mình được lưu ở đâu?</summary>
-          <p>Hồ sơ được mã hóa và chỉ lưu trên trình duyệt này. Hãy dùng mật khẩu riêng và sao lưu trước khi đổi máy hoặc xóa dữ liệu. Sóng không thể cấp lại mật khẩu.</p>
+          <summary>🔒 Tài khoản được lưu ở đâu?</summary>
+          <p>Tài khoản được mã hóa và chỉ lưu trên trình duyệt này. Hãy dùng mật khẩu riêng và sao lưu trước khi đổi máy hoặc xóa dữ liệu. Sóng không thể cấp lại mật khẩu.</p>
         </details>
         <p class="auth-links"><a href="../legacy.html">Tài khoản phiên bản cũ</a> · <a href="../demo/">Dùng thử không cần tài khoản</a></p>
       </div>
@@ -195,10 +196,10 @@
   <script src="data.js?v=7"></script>
   <script src="functions/budget.js"></script>
   <script src="assistant.js"></script>
-  <script src="vault.js?v=2"></script>
+  <script src="vault.js?v=3"></script>
   <script src="group.js"></script>
   <script src="app.js?v=10"></script>
   <script src="dashboard.js?v=8"></script>
-  <script src="auth.js?v=1"></script>
+  <script src="auth.js?v=2"></script>
 </body>
 </html>
