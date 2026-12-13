@@ -279,6 +279,11 @@ function route(text) {
     const a = parseAmount(t);
     flow = null;
     if (a > 0 && !/-\s*\d/.test(t)) return confirmPay(a);
+    if (/^(__no|huỷ|hủy|không|ko|thôi|bỏ qua)/.test(t)) return bot("Ok, để lúc khác góp cũng được nha 😉", menuChips());
+    if (!/[a-zà-ỹ]{4,}/.test(t) || /^\s*(ok|ừ|uh|có)\s*$/.test(t)) {
+      flow = "amount";
+      return bot("Mình chưa đọc được số tiền 😅 Gõ kiểu <b>500k</b>, <b>1tr2</b> hoặc <b>800.000</b> nha. Muốn thôi thì gõ “thôi”.", [{ label: "Thôi, để sau", value: "__no" }]);
+    }
   }
   if (flow === "confirmPay") {
     flow = null;
