@@ -1,10 +1,10 @@
 /* =========================================================
    Sóng – trợ lý AI cá nhân để dành tiền đi Đà Nẵng
-   Mỗi người một tài khoản; dữ liệu lưu ở localStorage của trình duyệt.
+   Mỗi người một tài khoản; hồ sơ riêng theo Firebase UID.
    ========================================================= */
 
 const $ = (s) => document.querySelector(s);
-const STORE = "dnTrip.v2";
+
 const fmt = (n) => Math.round(n).toLocaleString("vi-VN") + "đ";
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -13,88 +13,40 @@ const sum = (arr, f = (x) => x.amount) => arr.reduce((s, x) => s + f(x), 0);
 const roundK = (n) => Math.ceil(n / 1000) * 1000;
 const monthLabel = (d) => `Tháng ${d.getMonth() + 1}/${d.getFullYear()}`;
 
-let db = loadDb();
+let db = { users: {}, session: null };
 let flow = null;
 let pendingAmount = 0;
 let pick = []; // lựa chọn tạm cho các câu hỏi chọn nhiều
 
 /* ---------------- Lưu trữ & tài khoản ---------------- */
-function loadDb() {
-  try {
-    const d = JSON.parse(localStorage.getItem(STORE));
-    if (d && d.users) return d;
-  } catch (e) {}
-  return { users: {}, session: null };
-}
-function saveDb() {
-  if (db.session && db.users[db.session]) db.users[db.session].updatedAt = Date.now();
-  try { localStorage.setItem(STORE, JSON.stringify(db)); } catch (e) {}
-  pushCloud();
-}
-
-/* ---------------- Đồng bộ nhóm qua link chia sẻ ----------------
-   Khi app chạy trong link Claude, tài khoản của mọi người được lưu chung
-   (collection "accounts") để đăng nhập ở máy nào cũng được và trưởng nhóm thấy cả nhóm.
-   Mở bằng file trên máy thì vẫn chạy như cũ, chỉ lưu trên máy này. */
-let cloud = null, cloudReady = false;
-const pushed = {};
-function cloudStatus(text) { const el = $("#cloudStatus"); if (el) el.textContent = text; }
-function pushCloud() {
-  if (!cloud) return;
-  for (const [name, u] of Object.entries(db.users)) {
-    const json = JSON.stringify(u);
-    if (pushed[name] === json) continue;
-    pushed[name] = json;
-    cloud.doc("accounts/" + name).set({ name, rec: json, at: Date.now() })
-      .then(() => cloudStatus("☁️ Đã đồng bộ với cả nhóm"))
-      .catch(() => { delete pushed[name]; cloudStatus("⚠️ Chưa lưu lên nhóm được, dữ liệu vẫn nằm trên máy này"); });
-  }
-}
-(async () => {
-  try {
-    let d = null;
-    if (window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.projectId && window.firebase) {
-      firebase.initializeApp(window.FIREBASE_CONFIG);   // bản đăng trên GitHub Pages: lưu chung qua Firebase
-      d = firebase.firestore();
-    } else if (window.claude && claude.use) {
-      d = await claude.use("db");                       // bản đăng trong Claude
-    } else return;                                      // mở file trên máy: chỉ lưu trên máy
-    if (!d) { cloudStatus("📱 Chỉ lưu trên máy này"); return; }
-    cloud = d;
-    cloud.collection("accounts").onSnapshot((snap) => {
-      let changed = false;
-      for (const doc of snap.docs) {
-        const v = doc.data();
-        if (!v || !v.name || !v.rec) continue;
-        let rec; try { rec = JSON.parse(v.rec); } catch (e) { continue; }
-        if (pushed[v.name] === v.rec) continue;
-        const local = db.users[v.name];
-        if (!local || (rec.updatedAt || 0) > (local.updatedAt || 0)) {
-          db.users[v.name] = rec; pushed[v.name] = v.rec; changed = true;
-        } else if ((local.updatedAt || 0) === (rec.updatedAt || 0)) pushed[v.name] = v.rec;
-      }
-      if (!snap.metadata || !snap.metadata.fromCache) cloudReady = true;
-      try { localStorage.setItem(STORE, JSON.stringify(db)); } catch (e) {}
-      cloudStatus("☁️ Đã đồng bộ với cả nhóm");
-      if (changed) { if (U()) { refreshHeader(); renderProfile(); renderAdmin(); } }
-      pushCloud();
-    }, () => cloudStatus("⚠️ Không tải được dữ liệu nhóm"));
-  } catch (e) { cloudStatus("📱 Chỉ lưu trên máy này"); }
-})();
+let auth, cloud, ref, revision = 0, pending = 0, failed = false;
+let writes = Promise.resolve();
 const U = () => db.users[db.session] || null;
 const P = () => U().profile;
+function cloudStatus(text) { $("#cloudStatus").textContent = text; }
 
-async function hashPass(user, pass) {
-  const text = user.toLowerCase() + "::" + pass;
-  try {
-    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-    return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
-  } catch (e) {
-    let h = 0;
-    for (const c of text) h = (h * 31 + c.charCodeAt(0)) | 0;
-    return "x" + h;
-  }
+function saveDb() {
+  if (!U()) return;
+  const { role, ...member } = U();
+  const rec = JSON.stringify({ member, imported: db.imported, groupDoneNotified: db.groupDoneNotified });
+  pending++;
+  cloudStatus("Đang lưu…");
+  writes = writes.then(async () => {
+    if (failed) return;
+    await callServer("saveMember", { rec, revision: revision + 1 });
+    if (hasGroup && pending===1 && U().profile.onboarded) loadTeam();
+    revision++;
+  }).catch(() => {
+    failed = true;
+  }).finally(() => {
+    if (--pending === 0) cloudStatus(failed
+      ? "Chưa lưu. Kiểm tra mạng hoặc thay đổi trên máy khác rồi đăng nhập lại."
+      : "Đã lưu trên Firebase");
+  });
 }
+window.addEventListener("beforeunload", e => {
+  if (pending || failed) { e.preventDefault(); e.returnValue = ""; }
+});
 
 /* ---------------- Tính chi phí cá nhân ---------------- */
 function autoPlan(p) {
@@ -136,45 +88,12 @@ const periodWord = (u) => FREQ_OPTIONS[freqOf(u)].word;
 function affordability(u) {
   const p = u.profile;
   const fund = computePlan(u).fund;
-  const perMonth = fund / monthsLeft();
+  const perMonth = Math.max(0,fund-paid(u)) / monthsLeft();
   const share = p.income ? perMonth / p.income : 0;
   return { perMonth, share, over: share > OCCUPATION[p.occupation].maxShare };
 }
 
-function computePlan(u) {
-  const p = u.profile;
-  const lines = [];
-  const tv = TRAVEL_OPTIONS[p.travel] || TRAVEL_OPTIONS.plane;
-  lines.push({ group: "🚌 Đi lại", label: "Hà Nội ⇄ Đà Nẵng: " + tv.label, amount: tv.amount, note: tv.note });
-  FIXED_COSTS.forEach((c) => lines.push({ group: "🚌 Đi lại", label: c.label, amount: c.amount, note: c.note }));
-  const t = TRANSPORT_OPTIONS[p.transport] || TRANSPORT_OPTIONS.share;
-  lines.push({ group: "🚌 Đi lại", label: "Thuê xe máy 3 ngày: " + t.label.replace(/^\S+\s/, ""), amount: t.amount });
-  const st = STAY_TIERS[p.stay];
-  lines.push({
-    group: "🏨 Chỗ ở",
-    label: `${st.name} · ${TRIP.nights} đêm · ${p.room} người/phòng`,
-    amount: roundK((st.perNight * TRIP.nights) / p.room),
-    note: `~${fmt(st.perNight)}/phòng/đêm`,
-  });
-  for (const it of CATALOG) {
-    const q = u.plan[it.id] || 0;
-    if (!q) continue;
-    lines.push({
-      group: CAT_LABEL[it.cat],
-      label: `${it.emoji} ${it.name}${q > 1 ? ` × ${q}` : ""}`,
-      amount: it.price * q,
-      note: it.price ? `${fmt(it.price)}/${it.unit}` : it.unit,
-    });
-  }
-  const subtotal = sum(lines);
-  const contingency = roundK(subtotal * CONTINGENCY_RATE);
-  const fund = subtotal + contingency;
-  const g = GEAR[p.gender] || GEAR.other;
-  const personal = [{ label: `👙 Đồ đi biển (${GEAR_LEVEL_LABEL[p.gear]}): ${g.items}`, amount: g.levels[p.gear] || 0 }];
-  if (p.shopping) personal.push({ label: "🛍️ Quà lưu niệm, mua sắm", amount: SHOPPING_BUDGET });
-  return { lines, subtotal, contingency, fund, personal, personalTotal: sum(personal) };
-}
-
+const computePlan = u => calculateBudget(budgetData, u);
 const paid = (u) => sum(u.contributions);
 const remaining = (u) => Math.max(0, computePlan(u).fund - paid(u));
 function monthsLeft() {
@@ -201,12 +120,10 @@ function schedule(u) {
   } else {
     periodMs = 31 * DAY;
     const pd = p.payday || TRIP.reminderDay;
-    let d = new Date(start.getFullYear(), start.getMonth(), pd);
-    if (d < new Date(start.getFullYear(), start.getMonth(), start.getDate())) d = new Date(start.getFullYear(), start.getMonth() + 1, pd);
-    for (; d < dep; d = new Date(d.getFullYear(), d.getMonth() + 1, pd)) dates.push(d);
-    if (!dates.length) dates.push(new Date(start));
-    // ngày lương đầu tiên còn xa thì cho đóng ngay từ bây giờ
-    if (dates[0] > start) dates[0] = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+    // Start today, then retain every subsequent month's payday.
+    dates.push(new Date(start.getFullYear(), start.getMonth(), start.getDate()));
+    for (let d=new Date(start.getFullYear(),start.getMonth()+1,pd); d<dep;
+         d=new Date(d.getFullYear(),d.getMonth()+1,pd)) dates.push(d);
   }
   if (!dates.length) dates.push(new Date(start));
   const n = dates.length;
@@ -218,6 +135,13 @@ function schedule(u) {
     cum += amount;
     rows.push({ date: d, amount, cum });
   });
+  for (let i=0; i+1<rows.length; i++) {
+    const shift=u.shifts?.[i];
+    if (!Number.isSafeInteger(shift) || shift<=0 || shift>rows[i].amount) continue;
+    rows[i].amount-=shift;
+    rows[i].cum-=shift;
+    rows[i+1].amount+=shift;
+  }
   const pd = paid(u);
   const now = new Date();
   rows.forEach((r, i) => {
@@ -255,7 +179,7 @@ function parseAmount(text) {
     : parseFloat(m[1].replace(",", "."));
   if (/^(k|nghìn|ngàn)$/.test(unit)) num *= 1000;
   else if (big) num *= 1e6;
-  else if (num < 10000) num *= 1000;
+  else if (!unit && num < 10000) num *= 1000;
   return Math.round(num);
 }
 
@@ -361,6 +285,12 @@ function handle(raw, label) {
   if (!text || !U()) return;
   addMsg(esc(label || text), "user");
   setChips([]);
+  if (confirmProposal(normalized(text))) return;
+  if (P().onboarded && !text.startsWith("__") && !flow && text.length>3) {
+    remember(U(),text);
+    saveDb();
+    renderDashboard();
+  }
   route(text);
 }
 
@@ -372,15 +302,17 @@ function route(text) {
   if (flow === "amount") {
     const a = parseAmount(t);
     flow = null;
-    if (a > 0) return confirmPay(a);
+    if (a > 0 && !/-\s*\d/.test(t)) return confirmPay(a);
   }
   if (flow === "confirmPay") {
     flow = null;
-    if (/^(__yes|đúng|ok|có|yes|ừ|uh|chuẩn)/.test(t)) return doPay();
+    if (/^(__yes|đúng|đúng rồi|ok|có|yes|ừ|uh|chuẩn|đồng ý|xác nhận)$/.test(t)) return doPay();
     if (/^(__no|huỷ|hủy|không|ko|thôi)/.test(t)) return bot("Ok, mình huỷ rồi nha. Lúc nào sẵn sàng thì góp sau cũng được 😉", menuChips());
   }
   if (!P().onboarded) return ask(nextStep());
 
+  if (flow==="shift" && !/^\s*\d/.test(t)) flow=null;
+  if (understand(text)) return;
   if (t === "__other_amount") { flow = "amount"; return bot("Bạn muốn góp bao nhiêu nè? Gõ kiểu <b>500k</b>, <b>1tr2</b>... 💬"); }
   if (t === "__ics") return downloadIcs();
   if (t === "__csv" || /tải lịch|excel|tải về/.test(t)) return downloadCsv();
@@ -400,11 +332,12 @@ function route(text) {
 
   const amt = parseAmount(t);
   const looksLikeMoney = /^\s*[\d.,]+\s*(k|tr|triệu|nghìn|ngàn|củ|đ)?\s*\d*\s*$/.test(t);
+  if (/-\s*\d/.test(t)) return bot("Hãy nhập số tiền dương.",menuChips());
   if (amt > 0 && (/góp|đóng|nộp|chuyển|gửi|bỏ|thêm/.test(t) || looksLikeMoney)) return confirmPay(amt);
   if (/góp|đóng|nộp/.test(t)) { flow = "amount"; return bot("Bạn muốn góp bao nhiêu nè? 💸"); }
   if (/^(hi|hello|chào|xin chào|alo|hế lô|hey)/.test(t)) return greet();
   if (/cảm ơn|cám ơn|thanks|thank/.test(t)) return bot("Không có gì nha! Sóng luôn ở đây 💙", menuChips());
-  return bot("Hmm, Sóng chưa hiểu lắm 😅 Bạn thử mấy cái này nha:", menuChips());
+  return classifyQuestion(text);
 }
 
 function nextStep() {
@@ -616,6 +549,8 @@ function finishSurvey() {
   const u = U();
   flow = null;
   u.plan = autoPlan(u.profile);
+  if (u.profile.noSeafood) avoidSeafood(u.plan);
+  delete u.shifts;
   u.profile.onboarded = true;
   saveDb();
   refreshAll();
@@ -698,7 +633,7 @@ function scheduleHtml(u, compact) {
   return `<div class="card"><div class="card-title">📅 Lịch đóng quỹ ${f.label.toLowerCase().replace(/^\S+\s/, "")} · ${rows.length} kỳ, khoảng ${fmt(rows[0].amount)}/${f.unit}</div>
     <table>${body}</table>
     ${compact && rows.length > list.length ? `<small class="hint">…và ${rows.length - list.length} kỳ nữa. Xem đủ ở tab Hồ sơ.</small>` : ""}
-    <div class="actions"><button data-dl="csv">⬇️ Tải lịch (Excel)</button><button data-dl="ics">📅 Thêm vào lịch điện thoại</button></div></div>`;
+    <div class="actions"><button data-dl="csv">⬇️ Tải lịch (Excel)</button><button data-dl="ics">${calendarLabel()}</button></div></div>`;
 }
 function affordText(u) {
   const p = u.profile;
@@ -748,6 +683,7 @@ function progress() {
 }
 
 function confirmPay(a) {
+  if (!Number.isSafeInteger(a) || a<=0 || a>1e9) return bot("Số tiền chưa hợp lệ.",menuChips());
   flow = "confirmPay";
   pendingAmount = a;
   bot(`Xác nhận ghi nhận góp <b>${fmt(a)}</b> vào quỹ nhé?`, [
@@ -758,23 +694,16 @@ function confirmPay(a) {
 function doPay() {
   const u = U();
   u.contributions.push({ amount: pendingAmount, date: new Date().toISOString() });
-  saveDb();
-  refreshAll();
   jump();
-  const r = remaining(u);
-  bot(
-    `🎉 Đã ghi ${fmt(pendingAmount)}. Tổng: <b>${fmt(paid(u))}</b> / ${fmt(computePlan(u).fund)}. ` +
-      (r > 0 ? `Còn ${fmt(r)} 💪` : "Đủ rồi 🏆"),
-    menuChips()
-  );
+  commitAction("Đã ghi "+fmt(pendingAmount)+". Tổng đã góp "+fmt(paid(u))+". Còn thiếu "+fmt(remaining(u))+".");
 }
 function undoLast() {
-  const u = U();
-  const last = u.contributions.pop();
-  if (!last) return bot("Bạn chưa có lần góp nào để hoàn tác cả 😊", menuChips());
-  saveDb();
-  refreshAll();
-  bot(`Đã xoá lần góp ${fmt(last.amount)} ngày ${new Date(last.date).toLocaleDateString("vi-VN")} ↩️`, menuChips());
+  const u=U(), last=u.contributions.at(-1);
+  if (!last) return bot("Chưa có khoản góp để hoàn tác.",menuChips());
+  propose("Xóa khoản góp cuối "+fmt(last.amount)+" ngày "+new Date(last.date).toLocaleDateString("vi-VN")+"?",()=>{
+    u.contributions.pop();
+    commitAction("Đã hoàn tác. Tổng đã góp "+fmt(paid(u))+".");
+  });
 }
 function history() {
   const u = U();
@@ -787,7 +716,7 @@ function reminderInfo() {
   const u = U();
   bot(
     `⏰ Mỗi lần bạn mở app, Sóng sẽ nhắc nếu ${periodWord(u)} chưa đóng đủ. Muốn chắc ăn hơn thì:<br>• <b>Thêm vào lịch điện thoại</b>: mỗi kỳ đóng là một lời nhắc trên điện thoại/Google Calendar.<br>• <b>Tải lịch (Excel)</b> để lưu danh sách các kỳ đóng.<br>• <b>Bật thông báo</b> trên trình duyệt.`,
-    [{ label: "📅 Thêm vào lịch điện thoại", value: "__ics" }, { label: "⬇️ Tải lịch (Excel)", value: "__csv" }, { label: "🔔 Bật thông báo", value: "__notify" }, ...menuChips().slice(0, 2)]
+    [{ label: calendarLabel(), value: "__ics" }, { label: "⬇️ Tải lịch (Excel)", value: "__csv" }, { label: "🔔 Bật thông báo", value: "__notify" }, ...menuChips().slice(0, 2)]
   );
 }
 async function downloadFile(name, content, type) {
@@ -800,8 +729,10 @@ async function downloadFile(name, content, type) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([content], { type }));
   a.download = name;
+  document.body.appendChild(a);
   a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
 function downloadCsv(silent) {
   const u = U();
@@ -815,37 +746,14 @@ function downloadCsv(silent) {
   downloadFile(`lich-dong-quy-${db.session}.csv`, "﻿" + lines.join("\r\n"), "text/csv;charset=utf-8");
   if (!silent) bot("Đã tải file lịch đóng quỹ ⬇️ Mở bằng Excel hoặc Google Sheets là thấy đủ từng kỳ nha!", menuChips());
 }
-function downloadIcs(silent) {
-  const u = U();
-  const pad = (x) => String(x).padStart(2, "0");
-  const stamp = new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
-  const ev = schedule(u)
-    .filter((r) => !r.done)
-    .map((r, i) => {
-      const d = r.date < new Date() ? new Date() : r.date;
-      return [
-        "BEGIN:VEVENT", `UID:${db.session}-${i}-${Date.now()}@danang-trip`, `DTSTAMP:${stamp}`,
-        `DTSTART:${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T200000`, "DURATION:PT15M",
-        `SUMMARY:Đóng quỹ Đà Nẵng: ${fmt(r.amount)}`,
-        `DESCRIPTION:Sóng nhắc ${u.profile.name} đóng ${fmt(r.amount)} (luỹ kế ${fmt(r.cum)}).`,
-        "BEGIN:VALARM", "TRIGGER:PT0M", "ACTION:DISPLAY", "DESCRIPTION:Đóng quỹ Đà Nẵng", "END:VALARM", "END:VEVENT",
-      ].join("\r\n");
-    });
-  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//DaNangTrip//Song//VI", ...ev, "END:VCALENDAR"].join("\r\n");
-  downloadFile(`nhac-dong-quy-${db.session}.ics`, ics, "text/calendar");
-  if (!silent) bot("Đã tải file lịch 📅 Mở file đó để thêm từng kỳ nhắc vào điện thoại hoặc Google Calendar nha!", menuChips());
-}
 function markRow(i) {
   const u = U();
   const r = schedule(u)[i];
   const need = r ? r.cum - paid(u) : 0;
   if (need <= 0) return;
-  u.contributions.push({ amount: need, date: new Date().toISOString(), installment: i + 1 });
-  saveDb();
-  refreshAll();
-  jump();
-  addMsg(esc(`Đã đóng kỳ ${i + 1}`), "user");
-  bot(`✅ Kỳ ${i + 1} (${fmt(need)}) đã đóng!${remaining(u) === 0 ? " 🏆 Bạn đã đủ quỹ!" : ""}`, menuChips());
+  switchTab("chat");
+  proposal=null;
+  confirmPay(need);
 }
 document.addEventListener("click", (e) => {
   const m = e.target.closest("[data-mark]");
@@ -1093,6 +1001,12 @@ $("#exploreBody").addEventListener("click", (e) => {
   const u = U();
   if (!u) return;
   const inc = e.target.closest("[data-inc]"), dec = e.target.closest("[data-dec]"), stay = e.target.closest("[data-stay]");
+  if (inc && P().noSeafood && ["haisan","bunchaca","bunmam"].includes(inc.dataset.inc))
+    return alert("Bạn đang tránh hải sản. Nhắn Sóng “ăn lại hải sản” nếu muốn đổi.");
+  if ((inc || dec || stay || e.target.id==="changeRoom") && u.shifts) {
+    if (!confirm("Đổi dự toán sẽ chia lại lịch và bỏ phần đã dời kỳ. Tiếp tục?")) return;
+    delete u.shifts;
+  }
   if (inc) u.plan[inc.dataset.inc] = Math.min(9, (u.plan[inc.dataset.inc] || 0) + 1);
   else if (dec) u.plan[dec.dataset.dec] = Math.max(0, (u.plan[dec.dataset.dec] || 0) - 1);
   else if (stay) P().stay = stay.dataset.stay;
@@ -1132,14 +1046,11 @@ function renderProfile() {
 $("#profileBody").addEventListener("click", (e) => {
   const act = e.target.dataset && e.target.dataset.act;
   if (act === "redo") { switchTab("chat"); redoSurvey(); }
-  if (act === "export") exportForAdmin();
+  if (act === "export" && confirm("File chứa tên, lựa chọn chuyến đi và lịch sử đóng quỹ. Tiếp tục tải xuống?")) exportForAdmin();
   if (act === "delete") {
     const b = e.target;
-    if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Bấm lần nữa để xoá hẳn"; return; }
-    const name = db.session;
-    delete db.users[name];
-    if (cloud) { delete pushed[name]; cloud.doc("accounts/" + name).delete().catch(() => {}); }
-    logout();
+    if (!confirm("Xóa tài khoản, hồ sơ và tiến độ chia sẻ? Nhật ký giao dịch trên máy chủ vẫn được giữ.")) return;
+    logout(true);
   }
 });
 
@@ -1177,7 +1088,7 @@ $("#menuBody").addEventListener("click", (e) => {
 /* ---------------- Trưởng nhóm (admin) ---------------- */
 function exportForAdmin() {
   const u = U();
-  const data = { type: "song-member", username: db.session, exportedAt: new Date().toISOString(), member: { ...u, pass: undefined } };
+  const data = { type: "song-member", username: db.session, exportedAt: new Date().toISOString(), member: { profile: {...u.profile,income:undefined,sources:undefined,age:undefined}, createdAt:u.createdAt, plan:u.plan, shifts:u.shifts, contributions:u.contributions } };
   downloadFile(`tien-do-${db.session}.json`, JSON.stringify(data, null, 2), "application/json");
   if (P().onboarded) bot("Đã tải file tiến độ 📤 Gửi file này cho trưởng nhóm (Zalo/Messenger) để trưởng nhóm cập nhật nha.", menuChips());
 }
@@ -1200,7 +1111,7 @@ function memberStatus(u) {
   return { cls: "ok", text: "✅ Đúng lịch" };
 }
 function groupDone(members) {
-  return members.length >= TRIP.groupSize && members.every(({ u }) => remaining(u) === 0);
+  return groupSize()!==null && members.length === groupSize() && members.every(({ u }) => remaining(u) === 0);
 }
 function renderAdmin() {
   const u = U();
@@ -1224,11 +1135,12 @@ function renderAdmin() {
     })
     .join("");
   $("#adminBody").innerHTML = `
+    <div class="actions">${sizeButton()} ${hasGroup?'<button id="syncSize">Cập nhật nhóm</button>':""}</div>
     ${done
       ? `<div class="done-banner">🎉 Nhóm đã đủ tiền để đi Đà Nẵng rồi! Triển thôi! 🏖️</div>`
-      : `<div class="sticky-total">Cần đủ ${TRIP.groupSize} người đóng xong. Hiện có ${members.length}/${TRIP.groupSize} người, đã gom <b>${fmt(got)}</b> / ${fmt(total)} (${pct}%).</div>`}
+      : `<div class="sticky-total">${groupSize()?"Dự kiến "+groupSize()+" người đi.":teamCaption()+"."} ${members.length} hồ sơ đã ghi nhận, đã gom <b>${fmt(got)}</b> / ${fmt(total)} (${pct}%).</div>`}
     <div class="stats">
-      <div class="stat"><span>${members.length}/${TRIP.groupSize}</span>thành viên</div>
+      <div class="stat"><span>${members.length}${groupSize()?"/"+groupSize():""}</span>thành viên</div>
       <div class="stat"><span>${members.filter(({ u }) => remaining(u) === 0).length}</span>người đã đủ quỹ</div>
       <div class="stat"><span>${members.filter(({ u }) => memberStatus(u).cls === "bad").length}</span>người trễ hạn</div>
     </div>
@@ -1236,7 +1148,8 @@ function renderAdmin() {
     <div class="actions">
       <label class="btn-like">📥 Nhập file tiến độ của thành viên<input type="file" id="adminImport" accept=".json" multiple hidden /></label>
     </div>
-    <p class="note">Thành viên dùng chung máy này sẽ tự hiện ở đây. Thành viên dùng máy khác bấm <b>📤 Gửi tiến độ cho trưởng nhóm</b> ở tab Hồ sơ rồi gửi file cho bạn; bạn nhập file là cập nhật.</p>`;
+    <p class="note">Thành viên bấm <b>📤 Gửi tiến độ cho trưởng nhóm</b> ở tab Hồ sơ rồi gửi file cho bạn; bạn nhập file là cập nhật.</p>`;
+  if ($("#syncSize")) $("#syncSize").onclick=loadTeam;
   $("#adminImport").onchange = async (e) => {
     db.imported = db.imported || {};
     for (const f of e.target.files) {
@@ -1259,7 +1172,7 @@ function renderAdmin() {
 /* ---------------- Header & tabs ---------------- */
 function refreshHeader() {
   const u = U();
-  $("#countdown").textContent = `⏳ Còn ${daysLeft()} ngày · ${monthsLeft()} tháng nữa là đi biển!`;
+  $("#countdown").textContent = `Còn ${daysLeft()} ngày nữa là đi biển!`;
   $("#btnLogout").hidden = !u;
   if (!u || !P().onboarded) {
     $("#heroTitle").textContent = u && P().name ? `Chào ${P().name}! 👋` : "Xin chào bạn! 👋";
@@ -1273,12 +1186,13 @@ function refreshHeader() {
   $("#bar").style.width = pct + "%";
   $("#progressLabel").textContent = `Đã góp ${fmt(pd)} / ${fmt(fund)} (${pct}%)`;
 }
-function refreshAll() { refreshHeader(); renderExplore(); renderProfile(); renderMenu(); renderAdmin(); }
+function refreshAll() { renderDashboard(); refreshHeader(); renderExplore(); renderProfile(); renderMenu(); renderAdmin(); }
 
 function switchTab(name) {
   document.querySelectorAll(".tab, .panel").forEach((el) => el.classList.remove("active"));
   document.querySelector(`.tab[data-tab="${name}"]`).classList.add("active");
   $("#" + name).classList.add("active");
+  $(".tab.active").scrollIntoView({block:"nearest",inline:"nearest"});
 }
 document.querySelectorAll(".tab").forEach((tab) => tab.addEventListener("click", () => switchTab(tab.dataset.tab)));
 
@@ -1292,6 +1206,7 @@ $("#mascot").addEventListener("click", wave);
 $("#btnLogout").addEventListener("click", logout);
 
 /* ---------------- Đăng nhập / đăng ký ---------------- */
+$(".app").inert=true;
 let authMode = "login";
 $("#authMascot").innerHTML = $("#mascot").innerHTML.replace(/bodyGrad/g, "bodyGrad2");
 document.querySelectorAll(".auth-tab").forEach((b) =>
@@ -1299,7 +1214,7 @@ document.querySelectorAll(".auth-tab").forEach((b) =>
     authMode = b.dataset.mode;
     document.querySelectorAll(".auth-tab").forEach((x) => x.classList.toggle("active", x === b));
     $("#authPass2").hidden = authMode !== "signup";
-    $("#authAdminRow").hidden = authMode !== "signup";
+    $("#authPass").autocomplete = authMode === "signup" ? "new-password" : "current-password";
     $("#authSubmit").textContent = authMode === "signup" ? "Tạo tài khoản" : "Đăng nhập";
     $("#authError").textContent = "";
   })
@@ -1309,36 +1224,75 @@ $("#authForm").addEventListener("submit", async (e) => {
   const user = $("#authUser").value.trim().toLowerCase();
   const pass = $("#authPass").value;
   const err = (m) => ($("#authError").textContent = m);
-  if (!/^[a-z0-9._-]{3,20}$/.test(user)) return err("Tên đăng nhập 3–20 ký tự, chỉ chữ không dấu, số, . _ -");
-  if (pass.length < 4) return err("Mật khẩu ít nhất 4 ký tự");
-  const h = await hashPass(user, pass);
-  if (cloud && !cloudReady && !db.users[user]) return err("Đang tải dữ liệu nhóm, chờ vài giây rồi bấm lại nhé");
-  if (authMode === "signup") {
-    if (db.users[user]) return err("Tên đăng nhập đã có người dùng");
-    if (pass !== $("#authPass2").value) return err("Hai mật khẩu chưa khớp");
-    db.users[user] = { pass: h, role: $("#authAdmin").checked ? "admin" : "member", createdAt: new Date().toISOString(), profile: {}, plan: {}, contributions: [] };
-  } else {
-    if (!db.users[user] || db.users[user].pass !== h) return err("Sai tên đăng nhập hoặc mật khẩu");
-  }
-  db.session = user;
-  saveDb();
-  $("#authForm").reset();
-  enterApp();
+  const signup = authMode === "signup";
+  if (signup && pass.length < 8) return err("Mật khẩu cần ít nhất 8 ký tự");
+  if (signup && pass !== $("#authPass2").value) return err("Hai mật khẩu chưa khớp");
+  const submit = $("#authSubmit");
+  if (submit.disabled) return;
+  submit.disabled = true;
+  err("Đang kết nối…");
+  try {
+    if (!auth) {
+      if (!firebase.apps.length) firebase.initializeApp(window.FIREBASE_CONFIG);
+      cloud = firebase.firestore();
+      auth = firebase.auth();
+    }
+    await auth.setPersistence(firebase.auth.Auth.Persistence.NONE);
+    const { user: account } = signup
+      ? await auth.createUserWithEmailAndPassword(user, pass)
+      : await auth.signInWithEmailAndPassword(user, pass);
+    $("#authForm").reset();
+    const uid = account.uid;
+    ref = cloud.doc("members/" + uid);
+    const snap = await ref.get({ source: "server" });
+    const {claims} = await account.getIdTokenResult();
+    const admin = claims.admin === true;
+    hasGroup = Boolean(claims.group);
+    const data = snap.exists ? JSON.parse(snap.data().rec) : {
+      member: { createdAt: new Date().toISOString(), profile: {}, plan: {}, contributions: [] }
+    };
+    const needsCalendarId=!data.member.calendarId;
+    data.member.calendarId ||= crypto.randomUUID();
+    revision = snap.exists ? snap.data().revision : 0;
+    db = { session: uid, users: { [uid]: { ...data.member, role: admin ? "admin" : "member" } },
+      imported: admin ? data.imported : undefined, groupDoneNotified: admin && data.groupDoneNotified };
+    err("");
+    cloudStatus("Đã tải hồ sơ riêng");
+    enterApp();
+    if (hasGroup) loadTeam();
+    if (!snap.exists || needsCalendarId) saveDb();
+  } catch (error) {
+    db = { users: {}, session: null };
+    $("#auth").hidden = false;
+    if (auth?.currentUser) {
+      await auth.signOut().catch(() => {});
+      err("Không tải được hồ sơ. Kiểm tra Firebase rồi đăng nhập lại bằng tài khoản đã tạo.");
+    } else {
+      err(error.code === "auth/invalid-credential" ? "Email hoặc mật khẩu chưa đúng."
+        : "Không thể kết nối hoặc xác thực. Kiểm tra email, mật khẩu và cấu hình Firebase.");
+    }
+  } finally { submit.disabled = false; }
 });
 
-function logout() {
-  db.session = null;
-  saveDb();
-  flow = null;
-  msgs.innerHTML = "";
-  setChips([]);
-  $("#auth").hidden = false;
-  document.querySelector('.auth-tab[data-mode="login"]').click();
-  refreshAll();
+async function logout(remove = false) {
+  if (pending) return alert("Vui lòng đợi lưu xong.");
+  if (failed && !confirm("Có thay đổi chưa lưu. Bạn muốn bỏ các thay đổi này?")) return;
+  failed = false;
+  document.body.inert = true;
+  try {
+    if (remove === true) {
+      await callServer("saveMember",{remove:true,revision:revision+1});
+      try { await auth.currentUser.delete(); }
+      catch { alert("Đã xoá hồ sơ. Hãy đăng nhập lại để xoá tài khoản xác thực."); }
+    }
+    await auth.signOut();
+  } catch { alert("Thao tác chưa hoàn tất. Vui lòng đăng nhập lại."); }
+  location.reload();
 }
 
 function enterApp() {
   $("#auth").hidden = true;
+  $(".app").inert=false;
   msgs.innerHTML = "";
   switchTab("chat");
   const p = P();
@@ -1351,17 +1305,7 @@ function enterApp() {
     }
     return ask(nextStep());
   }
+  switchTab("overview");
   greet();
   maybeNotify();
 }
-
-/* ---------------- Khởi động ---------------- */
-for (const u of Object.values(db.users)) {
-  const p = u.profile || {};
-  if (p.onboarded && (!OCCUPATION[p.occupation] || !p.freq || !p.travel)) p.onboarded = false;
-}
-saveDb();
-if (U()) enterApp();
-else { $("#auth").hidden = false; refreshAll(); }
-// mở thẳng một tab bằng đường dẫn, ví dụ index.html#menu
-if (U() && location.hash && document.querySelector(`.tab[data-tab="${location.hash.slice(1)}"]`)) switchTab(location.hash.slice(1));
