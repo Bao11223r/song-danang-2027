@@ -168,22 +168,78 @@ const nameOf = (key) => {
 };
 const tiktokUrl = (key) => "https://www.tiktok.com/search?q=" + encodeURIComponent(TIKTOK_Q[key] || nameOf(key).replace(/\(.*?\)/g, "") + " Đà Nẵng");
 const fileUrl = (f, w = 640) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f)}?width=${w}`;
+// Link TikTok review của một mục: link người dùng tự gán > video có sẵn > trang tìm kiếm
+const userTiktok = (key) => (U() && U().tiktok && U().tiktok[key]) || "";
+const videoOf = (key) => userTiktok(key) || TIKTOK_VIDEO[key] || "";
+const reviewUrl = (key) => videoOf(key) || tiktokUrl(key);
+// Ảnh bìa video TikTok (oEmbed công khai của TikTok), nhớ trong phiên để khỏi tải lại
+async function tiktokThumb(url) {
+  const k = "tt.thumb." + url;
+  try { const c = sessionStorage.getItem(k); if (c) return c; } catch {}
+  const r = await fetch("https://www.tiktok.com/oembed?url=" + encodeURIComponent(url));
+  if (!r.ok) throw new Error("oembed " + r.status);
+  const j = await r.json();
+  if (!j.thumbnail_url) throw new Error("no thumb");
+  try { sessionStorage.setItem(k, j.thumbnail_url); } catch {}
+  return j.thumbnail_url;
+}
 function hydrateImages(root) {
   root.querySelectorAll("[data-img]").forEach((box) => {
-    if (box.dataset.done) return;
-    box.dataset.done = "1";
     const key = box.dataset.img;
+    const sig = (MEDIA[key] ? "m" : "") + videoOf(key);
+    if (box.dataset.done === sig) return;
+    box.dataset.done = sig;
+    if (!box.dataset.emoji) box.dataset.emoji = box.textContent.trim() || "🌊";
+    const emoji = box.dataset.emoji;
+    const small = box.classList.contains("thumb");
+    const tt = small ? "" : `<a class="tt-btn" href="${reviewUrl(key)}" target="_blank" rel="noopener">🎬 TikTok</a>`;
+    const illus = `<a class="tt-cover" href="${reviewUrl(key)}" target="_blank" rel="noopener"><span>${emoji}</span>${small ? "" : `<b>${videoOf(key) ? "🎬 Xem video review" : "Ảnh minh họa · 🎬 Tìm review"}</b>`}</a>`;
+    const fromVideo = () => {
+      const v = videoOf(key);
+      if (!v) { box.innerHTML = illus; return; }
+      box.innerHTML = illus;
+      tiktokThumb(v).then((src) => {
+        box.innerHTML = `<img src="${esc(src)}" alt="${esc(nameOf(key))}" loading="lazy" />${small ? "" : `<span class="img-note">Ảnh từ video TikTok review</span>`}${tt}`;
+        box.querySelector("img").onerror = () => { box.innerHTML = illus; };
+      }).catch(() => {});
+    };
     const m = MEDIA[key];
-    const tt = `<a class="tt-btn" href="${tiktokUrl(key)}" target="_blank" rel="noopener">🎬 TikTok</a>`;
-    const fallback = `<a class="tt-cover" href="${tiktokUrl(key)}" target="_blank" rel="noopener"><span>${box.textContent.trim() || "🎬"}</span><b>🎬 Xem video thật trên TikTok</b></a>`;
-    if (!m) { box.innerHTML = fallback; return; }
+    if (!m) return fromVideo();
     const [file, note] = m;
-    box.innerHTML = `<img src="${fileUrl(file, box.classList.contains("thumb") ? 200 : 640)}" alt="${esc(note || nameOf(key))}" loading="lazy" />
-      ${note ? `<span class="img-note">${esc(note)}</span>` : ""}
-      <a class="credit" href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file)}" target="_blank" rel="noopener">Wikimedia</a>${tt}`;
-    box.querySelector("img").onerror = () => { box.innerHTML = fallback; };
+    box.innerHTML = `<img src="${fileUrl(file, small ? 200 : 640)}" alt="${esc(note || nameOf(key))}" loading="lazy" />
+      ${note && !small ? `<span class="img-note">${esc(note)}</span>` : ""}
+      ${small ? "" : `<a class="credit" href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file)}" target="_blank" rel="noopener">Wikimedia</a>`}${tt}`;
+    box.querySelector("img").onerror = fromVideo;
   });
 }
+const TT_RE = /^https:\/\/((www|m|vm|vt)\.)?tiktok\.com\/\S+$/i;
+function reviewRow(key) {
+  const own = userTiktok(key);
+  return `<div class="review-row" data-review="${key}">
+    <a class="review-link" href="${reviewUrl(key)}" target="_blank" rel="noopener">🎬 ${own ? "Review bạn đã gán" : TIKTOK_VIDEO[key] ? "Xem review TikTok" : "Tìm review trên TikTok"}</a>
+    <button type="button" class="review-set" data-act="edit">${own ? "✏️ Đổi link" : "🔗 Gán link review"}</button>
+    ${own ? `<button type="button" class="review-set" data-act="clear">✖️ Bỏ</button>` : ""}
+    <form class="review-form" hidden novalidate><input type="url" inputmode="url" placeholder="Dán link video TikTok, ví dụ https://www.tiktok.com/@ten/video/..." value="${esc(own)}" /><button type="submit">Lưu</button><small></small></form>
+  </div>`;
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest(".review-set");
+  if (!b || !U()) return;
+  const row = b.closest("[data-review]"), key = row.dataset.review;
+  if (b.dataset.act === "clear") { delete U().tiktok[key]; saveDb(); renderMenu(); renderExplore(); return; }
+  const f = row.querySelector(".review-form");
+  f.hidden = !f.hidden;
+  if (!f.hidden) f.querySelector("input").focus();
+});
+document.addEventListener("submit", (e) => {
+  const f = e.target.closest(".review-form");
+  if (!f) return;
+  e.preventDefault();
+  const key = f.closest("[data-review]").dataset.review, v = f.querySelector("input").value.trim();
+  if (!TT_RE.test(v)) { f.querySelector("small").textContent = "Link cần bắt đầu bằng https://www.tiktok.com/ hoặc https://vt.tiktok.com/"; return; }
+  (U().tiktok ||= {})[key] = v.slice(0, 300);
+  saveDb(); renderMenu(); renderExplore();
+});
 
 /* ---------------- Chat UI ---------------- */
 const msgs = $("#messages");
@@ -748,7 +804,7 @@ function greet() {
   wave();
   if (!p.onboarded) return ask(nextStep());
   const d = dueNow(u);
-  let msg = `Chào <b>${esc(p.name)}</b>! 👋 `;
+  let msg = `Chào ${honor() === "Bạn" ? "" : honor().toLowerCase() + " "}<b>${esc(p.name)}</b>! 👋 `;
   if (remaining(u) === 0) msg += "Bạn đã góp đủ quỹ rồi 🏆 Giờ chỉ việc chờ ngày đi biển thôi!";
   else if (d > 0) msg += `${up1(periodWord(u))} bạn còn cần góp <b>${fmt(d)}</b> để đúng lịch. Góp xong thì nhắn mình ghi lại nha.`;
   else msg += `Bạn đang đúng lịch ✅ Còn ${daysLeft()} ngày nữa là đi Đà Nẵng.`;
@@ -1159,6 +1215,7 @@ function renderMenu() {
       <div class="item-img" data-img="${img}"><span>${emoji}</span></div>
       <div class="menu-info"><b>${name}</b><p>${desc}</p></div>
       <div class="menu-price">${price}</div>
+      ${reviewRow(img)}
       <small class="src">Nguồn: ${src}</small>
     </div>`;
   const sections = Object.keys(CAT_LABEL)
@@ -1170,7 +1227,7 @@ function renderMenu() {
       .map(([k, s]) => card("stay_" + k, s.emoji, s.name, s.desc, `${fmt(s.perNight)} <small>/ phòng / đêm</small>`, s.src)).join("")}</div>`);
   }
   box.innerHTML = `<div class="filters">${filters}</div>${sections.join("")}
-    <p class="note">Giá tham khảo từ bài viết, review của người đi trước (tra cứu 12/2026); giá thực tế có thể đổi theo mùa. Ảnh: Wikipedia.</p>`;
+    <p class="note">Giá tham khảo từ bài viết, review của người đi trước (tra cứu 12/2026); giá thực tế có thể đổi theo mùa. Ảnh: Wikimedia Commons hoặc ảnh bìa video TikTok review. Bạn gán link review riêng thì ảnh bìa video đó sẽ hiện thay.</p>`;
   hydrateImages(box);
 }
 $("#menuBody").addEventListener("click", (e) => {
@@ -1232,8 +1289,35 @@ $(".app").inert=true;
 let authMode = "login";
 $("#authMascot").innerHTML = $("#mascot").innerHTML.replace(/bodyGrad/g, "bodyGrad2");
 setupVault();
+// Cách xưng hô theo giới tính đã khai
+const honor = () => ({ male: "Anh", female: "Chị" })[P().gender] || "Bạn";
+// Lời chào khi đăng nhập lần 2 trở đi: Sóng vẫy tay rồi chuyển cảnh mượt vào app
+function welcomeBack(done) {
+  const p = P(), hon = honor();
+  const box = document.createElement("div");
+  box.className = "welcome-back";
+  box.setAttribute("role", "status");
+  box.innerHTML = `<div class="wb-card"><div class="wb-mascot mascot waving">${$("#mascot").innerHTML.replace(/bodyGrad/g, "bodyGrad3")}</div>
+    <h2>Xin chào ${hon} <span></span>! 👋</h2><p>Chào mừng ${hon.toLowerCase() === "bạn" ? "bạn" : hon} quay lại với Sóng 🌊</p></div>`;
+  box.querySelector("h2 span").textContent = p.name || "";
+  document.body.appendChild(box);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  setTimeout(() => {
+    box.classList.add("out");
+    document.querySelector(".app").classList.add("app-enter");
+    done();
+    setTimeout(() => { box.remove(); document.querySelector(".app").classList.remove("app-enter"); }, 700);
+  }, reduce ? 900 : 2200);
+}
 function enterApp() {
-  $("#auth").hidden = true;
+  const u0 = U();
+  const returning = !!(u0.profile.onboarded && u0.profile.name);
+  u0.logins = (u0.logins || 0) + 1;
+  const auth = $("#auth");
+  if (returning && !auth.hidden) {
+    auth.classList.add("leaving");
+    setTimeout(() => { auth.hidden = true; auth.classList.remove("leaving"); }, 380);
+  } else auth.hidden = true;
   $(".app").inert=false;
   msgs.innerHTML = "";
   switchTab("chat");
@@ -1249,6 +1333,7 @@ function enterApp() {
     return ask(nextStep());
   }
   switchTab("overview");
+  if (returning) return welcomeBack(() => { greet(); maybeNotify(); });
   greet();
   maybeNotify();
 }

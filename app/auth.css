@@ -12,11 +12,11 @@
   background: radial-gradient(circle, #ffe27a 55%, #ffd04d 70%, transparent 72%);
   box-shadow: 0 0 0 18px #fff3b455, 0 0 0 38px #fff3b425; animation: sun 5s ease-in-out infinite; }
 @keyframes sun { 50% { transform: scale(1.08); box-shadow: 0 0 0 24px #fff3b466, 0 0 0 50px #fff3b420; } }
-.cloud { position: absolute; width: 90px; height: 26px; border-radius: 30px; background: #fff; opacity: .85;
+.scene .cloud { position: absolute; width: 90px; height: 26px; border-radius: 30px; background: #fff; opacity: .85;
   animation: drift linear infinite; }
-.cloud::before, .cloud::after { content: ""; position: absolute; background: #fff; border-radius: 50%; }
-.cloud::before { width: 40px; height: 40px; left: 14px; top: -20px; }
-.cloud::after { width: 30px; height: 30px; left: 44px; top: -12px; }
+.scene .cloud::before, .scene .cloud::after { content: ""; position: absolute; background: #fff; border-radius: 50%; }
+.scene .cloud::before { width: 40px; height: 40px; left: 14px; top: -20px; }
+.scene .cloud::after { width: 30px; height: 30px; left: 44px; top: -12px; }
 .c1 { top: 16%; animation-duration: 38s; animation-delay: -6s; }
 .c2 { top: 30%; transform: scale(.7); animation-duration: 52s; animation-delay: -30s; opacity: .7; }
 .c3 { top: 9%; transform: scale(.55); animation-duration: 64s; animation-delay: -44s; opacity: .6; }
@@ -142,7 +142,7 @@
 /* sửa nhỏ */
 #authForm .eye { background: none; box-shadow: none; color: inherit; }
 #authForm .eye:hover { background: #eef7f8; }
-.cloud { opacity: .6; }
+.scene .cloud { opacity: .6; }
 .waves { height: 20%; }
 .swap { margin: 14px 0 0; text-align: center; font-size: 14px; color: #47707c; line-height: 1.9; }
 .swap button { background: none; border: 0; padding: 0; color: #07687a; font-weight: 800; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; font-size: 14px; }
@@ -155,3 +155,39 @@
 #calendarDialog button.link-btn { background: none !important; color: #b4233c !important; padding: 8px !important; font-weight: 600; text-decoration: underline; }
 #calendarDialog button:disabled { opacity: .45; cursor: not-allowed; }
 #calendarNote:not(:empty) { background: #eef8fa; border-radius: 12px; padding: 10px 12px; line-height: 1.5; }
+
+/* Chào mừng quay lại */
+.welcome-back { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 20px;
+  background: radial-gradient(circle at 50% 35%, #e9fbff 0%, #bfeaf3 45%, #7fd0e0 100%); animation: wbIn .45s ease both; }
+.welcome-back.out { animation: wbOut .65s cubic-bezier(.4,0,.2,1) forwards; }
+@keyframes wbIn { from { opacity: 0; } }
+@keyframes wbOut { to { opacity: 0; transform: scale(1.06); filter: blur(4px); } }
+.wb-card { text-align: center; color: #0b3b4f; }
+.wb-mascot { width: 150px; height: 150px; margin: 0 auto 14px; animation: wbPop .7s cubic-bezier(.2,1.4,.4,1) both, floaty 2.6s 0.7s ease-in-out infinite; }
+.wb-mascot svg { width: 100%; height: 100%; }
+@keyframes wbPop { from { opacity: 0; transform: translateY(30px) scale(.6); } }
+.wb-card h2 { margin: 0; font-size: clamp(26px, 6vw, 40px); line-height: 1.15; animation: rise .6s .25s cubic-bezier(.2,.9,.3,1.2) both; }
+.wb-card p { margin: 10px 0 0; font-size: 17px; color: #2d6476; animation: rise .6s .45s both; }
+.app-enter { animation: appIn .7s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes appIn { from { opacity: 0; transform: translateY(18px) scale(.985); } }
+@media (prefers-reduced-motion: reduce) { .welcome-back, .welcome-back *, .app-enter { animation: none !important; } }
+
+/* Link review TikTok dưới mỗi mục */
+.review-row { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 8px 12px 2px; font-size: 13px; }
+.review-link { color: #d6204b; font-weight: 700; text-decoration: none; }
+.review-link:hover { text-decoration: underline; }
+.review-set { border: 0; background: #eef6f8; color: #07687a; border-radius: 99px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; min-height: 32px; }
+.review-form { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; }
+.review-form input { flex: 1 1 200px; min-width: 0; font-size: 16px; padding: 8px 10px; border: 1px solid #b9d9e0; border-radius: 10px; }
+.review-form button { border: 0; background: #07687a; color: #fff; border-radius: 10px; padding: 8px 14px; font-weight: 700; }
+.review-form small { flex-basis: 100%; color: #c62b46; }
+.tt-cover { background: linear-gradient(135deg, #8fe3f0, #ffe1a8 60%, #ffc2cf); }
+
+.review-form[hidden] { display: none; }
+/* Điện thoại: bộ lọc Khám phá nằm một hàng, vuốt ngang */
+@media (max-width: 760px) {
+  #menuBody .filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+  #menuBody .filters::-webkit-scrollbar { display: none; }
+  #menuBody .filter { flex: none; white-space: nowrap; }
+  .menu-card .item-img { height: 170px; }
+}

@@ -131,7 +131,7 @@ const CATALOG = [
     desc: "Cầu khóa tình yêu bên sông Hàn, lên đèn rất đẹp, ngay cạnh Cầu Rồng.",
     src: "vinwonders.com", wiki: ["vi:Cầu Tình Yêu (Đà Nẵng)", "en:Love Lock Bridge, Da Nang"] },
   { id: "chodemst", cat: "place", emoji: "🏮", name: "Chợ đêm Sơn Trà", price: 0, unit: "miễn phí vào cổng",
-    desc: "Mở 18:00–24:00, gần Cầu Rồng. Xiên nướng, bánh tráng nướng, kem, nước dừa, đồ lưu niệm. Gửi xe ~5k.",
+    desc: "Mở 18:00–24:00, gần Cầu Rồng. Xiên nướng, bánh tráng nướng, kem, nước dừa, đồ lưu niệm. Gửi xe ~5k. Lưu ý: chợ từng có thông báo dừng ở vị trí cũ từ 7/2024 rồi được gia hạn, thành phố đang tìm vị trí mới, nên kiểm tra lại trước khi đi.",
     src: "vinwonders.com, vietnamairlines.com", wiki: ["vi:Chợ đêm Sơn Trà"] },
   { id: "helio", cat: "place", emoji: "🎡", name: "Chợ đêm Helio", price: 0, unit: "miễn phí vào cổng",
     desc: "Chợ đêm lớn nhất Đà Nẵng, mở 17:00–22:30. Trăm món ăn vặt, BBQ, nhạc sống; món khoảng 10k–50k.",
@@ -250,6 +250,7 @@ const GEAR_LEVEL_LABEL = { none: "đã có đủ", some: "mua ít", lots: "mua n
    Mục nào không có ở đây sẽ hiện nút xem video TikTok thay ảnh.
    ========================================================= */
 const MEDIA = {
+  helio: ["Helio Center, Da Nang (49373528603).jpg", "Khu Helio, nơi họp chợ đêm"],
   mykhe: ["My_Khe_Beach_2.jpg"],
   dragon: ["Dragon_Bridge_at_night_1.jpg"],
   sontra: ["Lady_Buddha_Da_Nang_5.jpg", "Tượng Quan Âm chùa Linh Ứng"],
@@ -283,6 +284,22 @@ const MEDIA = {
 };
 
 /* Từ khoá tìm video TikTok cho từng mục (mặc định: tên + Đà Nẵng) */
+/* Video TikTok review cụ thể của người đã đi (tra cứu 12/2026). Mục không có ở đây sẽ mở trang tìm kiếm TikTok. */
+const TIKTOK_VIDEO = {
+  thantai: "https://www.tiktok.com/@hanigotravel/video/7516914311973948690",
+  miquang: "https://www.tiktok.com/@tuandidau/video/7258615654461328646",
+  chodemst: "https://www.tiktok.com/@rbedz/video/7332325201671097606",
+  helio: "https://www.tiktok.com/@visit_danang_viet/video/7416153666849164587",
+  ghenhbang: "https://www.tiktok.com/@tadicungnguoi/video/7493776447358700818",
+  mikazuki: "https://www.tiktok.com/@tuandidau/video/7395162692782263559",
+  kembo: "https://www.tiktok.com/@reviewdanang4343/video/7502101736778124551",
+  rooftop: "https://www.tiktok.com/@nicherryy/video/7367302542092471559",
+  dongdinh: "https://www.tiktok.com/@nanhor_/video/7455142329653988616",
+  asiapark: "https://www.tiktok.com/@checkin_danang/video/7480568575778901255",
+  bike: "https://www.tiktok.com/@thuexemaydanang43hovy/video/7515807185083862290",
+  bus: "https://www.tiktok.com/@tandanadi/video/7506454980040117511",
+};
+
 const TIKTOK_Q = {
   muinghe: "Mũi Nghê Sơn Trà bình minh",
   obama: "bãi đá Obama Sơn Trà",
