@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css?v=6" />
   <link rel="stylesheet" href="coast.css?v=2" />
-  <link rel="stylesheet" href="auth.css?v=2" />
+  <link rel="stylesheet" href="auth.css?v=3" />
 </head>
 <body>
   <div class="app">
@@ -181,24 +181,31 @@
   <dialog id="calendarDialog" aria-labelledby="calendarTitle">
     <form method="dialog"><button aria-label="Đóng" class="close">×</button></form>
     <small>QUỸ ĐÀ NẴNG · 2027</small>
-    <h2 id="calendarTitle">Tạo lịch nhắc</h2>
-    <label class="when">Giờ nhắc trên máy <input type="time" id="remindTime" required /></label>
+    <h2 id="calendarTitle">Liên kết với Lịch iPhone</h2>
+    <div class="cal-status" id="calendarStatus" hidden></div>
+    <ol class="cal-steps">
+      <li><b>Chọn giờ nhắc</b> rồi cho phép liên kết.</li>
+      <li>Bấm <b>Thêm vào Lịch</b>, máy mở app Lịch.</li>
+      <li>Chọn <b>Thêm tất cả</b> là xong. Mỗi kỳ góp quỹ thành một sự kiện có chuông báo.</li>
+    </ol>
+    <label class="when">Giờ nhắc <input type="time" id="remindTime" required /></label>
     <label><input type="checkbox" id="earlyAlarm" /> Nhắc thêm trước 3 ngày nếu còn kịp</label>
-    <label><input type="checkbox" id="includeAmount" /> Hiện số tiền trong tiêu đề sự kiện</label>
+    <label><input type="checkbox" id="includeAmount" /> Hiện số tiền trong tên sự kiện</label>
     <p id="calendarPreview" aria-live="polite"></p>
+    <label class="consent"><input type="checkbox" id="calendarConsent" /> <span>Tôi cho phép Sóng thêm các sự kiện nhắc góp quỹ vào app Lịch trên máy này</span></label>
+    <button id="saveCalendar">📅 Thêm vào Lịch</button>
+    <button id="shareCalendar" class="ghost" hidden>Chia sẻ sang app Lịch</button>
     <p id="calendarHelp"></p>
-    <p>Chỉ tạo lịch cho các kỳ chưa đủ tiền. Nếu đổi kế hoạch, hãy xóa lịch nhắc cũ trước khi nhập lại để tránh trùng.</p>
-    <button id="shareCalendar" hidden>Chia sẻ tệp lịch</button>
-    <button id="saveCalendar">Tải tệp .ics</button>
     <div id="calendarNote" role="status"></div>
+    <button id="unlinkCalendar" class="link-btn" hidden>Huỷ liên kết</button>
   </dialog>
-  <script src="calendar.js?v=1"></script>
+  <script src="calendar.js?v=2"></script>
   <script src="data.js?v=7"></script>
   <script src="functions/budget.js"></script>
   <script src="assistant.js"></script>
   <script src="vault.js?v=3"></script>
   <script src="group.js"></script>
-  <script src="app.js?v=10"></script>
+  <script src="app.js?v=11"></script>
   <script src="dashboard.js?v=8"></script>
   <script src="auth.js?v=2"></script>
 </body>

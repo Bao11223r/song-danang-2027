@@ -295,7 +295,7 @@ function route(text) {
   if (flow==="shift" && !/^\s*\d/.test(t)) flow=null;
   if (understand(text)) return;
   if (t === "__other_amount") { flow = "amount"; return bot("Bạn muốn góp bao nhiêu nè? Gõ kiểu <b>500k</b>, <b>1tr2</b>... 💬"); }
-  if (t === "__ics") return downloadIcs();
+  if (t === "__ics" || /liên kết lịch|lịch iphone|app lịch|thêm vào lịch|đặt lịch|lịch điện thoại/.test(t)) return downloadIcs();
   if (t === "__csv" || /tải lịch|excel|tải về/.test(t)) return downloadCsv();
   if (t === "__notify") return enableNotify();
   if (t === "__redo") return redoSurvey();
@@ -649,6 +649,7 @@ function greet() {
   else if (d > 0) msg += `<br>⏰ ${cap(periodWord(u))} còn <b>${fmt(d)}</b>.`;
   else msg += `<br>✅ Bạn đang đúng lịch.`;
   bot(msg, menuChips());
+  setTimeout(calendarCheck, 1800);
 }
 
 function progress() {
@@ -677,6 +678,7 @@ function doPay() {
   u.contributions.push({ amount: pendingAmount, date: new Date().toISOString() });
   jump();
   commitAction("Đã ghi "+fmt(pendingAmount)+". Tổng đã góp "+fmt(paid(u))+". Còn thiếu "+fmt(remaining(u))+".");
+  calendarCheck.shown = false; setTimeout(calendarCheck, 1500);
 }
 function undoLast() {
   const u=U(), last=u.contributions.at(-1);
@@ -696,7 +698,7 @@ function history() {
 function reminderInfo() {
   const u = U();
   bot(
-    `⏰ Mỗi lần bạn mở app, Sóng sẽ nhắc nếu ${periodWord(u)} chưa đóng đủ. Muốn chắc ăn hơn thì:<br>• <b>Thêm vào lịch điện thoại</b>: mỗi kỳ đóng là một lời nhắc trên điện thoại/Google Calendar.<br>• <b>Tải lịch (Excel)</b> để lưu danh sách các kỳ đóng.<br>• <b>Bật thông báo</b> trên trình duyệt.`,
+    `⏰ Mỗi lần bạn mở app, Sóng sẽ nhắc nếu ${periodWord(u)} chưa đóng đủ. Muốn chắc ăn hơn thì:<br>• <b>Liên kết Lịch ${appleMobile() ? "iPhone" : "điện thoại"}</b>: bạn cho phép một lần, Sóng tự điền mỗi kỳ góp quỹ thành sự kiện có chuông báo trong app Lịch.<br>• <b>Tải lịch (Excel)</b> để lưu danh sách các kỳ đóng.<br>• <b>Bật thông báo</b> trên trình duyệt.`,
     [{ label: calendarLabel(), value: "__ics" }, { label: "⬇️ Tải lịch (Excel)", value: "__csv" }, { label: "🔔 Bật thông báo", value: "__notify" }, ...menuChips().slice(0, 2)]
   );
 }

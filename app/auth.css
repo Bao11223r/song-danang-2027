@@ -146,3 +146,12 @@
 .waves { height: 20%; }
 .swap { margin: 14px 0 0; text-align: center; font-size: 14px; color: #47707c; line-height: 1.9; }
 .swap button { background: none; border: 0; padding: 0; color: #07687a; font-weight: 800; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; font-size: 14px; }
+
+/* Hộp liên kết Lịch */
+#calendarDialog .cal-steps { margin: 0 0 12px; padding-left: 20px; line-height: 1.6; color: #35596a; }
+#calendarDialog .cal-status { background: #e8f7ef; color: #0a6b48; border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; font-weight: 600; line-height: 1.5; }
+#calendarDialog .consent { align-items: flex-start; background: #fff8e6; border: 1px solid #f3d48b; border-radius: 12px; padding: 10px 12px; margin: 6px 0 10px; line-height: 1.45; }
+#calendarDialog button.ghost { background: #eef6f8 !important; color: #07687a !important; }
+#calendarDialog button.link-btn { background: none !important; color: #b4233c !important; padding: 8px !important; font-weight: 600; text-decoration: underline; }
+#calendarDialog button:disabled { opacity: .45; cursor: not-allowed; }
+#calendarNote:not(:empty) { background: #eef8fa; border-radius: 12px; padding: 10px 12px; line-height: 1.5; }
