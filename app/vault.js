@@ -63,7 +63,7 @@ function setupVault(){
     $("#backupFile").required=mode==="restore";
     $("#repeatPass").required=mode==="create";
     $("#password").autocomplete=mode==="create"?"new-password":"current-password";
-    submit.textContent={create:"Bắt đầu cùng Sóng",open:"Mở hồ sơ",restore:"Khôi phục trên máy này"}[mode];
+    (submit.querySelector(".label")||submit).textContent={create:"Bắt đầu cùng Sóng",open:"Mở hồ sơ",restore:"Khôi phục trên máy này"}[mode];
     msg.textContent="";
   }
   document.querySelectorAll(".auth-tab").forEach(b=>b.onclick=()=>choose(b.dataset.mode));
@@ -74,7 +74,9 @@ function setupVault(){
     if(submit.disabled)return;
     const name=$("#alias").value.trim().toLowerCase(),pass=$("#password").value;
     if(!/^[a-z0-9._-]{3,32}$/.test(name)) {msg.textContent="Tên hồ sơ cần 3–32 ký tự gồm chữ không dấu, số, dấu chấm, gạch ngang hoặc gạch dưới.";return;}
+    if(pass.length<8){msg.textContent="Mật khẩu cần ít nhất 8 ký tự.";return;}
     if(mode==="create" && pass!==$("#repeatPass").value){msg.textContent="Hai mật khẩu chưa khớp.";return;}
+    if(mode==="restore" && !$("#backupFile").files[0]){msg.textContent="Hãy chọn tệp sao lưu (.json).";return;}
     if(!crypto.subtle){msg.textContent="Hãy mở trang bằng HTTPS.";return;}
     for(const b of document.querySelectorAll(".auth-tab,#openProfile"))b.disabled=true;
     msg.textContent="Đang mở hồ sơ…";

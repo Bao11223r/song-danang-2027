@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css?v=6" />
   <link rel="stylesheet" href="coast.css?v=2" />
+  <link rel="stylesheet" href="auth.css?v=1" />
 </head>
 <body>
   <div class="app">
@@ -101,30 +102,67 @@
 
   <div class="auth" id="auth">
     <div class="auth-card">
-      <div class="postcard">
-        <span>ĐÀ NẴNG &nbsp; / &nbsp; HÈ 2027</span>
-        <b>Hẹn nhau<br>ở biển!</b>
+      <div class="postcard" aria-hidden="true">
+        <div class="scene">
+          <i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i>
+          <i class="bird b1"></i><i class="bird b2"></i>
+          <svg class="waves" viewBox="0 0 1200 120" preserveAspectRatio="none">
+            <path class="w1" d="M0 60 Q75 30 150 60 T300 60 T450 60 T600 60 T750 60 T900 60 T1050 60 T1200 60 V120 H0Z"/>
+            <path class="w2" d="M0 75 Q75 50 150 75 T300 75 T450 75 T600 75 T750 75 T900 75 T1050 75 T1200 75 V120 H0Z"/>
+            <path class="w3" d="M0 92 Q75 74 150 92 T300 92 T450 92 T600 92 T750 92 T900 92 T1050 92 T1200 92 V120 H0Z"/>
+          </svg>
+          <i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i>
+        </div>
+        <span class="tag">ĐÀ NẴNG &nbsp;/&nbsp; HÈ 2027</span>
+        <b class="headline"><em>Hẹn</em> <em>nhau</em><br><em>ở</em> <em>biển!</em></b>
+        <div class="countdown-pill" id="authCountdown"></div>
         <div class="auth-mascot" id="authMascot"></div>
       </div>
       <div class="welcome">
-      <h2>Chào bạn, mình là Sóng!</h2>
-      <p>Mình cùng để dành từng chút cho chuyến đi Đà Nẵng nhé.</p>
-      <div class="auth-tabs">
-        <button class="auth-tab" data-mode="create">Tạo mới</button>
-        <button class="auth-tab" data-mode="open">Mở hồ sơ</button>
-        <button class="auth-tab" data-mode="restore">Khôi phục</button>
-      </div>
-      <form id="authForm">
-        <input id="alias" placeholder="Tên hồ sơ, ví dụ bao2027" aria-label="Tên hồ sơ" required autocomplete="username" maxlength="32">
-        <input type="password" id="password" placeholder="Mật khẩu riêng từ 8 ký tự" aria-label="Mật khẩu" minlength="8" required>
-        <input type="password" data-only="create" id="repeatPass" placeholder="Nhập lại mật khẩu" aria-label="Nhập lại mật khẩu" autocomplete="new-password">
-        <label data-only="create" style="font-size:14px"><input id="createTeam" type="checkbox" style="width:auto"> Tạo nhóm mới và quản lý tiến độ</label>
-        <label data-only="restore" hidden>Chọn bản sao lưu của bạn<input id="backupFile" type="file" accept=".json"></label>
-        <div id="authError" role="alert" class="auth-error"></div>
-        <button id="openProfile" type="submit">Bắt đầu cùng Sóng</button>
-      </form>
-      <small class="auth-note">Hồ sơ được mã hóa và chỉ lưu trên trình duyệt này. Tên hồ sơ hiển thị trong bộ nhớ máy. Hãy dùng mật khẩu riêng và sao lưu trước khi đổi máy hoặc xóa dữ liệu. Không thể cấp lại mật khẩu.</small>
-      <p style="margin:14px 0 0;text-align:center"><a href="../legacy.html" style="color:#07687a">Tài khoản phiên bản cũ</a> · <a href="../demo/" style="color:#07687a">Dùng thử</a></p>
+        <h2 id="authTitle">Chào bạn, mình là Sóng! 👋</h2>
+        <p id="authLead">Mình cùng để dành từng chút cho chuyến đi Đà Nẵng nhé.</p>
+        <div class="auth-tabs" role="tablist">
+          <i class="tab-pill" aria-hidden="true"></i>
+          <button type="button" class="auth-tab" data-mode="create" role="tab"><span>✨</span>Lần đầu</button>
+          <button type="button" class="auth-tab" data-mode="open" role="tab"><span>🔑</span>Đã có hồ sơ</button>
+          <button type="button" class="auth-tab" data-mode="restore" role="tab"><span>📦</span>Đổi máy</button>
+        </div>
+        <div class="saved" id="savedProfiles" hidden></div>
+        <form id="authForm" novalidate>
+          <div class="field">
+            <input id="alias" placeholder=" " required autocomplete="username" maxlength="32" autocapitalize="off" spellcheck="false">
+            <label for="alias">Tên hồ sơ</label>
+            <small class="hint" id="aliasHint">Ví dụ: bao2027. Có dấu, có cách cũng được, Sóng tự sửa.</small>
+          </div>
+          <div class="field pw">
+            <input type="password" id="password" placeholder=" " minlength="8" required>
+            <label for="password">Mật khẩu (từ 8 ký tự)</label>
+            <button type="button" class="eye" data-for="password" aria-label="Hiện mật khẩu">👁️</button>
+            <div class="meter" data-only-create><i id="pwMeter"></i></div>
+          </div>
+          <div class="field pw" data-only="create">
+            <input type="password" id="repeatPass" placeholder=" " autocomplete="new-password">
+            <label for="repeatPass">Nhập lại mật khẩu</label>
+            <span class="match" id="pwMatch" aria-live="polite"></span>
+          </div>
+          <label class="leader" data-only="create">
+            <input id="createTeam" type="checkbox">
+            <span class="switch" aria-hidden="true"></span>
+            <span><b>👑 Tôi là trưởng nhóm</b><small>Tạo nhóm và xem tiến độ góp quỹ của mọi người</small></span>
+          </label>
+          <label class="drop" data-only="restore" hidden>
+            <input id="backupFile" type="file" accept=".json">
+            <b>📂 Chọn tệp sao lưu</b>
+            <small id="backupName">Tệp .json bạn đã tải ở mục Hồ sơ → Sao lưu</small>
+          </label>
+          <div id="authError" role="alert" class="auth-error"></div>
+          <button id="openProfile" type="submit"><span class="label">Bắt đầu cùng Sóng</span><i class="spinner" aria-hidden="true"></i></button>
+        </form>
+        <details class="auth-help">
+          <summary>🔒 Dữ liệu của mình được lưu ở đâu?</summary>
+          <p>Hồ sơ được mã hóa và chỉ lưu trên trình duyệt này. Hãy dùng mật khẩu riêng và sao lưu trước khi đổi máy hoặc xóa dữ liệu. Sóng không thể cấp lại mật khẩu.</p>
+        </details>
+        <p class="auth-links"><a href="../legacy.html">Tài khoản phiên bản cũ</a> · <a href="../demo/">Dùng thử không cần tài khoản</a></p>
       </div>
     </div>
   </div>
@@ -157,9 +195,10 @@
   <script src="data.js?v=7"></script>
   <script src="functions/budget.js"></script>
   <script src="assistant.js"></script>
-  <script src="vault.js"></script>
+  <script src="vault.js?v=2"></script>
   <script src="group.js"></script>
-  <script src="app.js?v=9"></script>
+  <script src="app.js?v=10"></script>
   <script src="dashboard.js?v=8"></script>
+  <script src="auth.js?v=1"></script>
 </body>
 </html>
