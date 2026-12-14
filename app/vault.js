@@ -17,7 +17,7 @@ const credBad=c=>/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND/.te
 let remembered=false;
 function remember(){
   if(!remembered||!vaultKey||!alias)return;
-  KV.set("session",{alias,key:vaultKey,salt:base64(salt),cloud:Cloud.session()});
+  return KV.set("session",{alias,key:vaultKey,salt:base64(salt),cloud:Cloud.session()});
 }
 Cloud.onSession(()=>{ if(remembered) remember(); });
 function forget(){remembered=false;return KV.del("session");}

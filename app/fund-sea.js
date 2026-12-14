@@ -91,7 +91,10 @@ const FundSea = (() => {
           </div>
           <div class="fund-tank" aria-hidden="true"><i class="water"></i><b></b></div>
           <div class="fund-sea-target">
-            <div class="fund-sea-target-label"><span>Còn thiếu</span><strong></strong></div>
+            <div class="fund-sea-target-label">
+              <span>Còn thiếu</span>
+              <strong><span class="fund-sea-amount"></span><span class="fund-sea-zero" hidden><span class="fund-sea-zero-digit">0</span>đ</span></strong>
+            </div>
             <img class="fund-sea-mascot" src="media/song-fund-point.webp" width="248" height="212" alt="" decoding="async">
           </div>
         </div>`;
@@ -115,10 +118,16 @@ const FundSea = (() => {
     progress.max = total;
     progress.value = Math.min(contributed,total);
     card.querySelector(".fund-sea-completion").textContent = completion;
-    card.querySelector(".fund-sea-target-label strong").textContent = fmt(remaining);
+    const target = card.querySelector(".fund-sea-target");
+    const complete = remaining === 0;
+    target.toggleAttribute("data-fund-complete", complete);
+    const amount = target.querySelector(".fund-sea-amount");
+    amount.hidden = complete;
+    amount.textContent = fmt(remaining);
+    target.querySelector(".fund-sea-zero").hidden = !complete;
     gauge.style.setProperty("--fill", percent + "%");
     gauge.querySelector("b").textContent = percent + "%";
-    party.complete = remaining === 0;
+    party.complete = complete;
     if (!party.complete) party.played = false;
     sync();
   }

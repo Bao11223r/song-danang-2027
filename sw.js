@@ -1,5 +1,5 @@
 /* Giữ đủ giao diện để mở Sóng khi mất mạng, kể cả ngay sau lần truy cập đầu. */
-const CACHE = "song-v10";
+const CACHE = "song-v11";
 importScripts("./app/remind-core.js");
 
 const scope = new URL(self.registration.scope);
@@ -50,11 +50,11 @@ const entries = new Map([
   [app.pathname, app.href],
   [new URL("index.html", app).pathname, app.href]
 ]);
-async function loadFromNetwork(request, cache, key) {
+async function loadFromNetwork(request, cache, key, revalidate) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 5000);
   try {
-    const response = await fetch(request, {signal:controller.signal});
+    const response = await fetch(request, {signal:controller.signal, cache:revalidate ? "no-cache" : "default"});
     if (response.ok) await cache.put(key, response.clone()).catch(() => {});
     return response;
   } catch {
@@ -81,7 +81,7 @@ self.addEventListener("fetch", event => {
       const hit = await cache.match(request);
       if (hit) return hit;
     }
-    return loadFromNetwork(request, cache, entry || request);
+    return loadFromNetwork(request, cache, entry || request, Boolean(entry));
   })());
 });
 

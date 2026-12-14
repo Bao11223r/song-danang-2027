@@ -154,6 +154,7 @@ const Account = (() => {
 function renderSettings() {
   const box = $("#settingsBody");
   if (!box || !U()) return;
+  const updateCard = $("#updateCard");
   const has = !!db.recovery, cloud = Cloud.active();
   const st = typeof Reminders !== "undefined" ? Reminders.state() : "unsupported";
   const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
@@ -188,6 +189,7 @@ function renderSettings() {
       <small class="hint">Xoá khỏi máy này không xoá tài khoản trên máy chủ: đăng nhập lại là có dữ liệu.</small>
     </section>
   </div>`;
+  if (updateCard) box.querySelector(".settings h2").after(updateCard);
   const on = (id, f) => { const x = document.getElementById(id); if (x) x.onclick = f; };
   $("#setRemember").onchange = (e) => { remembered = e.target.checked; if (remembered) remember(); else forget(); };
   on("setLogout", () => { if (confirm("Đăng xuất khỏi máy này?")) logout(); });

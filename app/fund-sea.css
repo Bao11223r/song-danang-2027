@@ -129,7 +129,7 @@
   background:#092940dc;
   line-height:1.27;
 }
-.fund-sea-target-label span { color:#ccedf4; font-size:12px; }
+.fund-sea-target-label > span { color:#ccedf4; font-size:12px; }
 .fund-sea .fund-sea-target-label strong {
   display:block;
   margin:2px 0 0;
@@ -145,10 +145,40 @@
   position:relative;
   top:-14%;
 }
-[data-sea-motion] .fund-sea-mascot { animation:fund-point 1.45s 180ms ease-in-out 2; }
+[data-sea-motion] .fund-sea-mascot { animation:fund-point 3.8s ease-in-out infinite; }
 @keyframes fund-point {
-  0%,100% { transform:translate3d(0,0,0); }
-  34%,63% { transform:translate3d(-5px,2px,0) rotate(-3deg); }
+  0%,44%,100% { transform:translate3d(0,0,0); }
+  16%,29% { transform:translate3d(-6px,2px,0) rotate(-3deg); }
+  22% { transform:translate3d(-2px,0,0); }
+}
+[data-fund-complete] .fund-sea-target-label strong { text-align:center; }
+[data-fund-complete] .fund-sea-mascot {
+  top: -31%;
+  translate: -6px 0;
+  rotate: 27deg;
+  transform-origin: 3% 90%;
+}
+[data-sea-motion] [data-fund-complete] .fund-sea-mascot { animation:fund-point-zero 3.8s ease-in-out infinite; }
+@keyframes fund-point-zero {
+  0%,44%,100% { transform:translate3d(0,0,0); }
+  16%,29% { transform:translate3d(-9px,1px,0) rotate(3deg); }
+  22% { transform:translate3d(-4px,0,0); }
+}
+.fund-sea-zero-digit { position:relative; display:inline-block; }
+.fund-sea-zero-digit::after {
+  content: "";
+  position: absolute;
+  inset: 10% -30%;
+  border: 1px solid #ffe596;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+}
+[data-sea-motion] .fund-sea-zero-digit::after { animation:fund-zero-pulse 3.8s ease-out infinite; }
+@keyframes fund-zero-pulse {
+  0%,15%,46%,100% { transform:scale(.8); opacity:0; }
+  20% { transform:scale(1.03); opacity:.85; }
+  43% { transform:scale(1.55); opacity:0; }
 }
 @media (max-width: 680px) {
   .fund-sea-content { grid-template-columns:minmax(0,1fr) auto; gap:12px; padding:16px; }
@@ -161,7 +191,7 @@
   .fund-sea .fundcopy progress { margin-block:11px 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .fund-sea-sun,.fund-sea-stars i,.fund-sea-reflection,.fund-sea-mascot { animation:none !important; }
+  .fund-sea-sun,.fund-sea-stars i,.fund-sea-reflection,.fund-sea-mascot,.fund-sea-zero-digit::after { animation:none !important; }
 }
 
 .fund-sea-party {

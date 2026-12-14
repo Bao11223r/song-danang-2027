@@ -148,7 +148,7 @@ function similarIntent(text) {
 function classifyQuestion(text) {
   switch (similarIntent(text)) {
     case "progress": return progress();
-    case "history": return history();
+    case "history": return contributionHistory();
     case "schedule": return showSchedule();
     case "forecast": return bot(forecast(U()),menuChips());
     case "food": return mealIdeas();

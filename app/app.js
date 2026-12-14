@@ -503,7 +503,7 @@ function route(text) {
   if (/lịch đóng|lịch góp|chia lịch|kỳ tới|kỳ sau|hạn góp|hạn đóng|mỗi tuần góp|mỗi tháng góp|mỗi ngày góp/.test(t)) return showSchedule();
   if (/đổi sở thích|đổi phong cách|đổi kiểu chơi/.test(t)) return startEdit("styles");
   if (/khảo sát|làm lại|trả lời lại|bắt đầu lại|từ đầu/.test(t)) return confirmRedo();
-  if (/lịch sử|các lần góp|đã góp những/.test(t)) return history();
+  if (/lịch sử|các lần góp|đã góp những/.test(t)) return contributionHistory();
   if (/còn thiếu|còn lại|còn bao nhiêu|tiến độ|đã góp bao nhiêu|được bao nhiêu rồi/.test(t)) return progress();
   if (/chi phí|dự toán|ngân sách|tổng tiền|tổng chi|hết bao nhiêu|tốn bao nhiêu|cần bao nhiêu|bao nhiêu tiền/.test(t)) return showPlan();
   if (/nhắc|thông báo/.test(t)) return reminderInfo();
@@ -1118,7 +1118,7 @@ function undoLast() {
     commitAction("Đã hoàn tác. Tổng đã góp "+fmt(paid(u))+".");
   });
 }
-function history() {
+function contributionHistory() {
   const u = U();
   if (!u.contributions.length) return bot("Bạn chưa ghi khoản góp nào. Góp xong thì nhắn “góp 200k” để mình ghi lại nha.", menuChips());
   bot(`📜 Lịch sử góp:<ul>${u.contributions.map((c) => `<li>${new Date(c.date).toLocaleDateString("vi-VN")}: <b>${fmt(c.amount)}</b></li>`).join("")}</ul>Tổng: <b>${fmt(paid(u))}</b>`, menuChips());
@@ -1656,7 +1656,13 @@ function enterApp() {
     if (!nextStep()) return finishSurvey();
     return ask(nextStep());
   }
-  switchTab("overview");
+  let nextTab = "overview";
+  try {
+    const savedTab = sessionStorage.getItem("song.updateTab");
+    sessionStorage.removeItem("song.updateTab");
+    if (["overview", "chat", "menu", "explore", "profile", "admin", "settings"].includes(savedTab)) nextTab = savedTab;
+  } catch {}
+  switchTab(nextTab);
   greet();
   maybeNotify();
 }

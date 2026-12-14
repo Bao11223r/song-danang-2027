@@ -1,7 +1,146 @@
 /* Cài Sóng thành app trên điện thoại (PWA): nút "Cài app" + hướng dẫn cho iPhone */
 (() => {
   const swUrl = new URL("../sw.js", document.baseURI);
-  if ("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register(swUrl, { scope: new URL("../", document.baseURI).pathname }).catch(() => {});
+  const service = window.isSecureContext && navigator.serviceWorker;
+  const registration = service
+    ? service.register(swUrl, { scope: new URL("../", document.baseURI).pathname, updateViaCache:"none" }).catch(() => null)
+    : Promise.resolve(null);
+  setupUpdates(service, registration);
+  function setupUpdates(service, registration) {
+    const button = document.getElementById("reloadApp");
+    const status = document.getElementById("updateStatus");
+    const marker = "_song_reload";
+    const currentUrl = new URL(location.href);
+    if (currentUrl.searchParams.has(marker)) {
+      currentUrl.searchParams.delete(marker);
+      window.history.replaceState(window.history.state, "", currentUrl);
+    }
+
+    let worker = service?.controller;
+    let available = false;
+    let checking, timer;
+    let lastCheck = -Infinity, lastActivity = performance.now();
+    let reloading = false;
+
+    function report(message) {
+      status.textContent = message;
+      status.hidden = !message;
+    }
+
+    function hasDraft() {
+      return flow || editing || proposal || document.getElementById("input").value.trim() || document.querySelector("dialog[open]");
+    }
+
+    function scheduleApply() {
+      clearTimeout(timer);
+      if (!available || document.hidden || reloading) return;
+      timer = setTimeout(applyAutomatically, Math.max(1500, lastActivity + 5000 - performance.now()));
+    }
+
+    function canApply() {
+      return available && !document.hidden && navigator.onLine && U()?.profile.onboarded &&
+        remembered && !hasDraft() && !pending && !failed && performance.now() - lastActivity >= 5000 &&
+        !document.activeElement?.matches("input,textarea,select,[contenteditable=true]");
+    }
+
+    function applyAutomatically() {
+      if (!available || document.hidden || reloading || !navigator.onLine) return;
+      if (canApply()) return reload(false);
+      if (U() && !remembered) return report("Có bản mới. Bạn có thể tải lại khi sẵn sàng.");
+      scheduleApply();
+    }
+
+    function activated(nextWorker) {
+      if (!nextWorker || nextWorker.state === "activated") return Promise.resolve();
+      return new Promise((resolve, reject) => {
+        const finish = error => {
+          clearTimeout(timeout);
+          nextWorker.removeEventListener("statechange", checkState);
+          if (error) reject(error); else resolve();
+        };
+        const checkState = () => {
+          if (nextWorker.state === "activated") finish();
+          if (nextWorker.state === "redundant") finish(new Error("update failed"));
+        };
+        const timeout = setTimeout(() => finish(new Error("update timed out")), 12000);
+        nextWorker.addEventListener("statechange", checkState);
+        checkState();
+      });
+    }
+
+    function checkForUpdate(force = false) {
+      if (checking) return checking;
+      if (!navigator.onLine || (!force && performance.now() - lastCheck < 60000)) return Promise.resolve();
+      lastCheck = performance.now();
+      checking = registration.then(async reg => {
+        if (!reg) return;
+        if (!reg.installing && !reg.waiting) await reg.update();
+        await activated(reg.installing || reg.waiting);
+      }).finally(() => { checking = null; });
+      return checking;
+    }
+
+    async function reload(manual) {
+      if (reloading) return;
+      if (!navigator.onLine) return report("Kết nối mạng để kiểm tra bản mới.");
+      if (hasDraft()) return report("Hoàn tất nội dung đang nhập rồi hãy tải lại.");
+      if (manual && U() && !remembered &&
+          !confirm("Bạn đã tắt ghi nhớ đăng nhập. Sau khi tải lại, bạn sẽ cần nhập lại mật khẩu. Tải lại ngay?")) return;
+
+      reloading = button.disabled = true;
+      report(manual ? "Đang kiểm tra bản mới…" : "Đang áp dụng bản mới…");
+      let navigating = false;
+      try {
+        if (manual) await checkForUpdate(true);
+        await writes;
+        if (failed) return report("Có thay đổi chưa lưu được. Hãy lưu xong trước khi tải lại.");
+        if (remembered) await remember();
+        if (pending || failed || hasDraft() || (!manual && !canApply())) {
+          return report("Có thay đổi đang xử lý. Hãy thử lại sau khi hoàn tất.");
+        }
+        try {
+          sessionStorage.setItem("song.updateTab", document.querySelector(".tab.active").dataset.tab);
+        } catch {}
+        const url = new URL(location.href);
+        url.searchParams.set(marker, String(Date.now()));
+        location.replace(url.href);
+        navigating = true;
+      } catch {
+        report("Chưa kiểm tra được bản mới. Hãy thử lại khi mạng ổn định.");
+      } finally {
+        if (!navigating) {
+          reloading = button.disabled = false;
+          scheduleApply();
+        }
+      }
+    }
+
+    service?.addEventListener?.("controllerchange", () => {
+      const next = service.controller;
+      if (worker && next && worker !== next) {
+        available = true;
+        if (!reloading) report("Có bản mới. Sóng sẽ cập nhật khi bạn tạm dừng thao tác.");
+        scheduleApply();
+      }
+      worker = next;
+    });
+    const checkOnOpen = () => {
+      if (document.hidden) { clearTimeout(timer); return; }
+      checkForUpdate().catch(() => {});
+      scheduleApply();
+    };
+    for (const type of ["pointerdown", "keydown", "input"]) {
+      document.addEventListener(type, () => { lastActivity = performance.now(); }, { passive:true });
+    }
+    document.addEventListener("visibilitychange", checkOnOpen);
+    window.addEventListener("pageshow", checkOnOpen);
+    window.addEventListener("online", () => {
+      lastCheck = -Infinity;
+      checkOnOpen();
+    });
+    button.addEventListener("click", () => reload(true));
+  }
+
   const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   if (standalone) { document.documentElement.classList.add("is-app"); return; }
   const ua = navigator.userAgent;
