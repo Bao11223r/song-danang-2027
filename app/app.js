@@ -1605,6 +1605,7 @@ const unrenderedPanels = new Set(["overview", "explore", "profile", "menu", "adm
 function renderActivePanel() {
   const name = $(".tab.active")?.dataset.tab;
   if (name === "settings") return typeof renderSettings === "function" && renderSettings();
+  if (name === "menu") CustomPlaces.render();
   if (!unrenderedPanels.delete(name)) return;
   if (name === "overview") renderDashboard();
   if (name === "explore") renderExplore();
