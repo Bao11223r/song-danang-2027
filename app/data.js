@@ -383,6 +383,8 @@ const GEAR_LEVEL_LABEL = { none: "đã có đủ", some: "mua ít", lots: "mua n
 const MEDIA = {
   helio: ["Helio Center, Da Nang (49373528603).jpg", "Khu Helio, nơi họp chợ đêm"],
   haivan: ["Hai_Van_Pass_ocean_view.jpg"],
+  chohan: ["Han_Market_Da_Nang.JPG", "Chợ Hàn"],
+  baibut: ["Lady_Buddha_Da_Nang_5.jpg", "Tượng Quan Âm chùa Linh Ứng"],
   mykhe: ["My_Khe_Beach_2.jpg"],
   dragon: ["Dragon_Bridge_at_night_1.jpg"],
   sontra: ["Lady_Buddha_Da_Nang_5.jpg", "Tượng Quan Âm chùa Linh Ứng"],
@@ -390,7 +392,6 @@ const MEDIA = {
   bana: ["Da_Nang_Golden_Bridge,_Sun_World_Ba_Na_Hills.jpg"],
   cham: ["Museum_of_Cham_Sculpture.jpg"],
   loveb: ["Love_Lock_Bridge_Da_Nang_05.19.jpg"],
-  asiapark: ["Sun_World_Asia_Park,_Da_Nang_(49373484238).jpg"],
   conga: ["Da_Nang_Cathedral.jpg"],
   muinghe: ["Sunrise_in_Da_Nang.jpg", "Bình minh ở Sơn Trà"],
   obama: ["Son_Tra.jpg", "Mũi Bắc Sơn Trà, gần bãi đá Obama"],

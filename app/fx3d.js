@@ -5,6 +5,7 @@
   // Ảnh thật: thử file Wikimedia đã chọn trước, hỏng thì lấy ảnh chính bài Wikipedia của địa điểm đó
   function realPhoto(img, key, width, done) {
     const m = MEDIA[key];
+    // Ảnh dự phòng chỉ lấy từ đúng bài Wikipedia của địa điểm đó
     const fallback = () => wikiImage(key).then((x) => { img.onerror = null; img.src = x.src.replace(/\/\d+px-/, `/${width}px-`); }).catch(() => {});
     img.onload = () => done && done();
     img.onerror = fallback;
