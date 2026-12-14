@@ -209,16 +209,41 @@ async function tiktokThumb(url) {
   try { sessionStorage.setItem(k, j.thumbnail_url); } catch {}
   return j.thumbnail_url;
 }
-// Ảnh thật lấy lúc chạy: bài Wikipedia của địa điểm, nếu không có thì tìm ảnh trên Wikimedia Commons. Nhớ kết quả để khỏi tải lại.
-const IMG_CACHE_KEY = "song.imgcache.v1";
+// Ảnh thật lấy lúc chạy: bài Wikipedia của địa điểm, ảnh tìm trên Wikimedia Commons, rồi ảnh rộng hơn cùng loại.
+// Không dùng hình minh họa: thiếu mạng thì dùng ảnh biển Đà Nẵng có sẵn trong app.
+const IMG_CACHE_KEY = "song.imgcache.v2";
 let imgCache = {};
 try { imgCache = JSON.parse(localStorage.getItem(IMG_CACHE_KEY) || "{}"); } catch {}
 const saveImgCache = () => { try { localStorage.setItem(IMG_CACHE_KEY, JSON.stringify(imgCache)); } catch {} };
-async function wikiImage(key) {
-  if (key in imgCache) { if (imgCache[key]) return imgCache[key]; throw new Error("none"); }
+const LOCAL_PHOTO = "media/da-nang-beach-poster.jpg";
+const EXTRA_IMG = {
+  stay_budget: { q: "hotel Son Tra Da Nang", cat: "stay" },
+  stay_mid: { q: "hotel My Khe beach Da Nang", cat: "stay" },
+  stay_high: { wiki: ["en:My Khe Beach"], q: "beach resort Da Nang", cat: "stay" },
+  airport: { wiki: ["en:Da Nang International Airport"], q: "Da Nang International Airport terminal" },
+  plane: { wiki: ["en:Vietnam Airlines"], q: "Vietnam Airlines Airbus Da Nang" },
+  bus: { q: "sleeper bus Vietnam" },
+  bike: { q: "motorbike Da Nang street" },
+  hanmarket: { wiki: ["en:Hàn Market", "vi:Chợ Hàn"], q: "Han Market Da Nang" },
+};
+const GENERIC_IMG = { place: "Da Nang landmark", photo: "Da Nang city view", food: "Vietnamese cuisine Da Nang", drink: "Vietnamese coffee drink", stay: "hotel Da Nang beach" };
+function imgInfo(key) {
   const it = CATALOG.find((x) => x.id === key);
-  if (!it) throw new Error("none");
-  for (const w of it.wiki || []) {
+  if (it) return { wiki: it.wiki || [], q: it.q || it.name.replace(/\(.*?\)|[–&"]/g, " ").replace(/\s+/g, " ").trim() + " Đà Nẵng", cat: it.cat };
+  return EXTRA_IMG[key] || { q: "Da Nang beach", cat: "place" };
+}
+async function commonsSearch(q) {
+  const u = "https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=6&prop=imageinfo&iiprop=url|mime&iiurlwidth=640&gsrsearch=" + encodeURIComponent(q + " filetype:bitmap");
+  const j = await (await fetch(u)).json();
+  const pages = Object.values((j.query && j.query.pages) || {}).sort((a, b) => a.index - b.index);
+  const p = pages.find((x) => x.imageinfo && /jpeg|png|webp/.test(x.imageinfo[0].mime) && !/map|logo|flag|diagram|location/i.test(x.title || ""));
+  return p ? { src: p.imageinfo[0].thumburl || p.imageinfo[0].url, page: p.imageinfo[0].descriptionurl } : null;
+}
+async function wikiImage(key) {
+  if (imgCache[key]) return imgCache[key];
+  const info = imgInfo(key);
+  let offline = false;
+  for (const w of info.wiki || []) {
     const [lang, ...rest] = w.split(":");
     try {
       const r = await fetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(rest.join(":").replace(/ /g, "_"))}`);
@@ -226,23 +251,16 @@ async function wikiImage(key) {
       const j = await r.json();
       const src = (j.originalimage && j.originalimage.source) || (j.thumbnail && j.thumbnail.source);
       if (src && !/\.svg|Flag_of|Location|map/i.test(src)) {
-        const img = { src: j.thumbnail ? j.thumbnail.source.replace(/\/\d+px-/, "/640px-") : src, page: j.content_urls && j.content_urls.desktop.page, by: "Wikipedia" };
+        const img = { src: j.thumbnail ? j.thumbnail.source.replace(/\/\d+px-/, "/640px-") : src, page: j.content_urls && j.content_urls.desktop.page };
         imgCache[key] = img; saveImgCache(); return img;
       }
-    } catch {}
+    } catch { offline = true; }
   }
-  const q = it.q || it.name.replace(/\(.*?\)|[–&"]/g, " ").replace(/\s+/g, " ").trim() + " Đà Nẵng";
-  if (q) {
-    try {
-      const u = "https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=5&prop=imageinfo&iiprop=url|mime&iiurlwidth=640&gsrsearch=" + encodeURIComponent(q);
-      const j = await (await fetch(u)).json();
-      const pages = Object.values((j.query && j.query.pages) || {}).sort((a, b) => a.index - b.index);
-      const p = pages.find((x) => x.imageinfo && /jpeg|png|webp/.test(x.imageinfo[0].mime));
-      if (p) { const img = { src: p.imageinfo[0].thumburl || p.imageinfo[0].url, page: p.imageinfo[0].descriptionurl, by: "Wikimedia" }; imgCache[key] = img; saveImgCache(); return img; }
-    } catch {}
+  for (const q of [info.q, GENERIC_IMG[info.cat]]) {
+    if (!q) continue;
+    try { const img = await commonsSearch(q); if (img) { imgCache[key] = img; saveImgCache(); return img; } } catch { offline = true; }
   }
-  imgCache[key] = null; saveImgCache();
-  throw new Error("none");
+  throw new Error(offline ? "offline" : "none");
 }
 
 function hydrateImages(root) {
@@ -251,33 +269,30 @@ function hydrateImages(root) {
     const sig = (MEDIA[key] ? "m" : "") + videoOf(key);
     if (box.dataset.done === sig) return;
     box.dataset.done = sig;
-    if (!box.dataset.emoji) box.dataset.emoji = box.textContent.trim() || "🌊";
-    const emoji = box.dataset.emoji;
     const small = box.classList.contains("thumb");
     const tt = small ? "" : `<a class="tt-btn" href="${reviewUrl(key)}" target="_blank" rel="noopener">🎬 TikTok</a>`;
-    const illus = `<a class="tt-cover" href="${reviewUrl(key)}" target="_blank" rel="noopener"><span>${emoji}</span>${small ? "" : `<b>${videoOf(key) ? "🎬 Xem video review" : "Ảnh minh họa · 🎬 Tìm review"}</b>`}</a>`;
-    const fromWiki = () => {
-      wikiImage(key).then((img) => {
-        if (userTiktok(key)) return;
-        box.innerHTML = `<img src="${esc(img.src)}" alt="${esc(nameOf(key))}" loading="lazy" />${tt}`;
-        box.querySelector("img").onerror = () => { box.innerHTML = illus; };
-      }).catch(() => {});
+    // Trong lúc tải: khung ảnh mờ chạy sáng, không hiện hình vẽ
+    box.innerHTML = `<i class="img-skel"></i>${tt}`;
+    const show = (src, next) => {
+      const img = new Image();
+      img.alt = nameOf(key); img.decoding = "async";
+      img.onload = () => { if (box.dataset.done !== sig) return; box.innerHTML = ""; box.appendChild(img); box.insertAdjacentHTML("beforeend", tt); };
+      img.onerror = next;
+      img.src = src;
     };
-    const fromVideo = () => {
-      const v = videoOf(key);
-      if (!v) { box.innerHTML = illus; fromWiki(); return; }
-      box.innerHTML = illus;
-      tiktokThumb(v).then((src) => {
-        box.innerHTML = `<img src="${esc(src)}" alt="${esc(nameOf(key))}" loading="lazy" />${tt}`;
-        box.querySelector("img").onerror = () => { box.innerHTML = illus; fromWiki(); };
-      }).catch(() => fromWiki());
+    const last = () => show(LOCAL_PHOTO, () => {});
+    const fromWiki = () => wikiImage(key).then((x) => show(x.src, last)).catch(last);
+    const fromVideo = () => { const v = videoOf(key); if (!v) return fromWiki(); tiktokThumb(v).then((src) => show(src, fromWiki)).catch(fromWiki); };
+    const start = () => {
+      const m = MEDIA[key];
+      if (userTiktok(key) || !m) return fromVideo();
+      show(fileUrl(m[0], small ? 200 : 640), fromVideo);
     };
-    const m = MEDIA[key];
-    if (!m) return fromVideo();
-    const [file, note] = m;
-    box.innerHTML = `<img src="${fileUrl(file, small ? 200 : 640)}" alt="${esc(note || nameOf(key))}" loading="lazy" />
-      ${tt}`;
-    box.querySelector("img").onerror = fromVideo;
+    // Chỉ tải ảnh khi khung sắp hiện trên màn hình cho nhẹ máy
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); start(); } }, { rootMargin: "300px" });
+      io.observe(box);
+    } else start();
   });
 }
 const TT_RE = /^https:\/\/((www|m|vm|vt)\.)?tiktok\.com\/\S+$/i;
