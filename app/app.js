@@ -259,7 +259,7 @@ function hydrateImages(root) {
     const fromWiki = () => {
       wikiImage(key).then((img) => {
         if (userTiktok(key)) return;
-        box.innerHTML = `<img src="${esc(img.src)}" alt="${esc(nameOf(key))}" loading="lazy" />${small ? "" : `<a class="credit" href="${esc(img.page || "#")}" target="_blank" rel="noopener">${img.by}</a>`}${tt}`;
+        box.innerHTML = `<img src="${esc(img.src)}" alt="${esc(nameOf(key))}" loading="lazy" />${tt}`;
         box.querySelector("img").onerror = () => { box.innerHTML = illus; };
       }).catch(() => {});
     };
@@ -268,7 +268,7 @@ function hydrateImages(root) {
       if (!v) { box.innerHTML = illus; fromWiki(); return; }
       box.innerHTML = illus;
       tiktokThumb(v).then((src) => {
-        box.innerHTML = `<img src="${esc(src)}" alt="${esc(nameOf(key))}" loading="lazy" />${small ? "" : `<span class="img-note">Ảnh từ video TikTok review</span>`}${tt}`;
+        box.innerHTML = `<img src="${esc(src)}" alt="${esc(nameOf(key))}" loading="lazy" />${tt}`;
         box.querySelector("img").onerror = () => { box.innerHTML = illus; fromWiki(); };
       }).catch(() => fromWiki());
     };
@@ -276,8 +276,7 @@ function hydrateImages(root) {
     if (!m) return fromVideo();
     const [file, note] = m;
     box.innerHTML = `<img src="${fileUrl(file, small ? 200 : 640)}" alt="${esc(note || nameOf(key))}" loading="lazy" />
-      ${note && !small ? `<span class="img-note">${esc(note)}</span>` : ""}
-      ${small ? "" : `<a class="credit" href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file)}" target="_blank" rel="noopener">Wikimedia</a>`}${tt}`;
+      ${tt}`;
     box.querySelector("img").onerror = fromVideo;
   });
 }
@@ -1422,7 +1421,7 @@ function renderExplore() {
     <div class="stays">${stay}</div>
     ${groups}
     </details>
-    <p class="note">Giá là mức tham khảo từ bài review và chia sẻ của người đi trước (tra cứu 12/2026). Ảnh lấy từ Wikipedia khi có mạng.</p>`;
+    <p class="note">Giá là mức tham khảo từ bài review và chia sẻ của người đi trước (tra cứu 12/2026). Ảnh địa điểm: Wikipedia, Wikimedia Commons (giấy phép CC BY-SA) và video review TikTok.</p>`;
   hydrateImages(box);
 }
 
