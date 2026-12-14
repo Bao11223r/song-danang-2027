@@ -94,41 +94,39 @@ const fundPreview = (u) => computePlan(u.profile.onboarded ? u : { ...u, plan: a
 const planMonths = (u) => { const m = u.profile.months, mx = maxMonths(u); return Number.isInteger(m) && m >= 1 && m < mx ? m : mx; };
 // Ngày góp xong theo số tháng đã chọn
 function planEnd(u) {
-  const dates = monthlyDates(u, planMonths(u));
-  return dates[dates.length - 1];
+  return contributionDates(u).at(-1);
 }
 // Còn bao nhiêu tháng góp tính từ hôm nay (ít nhất 1)
 function monthsToEnd(u) {
-  const end = schedule(u).slice(-1)[0].date;
+  const end = planEnd(u);
   return Math.max(1, Math.round((end - new Date()) / (30.44 * 86400000)) + 1);
 }
 
 /* Lịch đóng quỹ: chia đều tổng quỹ theo ngày / tuần / tháng đến 1 tuần trước ngày đi.
    Đóng theo tháng thì rơi vào ngay sau ngày nhận lương/trợ cấp. */
+function contributionDates(u, months = planMonths(u)) {
+  const freq = freqOf(u);
+  if (freq === "month") return monthlyDates(u, months);
+  const start = new Date(u.createdAt);
+  const first = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+  const end = new Date(TRIP.departureDate);
+  end.setDate(end.getDate() - 7);
+  const length = freq === "day" ? 1 : 7;
+  const dates = [];
+  const cap = new Date(first.getFullYear(), first.getMonth() + months + 1, 0);
+  if (months < maxMonths(u)) {
+    cap.setDate(Math.min(first.getDate(), cap.getDate()));
+    cap.setDate(cap.getDate() - 1);
+    if (cap < end) end.setTime(cap.getTime());
+  }
+  for (let date = new Date(first); date <= end; date.setDate(date.getDate() + length))
+    dates.push(new Date(date));
+  return dates.length ? dates : [first];
+}
 function schedule(u) {
   const fund = computePlan(u).fund;
-  const p = u.profile;
-  const start = new Date(u.createdAt);
-  const dep = new Date(TRIP.departureDate);
-  const DAY = 86400000;
-  const dates = [];
-  let periodMs;
-  const freq = freqOf(u);
-  if (freq === "day" || freq === "week") {
-    periodMs = (freq === "day" ? 1 : 7) * DAY;
-    let end = new Date(dep.getTime() - 7 * DAY);
-    if (planMonths(u) < maxMonths(u)) {
-      const s0 = new Date(start.getFullYear(), start.getMonth(), start.getDate());
-      const cap = new Date(s0.getFullYear(), s0.getMonth() + planMonths(u), s0.getDate() - 1);
-      if (cap < end) end = cap;
-    }
-    for (let d = new Date(start.getFullYear(), start.getMonth(), start.getDate()); d <= end; d = new Date(d.getTime() + periodMs)) dates.push(d);
-  } else {
-    periodMs = 31 * DAY;
-    // Hôm nay là kỳ đầu, sau đó mỗi tháng góp ngay sau ngày nhận lương, đến hết số tháng đã chọn
-    dates.push(...monthlyDates(u, planMonths(u)));
-  }
-  if (!dates.length) dates.push(new Date(start));
+  const dates = contributionDates(u);
+  const periodMs = ({day:1, week:7, month:31})[freqOf(u)] * 86400000;
   const n = dates.length;
   const per = roundK(fund / n);
   const rows = [];
@@ -731,7 +729,7 @@ function ask(step, retry) {
       const opts = [...new Set([1, 2, 3, 4, 6, mx].filter((m) => m >= 1 && m <= mx))];
       const per = (m) => Math.ceil(fund / m / 1000) * 1000;
       const ok = opts.find((m) => p.income && per(m) <= p.income * share);
-      const endOf = (m) => { const d = monthlyDates(u, m).slice(-1)[0]; return `${d.getMonth() + 1}/${d.getFullYear()}`; };
+      const endOf = (m) => { const d = contributionDates(u, m).at(-1); return `${d.getMonth() + 1}/${d.getFullYear()}`; };
       const who = p.occupation === "student" ? "tiền bạn có" : "lương";
       return q(`${editing ? "Bạn" : "Câu cuối: bạn"} muốn góp đủ <b>${fmt(fund)}</b> trong bao nhiêu tháng?<br><span class="hint">Không cần góp đều tới tháng đi. Muốn xong sớm thì mỗi tháng góp nhiều hơn.` +
         (p.income ? ` Sóng gợi ý mức không quá ${Math.round(share * 100)}% ${who} mỗi tháng.` : "") + ` Gõ số tháng khác cũng được, tối đa ${mx}.</span>`,

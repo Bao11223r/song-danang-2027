@@ -70,12 +70,26 @@ function openCalendarFile(content, filename) {
   }
   downloadFile(filename, content, "text/calendar;charset=utf-8");
 }
-// Những kỳ đã đưa vào Lịch được nhớ lại, lần cập nhật sau chỉ thêm kỳ mới để không bị trùng sự kiện.
-function calendarPending(u, time) {
+function calendarEntry(event, settings) {
+  return {
+    date: dateKey(event.date),
+    time: settings.time,
+    amount: event.amount,
+    early: settings.early,
+    money: settings.money
+  };
+}
+function calendarPending(u, settings) {
   const link = u.calendarLink;
-  const all = reminders(schedule(u), paid(u), time || link?.time || "20:00", new Date());
-  const added = new Set(link?.keys || []);
-  return { all, fresh: all.filter((e) => !added.has(dateKey(e.date))) };
+  settings ??= { time: link?.time || "20:00", early: !!link?.early, money: !!link?.money };
+  const all = reminders(schedule(u), paid(u), settings.time, new Date());
+  const confirmed = new Map((link?.confirmed || []).map(entry => [entry.date, entry]));
+  const fresh = all.filter(event => {
+    const old = confirmed.get(dateKey(event.date));
+    return !old || old.time !== settings.time || old.amount !== event.amount ||
+      old.early !== settings.early || old.money !== settings.money;
+  });
+  return { all, fresh };
 }
 function calendarCheck() {
   const u = U();
@@ -83,7 +97,7 @@ function calendarCheck() {
   const { fresh } = calendarPending(u);
   if (!fresh.length) return;
   calendarCheck.shown = true;
-  bot(`📅 Có <b>${fresh.length}</b> kỳ góp quỹ mới chưa có trong Lịch ${appleMobile() ? "iPhone" : "điện thoại"} của bạn. Bấm để Sóng điền thêm nhé.`,
+  bot(`📅 Có <b>${fresh.length}</b> kỳ góp quỹ cần thêm hoặc cập nhật trong Lịch ${appleMobile() ? "iPhone" : "điện thoại"} của bạn. Bấm để Sóng điền thêm nhé.`,
     [{ label: "🔄 Cập nhật Lịch", value: "__ics" }, ...menuChips().slice(0, 2)]);
 }
 function downloadIcs() {
@@ -94,65 +108,105 @@ function downloadIcs() {
   const filename="Song-Da-Nang-2027.ics", type="text/calendar";
   const iphone=appleMobile();
   const link=u.calendarLink;
-  const now=new Date();
-  const events=()=>time.value?calendarPending(u,time.value)[link?"fresh":"all"]:[];
-  const preview=()=>{
-    const ev=events();
-    $("#calendarPreview").textContent=!time.value?"Chọn giờ bạn muốn được nhắc.":
-      !ev.length?(link?"Lịch của bạn đã có đủ các kỳ góp quỹ, chưa cần thêm gì.":"Bạn đã góp đủ quỹ rồi! Không còn kỳ nào cần nhắc."):
-      (link?"Sẽ thêm ":"Sẽ tạo ")+ev.length+" sự kiện · gần nhất "+ev[0].date.toLocaleDateString("vi-VN")+" lúc "+time.value;
-    save.disabled=share.disabled=!ev.length||!consent.checked;
-    early.disabled=!ev.some(e=>e.date-now>3*86400000);
-    note.textContent="";
+  const confirmImport = $("#confirmCalendarImport");
+  let exported = null, shareAttempt = 0;
+  const settings = () => ({time:time.value,early:early.checked,money:money.checked});
+  const events = () => time.value ? calendarPending(u, settings()).fresh : [];
+  const preview = () => {
+    ++shareAttempt;
+    exported = null;
+    confirmImport.hidden = true;
+    const ev = events();
+    $("#calendarPreview").textContent = !time.value ? "Chọn giờ bạn muốn được nhắc." :
+      !ev.length ? "Không có kỳ cần xuất với các lựa chọn này." :
+      ev.length + " sự kiện cần thêm hoặc cập nhật · gần nhất " +
+        ev[0].date.toLocaleDateString("vi-VN") + " lúc " + time.value;
+    save.disabled = share.disabled = !ev.length || !consent.checked;
+    note.textContent = "";
   };
-  time.value=link?.time||"20:00";
-  early.checked=link?link.early:freqOf(u)!=="day";
-  money.checked=!!link?.money;
-  consent.checked=!!link;
-  $("#calendarTitle").textContent=link?(iphone?"Cập nhật Lịch iPhone":"Cập nhật lịch điện thoại"):(iphone?"Liên kết với Lịch iPhone":"Liên kết với lịch điện thoại");
-  status.hidden=!link;
-  if (link) status.textContent="✅ Đã liên kết từ "+new Date(link.at).toLocaleDateString("vi-VN")+" · nhắc lúc "+link.time+" · "+(link.keys?.length||0)+" sự kiện đã điền.";
-  unlink.hidden=!link;
-  save.textContent=link?"🔄 Thêm kỳ mới vào Lịch":"📅 Thêm vào Lịch";
-  $("#calendarHelp").textContent=iphone
-    ? "Nếu iPhone chỉ hiện nút tải xuống: bấm Tải, mở mục Tải về trong Safari, chạm vào tệp rồi chọn Thêm tất cả."
-    : "Máy tính và Android: mở tệp .ics vừa tải bằng Lịch, Outlook hoặc nhập vào Google Calendar.";
-  share.hidden=!iphone || !navigator.share || !navigator.canShare?.({files:[new File(["BEGIN:VCALENDAR"],filename,{type})]});
-  time.oninput=preview; consent.onchange=preview;
-  const make=()=>{
-    const ev=events();
-    if (!ev.length || !time.value || !consent.checked) {preview();return null;}
-    return {ev, content:calendarFile(ev,new Date(),early.checked,money.checked,u.calendarId||"trip2027")};
+  time.value = link?.time || "20:00";
+  early.checked = link ? link.early : freqOf(u) !== "day";
+  money.checked = !!link?.money;
+  consent.checked = !!link?.confirmed?.length;
+  $("#calendarTitle").textContent = iphone ? "Nhắc góp quỹ trên Lịch iPhone" : "Lịch nhắc góp quỹ";
+  status.hidden = !link;
+  status.textContent = link?.confirmed
+    ? "Đã xác nhận nhập " + link.confirmed.length + " sự kiện."
+    : "Lịch xuất từ bản cũ chưa có xác nhận nhập. Kiểm tra lịch cũ trước khi thêm lại.";
+  unlink.hidden = !link;
+  $("#calendarHelp").textContent = iphone
+    ? "Mở tệp .ics, chọn Thêm tất cả trong Lịch rồi quay lại Sóng để xác nhận. Nếu iPhone chỉ tải tệp, hãy thử mở tệp từ Mail."
+    : "Mở tệp .ics trong ứng dụng Lịch, rồi quay lại Sóng để xác nhận đã nhập.";
+  share.hidden = !iphone || !navigator.share || !navigator.canShare?.({files:[new File(["BEGIN:VCALENDAR"],filename,{type})]});
+  for (const field of [time,early,money,consent]) field.oninput = preview;
+  const make = () => {
+    const ev = events();
+    if (!ev.length || !time.value || !consent.checked) return null;
+    const selection = settings();
+    return {selection, entries:ev.map(event => calendarEntry(event,selection)),
+      content:calendarFile(ev,new Date(),selection.early,selection.money,u.calendarId||"trip2027")};
   };
-  const remember=(ev)=>{
-    const keys=new Set(link?.keys||[]);
-    ev.forEach(e=>keys.add(dateKey(e.date)));
-    u.calendarLink={time:time.value,early:early.checked,money:money.checked,keys:[...keys],at:link?.at||new Date().toISOString()};
-    saveDb(); refreshAll();
+  const showConfirmation = (made) => {
+    exported = made;
+    confirmImport.hidden = false;
+    note.textContent = "Sau khi nhập xong trong Lịch, quay lại đây và bấm Tôi đã thêm vào Lịch.";
   };
-  save.onclick=()=>{
-    const made=make(); if (!made) return;
+  save.onclick = () => {
+    const made = make();
+    if (!made) return;
     openCalendarFile(made.content,filename);
-    remember(made.ev);
-    note.textContent=iphone
-      ? "Đã mở app Lịch ✅ Chọn “Thêm tất cả” để hoàn tất. Khi lịch đóng quỹ thay đổi, Sóng sẽ nhắc bạn cập nhật."
-      : "Đã tải tệp lịch ✅ Mở tệp để thêm sự kiện. Khi lịch đóng quỹ thay đổi, Sóng sẽ nhắc bạn cập nhật.";
-    save.disabled=true;
+    showConfirmation(made);
   };
-  share.onclick=async()=>{
-    const made=make(); if (!made) return;
+  share.onclick = async () => {
+    const made = make();
+    if (!made) return;
+    const attempt = ++shareAttempt;
     try {
       await navigator.share({files:[new File([made.content],filename,{type})]});
-      remember(made.ev);
-      note.textContent="Chọn app Lịch rồi bấm “Thêm tất cả” để hoàn tất.";
+      if (attempt === shareAttempt && dialog.open) showConfirmation(made);
     } catch (e) {
-      if (e.name!=="AbortError") note.textContent="Máy chưa chia sẻ được tệp này. Bạn bấm “Thêm vào Lịch” nhé.";
+      if (attempt === shareAttempt && dialog.open && e.name !== "AbortError")
+        note.textContent = "Chưa chia sẻ được tệp. Bạn có thể mở hoặc tải tệp .ics.";
     }
   };
-  unlink.onclick=()=>{
-    delete u.calendarLink; saveDb(); refreshAll(); dialog.close();
-    bot("Đã huỷ liên kết lịch. Các sự kiện đã thêm vẫn còn trong app Lịch, bạn có thể xoá chúng ở đó (tên “Sóng · Góp quỹ Đà Nẵng”).",menuChips());
+  confirmImport.onclick = async () => {
+    if (!exported || confirmImport.disabled) return;
+    const batch = exported;
+    const previous = u.calendarLink;
+    const confirmed = new Map((previous?.confirmed || []).map(entry => [entry.date,entry]));
+    batch.entries.forEach(entry => confirmed.set(entry.date,entry));
+    u.calendarLink = {...batch.selection, confirmed:[...confirmed.values()]};
+    confirmImport.disabled = true;
+    try {
+      await saveDb();
+      if (failed) {
+        u.calendarLink = previous;
+        note.textContent = "Chưa lưu được xác nhận. Hãy thử lại.";
+        return;
+      }
+      refreshAll();
+      preview();
+      status.hidden = false;
+      status.textContent = "Đã xác nhận nhập " + confirmed.size + " sự kiện.";
+      unlink.hidden = false;
+    } finally {
+      confirmImport.disabled = false;
+    }
   };
+  unlink.onclick = async () => {
+    const previous = u.calendarLink;
+    delete u.calendarLink;
+    await saveDb();
+    if (failed) {
+      u.calendarLink = previous;
+      note.textContent = "Chưa xóa được trạng thái xác nhận trên Sóng.";
+      return;
+    }
+    refreshAll();
+    dialog.close();
+    bot("Đã xóa trạng thái xác nhận trong Sóng. Bạn có thể xóa các sự kiện cũ trong ứng dụng Lịch.",menuChips());
+  };
+  dialog.onclose = () => { ++shareAttempt; exported = null; };
   preview();
   dialog.showModal();
 }

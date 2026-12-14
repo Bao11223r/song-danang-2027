@@ -10,6 +10,10 @@ function forecast(u, now = new Date()) {
   const end = new Date(TRIP.departureDate);
   const days = Math.ceil((end-now)/86400000);
   if (days <= 0) return "Đã tới ngày đi rồi, quỹ của bạn còn thiếu " + fmt(left) + ".";
+  const deadline = planEnd(u);
+  const daysToPlan = Math.ceil((deadline-now)/86400000);
+  if (new Date(now).setHours(0,0,0,0) > deadline)
+    return "Bạn đã qua hạn góp dự kiến và còn thiếu " + fmt(left) + ". Hãy xem lại lịch trước ngày đi.";
   const rows = schedule(u), f = FREQ_OPTIONS[freqOf(u)];
   const per = rows.find(r => !r.done)?.amount || rows[0].amount;
   const due = dueNow(u);
@@ -23,9 +27,9 @@ function forecast(u, now = new Date()) {
   const recent = sum(u.contributions.filter(c => now-new Date(c.date) <= age*86400000 && new Date(c.date)<=now));
   if (!recent) return plan + "<br>" + age + " ngày qua bạn chưa ghi khoản góp nào, nhớ góp đều nha.";
   const rate = recent/age;
-  const missing = Math.ceil(left-rate*days);
+  const missing = Math.ceil(left-rate*Math.max(0,daysToPlan));
   return plan + "<br>Theo tốc độ " + age + " ngày qua (" + fmt(recent) + "), " +
-    (missing>0 ? "nếu giữ nguyên bạn sẽ thiếu khoảng <b>" + fmt(Math.ceil(missing/1000)*1000) + "</b>." : "bạn sẽ đủ quỹ sau khoảng " + Math.ceil(left/rate) + " ngày nữa 🎉");
+    (missing>0 ? "nếu giữ nguyên bạn sẽ thiếu trước hạn góp khoảng <b>" + fmt(Math.ceil(missing/1000)*1000) + "</b>." : "bạn sẽ đủ quỹ sau khoảng " + Math.ceil(left/rate) + " ngày nữa 🎉");
 }
 function shiftProposal(u, amount) {
   const rows = schedule(u);

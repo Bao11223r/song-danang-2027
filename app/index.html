@@ -273,31 +273,33 @@
   <dialog id="calendarDialog" aria-labelledby="calendarTitle">
     <form method="dialog"><button aria-label="Đóng" class="close">×</button></form>
     <small>QUỸ ĐÀ NẴNG · 2027</small>
-    <h2 id="calendarTitle">Liên kết với Lịch iPhone</h2>
+    <h2 id="calendarTitle">Lịch nhắc góp quỹ</h2>
     <div class="cal-status" id="calendarStatus" hidden></div>
     <ol class="cal-steps">
-      <li><b>Chọn giờ nhắc</b> rồi cho phép liên kết.</li>
-      <li>Bấm <b>Thêm vào Lịch</b>, máy mở app Lịch.</li>
-      <li>Chọn <b>Thêm tất cả</b> là xong. Mỗi kỳ góp quỹ thành một sự kiện có chuông báo.</li>
+      <li>Chọn giờ nhắc và xuất tệp .ics.</li>
+      <li>Mở tệp và thêm các sự kiện vào Lịch.</li>
+      <li>Quay lại Sóng và xác nhận đã nhập.</li>
     </ol>
     <label class="when">Giờ nhắc <input type="time" id="remindTime" required /></label>
     <label><input type="checkbox" id="earlyAlarm" /> Nhắc thêm trước 3 ngày nếu còn kịp</label>
     <label><input type="checkbox" id="includeAmount" /> Hiện số tiền trong tên sự kiện</label>
     <p id="calendarPreview" aria-live="polite"></p>
-    <label class="consent"><input type="checkbox" id="calendarConsent" /> <span>Tôi cho phép Sóng thêm các sự kiện nhắc góp quỹ vào app Lịch trên máy này</span></label>
-    <button id="saveCalendar">📅 Thêm vào Lịch</button>
+    <label class="consent"><input type="checkbox" id="calendarConsent" /> <span>Tôi muốn xuất các kỳ góp dưới dạng tệp lịch .ics</span></label>
+    <button id="saveCalendar">Mở hoặc tải tệp .ics</button>
+    <button id="confirmCalendarImport" hidden>Tôi đã thêm vào Lịch</button>
+    <p>Nếu đổi lịch, hãy xóa sự kiện cũ tương ứng trước khi nhập lại để tránh nhắc trùng.</p>
     <button id="shareCalendar" class="ghost" hidden>Chia sẻ sang app Lịch</button>
     <p id="calendarHelp"></p>
     <div id="calendarNote" role="status"></div>
-    <button id="unlinkCalendar" class="link-btn" hidden>Huỷ liên kết</button>
+    <button id="unlinkCalendar" class="link-btn" hidden>Xóa trạng thái xác nhận</button>
   </dialog>
-  <script src="calendar.js?v=2"></script>
+  <script src="calendar.js?v=3"></script>
   <script src="data.js?v=10"></script>
   <script src="functions/budget.js?v=2"></script>
-  <script src="assistant.js?v=4"></script>
+  <script src="assistant.js?v=5"></script>
   <script src="vault.js?v=3"></script>
   <script src="group.js"></script>
-  <script src="app.js?v=23"></script>
+  <script src="app.js?v=24"></script>
   <script src="dashboard.js?v=14"></script>
   <script src="auth.js?v=2"></script>
   <script src="fx3d.js?v=3"></script>
