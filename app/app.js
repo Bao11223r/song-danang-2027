@@ -1507,7 +1507,7 @@ function renderProfile() {
         ${fact("Phong cách", p.styles.map((s) => STYLE_OPTIONS[s]).join("<br>"))}${fact("Chi tiêu", BUDGET_OPTIONS[p.budget].label)}
         ${fact("Ở phòng", p.room + " người")}${fact("Đi Đà Nẵng bằng", (TRAVEL_OPTIONS[p.travel] || TRAVEL_OPTIONS.plane).label.replace(" (khứ hồi)", "") + (p.travel === "plane" ? " · " + ((CARRIERS.plane.find((c) => c.id === p.carrier) || {}).name || "chưa chọn hãng") : ""))}${fact("Xe máy", (TRANSPORT_OPTIONS[p.transport] || TRANSPORT_OPTIONS.share).label)}
       </div>
-      <div class="actions"><button data-act="backup">Sao lưu mã hóa</button><button data-act="redo">📝 Làm lại khảo sát</button><button data-act="export">📤 Gửi tiến độ cho trưởng nhóm</button><button data-act="delete" class="danger">Xóa hồ sơ</button></div>
+      <div class="actions"><button data-act="redo">📝 Làm lại khảo sát</button><button data-act="export">📤 Gửi tiến độ cho trưởng nhóm</button><button data-act="settings">⚙️ Cài đặt tài khoản</button></div>
     </div>
     <div class="profile-card">${planHtml(u)}</div>
     <div class="profile-card">${scheduleHtml(u)}</div>`;
@@ -1517,6 +1517,7 @@ $("#profileBody").addEventListener("click", (e) => {
   if (act === "redo") { switchTab("chat"); redoSurvey(); }
   if (act === "backup") backup();
   if (act === "export") exportForAdmin();
+  if (act === "settings") switchTab("settings");
   if (act === "delete") {
     const b = e.target;
     if (!confirm("Xóa hồ sơ và toàn bộ dữ liệu của hồ sơ này khỏi trình duyệt?")) return;
@@ -1588,6 +1589,7 @@ function refreshHeader() {
 const unrenderedPanels = new Set(["overview", "explore", "profile", "menu", "admin"]);
 function renderActivePanel() {
   const name = $(".tab.active")?.dataset.tab;
+  if (name === "settings") return typeof renderSettings === "function" && renderSettings();
   if (!unrenderedPanels.delete(name)) return;
   if (name === "overview") renderDashboard();
   if (name === "explore") renderExplore();
@@ -1628,7 +1630,7 @@ $("#composer").addEventListener("submit", (e) => {
   $("#input").value = "";
   handle(v);
 });
-$("#btnLogout").addEventListener("click", logout);
+$("#btnLogout").addEventListener("click", () => switchTab("settings"));
 
 /* ---------------- Đăng nhập / đăng ký ---------------- */
 $(".app").inert=true;

@@ -225,7 +225,7 @@ function setupVault(){
             :e.code==="NETWORK"?"Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại, hoặc khôi phục từ tệp sao lưu."
             :/CONFIGURATION_NOT_FOUND|OPERATION_NOT_ALLOWED|PERMISSION_DENIED/.test(e.code||"")
               ?(matchMedia("(display-m: standalone)").matches||navigator.standalone
-                ?"Máy chủ đồng bộ của nhóm chưa được bật, nên app chưa lấy được tài khoản từ Safari. Tạm thời: mở link bằng Safari để đăng nhập, hoặc vào Hồ sơ trong Safari tải tệp sao lưu rồi chọn “Khôi phục từ tệp sao lưu” ở đây."
+                ?"Máy chủ đồng bộ của nhóm chưa được bật, nên app chưa lấy được tài khoản từ Safari. Tạm thời: mở link bằng Safari để đăng nhập, hoặc vào Cài đặt trong Safari tải bản sao lưu rồi chọn “Khôi phục từ tệp sao lưu” ở đây."
                 :"Máy chủ đồng bộ của nhóm chưa được bật, nên chưa đăng nhập được tài khoản tạo ở máy khác. Tạm thời hãy khôi phục từ tệp sao lưu, hoặc đăng nhập trên máy đã tạo tài khoản.")
             :"Máy chủ chưa sẵn sàng ("+e.code+"). Bạn có thể khôi phục từ tệp sao lưu.";
           return;
@@ -271,8 +271,8 @@ function setupVault(){
       enterApp();
       if(m!=="create" && !fromCloud){const sync=syncAfterOpen(name,pass);if(resetTo)await sync;}
       if(resetTo){
-        try{await Account.changePassword(pass,resetTo);bot("🔑 Đã đặt <b>mật khẩu mới</b> bằng mã khôi phục. Mã khôi phục cũ vẫn dùng được, xem lại ở tab <b>Hồ sơ</b>.");}
-        catch{bot("⚠️ Đã vào được tài khoản nhưng chưa đổi được mật khẩu (cần mạng). Vào <b>Hồ sơ → Đổi mật khẩu</b> để thử lại nhé.");}
+        try{await Account.changePassword(pass,resetTo);bot("🔑 Đã đặt <b>mật khẩu mới</b> bằng mã khôi phục. Mã khôi phục cũ vẫn dùng được, xem lại trong <b>⚙️ Cài đặt</b>.");}
+        catch{bot("⚠️ Đã vào được tài khoản nhưng chưa đổi được mật khẩu (cần mạng). Vào <b>⚙️ Cài đặt → Đổi mật khẩu</b> để thử lại nhé.");}
       }else if(m==="create"||legacyRec)Account.afterCreate(pass);
       else Account.syncPending();
       if(hasGroup)loadTeam();

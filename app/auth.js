@@ -96,7 +96,7 @@
   file.addEventListener("change", () => {
     const f = file.files[0];
     drop.classList.toggle("has", !!f);
-    $("#backupName").textContent = f ? "✓ " + f.name : "Tệp .json bạn đã tải ở mục Hồ sơ → Sao lưu";
+    $("#backupName").textContent = f ? "✓ " + f.name : "Tệp .json bạn đã tải ở ⚙️ Cài đặt → Sao lưu";
   });
   ["dragenter", "dragover"].forEach((e) => drop.addEventListener(e, (ev) => { ev.preventDefault(); drop.classList.add("over"); }));
   ["dragleave", "drop"].forEach((e) => drop.addEventListener(e, () => drop.classList.remove("over")));

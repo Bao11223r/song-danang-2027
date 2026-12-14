@@ -369,3 +369,22 @@ details.sub summary { cursor: pointer; color: #07687a; font-weight: 700; font-si
 .acct-card .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .acct-card .actions button.primary { background: #07687a; color: #fff; }
 .trip-card small .link-btn{background:none!important;color:#07687a!important;padding:0!important;border:0;text-decoration:underline;font-size:11px;font-weight:700;box-shadow:none!important;cursor:pointer}
+
+/* ---- Trang Cài đặt ---- */
+.settings { display: grid; gap: 12px; max-width: 640px; margin: 0 auto; }
+.settings h2 { margin: 4px 2px; font-size: 22px; color: #073954; }
+.set-card { background: #fff; border-radius: 18px; padding: 14px 16px; box-shadow: 0 6px 18px #0a4d6614; }
+.set-card h3 { margin: 0 0 8px; font-size: 16px; color: #073954; }
+.set-card p { margin: 4px 0 8px; color: #4a6472; font-size: 14px; }
+.set-row, .set-toggle { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid #eef4f6; }
+.set-card h3 + .set-row, .set-card h3 + .set-toggle { border-top: 0; }
+.set-row span, .set-toggle span { display: grid; gap: 2px; color: #33505e; font-weight: 600; }
+.set-row small, .set-toggle small { color: #7b8d96; font-weight: 500; font-size: 12px; }
+.set-row b { color: #07687a; text-align: right; } .set-row b.warn { color: #b7791f; }
+.set-toggle input { width: 22px; height: 22px; accent-color: #07687a; flex: none; }
+.set-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 6px; }
+.set-actions:empty { display: none; }
+.set-actions button { border: 0; border-radius: 12px; padding: 10px 14px; font: inherit; font-weight: 700; cursor: pointer; background: #e9f6f8; color: #07687a; }
+.set-actions button.primary { background: #07687a; color: #fff; }
+.set-actions button.danger { background: #fdecec; color: #b42318; }
+.set-card .hint { color: #7b8d96; font-size: 12px; }
