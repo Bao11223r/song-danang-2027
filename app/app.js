@@ -378,6 +378,7 @@ function menuChips() {
     ...(d > 0 ? [{ label: `💸 Góp ${fmt(d)}`, value: `góp ${d}` }] : []),
     ...(left > 0 ? [{ label: "✍️ Ghi số tiền khác", value: "__other_amount" }] : []),
     { label: "📊 Tiến độ", value: "còn thiếu bao nhiêu" },
+    { label: "💬 Đã góp tháng này?", value: "Tháng này mình đã góp bao nhiêu?" },
     { label: "🧾 Chi phí", value: "chi phí" },
     { label: "📅 Lịch góp", value: "lịch đóng" },
     { label: "✏️ Sửa thông tin", value: "__edit" },
@@ -411,7 +412,7 @@ function handle(raw, label) {
 const STEPS = ["name", "age", "occupation", "sources", "income", "freq", "payday", "gender", "styles", "budget", "travel", "carrier", "room", "transport", "bana", "gear", "shopping", "months"];
 
 function helpText() {
-  return "Sóng giúp được mấy việc này nè:<br>• <b>Ghi tiền góp</b>: gõ “góp 200k”<br>• <b>Xem tiến độ</b>: “còn thiếu bao nhiêu?”<br>• <b>Có kịp đủ quỹ không</b>: “liệu mình có kịp không?”<br>• <b>Chi phí chuyến đi</b>: “chi phí”<br>• <b>Lịch góp</b>, <b>thời khóa biểu</b>, <b>điểm check-in</b><br>• <b>Hỏi giá</b>: “mì Quảng bao nhiêu?”, “Bà Nà bao nhiêu?”<br>• <b>Tháng này góp thiếu</b>: “tháng này chỉ góp được 300k”<br>• <b>Nhắc lịch</b>: “liên kết lịch”<br>• <b>Tâm sự, tán gẫu</b>: “mình buồn quá”, “kể chuyện cười”, “kể chuyện Đà Nẵng”, “làm thơ đi”<br>• <b>Sửa thông tin đã khai</b>: “sửa thông tin”, “đổi phương tiện”, “góp trong 3 tháng”, hoặc “làm lại từ đầu”";
+  return "Sóng giúp được mấy việc này nè:<br>• <b>Ghi tiền góp</b>: gõ “góp 200k”<br>• <b>Xem tiến độ</b>: “còn thiếu bao nhiêu?” hoặc “tháng này mình đã góp bao nhiêu?”<br>• <b>Có kịp đủ quỹ không</b>: “liệu mình có kịp không?”<br>• <b>Chi phí chuyến đi</b>: “chi phí”<br>• <b>Lịch góp</b>, <b>thời khóa biểu</b>, <b>điểm check-in</b><br>• <b>Hỏi giá</b>: “mì Quảng bao nhiêu?”, “Bà Nà bao nhiêu?”<br>• <b>Tháng này góp thiếu</b>: “tháng này chỉ góp được 300k”<br>• <b>Nhắc lịch</b>: “liên kết lịch”<br>• <b>Tâm sự, tán gẫu</b>: “mình buồn quá”, “kể chuyện cười”, “kể chuyện Đà Nẵng”, “làm thơ đi”<br>• <b>Sửa thông tin đã khai</b>: “sửa thông tin”, “đổi phương tiện”, “góp trong 3 tháng”, hoặc “làm lại từ đầu”";
 }
 const greetRe = /^(hi|hello|chào|chao|xin chào|alo|hế lô|hey|yo)(?=$|[\s!.,?])/;
 // Hỏi giá một món, địa điểm có trong cẩm nang
@@ -453,6 +454,7 @@ function route(text) {
   if (!P().onboarded) return ask(nextStep());
 
   if (flow==="shift" && !/^\s*\d/.test(t)) flow=null;
+  if (isMonthlyContributionQuestion(text)) return showMonthlyContributions(U());
   {
     const jm = text.match(/(?:vào|vao|tham gia|join)\s*nhóm\s*:?\s*([A-Za-z0-9]{6})\b/i);
     if (jm) { bot("Đang vào nhóm…"); Team.join(jm[1]).then((r) => bot(Team.joinText(r), menuChips())).catch((e) => bot(esc(e.message), menuChips())); return; }
@@ -1099,6 +1101,27 @@ function progress() {
   );
 }
 
+function isMonthlyContributionQuestion(text) {
+  const question = " " + normalized(text).replace(/[^a-z0-9]+/g, " ").trim() + " ";
+  return / thang (nay|hien tai) /.test(question)
+    && / (gop|dong|nop|chuyen) /.test(question)
+    && / (bao nhieu|may (dong|tien)|tong|chua) /.test(question)
+    && !/ (can|phai|nen|con thieu|con lai|it nhat|toi thieu|du kien|chi co the|nhom|ca team) /.test(question)
+    && !/tối\s+đa/i.test(text);
+}
+
+function showMonthlyContributions(u, today = new Date()) {
+  const start = new Date(today.getFullYear(), today.getMonth(), 1);
+  const end = new Date(today.getFullYear(), today.getMonth() + 1, 1);
+  const entries = u.contributions.filter(entry => {
+    const date = new Date(entry.date);
+    return date >= start && date < end;
+  });
+  const total = fmt(sum(entries));
+  const detail = entries.length ? ` qua <b>${entries.length} lần góp</b>` : ". Sóng chưa thấy khoản góp nào được ghi trong tháng này";
+  bot(`📅 ${monthLabel(today)}, bạn đã góp <b>${total}</b>${detail}.`, menuChips());
+}
+
 function confirmPay(a) {
   if (!Number.isSafeInteger(a) || a<=0 || a>1e9) return bot("Số tiền này có vẻ chưa đúng, bạn gõ lại giúp mình nha (ví dụ 500k).",menuChips());
   if (a < 1000) return bot("Số tiền nhỏ quá, bạn gõ kèm đơn vị giúp mình nha, ví dụ <b>500k</b>.",menuChips());
@@ -1584,11 +1607,9 @@ function memberStatus(u) {
   const rows = schedule(u);
   const fund = computePlan(u).fund;
   const pd = paid(u);
-  const cur = rows.find((r) => r.current) || rows.find((r) => !r.done);
   if (pd >= fund) return { cls: "ok", text: "🏆 Đã đủ quỹ" };
-  if (rows.some((r) => r.past && !r.done)) return { cls: "bad", text: `⚠️ Trễ hạn, thiếu ${fmt(dueNow(u))}` };
-  if (cur && cur.current && cur.done) return { cls: "ok", text: `✅ Đã đóng ${periodWord(u)}` };
-  if (cur && cur.current) return { cls: "warn", text: `⏳ Chưa đóng ${periodWord(u)} (${fmt(dueNow(u))})` };
+  if (rows.some((r) => r.past && !r.done)) return { cls: "bad", text: "⚠️ Trễ hạn góp" };
+  if (rows.some((r) => r.current && !r.done)) return { cls: "warn", text: "⏳ Đến kỳ góp" };
   return { cls: "ok", text: "✅ Đúng lịch" };
 }
 function refreshHeader() {

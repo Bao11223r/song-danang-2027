@@ -2,9 +2,11 @@
 const FundSea = (() => {
   let card;
   let scene;
+  let target;
   let party;
   let visible = false;
   let sceneVisible = false;
+  let targetVisible = false;
   let clock;
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const observer = "IntersectionObserver" in window
@@ -12,6 +14,7 @@ const FundSea = (() => {
         for (const entry of entries) {
           if (entry.target === card) visible = entry.isIntersecting;
           if (entry.target === scene) sceneVisible = entry.intersectionRatio >= .55;
+          if (entry.target === target) targetVisible = entry.isIntersecting;
         }
         sync();
       }, {threshold:[.12,.55]})
@@ -33,6 +36,9 @@ const FundSea = (() => {
     const active = visible && !document.hidden;
     const animate = active && !motion.matches;
     card.toggleAttribute("data-sea-motion", animate);
+    const point = animate && targetVisible;
+    if (point) target.setAttribute("data-fund-point-start", "");
+    target.toggleAttribute("data-fund-point-motion", point);
     const showParty = animate && sceneVisible;
     if (showParty && party.complete && !party.requested) loadPartySprites(party);
     card.toggleAttribute("data-sea-party-paused", !showParty);
@@ -63,22 +69,39 @@ const FundSea = (() => {
   document.addEventListener("visibilitychange", sync);
   motion.addEventListener?.("change", sync);
 
-  function render(host, {total, contributed, percent, completion, status}) {
+  function render(host, {total, contributed, percent, completion, status, hasNextPayment, calendarText}) {
     if (host !== card) {
       if (card) observer?.unobserve(card);
       if (scene) observer?.unobserve(scene);
+      if (target) observer?.unobserve(target);
       card = host;
-      visible = sceneVisible = !observer;
+      visible = sceneVisible = targetVisible = !observer;
       card.innerHTML = `
         <div class="fund-sea-scene" aria-hidden="true">
           <i class="fund-sea-sun"></i>
           <div class="fund-sea-stars"><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <i class="fund-sea-reflection"></i>
+          <div class="fund-sea-work">
+            <div class="fund-sea-desk">
+              <img data-sprite="media/song-fund-office.webp" width="450" height="340" alt="" decoding="async">
+              <i class="fund-sea-work-hand"></i>
+              <i class="fund-sea-typing"></i>
+            </div>
+            <div class="fund-sea-dream"><span>🌊</span><span>🥥</span><span>👫</span></div>
+            <div class="fund-sea-payday"><span>📅</span> Mong tới ngày lương để góp tiếp!</div>
+          </div>
           <div class="fund-sea-party">
-            <div class="fund-sea-sand-road"></div>
+            <div class="fund-sea-sand-road"><i class="fund-sea-tracks"></i></div>
             <div class="fund-sea-confetti"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
             <div class="fund-sea-cheer"><img data-sprite="media/song-fund-cheer.webp" alt=""></div>
-            <div class="fund-sea-car"><img data-sprite="media/song-fund-drive.webp" alt=""></div>
+            <div class="fund-sea-car">
+              <div class="fund-sea-racer">
+                <div class="fund-sea-dust"><i></i><i></i><i></i></div>
+                <img data-sprite="media/song-fund-convertible.webp" width="552" height="412" alt="">
+                <i class="fund-sea-wheel rear"></i>
+                <i class="fund-sea-wheel front"></i>
+              </div>
+            </div>
             <div class="fund-sea-party-caption"><span>Đủ quỹ rồi! 🎉</span><span>Ra biển thôi! 🌊</span></div>
           </div>
         </div>
@@ -93,17 +116,27 @@ const FundSea = (() => {
           <div class="fund-sea-target">
             <div class="fund-sea-target-label">
               <span>Còn thiếu</span>
-              <strong><span class="fund-sea-amount"></span><span class="fund-sea-zero" hidden><span class="fund-sea-zero-digit">0</span>đ</span></strong>
+              <strong class="fund-sea-value">
+                <span class="fund-sea-amount"></span>
+                <span class="fund-sea-mascot" aria-hidden="true">
+                  <span class="fund-sea-mascot-pose">
+                    <img src="media/song-fund-perch.webp" width="216" height="197" alt="" decoding="async">
+                    <i class="fund-sea-eyelid fund-sea-eyelid-left"></i>
+                    <i class="fund-sea-eyelid fund-sea-eyelid-right"></i>
+                    <i class="fund-sea-grin"></i>
+                  </span>
+                </span>
+              </strong>
             </div>
-            <span class="fund-sea-mascot" aria-hidden="true">
-              <img src="media/song-fund-point.webp" width="248" height="212" alt="" decoding="async">
-              <i class="fund-sea-eyelid fund-sea-eyelid-left"></i>
-              <i class="fund-sea-eyelid fund-sea-eyelid-right"></i>
-              <i class="fund-sea-grin"></i>
-            </span>
+          </div>
+          <div class="fund-sea-actions">
+            <button type="button" data-go="pay">＋ Góp tiền</button>
+            <button type="button" data-go="schedule">Xem lịch</button>
+            <button type="button" class="calendarLink" data-dl="ics"></button>
           </div>
         </div>`;
       scene = card.querySelector(".fund-sea-scene");
+      target = card.querySelector(".fund-sea-target");
       const stage = scene.querySelector(".fund-sea-party");
       party = { stage, complete:false, requested:false, ready:false, played:false };
       stage.querySelector(".fund-sea-car").addEventListener("animationend", event => {
@@ -113,6 +146,7 @@ const FundSea = (() => {
       });
       observer?.observe(card);
       observer?.observe(scene);
+      observer?.observe(target);
     }
     const remaining = Math.max(0,total-contributed);
     const gauge = card.querySelector(".fund-tank");
@@ -123,13 +157,15 @@ const FundSea = (() => {
     progress.max = total;
     progress.value = Math.min(contributed,total);
     card.querySelector(".fund-sea-completion").textContent = completion;
-    const target = card.querySelector(".fund-sea-target");
     const complete = remaining === 0;
-    target.toggleAttribute("data-fund-complete", complete);
-    const amount = target.querySelector(".fund-sea-amount");
-    amount.hidden = complete;
-    amount.textContent = fmt(remaining);
-    target.querySelector(".fund-sea-zero").hidden = !complete;
+    card.toggleAttribute("data-fund-complete", complete);
+    card.toggleAttribute("data-fund-nearly", !complete && contributed * 3 >= total * 2);
+    const office = scene.querySelector(".fund-sea-desk img");
+    if (!complete && !office.hasAttribute("src")) office.src = office.dataset.sprite;
+    target.querySelector(".fund-sea-amount").textContent = fmt(remaining);
+    const calendar = card.querySelector(".calendarLink");
+    calendar.hidden = !hasNextPayment;
+    calendar.textContent = calendarText;
     gauge.style.setProperty("--fill", percent + "%");
     gauge.querySelector("b").textContent = percent + "%";
     party.complete = complete;

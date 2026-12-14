@@ -100,12 +100,7 @@ function renderDashboard() {
   for (const {group,amount} of lines) groups.set(group,(groups.get(group)||0)+amount);
   groups.set("Quỹ dự phòng",contingency);
   const today=new Date();
-  const monthly=sum(u.contributions.filter(c=>{
-    const d=new Date(c.date);
-    return d.getMonth()===today.getMonth() && d.getFullYear()===today.getFullYear();
-  }));
   const next=schedule(u).find(r=>!r.done);
-  const gap=next ? Math.ceil((next.date-today)/86400000) : null;
   const colors=["#007e83","#f5ae42","#5865ba","#e16b61","#72b593","#945487","#8999ae"];
   const options=CATALOG.filter(x=>["food","place","photo"].includes(x.cat));
   const leaders=options.filter(x=>team?.votes[x.id]).sort((a,b)=>team.votes[b.id]-team.votes[a.id]);
@@ -132,17 +127,15 @@ function renderDashboard() {
     contributed:paidNow,
     percent:pct,
     completion:ratio(paidNow,fund)+" hoàn thành",
-    status:status.text
+    status:status.text,
+    hasNextPayment:Boolean(next),
+    calendarText:calendarLabel()
   });
   const otherCards = document.createRange();
   otherCards.selectNodeContents(details);
   otherCards.setStartAfter(fundCard);
   otherCards.deleteContents();
   details.insertAdjacentHTML("beforeend", `
-      <article><small>Đã đóng tháng này</small><strong>${fmt(monthly)}</strong>
-        ${next ? "Kỳ "+next.date.toLocaleDateString("vi-VN")+" còn "+fmt(next.cum-paidNow) : "Đã hoàn thành"}
-        <div><button data-go="pay">＋ Góp tiền</button> <button data-go="schedule">Xem lịch</button></div>
-        ${next ? `<button class="calendarLink" data-dl="ics">${calendarLabel()} ↗</button>`:""}</article>
       ${(()=>{const t=(typeof Team!=="undefined"&&Team)&&Team.summaryForOverview();
         return t?`<article><small>Nhóm của bạn</small><h3>👥 ${esc(t.name)}</h3>${t.count===null?"<p>Đang tải nhóm…</p>":`<div class="rowline lineitem"><span>${Team.isCouple&&Team.isCouple()?"💑 Hai bạn cần góp":`Cả nhóm cần góp (${Math.max(t.size||0,t.count)} người)`}</span><b>${fmt(t.need)}</b></div>
           <div class="rowline lineitem"><span>Trưởng nhóm đã duyệt</span><b>${fmt(t.confirmed)} · ${t.pct}%</b></div>
