@@ -11,10 +11,26 @@ const Team = (() => {
   const isLeader = () => st && st.group && Cloud.uid() === st.group.ownerUid;
   // Tin nhắn trên máy chủ ai trong nhóm cũng ghi được, nên luôn coi là chữ thường:
   // tin của người dùng hiện y nguyên chữ, tin của Sóng chỉ giữ lại in đậm và xuống dòng.
-  const safeBot = (s) => esc(String(s || "")).replace(/&lt;(\/?)b&gt;/g, "<$1b>").replace(/&lt;br\s*\/?&gt;/g, "<br>");
+  const safeBot = (s) => esc(String(s || "").replace(/\s*\[\[kind:\w+\]\]/g, "")).replace(/&lt;(\/?)b&gt;/g, "<$1b>").replace(/&lt;br\s*\/?&gt;/g, "<br>");
   const safeText = (x) => x.kind === "user" ? esc(String(x.text || "")).replace(/\n/g, "<br>") : safeBot(x.text);
   // Nhóm cặp đôi: Sóng nói chuyện ngọt ngào, lãng mạn hơn
-  const couple = (gp) => ((gp || (st && st.group) || {}).kind === "couple");
+  /* Bạn bè hay cặp đôi: nhóm tạo mới thì đã chọn sẵn; nhóm cũ thì Sóng đoán theo tên nhóm và số người,
+     đoán không ra thì hỏi một trong hai người. Câu trả lời được gửi vào chat (kèm dấu [[kind:…]] ẩn) để máy người kia cũng biết. */
+  const COUPLE_RE = /(nguoi yeu|\bny\b|vo chong|chong vo|honeymoon|trang mat|hai dua|2 dua|\bcouple\b|\blove\b|yeu nhau|anh va em|em va anh|cap doi|hen ho|valentine|ki niem|ky niem|💑|💕|❤|♥|😍)/;
+  const FRIEND_RE = /(nhom|\bhoi\b|\bteam\b|\blop\b|cong ty|ban be|anh em|chi em|chien huu|gia dinh|squad|\bgang\b|crew|dong nghiep|\bk\d+|tap the|\bae\b|hoi ban)/;
+  function kindOf(gp) {
+    gp = gp || (st && st.group) || {};
+    if (gp.kind === "couple" || gp.kind === "friends") return gp.kind;
+    const fromMsg = st && st.msgs && [...st.msgs].reverse().map((m) => /\[\[kind:(couple|friends)\]\]/.exec(m.text || "")).find(Boolean);
+    if (fromMsg) return fromMsg[1];
+    const n = (st && st.members && st.members.length) || 0;
+    if ((gp.size && gp.size > 2) || n > 2) return "friends";
+    const name = " " + normalized(gp.name || "") + " ";
+    if (COUPLE_RE.test(name) || /💑|💕|❤|♥|😍/.test(gp.name || "")) return "couple";
+    if (FRIEND_RE.test(name)) return "friends";
+    return null; // chưa biết
+  }
+  const couple = (gp) => kindOf(gp) === "couple";
   const rnd = (a) => a[Math.floor(Math.random() * a.length)];
   const partnerOf = (uid) => { const m = others().find((x) => x.id !== uid); return m ? m.name : "người ấy"; };
   const ROMANTIC = ["rooftop", "cruise", "loveb", "sontranight", "dragon", "muinghe", "marinacafe", "stmarina", "phamvandong", "banco", "chelien", "kembo"];
@@ -30,7 +46,7 @@ const Team = (() => {
     const next = rows.find((r) => !r.done);
     return { name: p.name || Cloud.alias() || "Thành viên", alias: Cloud.alias() || "", paid: pd, fund, due, per,
       unit: on ? FREQ_OPTIONS[freqOf(u)].unit : "", next: next ? `${next.date.getFullYear()}-${String(next.date.getMonth() + 1).padStart(2, "0")}-${String(next.date.getDate()).padStart(2, "0")}` : "",
-      onboarded: on, updatedAt: Date.now(),
+      onboarded: on, updatedAt: Date.now(), gender: p.gender || "",
       contribs: JSON.stringify((u.contributions || []).slice(-40).map((c) => ({ d: c.date, a: c.amount }))),
       votes: JSON.stringify((u.votes || []).slice(0, 40)) };
   }
@@ -65,6 +81,49 @@ const Team = (() => {
     return c;
   }
   let voteCat = "place";
+  // Trưởng nhóm lưu lại kiểu nhóm khi đã biết (đoán theo tên hoặc thành viên trả lời)
+  async function syncKind() {
+    if (!isLeader() || st.group.kind) return;
+    const k = kindOf();
+    if (!k) return;
+    try { await Cloud.db.set("groups/" + g().code, { kind: k }, { mask: ["kind"] }); st.group.kind = k; } catch {}
+  }
+  let askedNow = false;
+  function maybeAskKind() {
+    if (kindOf()) { const open = document.querySelector(".kind-ask"); if (open && open.open) open.close(); return; }
+    if (askedNow || others().length !== 2 || document.querySelector(".kind-ask")) return;
+    const key = "song.kindAsk." + g().code;
+    try { const t = +localStorage.getItem(key) || 0; if (Date.now() - t < 864e5) return; } catch {}
+    askedNow = true;
+    const other = others().find((m) => m.id !== Cloud.uid()) || {};
+    const pr = other.gender === "male" ? "anh ấy" : other.gender === "female" ? "cô ấy" : "người ấy";
+    const d = document.createElement("dialog");
+    d.className = "kind-ask";
+    d.innerHTML = `<div class="kind-song" aria-hidden="true"><img src="media/song-mini.webp" alt=""><i class="q q1">?</i><i class="q q2">?</i><i class="q q3">💕</i><i class="glass">🔍</i></div>
+      <h2>Sóng tò mò chút nha… 👀</h2>
+      <p>Bạn với ${pr}${other.name ? ` (<b>${esc(other.name)}</b>)` : ""} có phải <b>người yêu của nhau</b> không? Hay chỉ là <b>bạn bè</b>?</p>
+      <p class="hint">Biết rồi Sóng sẽ nói chuyện cho hợp với hai bạn hơn ${pr === "người ấy" ? "" : "(Sóng giữ bí mật cho)"} 🤫</p>
+      <div class="kind-btns"><button data-k="couple">💑 Là người yêu</button><button data-k="friends">👫 Bạn bè thôi</button></div>
+      <button class="later" data-k="">Để sau</button>`;
+    document.body.appendChild(d);
+    d.addEventListener("close", () => d.remove());
+    d.addEventListener("click", async (e) => {
+      const k = e.target.dataset && e.target.dataset.k;
+      if (k === undefined) return;
+      try { localStorage.setItem(key, String(Date.now())); } catch {}
+      d.querySelector(".kind-song").classList.add(k === "couple" ? "love" : k === "friends" ? "happy" : "sleepy");
+      setTimeout(() => d.close(), k ? 900 : 300);
+      if (!k) return;
+      const me = P().name || Cloud.alias();
+      try {
+        await post(k === "couple" ? `💞 ${me} vừa cho Sóng biết hai bạn là một cặp đôi! Từ giờ Sóng sẽ ngọt ngào hơn với hai người nha 🌊💕 [[kind:couple]]`
+          : `👫 ${me} cho Sóng biết hai bạn là bạn bè. Sóng sẽ giữ quỹ thật vui cho cả hai nha! [[kind:friends]]`, "auto");
+        if (isLeader()) { await Cloud.db.set("groups/" + g().code, { kind: k }, { mask: ["kind"] }); st.group.kind = k; }
+      } catch {}
+      await loadNew(); render(); refreshOverview();
+    });
+    d.showModal();
+  }
   /* Tổng cả nhóm phải góp: cộng quỹ của từng người; ai chưa vào nhóm hoặc chưa lập kế hoạch thì tạm tính bằng mức trung bình */
   function totals() {
     const ms = others(), on = ms.filter((m) => m.onboarded), cf = confirms();
@@ -147,6 +206,7 @@ const Team = (() => {
       const requests = group.ownerUid === Cloud.uid() && group.approval ? await Cloud.db.list(`groups/${gr.code}/requests`).catch(() => []) : [];
       st = { group, members, msgs, items: map, itemsUp: up, code: gr.code, requests };
       try { checkEvents(); } catch {}
+      try { syncKind(); maybeAskKind(); } catch {}
       await dailyDigest();
     } catch (e) { st = { ...(st || {}), offline: true }; }
     finally { busy = false; render(); }

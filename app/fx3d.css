@@ -469,3 +469,31 @@ details.sub summary { cursor: pointer; color: #07687a; font-weight: 700; font-si
 .my-share span { font-weight: 700; } .my-share b { font-size: 18px; color: #fff; }
 .my-share small { grid-column: 1 / -1; opacity: .95; }
 .pending-go { margin-top: 10px; width: 100%; border: 0; border-radius: 12px; padding: 10px 14px; background: #ffd166; color: #073954; font: inherit; font-weight: 700; cursor: pointer; }
+
+/* Sóng tò mò hỏi nhóm là bạn bè hay cặp đôi */
+.kind-ask { border: 0; border-radius: 24px; padding: 22px 22px 16px; width: min(380px, 92vw); text-align: center; box-shadow: 0 24px 60px #0a2a3a55; }
+.kind-ask::backdrop { background: #062a3a88; backdrop-filter: blur(2px); }
+.kind-ask h2 { margin: 6px 0; font-size: 20px; color: #12324a; }
+.kind-ask p { color: #33505e; font-size: 15px; line-height: 1.5; margin: 6px 0; }
+.kind-ask .hint { color: #6c8592; font-size: 13px; }
+.kind-song { position: relative; width: 120px; height: 120px; margin: 0 auto; }
+.kind-song img { width: 120px; height: 120px; object-fit: contain; transform-origin: 50% 90%; animation: kind-tilt 1.6s ease-in-out infinite; filter: drop-shadow(0 8px 12px #07687a33); }
+.kind-song .q { position: absolute; font-style: normal; font-weight: 900; color: #07687a; font-size: 22px; opacity: 0; animation: kind-q 2.4s ease-in-out infinite; }
+.kind-song .q1 { right: 6px; top: 6px; } .kind-song .q2 { right: -10px; top: 30px; animation-delay: .6s; font-size: 16px; }
+.kind-song .q3 { left: -6px; top: 14px; animation-delay: 1.2s; font-size: 18px; }
+.kind-song .glass { position: absolute; left: 8px; bottom: 8px; font-style: normal; font-size: 26px; animation: kind-glass 1.6s ease-in-out infinite; }
+@keyframes kind-tilt { 0%,100% { transform: rotate(-9deg) translateY(0); } 50% { transform: rotate(9deg) translateY(-6px); } }
+@keyframes kind-q { 0% { opacity: 0; transform: translateY(8px) scale(.6); } 30% { opacity: 1; transform: translateY(0) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-12px); } }
+@keyframes kind-glass { 0%,100% { transform: translate(0,0) rotate(-10deg); } 50% { transform: translate(8px,-6px) rotate(8deg); } }
+.kind-song.love img { animation: kind-jump .5s ease-out 2; }
+.kind-song.love .q { animation: none; opacity: 1; content: ""; }
+.kind-song.love::after { content: "💕💕💕"; position: absolute; left: 0; right: 0; top: -12px; font-size: 22px; animation: kind-q 1s ease-out forwards; }
+.kind-song.happy img { animation: kind-jump .5s ease-out 2; }
+.kind-song.happy::after { content: "🎉"; position: absolute; right: -6px; top: -6px; font-size: 26px; animation: kind-q 1s ease-out forwards; }
+@keyframes kind-jump { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-16px) scale(1.05); } }
+.kind-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 6px; }
+.kind-btns button { border: 0; border-radius: 14px; padding: 12px 10px; font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; }
+.kind-btns [data-k="couple"] { background: linear-gradient(135deg, #ff8fa3, #e5484d); color: #fff; }
+.kind-btns [data-k="friends"] { background: #e9f6f8; color: #07687a; }
+.kind-ask .later { border: 0; background: none; color: #7b8d96; text-decoration: underline; font: inherit; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .kind-song img, .kind-song .q, .kind-song .glass { animation: none; opacity: 1; } }
