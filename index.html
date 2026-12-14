@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="auth.css?v=8" />
   <link rel="stylesheet" href="fx3d.css?v=11" />
   <link rel="stylesheet" href="login-motion.css" />
+  <link rel="stylesheet" href="login-agent.css" />
 </head>
 <body>
   <div class="app">
@@ -91,11 +92,20 @@
         <span class="tag">ĐÀ NẴNG &nbsp;/&nbsp; HÈ 2027</span>
         <b class="headline"><em>Hẹn</em> <em>nhau</em><br><em>ở</em> <em>biển!</em></b>
         <div class="countdown-pill" id="authCountdown"></div>
+        <div class="login-sunlight" aria-hidden="true"></div>
+        <img class="login-coconut-palm" src="media/login-coconut-palm.webp" alt="" aria-hidden="true" decoding="async">
+        <p id="loginAgentSpeech" class="login-agent-speech" role="status"></p>
         <button type="button" class="auth-mascot song-mascot song-lounge" id="authMascot"
-          aria-label="Chạm để trêu Sóng đang tắm nắng và uống nước dừa"
+          aria-label="Nói chuyện với Sóng đang tắm nắng"
           title="Chạm hoặc kéo Sóng">
           <span class="song-tilt" aria-hidden="true">
-            <img class="song-lounge-photo" src="media/song-lounge.webp" alt="" draggable="false">
+            <span class="login-agent-art">
+              <img class="song-lounge-photo" src="media/song-lounge.webp" alt="" draggable="false">
+              <img class="login-agent-wink" src="media/song-lounge-wink.webp" alt="" draggable="false" decoding="async">
+              <img class="login-agent-glasses" src="media/song-lounge.webp" alt="" draggable="false">
+              <img class="login-agent-arm" src="media/song-lounge.webp" alt="" draggable="false">
+              <i class="login-agent-sip"></i>
+            </span>
           </span>
         </button>
       </div>
@@ -196,5 +206,6 @@
   <script src="mascot.js"></script>
   <script src="login-motion.js"></script>
   <script src="scene-motion.js"></script>
+  <script src="login-agent.js"></script>
 </body>
 </html>
