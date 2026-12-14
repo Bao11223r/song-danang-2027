@@ -110,9 +110,18 @@ function renderDashboard() {
   const options=CATALOG.filter(x=>["food","place","photo"].includes(x.cat));
   const leaders=options.filter(x=>team?.votes[x.id]).sort((a,b)=>team.votes[b.id]-team.votes[a.id]);
   const status=memberStatus(u);
+  const slides=[["mykhe","Biển Mỹ Khê"],["dragon","Cầu Rồng về đêm"],["sontra","Bán đảo Sơn Trà"],["muinghe","Bình minh Sơn Trà"]];
+  const daysLeft=Math.max(0,Math.ceil((new Date(TRIP.departureDate)-today)/86400000));
+  const pct=Math.round(Math.min(paidNow/fund,1)*100);
   panel.innerHTML=`
     <div class="board">
-      <article class="fundbox wide"><div class="fundcopy">
+      <article class="beach-hero wide">
+        ${slides.map(([k],i)=>`<div class="slide${i?"":" on"}"><img data-key="${k}" alt="" decoding="async"></div>`).join("")}
+        <div class="hero-copy"><b>Còn ${daysLeft} ngày nữa là ra biển 🌊</b><span data-caps="${slides.map(s=>s[1]).join("|")}">${slides[0][1]}</span></div>
+        <div class="dots">${slides.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div>
+        <span class="hero-credit">Ảnh thật · Wikimedia</span><i class="hero-wave"></i>
+      </article>
+      <article class="fundbox wide"><div class="fund-tank" style="--fill:${pct}%"><i class="water"></i><b>${pct}%</b></div><div class="fundcopy">
         <div class="rowline"><span>Quỹ đi Đà Nẵng</span><span class="pill">${status.text}</span></div>
         <strong>${fmt(paidNow)}</strong> / ${fmt(fund)}
         <progress value="${Math.min(paidNow,fund)}" max="${fund}"></progress>

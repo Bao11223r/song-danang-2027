@@ -39,10 +39,12 @@ function autoPlan(p) {
   if (p.bana) q.bana = 1;
   // địa điểm miễn phí ai cũng nên ghé
   Object.assign(q, { chodemst: 1, loveb: 1, songhan: 1, conga: 1 });
-  if (has("photo")) Object.assign(q, { muinghe: 1, obama: 1, tiensa: 1, apec: 1 });
+  if (has("photo")) Object.assign(q, { muinghe: 1, obama: 1, tiensa: 1, apec: 1, stmarina: 1, tranthily: 1 });
+  if (has("chill")) Object.assign(q, { stmarina: 1, marinacafe: 1 });
+  if (has("explore")) Object.assign(q, { sontranight: 1, banco: 1, namo: 1 });
   if (has("explore")) Object.assign(q, { obama: 1, tiensa: 1 }, p.bana ? {} : { dongdinh: 1, ghenhbang: 1 });
-  if (has("food")) q.helio = 1;
-  if (has("party")) Object.assign(q, { asiapark: 1, helio: 1 });
+  if (has("food")) Object.assign(q, { helio: 1, goica: 1, chocon: 1 });
+  if (has("party")) Object.assign(q, { cruise: 1, helio: 1, sontranight: 1 });
   if (has("chill") && p.budget === "comfy") q.mikazuki = 1;
   if (has("explore") && !p.bana && p.budget !== "save") q.thantai = 1;
   if (p.occupation === "student") {
@@ -183,6 +185,42 @@ async function tiktokThumb(url) {
   try { sessionStorage.setItem(k, j.thumbnail_url); } catch {}
   return j.thumbnail_url;
 }
+// Ảnh thật lấy lúc chạy: bài Wikipedia của địa điểm, nếu không có thì tìm ảnh trên Wikimedia Commons. Nhớ kết quả để khỏi tải lại.
+const IMG_CACHE_KEY = "song.imgcache.v1";
+let imgCache = {};
+try { imgCache = JSON.parse(localStorage.getItem(IMG_CACHE_KEY) || "{}"); } catch {}
+const saveImgCache = () => { try { localStorage.setItem(IMG_CACHE_KEY, JSON.stringify(imgCache)); } catch {} };
+async function wikiImage(key) {
+  if (key in imgCache) { if (imgCache[key]) return imgCache[key]; throw new Error("none"); }
+  const it = CATALOG.find((x) => x.id === key);
+  if (!it) throw new Error("none");
+  for (const w of it.wiki || []) {
+    const [lang, ...rest] = w.split(":");
+    try {
+      const r = await fetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(rest.join(":").replace(/ /g, "_"))}`);
+      if (!r.ok) continue;
+      const j = await r.json();
+      const src = (j.originalimage && j.originalimage.source) || (j.thumbnail && j.thumbnail.source);
+      if (src && !/\.svg|Flag_of|Location|map/i.test(src)) {
+        const img = { src: j.thumbnail ? j.thumbnail.source.replace(/\/\d+px-/, "/640px-") : src, page: j.content_urls && j.content_urls.desktop.page, by: "Wikipedia" };
+        imgCache[key] = img; saveImgCache(); return img;
+      }
+    } catch {}
+  }
+  const q = it.q || it.name.replace(/\(.*?\)|[–&"]/g, " ").replace(/\s+/g, " ").trim() + " Đà Nẵng";
+  if (q) {
+    try {
+      const u = "https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=5&prop=imageinfo&iiprop=url|mime&iiurlwidth=640&gsrsearch=" + encodeURIComponent(q);
+      const j = await (await fetch(u)).json();
+      const pages = Object.values((j.query && j.query.pages) || {}).sort((a, b) => a.index - b.index);
+      const p = pages.find((x) => x.imageinfo && /jpeg|png|webp/.test(x.imageinfo[0].mime));
+      if (p) { const img = { src: p.imageinfo[0].thumburl || p.imageinfo[0].url, page: p.imageinfo[0].descriptionurl, by: "Wikimedia" }; imgCache[key] = img; saveImgCache(); return img; }
+    } catch {}
+  }
+  imgCache[key] = null; saveImgCache();
+  throw new Error("none");
+}
+
 function hydrateImages(root) {
   root.querySelectorAll("[data-img]").forEach((box) => {
     const key = box.dataset.img;
@@ -194,14 +232,21 @@ function hydrateImages(root) {
     const small = box.classList.contains("thumb");
     const tt = small ? "" : `<a class="tt-btn" href="${reviewUrl(key)}" target="_blank" rel="noopener">🎬 TikTok</a>`;
     const illus = `<a class="tt-cover" href="${reviewUrl(key)}" target="_blank" rel="noopener"><span>${emoji}</span>${small ? "" : `<b>${videoOf(key) ? "🎬 Xem video review" : "Ảnh minh họa · 🎬 Tìm review"}</b>`}</a>`;
+    const fromWiki = () => {
+      wikiImage(key).then((img) => {
+        if (userTiktok(key)) return;
+        box.innerHTML = `<img src="${esc(img.src)}" alt="${esc(nameOf(key))}" loading="lazy" />${small ? "" : `<a class="credit" href="${esc(img.page || "#")}" target="_blank" rel="noopener">${img.by}</a>`}${tt}`;
+        box.querySelector("img").onerror = () => { box.innerHTML = illus; };
+      }).catch(() => {});
+    };
     const fromVideo = () => {
       const v = videoOf(key);
-      if (!v) { box.innerHTML = illus; return; }
+      if (!v) { box.innerHTML = illus; fromWiki(); return; }
       box.innerHTML = illus;
       tiktokThumb(v).then((src) => {
         box.innerHTML = `<img src="${esc(src)}" alt="${esc(nameOf(key))}" loading="lazy" />${small ? "" : `<span class="img-note">Ảnh từ video TikTok review</span>`}${tt}`;
-        box.querySelector("img").onerror = () => { box.innerHTML = illus; };
-      }).catch(() => {});
+        box.querySelector("img").onerror = () => { box.innerHTML = illus; fromWiki(); };
+      }).catch(() => fromWiki());
     };
     const m = MEDIA[key];
     if (!m) return fromVideo();
@@ -293,6 +338,7 @@ function menuChips() {
     { label: "📊 Tiến độ", value: "còn thiếu bao nhiêu" },
     { label: "🧾 Chi phí", value: "chi phí" },
     { label: "📅 Lịch góp", value: "lịch đóng" },
+    { label: "✏️ Sửa thông tin", value: "__edit" },
     { label: "❓ Sóng làm được gì", value: "__help" },
   ];
 }
@@ -326,7 +372,7 @@ function handle(raw, label) {
 const STEPS = ["name", "age", "occupation", "sources", "income", "freq", "payday", "gender", "styles", "budget", "travel", "carrier", "room", "transport", "bana", "gear", "shopping"];
 
 function helpText() {
-  return "Sóng giúp được mấy việc này nè:<br>• <b>Ghi tiền góp</b>: gõ “góp 200k”<br>• <b>Xem tiến độ</b>: “còn thiếu bao nhiêu?”<br>• <b>Có kịp đủ quỹ không</b>: “liệu mình có kịp không?”<br>• <b>Chi phí chuyến đi</b>: “chi phí”<br>• <b>Lịch góp</b>, <b>thời khóa biểu</b>, <b>điểm check-in</b><br>• <b>Hỏi giá</b>: “mì Quảng bao nhiêu?”, “Bà Nà bao nhiêu?”<br>• <b>Tháng này góp thiếu</b>: “tháng này chỉ góp được 300k”<br>• <b>Nhắc lịch</b>: “liên kết lịch”";
+  return "Sóng giúp được mấy việc này nè:<br>• <b>Ghi tiền góp</b>: gõ “góp 200k”<br>• <b>Xem tiến độ</b>: “còn thiếu bao nhiêu?”<br>• <b>Có kịp đủ quỹ không</b>: “liệu mình có kịp không?”<br>• <b>Chi phí chuyến đi</b>: “chi phí”<br>• <b>Lịch góp</b>, <b>thời khóa biểu</b>, <b>điểm check-in</b><br>• <b>Hỏi giá</b>: “mì Quảng bao nhiêu?”, “Bà Nà bao nhiêu?”<br>• <b>Tháng này góp thiếu</b>: “tháng này chỉ góp được 300k”<br>• <b>Nhắc lịch</b>: “liên kết lịch”<br>• <b>Sửa thông tin đã khai</b>: “sửa thông tin”, “đổi phương tiện”, hoặc “làm lại từ đầu”";
 }
 const greetRe = /^(hi|hello|chào|chao|xin chào|alo|hế lô|hey|yo)(?=$|[\s!.,?])/;
 // Hỏi giá một món, địa điểm có trong cẩm nang
@@ -367,6 +413,14 @@ function route(text) {
   if (!P().onboarded) return ask(nextStep());
 
   if (flow==="shift" && !/^\s*\d/.test(t)) flow=null;
+  if (t === "__edit" || /(sửa|cập nhật|thay đổi|chỉnh|đổi) (lại )?(thông tin|câu trả lời|hồ sơ)|khai lại|sửa lại|nhập lại/.test(t)) return editMenu();
+  if (t.startsWith("__edit:")) return startEdit(t.slice(7));
+  if (t === "__cancel_edit") return bot("Ok, giữ nguyên thông tin nha 👍", menuChips());
+  {
+    const direct = [["travel", /đổi (phương tiện|hãng bay|sang (máy bay|xe khách|tàu|limo))/], ["income", /đổi thu nhập|thu nhập (mới|thay đổi)|tăng lương|giảm lương/], ["freq", /đổi (nhịp|kiểu) góp|góp theo (ngày|tuần|tháng) (thay|đi)/], ["room", /đổi (số người|phòng)/], ["bana", /(không|bỏ|thêm|có) đi bà nà/], ["budget", /đổi (mức chi|khách sạn|mức chi tiêu)/]];
+    const hit = direct.find(([, re]) => re.test(t));
+    if (hit) return startEdit(hit[0] === "income" ? "work" : hit[0]);
+  }
   if (understand(text)) return;
   if (t === "__help" || /giúp gì|làm được gì|hướng dẫn|^help$|trợ giúp/.test(t)) return bot(helpText(), menuChips());
   if (t === "__other_amount") { flow = "amount"; return bot("Bạn vừa góp bao nhiêu? Gõ kiểu <b>500k</b>, <b>1tr2</b> hoặc <b>800.000</b> nha.", [{ label: "Thôi, để sau", value: "__no" }]); }
@@ -395,7 +449,8 @@ function route(text) {
   if (/thời khóa biểu|lịch trình|lịch chơi|lịch đi chơi|chỉnh kế hoạch|sửa kế hoạch/.test(t)) { switchTab("explore"); return bot("Mình mở tab <b>Kế hoạch</b> rồi nè 🗓️ Ở đó có lịch từng ngày: mấy giờ, đi đâu, làm gì, tốn bao nhiêu. Bạn thêm bớt mục ngay trong tab đó.", menuChips()); }
   if (/menu|cẩm nang|món ăn|ăn gì|đặc sản|địa điểm|chơi gì|đi đâu|quán/.test(t)) { switchTab("menu"); return bot("Mình mở <b>Menu Đà Nẵng</b> rồi nè 📖 Có ảnh và giá từng món, từng địa điểm, từng khách sạn.", menuChips()); }
   if (/lịch đóng|lịch góp|chia lịch|kỳ tới|kỳ sau|hạn góp|hạn đóng|mỗi tuần góp|mỗi tháng góp|mỗi ngày góp/.test(t)) return showSchedule();
-  if (/khảo sát|làm lại|đổi sở thích|đổi phong cách|trả lời lại/.test(t)) return confirmRedo();
+  if (/đổi sở thích|đổi phong cách|đổi kiểu chơi/.test(t)) return startEdit("styles");
+  if (/khảo sát|làm lại|trả lời lại|bắt đầu lại|từ đầu/.test(t)) return confirmRedo();
   if (/lịch sử|các lần góp|đã góp những/.test(t)) return history();
   if (/còn thiếu|còn lại|còn bao nhiêu|tiến độ|đã góp bao nhiêu|được bao nhiêu rồi/.test(t)) return progress();
   if (/chi phí|dự toán|ngân sách|tổng tiền|tổng chi|hết bao nhiêu|tốn bao nhiêu|cần bao nhiêu|bao nhiêu tiền/.test(t)) return showPlan();
@@ -420,6 +475,76 @@ function route(text) {
   if (/cảm ơn|cám ơn|thanks|thank|tks/.test(t)) return bot("Không có gì nha! Cần gì cứ nhắn Sóng 💙", menuChips());
   if (/^(ok|oke|okay|ừ|uh|ờ|vâng|dạ|được|hihi|haha)\W*$/.test(t)) return bot("Okie! Cần gì thì nhắn mình nha 😊", menuChips());
   return classifyQuestion(text);
+}
+
+/* ---------------- Sửa thông tin đã khai ---------------- */
+// Mỗi nhóm: các trường bị xoá để hỏi lại, và có cần lập lại danh sách hoạt động không
+const EDIT_GROUPS = {
+  name: { label: "👤 Tên gọi", fields: { name: null } },
+  age: { label: "🎂 Tuổi", fields: { age: null } },
+  work: { label: "💼 Công việc, thu nhập", fields: { occupation: null, sources: null, income: null, payday: null } },
+  freq: { label: "📆 Nhịp góp quỹ", fields: { freq: null, payday: null } },
+  styles: { label: "🎒 Kiểu chơi", fields: { styles: null }, replan: true },
+  budget: { label: "💰 Mức chi tiêu, khách sạn", fields: { budget: null }, replan: true },
+  travel: { label: "✈️ Phương tiện, hãng", fields: { travel: null, carrier: undefined } },
+  room: { label: "🛏️ Số người ở chung phòng", fields: { room: null } },
+  transport: { label: "🛵 Thuê xe máy", fields: { transport: null } },
+  bana: { label: "🚠 Đi Bà Nà hay không", fields: { bana: undefined }, replan: true },
+  gear: { label: "👕 Tiền quần áo, đồ biển", fields: { gearAmt: undefined, gear: null, gender: null } },
+  shop: { label: "🎁 Tiền mua quà", fields: { shopAmt: undefined, shopping: undefined } },
+};
+let editing = null; // { before: bản sao hồ sơ, fundBefore, perBefore, replan }
+function profileSummary(p) {
+  const tv = TRAVEL_OPTIONS[p.travel];
+  const carrier = p.travel === "plane" ? ((CARRIERS.plane.find((c) => c.id === p.carrier) || {}).name || "chưa chọn hãng") : "";
+  const pl = computePlan(U());
+  const rows = [
+    ["Tên", esc(p.name || "")], ["Tuổi", p.age || ""],
+    ["Công việc", p.occupation === "student" ? "Sinh viên" : "Đã đi làm"], ["Thu nhập", p.income ? fmt(p.income) + "/tháng" : ""],
+    ["Nhịp góp", FREQ_OPTIONS[p.freq] ? FREQ_OPTIONS[p.freq].label : ""],
+    ["Mức chi tiêu", BUDGET_OPTIONS[p.budget] ? BUDGET_OPTIONS[p.budget].label : ""],
+    ["Đi lại", tv ? tv.label.replace(" (khứ hồi)", "") + (carrier ? " · " + carrier : "") : ""],
+    ["Ở phòng", p.room ? p.room + " người" : ""], ["Bà Nà", p.bana ? "Có" : "Không"],
+    ["Quần áo, đồ biển", fmt(pl.personal[0].amount)], ["Quà", fmt(pl.personal[1].amount)],
+  ];
+  return `<div class="fare"><table>${rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join("")}</table></div>`;
+}
+function editMenu() {
+  const p = P();
+  bot(`✏️ <b>Thông tin bạn đã khai</b>${profileSummary(p)}Bạn muốn sửa mục nào? Sóng chỉ hỏi lại mục đó rồi tính lại chi phí và lịch góp. Tiền đã góp vẫn giữ nguyên.`,
+    [...Object.entries(EDIT_GROUPS).map(([k, g]) => ({ label: g.label, value: "__edit:" + k })),
+      { label: "🔄 Làm lại từ đầu", value: "__redo" }, { label: "✖️ Thôi", value: "__cancel_edit" }]);
+}
+function startEdit(key) {
+  const g = EDIT_GROUPS[key];
+  if (!g) return editMenu();
+  const u = U(), p = P();
+  editing = { before: JSON.parse(JSON.stringify(p)), fundBefore: computePlan(u).fund, perBefore: schedule(u)[0].amount, replan: !!g.replan, key };
+  for (const [f, v] of Object.entries(g.fields)) { if (v === undefined) delete p[f]; else p[f] = v; }
+  saveDb();
+  bot(`Okie, mình hỏi lại phần <b>${g.label.replace(/^\S+\s/, "")}</b> nha. Đổi ý thì gõ “thôi” để giữ như cũ.`);
+  ask(nextStep());
+}
+function cancelEdit() {
+  const u = U();
+  u.profile = editing.before; editing = null; flow = null;
+  saveDb(); refreshAll();
+  bot("Ok, mình giữ nguyên thông tin cũ nha 👍", menuChips());
+}
+function finishEdit() {
+  const u = U(), ed = editing;
+  editing = null; flow = null;
+  const p = u.profile;
+  if (ed.replan) { u.plan = autoPlan(p); if (p.noSeafood) avoidSeafood(u.plan); }
+  delete u.shifts;
+  saveDb(); refreshAll();
+  const fund = computePlan(u).fund, per = schedule(u)[0].amount, unit = FREQ_OPTIONS[freqOf(u)].unit;
+  const diff = fund - ed.fundBefore;
+  bot(`Đã cập nhật ✅` +
+    `<br>Tổng đóng quỹ: ${fmt(ed.fundBefore)} → <b>${fmt(fund)}</b> ${diff ? `(${diff > 0 ? "tăng" : "giảm"} ${fmt(Math.abs(diff))})` : "(không đổi)"}` +
+    `<br>Mỗi ${unit} góp: <b>${fmt(per)}</b>${ed.perBefore !== per ? ` (trước là ${fmt(ed.perBefore)})` : ""}` +
+    (ed.replan ? `<br><span class="hint">Sóng đã chọn lại hoạt động theo thông tin mới. Thêm bớt ở tab Kế hoạch nếu muốn.</span>` : "") +
+    affordText(u), [{ label: "✏️ Sửa mục khác", value: "__edit" }, { label: "🧾 Xem chi phí", value: "chi phí" }, ...menuChips().slice(0, 3)]);
 }
 
 function confirmRedo() {
@@ -479,6 +604,7 @@ function surveySteps(p) {
   return STEPS.filter((x) => !(x === "sources" && p.occupation === "worker") && !(x === "payday" && p.freq && p.freq !== "month") && !(x === "carrier" && p.travel && p.travel !== "plane"));
 }
 function stepTag(step) {
+  if (editing) return "";
   const list = surveySteps(P());
   const i = list.indexOf(step);
   return i < 0 ? "" : `<span class="hint">Câu ${i + 1}/${list.length}</span><br>`;
@@ -609,6 +735,7 @@ const RETRY = {
 };
 
 function answer(step, text, t) {
+  if (editing && /^(__cancel_edit|thôi|thoi|hủy|huỷ|huy|giữ như cũ|không sửa nữa)$/i.test(t.trim())) return cancelEdit();
   const p = P();
   let retry = null;
   const multi = (kind) => {
@@ -724,6 +851,7 @@ function answer(step, text, t) {
   if (retry) return ask(step, retry);
   const nxt = nextStep();
   if (nxt) return ask(nxt);
+  if (editing) return finishEdit();
   finishSurvey();
 }
 
@@ -755,6 +883,7 @@ function finishSurvey() {
 }
 
 function redoSurvey() {
+  editing = null;
   const p = P();
   Object.assign(p, { occupation: null, sources: null, income: null, freq: null, payday: null, travel: null, carrier: undefined, gearAmt: undefined, shopAmt: undefined, styles: null, budget: null, room: null, transport: null, bana: undefined, gear: null, shopping: undefined, onboarded: false });
   saveDb();
@@ -983,18 +1112,18 @@ function maybeNotify() {
 
 /* ---------------- Thời khóa biểu 3 ngày ---------------- */
 const SLOT = {
-  sunrise: ["muinghe"],
-  sontra: ["sontra", "obama", "tiensa", "dongdinh", "ghenhbang"],
-  morning: ["marble", "cham", "conga"],
-  afternoon: ["thantai", "mikazuki"],
-  evening: ["dragon", "loveb", "songhan", "apec", "chodemst", "helio", "asiapark", "rooftop"],
+  sunrise: ["muinghe", "phamvandong", "namo"],
+  sontra: ["sontra", "baibut", "banco", "obama", "tiensa", "stmarina", "dongdinh", "ghenhbang"],
+  morning: ["marble", "nguhanhvillage", "cham", "conga", "chohan", "haivan"],
+  afternoon: ["thantai", "mikazuki", "hoaphuthanh", "art3d", "chocon"],
+  evening: ["dragon", "loveb", "cruise", "tranthily", "songhan", "thuanphuoc", "apec", "sontranight", "chodemst", "helio", "rooftop"],
   fullday: ["bana"],
 };
 const MEALS = {
-  breakfast: ["banhmi", "miquang", "bunmam", "bunchaca"],
-  lunch: ["miquang", "bunchaca", "comga", "banhtrang", "bunmam", "banhmi"],
-  dinner: ["haisan", "banhxeo", "banhtrang", "comga", "bunchaca"],
-  snack: ["chelien", "kembo", "cafe"],
+  breakfast: ["banhmi", "miquang", "bunmam", "bunchaca", "banhcanh"],
+  lunch: ["miquang", "bunchaca", "comga", "banhtrang", "bunmam", "banhmi", "banhcanh", "goica"],
+  dinner: ["haisan", "bethui", "goica", "banhxeo", "banhtrang", "comga", "bunchaca", "oc"],
+  snack: ["chelien", "xoaxoa", "kembo", "cafe", "marinacafe", "nuocdua", "banhbeo"],
 };
 const FULLDAY_INFO = {
   bana: ["07:30", "Đi Bà Nà Hills cả ngày", "Lên cáp treo sớm để tránh đông, check-in Cầu Vàng, Làng Pháp. Về lại khoảng 16:30."],
@@ -1112,7 +1241,7 @@ function buildItinerary(u) {
   // lấp chỗ trống bằng đồ uống, ăn vặt và các điểm buổi tối còn lại
   const used = (d, t) => days[d].some((x) => x.time === t);
   const fillTimes = [...(byBus ? [[2, "14:00"], [2, "15:15"]] : []), [0, "15:45"], [1, "17:30"], [2, "09:30"], [2, "13:15"], [0, "22:00"], [1, "22:00"], [2, "10:30"], [1, "15:30"]];
-  for (const id of [...MEALS.snack, "banhtrang", "banhxeo", "comga", "bunchaca", "bunmam", "miquang"]) {
+  for (const id of [...MEALS.snack, "banhtrang", "banhxeo", "comga", "bunchaca", "bunmam", "miquang", "banhcanh", "oc", "goica", "bethui"]) {
     while (has(id)) {
       const slot = fillTimes.find(([d, t]) => !used(d, t));
       if (!slot) break;
@@ -1122,7 +1251,7 @@ function buildItinerary(u) {
   }
   for (const [d, t] of [[1, "21:00"], [0, "21:00"], [2, "07:00"]]) {
     if (used(d, t)) continue;
-    const it = firstOf(["helio", "asiapark", "rooftop", ...SLOT.evening]);
+    const it = firstOf(["helio", "cruise", "rooftop", ...SLOT.evening]);
     if (it) put(d, t, it);
   }
   // những gì còn lại chưa xếp
@@ -1375,7 +1504,6 @@ $("#btnLogout").addEventListener("click", logout);
 /* ---------------- Đăng nhập / đăng ký ---------------- */
 $(".app").inert=true;
 let authMode = "login";
-$("#authMascot").innerHTML = $("#mascot").innerHTML.replace(/bodyGrad/g, "bodyGrad2");
 setupVault();
 // Cách xưng hô theo giới tính đã khai
 const honor = () => ({ male: "Anh", female: "Chị" })[P().gender] || "Bạn";

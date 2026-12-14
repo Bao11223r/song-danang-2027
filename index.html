@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <base href="./app/">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src https://*.wikipedia.org https://commons.wikimedia.org https://www.tiktok.com; object-src 'none'; base-uri 'none'; form-action 'none'" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sóng – Trợ lý quỹ chuyến đi Đà Nẵng</title>
@@ -10,8 +10,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css?v=6" />
-  <link rel="stylesheet" href="coast.css?v=2" />
+  <link rel="stylesheet" href="coast.css?v=3" />
   <link rel="stylesheet" href="auth.css?v=8" />
+  <link rel="stylesheet" href="fx3d.css?v=1" />
 </head>
 <body>
   <div class="app">
@@ -104,6 +105,20 @@
   <div class="auth" id="auth">
     <div class="auth-card">
       <div class="postcard" aria-hidden="true">
+        <div class="beach3d" aria-hidden="true">
+          <div class="photo-layer"><img class="beach-photo" alt="" decoding="async" /></div>
+          <div class="sea-plane"><i class="ripples"></i></div>
+          <div class="shore">
+            <svg viewBox="0 0 400 120" preserveAspectRatio="none">
+              <defs><linearGradient id="sand" x2="0" y2="1"><stop stop-color="#e8cf9a"/><stop offset="1" stop-color="#f7e5bd"/></linearGradient></defs>
+              <path d="M0 50 Q100 38 200 48 T400 44 V120 H0Z" fill="url(#sand)"/>
+              <path class="wet" d="M0 50 Q100 38 200 48 T400 44 V64 Q300 70 200 62 T0 66Z" fill="#c9ab72" opacity=".45"/>
+              <g class="surf s1"><path d="M0 40 Q60 30 120 40 T240 38 T400 36 V52 Q300 60 200 52 T0 56Z" fill="#7fe0e8" opacity=".75"/><path d="M0 54 Q60 46 120 54 T240 52 T400 50" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".95"/></g>
+              <g class="surf s2"><path d="M0 36 Q80 26 160 36 T320 34 T400 34 V48 Q320 56 200 48 T0 52Z" fill="#4cc9d6" opacity=".6"/><path d="M0 50 Q80 42 160 50 T320 48 T400 48" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".85"/></g>
+              <g class="bubbles"><circle cx="60" cy="58" r="2"/><circle cx="140" cy="60" r="1.6"/><circle cx="230" cy="57" r="2.2"/><circle cx="330" cy="55" r="1.8"/></g>
+            </svg>
+          </div>
+        </div>
         <div class="scene">
           <i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i>
           <i class="bird b1"></i><i class="bird b2"></i>
@@ -117,7 +132,52 @@
         <span class="tag">ĐÀ NẴNG &nbsp;/&nbsp; HÈ 2027</span>
         <b class="headline"><em>Hẹn</em> <em>nhau</em><br><em>ở</em> <em>biển!</em></b>
         <div class="countdown-pill" id="authCountdown"></div>
-        <div class="auth-mascot" id="authMascot"></div>
+        <div class="auth-mascot lounging" id="authMascot" title="Sóng đang tắm nắng, bấm để chào"><svg viewBox="0 0 260 190" class="lounger-svg" role="img" aria-label="Sóng đeo kính nằm ghế tắm nắng">
+            <defs>
+              <linearGradient id="bodyGrad3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6FF0FF"/><stop offset="1" stop-color="#1E88E5"/></linearGradient>
+              <linearGradient id="lens" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2b44"/><stop offset=".55" stop-color="#0d1626"/><stop offset="1" stop-color="#3a5a8c"/></linearGradient>
+            </defs>
+            <ellipse cx="128" cy="178" rx="104" ry="9" fill="rgba(0,40,60,.22)"/>
+            <g class="umbrella">
+              <path d="M58 22 L66 176" stroke="#7a5230" stroke-width="5" stroke-linecap="round"/>
+              <path d="M4 66 Q58 -8 128 40 Q60 30 4 66Z" fill="#ff6b6b"/>
+              <path d="M4 66 Q30 34 44 20 Q60 36 66 52 Q34 52 4 66Z" fill="#fff"/>
+              <path d="M66 52 Q86 30 98 24 Q116 30 128 40 Q96 40 66 52Z" fill="#fff"/>
+            </g>
+            <g class="chair">
+              <path d="M60 150 L216 150 L246 104" stroke="#f3b562" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              <path d="M60 150 L216 150 L246 104" stroke="#fff4dc" stroke-width="3" stroke-dasharray="8 8" stroke-linecap="round" fill="none"/>
+              <path d="M76 152 L66 176 M200 152 L212 176" stroke="#c98a3c" stroke-width="6" stroke-linecap="round"/>
+              <path d="M60 150 Q120 156 216 150" stroke="#ff9f43" stroke-width="4" fill="none"/>
+            </g>
+            <g class="sunbather">
+              <g class="breathe">
+                <path d="M80 142 C102 116 150 108 196 116 C226 122 236 140 216 148 C176 158 110 156 80 142Z" fill="url(#bodyGrad3)"/>
+                <path d="M196 116 C214 92 234 86 246 100 C252 120 236 140 216 146 Z" fill="url(#bodyGrad3)"/>
+                <ellipse cx="120" cy="128" rx="18" ry="5" fill="#fff" opacity=".35"/>
+              </g>
+              <g class="face">
+                <rect x="210" y="104" width="16" height="10" rx="4" fill="url(#lens)" transform="rotate(-18 218 109)"/>
+                <rect x="228" y="98" width="16" height="10" rx="4" fill="url(#lens)" transform="rotate(-18 236 103)"/>
+                <path d="M224 108 L230 106" stroke="#0d1626" stroke-width="2.5"/>
+                <path class="glint" d="M214 105 l5 -2" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+                <path d="M222 126 Q230 132 238 122" stroke="#12324a" stroke-width="3" fill="none" stroke-linecap="round"/>
+                <ellipse cx="214" cy="124" rx="5" ry="3" fill="#FF8FAB" opacity=".7"/>
+              </g>
+              <g class="arm-right">
+                <path d="M196 124 Q184 98 196 80" stroke="#2A9DF4" stroke-width="10" stroke-linecap="round" fill="none"/>
+                <circle cx="197" cy="76" r="8" fill="#6FF0FF"/>
+              </g>
+              <g class="coconut">
+                <circle cx="150" cy="124" r="13" fill="#6b8e23"/>
+                <circle cx="150" cy="124" r="8" fill="#f4f1de"/>
+                <path d="M152 118 L164 96" stroke="#ff6b9a" stroke-width="3" stroke-linecap="round"/>
+                <path d="M140 128 Q130 130 128 140" stroke="#2A9DF4" stroke-width="9" stroke-linecap="round" fill="none"/>
+              </g>
+            </g>
+            <g class="zz"><text x="246" y="70">z</text><text x="252" y="56">z</text></g>
+          </svg></div>
+        <small class="photo-credit">Ảnh thật biển Mỹ Khê · Wikimedia Commons</small>
       </div>
       <div class="welcome">
         <h2 id="authTitle">Chào bạn, mình là Sóng! 👋</h2>
@@ -201,13 +261,14 @@
     <button id="unlinkCalendar" class="link-btn" hidden>Huỷ liên kết</button>
   </dialog>
   <script src="calendar.js?v=2"></script>
-  <script src="data.js?v=9"></script>
+  <script src="data.js?v=10"></script>
   <script src="functions/budget.js?v=2"></script>
   <script src="assistant.js?v=3"></script>
   <script src="vault.js?v=3"></script>
   <script src="group.js"></script>
-  <script src="app.js?v=15"></script>
-  <script src="dashboard.js?v=8"></script>
+  <script src="app.js?v=17"></script>
+  <script src="dashboard.js?v=10"></script>
   <script src="auth.js?v=2"></script>
+  <script src="fx3d.js?v=1"></script>
 </body>
 </html>

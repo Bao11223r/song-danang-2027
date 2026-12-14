@@ -1,0 +1,129 @@
+/* ============ Hiệu ứng 3D: trang đăng nhập + tổng quan ============ */
+
+/* ---- Bưu thiếp đăng nhập: ảnh thật biển Mỹ Khê, sóng tạt vào bờ, Sóng nằm ghế tắm nắng ---- */
+.auth-card { perspective: 1400px; }
+.postcard { transform-style: preserve-3d; transition: transform .25s ease-out; }
+.postcard.tilting { transform: rotateY(calc(var(--px, 0) * 5deg)) rotateX(calc(var(--py, 0) * -4deg)); }
+.beach3d { position: absolute; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
+.photo-layer { position: absolute; inset: -6%; opacity: 0; transition: opacity 1.2s ease;
+  transform: translate3d(calc(var(--px, 0) * -14px), calc(var(--py, 0) * -10px), 0) scale(1.06); }
+.postcard.has-photo .photo-layer { opacity: 1; }
+.beach-photo { width: 100%; height: 100%; object-fit: cover; object-position: center 60%; animation: kenburns 26s ease-in-out infinite alternate; }
+@keyframes kenburns { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.12) translate(-2%, 1%); } }
+/* lớp phủ để chữ luôn dễ đọc trên ảnh */
+.postcard.has-photo::before { background: linear-gradient(180deg, #ffffffd9 0%, #ffffff8c 26%, #ffffff00 52%), linear-gradient(0deg, #00000026, transparent 30%) !important; }
+.postcard.has-photo { background-image: none; }
+.postcard.has-photo .scene .bird, .postcard.has-photo .waves, .postcard.has-photo .sun { display: none; }
+
+/* mặt biển 3D: gợn sóng chạy về phía bờ */
+.sea-plane { position: absolute; left: -30%; right: -30%; bottom: 10%; height: 46%; transform-origin: 50% 100%;
+  transform: perspective(520px) rotateX(64deg) translate3d(calc(var(--px, 0) * -24px), 0, 0); opacity: .55; mix-blend-mode: screen; }
+.ripples { position: absolute; inset: 0;
+  background: repeating-linear-gradient(0deg, #ffffff00 0 22px, #ffffff66 24px, #ffffff00 30px),
+              repeating-linear-gradient(90deg, #ffffff00 0 60px, #ffffff1f 70px, #ffffff00 90px);
+  animation: toShore 3.2s linear infinite; }
+@keyframes toShore { to { background-position: 0 54px, 90px 0; } }
+
+/* bờ cát + sóng tạt vào rồi rút ra */
+.shore { position: absolute; left: -2%; right: -2%; bottom: -2px; height: 30%;
+  transform: translate3d(calc(var(--px, 0) * -6px), 0, 0); }
+.shore svg { width: 100%; height: 100%; display: block; }
+.surf { transform-box: view-box; animation: wash 5.5s cubic-bezier(.45, 0, .2, 1) infinite; }
+.surf.s2 { animation-delay: -2.75s; animation-duration: 6.2s; }
+@keyframes wash {
+  0% { transform: translateY(-22px) scaleY(.8); opacity: 0; }
+  18% { opacity: 1; }
+  55% { transform: translateY(10px) scaleY(1.05); opacity: 1; }
+  80% { transform: translateY(2px); opacity: .55; }
+  100% { transform: translateY(-22px) scaleY(.8); opacity: 0; }
+}
+.wet { animation: wetSand 5.5s ease-in-out infinite; }
+@keyframes wetSand { 50%, 70% { opacity: .7; } 0%, 100% { opacity: .2; } }
+.bubbles circle { fill: #fff; opacity: 0; animation: pop 5.5s ease-out infinite; }
+.bubbles circle:nth-child(2) { animation-delay: .4s; } .bubbles circle:nth-child(3) { animation-delay: .8s; } .bubbles circle:nth-child(4) { animation-delay: 1.2s; }
+@keyframes pop { 55% { opacity: 0; } 62% { opacity: .9; } 85% { opacity: 0; transform: translateY(-3px); } }
+
+/* Sóng nằm ghế tắm nắng */
+.auth-mascot.lounging { width: 230px; left: auto; right: 5%; bottom: 7%; animation: none; filter: drop-shadow(0 10px 8px #00405a40);
+  transform: translate3d(calc(var(--px, 0) * 12px), calc(var(--py, 0) * 6px), 60px); transition: transform .25s ease-out; }
+.lounger-svg { width: 100%; display: block; overflow: visible; }
+.lounger-svg .breathe { transform-box: fill-box; transform-origin: 50% 100%; animation: breathe 3.6s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scaleY(1.05) translateY(-1px); } }
+.lounger-svg .umbrella { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 6s ease-in-out infinite; }
+@keyframes sway { 50% { transform: rotate(-2.5deg); } }
+.lounger-svg .glint { animation: glint 4s ease-in-out infinite; }
+@keyframes glint { 0%, 70%, 100% { opacity: 0; } 80% { opacity: 1; } }
+.lounger-svg .zz text { fill: #0b5f75; font: 700 14px/1 system-ui; opacity: 0; animation: zz 3.6s ease-in-out infinite; }
+.lounger-svg .zz text:nth-child(2) { animation-delay: 1.2s; font-size: 18px; }
+@keyframes zz { 20% { opacity: .9; } 100% { opacity: 0; transform: translate(10px, -18px); } }
+.lounger-svg .arm-right { transform-box: view-box; transform-origin: 196px 124px; }
+.auth-mascot.lounging.waving .arm-right { animation: loungeWave .4s ease-in-out 6 alternate; }
+@keyframes loungeWave { from { transform: rotate(-14deg); } to { transform: rotate(22deg); } }
+.auth-mascot.lounging .coconut { transform-box: fill-box; transform-origin: 30% 100%; animation: sip 7s ease-in-out infinite; }
+@keyframes sip { 0%, 80%, 100% { transform: rotate(0); } 88% { transform: rotate(-12deg) translateY(-3px); } }
+.photo-credit { position: absolute; right: 12px; bottom: 6px; font-size: 10px !important; letter-spacing: 0 !important; font-weight: 600 !important;
+  color: #ffffffd9; text-shadow: 0 1px 2px #0008; opacity: 0; transition: opacity .6s; }
+.postcard.has-photo .photo-credit { opacity: 1; }
+.headline, .postcard .tag, .countdown-pill { transform: translateZ(40px); }
+
+@media (max-width: 780px) {
+  .postcard { height: 230px !important; }
+  .auth-mascot.lounging { width: 150px; right: 2%; bottom: 4%; }
+  .photo-credit { top: 8px; bottom: auto; }
+  .shore { height: 34%; }
+  .postcard.has-photo::before { background: linear-gradient(90deg, #ffffffd9 0%, #ffffff80 45%, #ffffff00 75%) !important; }
+}
+
+/* ---- Tổng quan: thẻ nổi 3D ---- */
+#overview { perspective: 1600px; }
+.board article { transform-style: preserve-3d; position: relative;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(0);
+  transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s; animation: cardRise .7s cubic-bezier(.2, .9, .25, 1.1) both; }
+.board article:nth-child(2) { animation-delay: .06s; } .board article:nth-child(3) { animation-delay: .12s; } .board article:nth-child(4) { animation-delay: .18s; }
+.board article:nth-child(5) { animation-delay: .24s; } .board article:nth-child(6) { animation-delay: .3s; } .board article:nth-child(n+7) { animation-delay: .36s; }
+@keyframes cardRise { from { opacity: 0; transform: perspective(900px) rotateX(-22deg) translateY(36px) scale(.96); } }
+.board article.lift { box-shadow: 0 22px 46px #0a4d6626, 0 4px 10px #0a4d6614; transition: transform .08s linear, box-shadow .35s; }
+.board article::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), #ffffff55, transparent 45%); }
+.board article.lift::after { opacity: 1; }
+.board article > * { transform: translateZ(18px); }
+
+/* Ảnh thật biển Đà Nẵng trên đầu trang tổng quan */
+.board .beach-hero { padding: 0 !important; height: 230px; overflow: hidden; color: #fff; background: linear-gradient(120deg, #0a5d78, #26b5c5); isolation: isolate; }
+.beach-hero .slide { position: absolute; inset: -8%; opacity: 0; transition: opacity 1.4s ease; z-index: -2;
+  transform: translate3d(calc(var(--ry, 0deg) / 1deg * -2px), calc(var(--rx, 0deg) / 1deg * 2px), -40px) scale(1.12); }
+.beach-hero .slide.on { opacity: 1; }
+.beach-hero .slide img { width: 100%; height: 100%; object-fit: cover; animation: kenburns 18s ease-in-out infinite alternate; }
+.beach-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, #052c3dcc 0%, #052c3d40 45%, transparent 70%); }
+.beach-hero .hero-copy { position: absolute; left: 22px; right: 22px; bottom: 16px; transform: translateZ(50px); }
+.beach-hero .hero-copy b { display: block; font-size: 26px; letter-spacing: -.03em; color: #fff; text-shadow: 0 2px 10px #0007; }
+.beach-hero .hero-copy span { font-size: 13px; opacity: .92; }
+.beach-hero .hero-credit { position: absolute; right: 12px; top: 10px; font-size: 10px; color: #fff; opacity: .8; text-decoration: none; transform: translateZ(30px); }
+.beach-hero .dots { position: absolute; right: 18px; bottom: 18px; display: flex; gap: 6px; transform: translateZ(50px); }
+.beach-hero .dots i { width: 7px; height: 7px; border-radius: 50%; background: #ffffff70; transition: all .3s; }
+.beach-hero .dots i.on { background: #fff; width: 18px; border-radius: 4px; }
+.beach-hero .hero-wave { position: absolute; left: 0; right: 0; bottom: -2px; height: 26px; z-index: -1; opacity: .5;
+  background: radial-gradient(18px 12px at 18px 0, transparent 98%, #ffffff55 100%) 0 0 / 36px 26px repeat-x; animation: heroWave 6s linear infinite; }
+@keyframes heroWave { to { background-position: 360px 0; } }
+
+/* Hộp quỹ: bể nước 3D dâng theo % đã góp */
+.fund-tank { position: absolute; right: 26px; top: 50%; width: 110px; height: 110px; margin-top: -55px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff40, #ffffff10 60%); box-shadow: inset 0 0 0 3px #ffffff55, 0 14px 30px #0006;
+  overflow: hidden; transform: translateZ(40px) rotateX(8deg); }
+.fund-tank .water { position: absolute; left: -50%; width: 200%; bottom: 0; height: var(--fill, 0%); background: linear-gradient(#5ff0e0, #10a0b0);
+  transition: height 1.6s cubic-bezier(.2, .8, .2, 1); }
+.fund-tank .water::before, .fund-tank .water::after { content: ""; position: absolute; left: 0; width: 100%; height: 16px; top: -8px;
+  background: radial-gradient(14px 9px at 14px 9px, #5ff0e0 98%, transparent) 0 0 / 28px 16px repeat-x; animation: tankWave 2.4s linear infinite; }
+.fund-tank .water::after { opacity: .5; top: -12px; animation-duration: 3.4s; animation-direction: reverse; }
+@keyframes tankWave { to { background-position: 56px 0; } }
+.fund-tank b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 22px !important; margin: 0 !important; color: #fff; text-shadow: 0 2px 6px #0007; }
+@media (max-width: 760px) {
+  .board .beach-hero { height: 180px; }
+  .fund-tank { width: 74px; height: 74px; margin-top: -37px; right: 14px; }
+  .fund-tank b { font-size: 16px !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beach3d *, .lounger-svg *, .board article, .beach-hero *, .fund-tank * { animation: none !important; transition: none !important; }
+  .postcard.tilting { transform: none; }
+}

@@ -32,9 +32,9 @@ button:active { transform:scale(.97); }
 .fundcopy strong { margin-top:12px; font-size:clamp(30px,3.6vw,46px); }
 .board progress { margin:14px 0 10px; height:12px; }
 .board .pill { background:#fff2cf; color:#714215; font-weight:600; }
-.board article:nth-child(2),.board article:nth-child(3) { position:relative; }
-.board article:nth-child(2)::before,.board article:nth-child(3)::before { position:absolute; right:20px; top:18px; content:""; width:48px; height:48px; border-radius:17px; background:#ddf6ef center/28px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23068377' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M4 6l13-3v4M4 6a2 2 0 0 0 2 1h14v13H5q-2 0-2-2V8q0-2 1-2Z'/%3E%3Crect x='13' y='11' width='8' height='5' rx='2'/%3E%3C/svg%3E"); }
-.board article:nth-child(3)::before { background-color:#eeebff; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236357b1' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='9' cy='8' r='4'/%3E%3Cpath d='M2 20a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8m1 2q5 1 5 6'/%3E%3C/svg%3E"); }
+.board article:nth-child(3),.board article:nth-child(4) { position:relative; }
+.board article:nth-child(3)::before,.board article:nth-child(4)::before { position:absolute; right:20px; top:18px; content:""; width:48px; height:48px; border-radius:17px; background:#ddf6ef center/28px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23068377' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M4 6l13-3v4M4 6a2 2 0 0 0 2 1h14v13H5q-2 0-2-2V8q0-2 1-2Z'/%3E%3Crect x='13' y='11' width='8' height='5' rx='2'/%3E%3C/svg%3E"); }
+.board article:nth-child(4)::before { background-color:#eeebff; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236357b1' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='9' cy='8' r='4'/%3E%3Cpath d='M2 20a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8m1 2q5 1 5 6'/%3E%3C/svg%3E"); }
 .board small { font-weight:600; }
 .board article:not(.fundbox) strong { font-size:28px; margin:4px 0; }
 .board .insight { background:linear-gradient(108deg,#d6f4ee,#e9f8f8); border:1px solid #bfeae2; }
