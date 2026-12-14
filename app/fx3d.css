@@ -260,8 +260,8 @@
 .tab { position: relative; }
 .legacy summary { cursor: pointer; font-weight: 700; color: #557080; }
 @media (max-width: 760px) {
-  .team-grid { grid-template-columns: 1fr; }
-  .team-head { grid-template-columns: 1fr; }
+  .team-grid { grid-template-columns: minmax(0, 1fr); }
+  .team-head { grid-template-columns: minmax(0, 1fr); }
   .code-box { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; }
   .code-box b { margin: 0; font-size: 22px; }
 }
@@ -331,7 +331,7 @@ details.sub summary { cursor: pointer; color: #07687a; font-weight: 700; font-si
 .team-settings { grid-column: 1 / -1; }
 .toggle { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; }
 .toggle small { display: block; color: #7b8d96; font-weight: 500; }
-@media (max-width: 760px) { .team-extra { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .team-extra { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---- Thả tim ở Khám phá ---- */
 .menu-card { position: relative; }

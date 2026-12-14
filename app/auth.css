@@ -89,7 +89,18 @@
 .leader { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border: 1px solid #c3dce4; border-radius: 14px; cursor: pointer;
   transition: border-color .2s, background .2s; text-align: left; }
 .leader:has(input:checked) { border-color: #f0b23c; background: #fff8e6; }
-.leader input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+/* Hai điều khiển ẩn vẫn nhận focus mà không chiếm chiều rộng của ô nhập thường. */
+#authForm :is(.leader, .drop) { position: relative; }
+#authForm :is(.leader, .drop) input {
+  position: absolute;
+  inset-inline-start: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  opacity: 0;
+}
 .leader small { display: block; color: #6b8a93; font-size: 12px; margin-top: 2px; }
 .switch { flex: none; width: 44px; height: 26px; border-radius: 99px; background: #cfdfe3; position: relative; transition: background .25s; }
 .switch::after { content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff;
@@ -102,7 +113,6 @@
   background: #f4fbfc; cursor: pointer; text-align: center; transition: border-color .2s, background .2s; }
 .drop:hover, .drop.over { border-color: #07687a; background: #e6f6f8; }
 .drop.has b { color: #0a8a5f; }
-.drop input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .drop small { color: #6b8a93; font-size: 12px; }
 
 #openProfile { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 10px;
