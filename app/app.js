@@ -1642,6 +1642,7 @@ function switchTab(name) {
   }
   next.setAttribute("aria-current", "page");
   renderActivePanel();
+  if (name === "menu") CustomPlaces.loadGroup();
   if (name === "chat") scrollChatToEnd();
 }
 document.querySelectorAll(".tab").forEach((tab) => tab.addEventListener("click", () => switchTab(tab.dataset.tab)));

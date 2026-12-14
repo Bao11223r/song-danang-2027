@@ -54,19 +54,31 @@ const Team = (() => {
   /* ---------- dữ liệu chung của nhóm (xác nhận góp, chi tiêu, phân công, link) ---------- */
   // Mỗi mục có "up" = lúc sửa gần nhất; chỉ tải các mục mới sửa nên rất ít lượt đọc. Xoá = đánh dấu del.
   const items = (kind) => (st && st.items ? [...st.items.values()] : []).filter((x) => x.kind === kind && !x.del);
-  async function loadItems(code) {
-    const got = await Cloud.db.since("groups/" + code, "items", "up", (st && st.itemsUp) || 0, 300);
-    return got;
+  const placesChanged = () => document.dispatchEvent(new Event("song:group-places"));
+  function placeGroup() {
+    const group = g(), uid = Cloud.uid();
+    if (!group || group.pending || !uid || st?.code !== group.code || st.uid !== uid ||
+        !st.itemsReadable || st.offline || !st.members.some((entry) => entry.id === uid)) return null;
+    return { code: st.code, name: st.group.name, uid, owner: isLeader(), places: items("place") };
+  }
+  function savePlace(code, data, id, remove = false) {
+    const group = placeGroup();
+    if (!group || group.code !== code) throw Error("Chưa xác nhận được quyền vào nhóm. Hãy thử lại khi nhóm đã tải xong.");
+    const original = id && group.places.find((entry) => entry.id === id);
+    if ((id || remove) && (!original || (original.by !== group.uid && !group.owner))) throw Error("Bạn không thể chỉnh địa điểm này.");
+    return putItem("place", remove ? {} : data, { id, del: remove });
   }
   async function putItem(kind, data, opt = {}) {
-    const gr = g();
+    const gr = g(), uid = Cloud.uid();
     const id = opt.id || kind.slice(0, 2) + "_" + Date.now().toString(36) + Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => b.toString(16).padStart(2, "0")).join("");
     const old = st.items.get(id);
     const doc = { kind, by: old ? old.by : Cloud.uid(), byName: old ? old.byName : (P().name || Cloud.alias()), target: opt.target !== undefined ? opt.target : (old ? old.target : ""), data: JSON.stringify(data).slice(0, 3900), up: Date.now(), del: !!opt.del };
     await Cloud.db.set(`groups/${gr.code}/items/${id}`, doc);
-    st.items.set(id, { id, ...doc, d: data });
-    st.itemsUp = Math.max(st.itemsUp || 0, doc.up);
-    render(); refreshOverview();
+    if (st?.code === gr.code && g()?.code === gr.code && Cloud.uid() === uid) {
+      st.items.set(id, { id, ...doc, d: data });
+      render(); refreshOverview();
+      if (kind === "place") placesChanged();
+    }
     return id;
   }
   const refreshOverview = () => { try { if (document.querySelector("#overview.active")) refreshPanels("overview"); else unrenderedPanels.add("overview"); } catch {} };
@@ -212,29 +224,38 @@ const Team = (() => {
   async function load() {
     const gr = g();
     if (!gr || gr.pending || !Cloud.active() || busy) return;
+    const uid = Cloud.uid();
+    const sameGroup = () => g()?.code === gr.code && Cloud.uid() === uid;
+    const previous = st?.code === gr.code && st.uid === uid ? st : null;
     busy = true;
     try {
       const [group, members, msgs] = await Promise.all([
         Cloud.db.get("groups/" + gr.code),
         Cloud.db.list(`groups/${gr.code}/members`),
-        st && st.msgs && st.msgs.length ? Cloud.db.since("groups/" + gr.code, "messages", "at", st.msgs[st.msgs.length - 1].at).then((x) => st.msgs.concat(x).slice(-120))
+        previous?.msgs?.length ? Cloud.db.since("groups/" + gr.code, "messages", "at", previous.msgs.at(-1).at).then((x) => previous.msgs.concat(x).slice(-120))
           : Cloud.db.list(`groups/${gr.code}/messages`, "orderBy=at%20desc&pageSize=50").then((x) => x.reverse()),
       ]);
+      if (!sameGroup()) return;
       if (!group) { st = { error: "Nhóm không còn tồn tại." }; return; }
-      if (!members.some((m) => m.id === Cloud.uid())) { st = { error: "Bạn đã được mời ra khỏi nhóm này." }; return; }
-      const prevItems = st && st.items && st.code === gr.code ? st : null;
-      const newItems = await loadItems(gr.code).catch(() => []);
-      const map = prevItems ? prevItems.items : new Map();
-      let up = prevItems ? prevItems.itemsUp || 0 : 0;
-      for (const x of newItems) { map.set(x.id, { ...x, d: J(x.data, {}) }); up = Math.max(up, x.up || 0); }
+      if (!members.some((m) => m.id === uid)) { st = { error: "Bạn đã được mời ra khỏi nhóm này." }; return; }
+      let up = previous?.itemsUp || 0;
+      const newItems = await Cloud.db.since("groups/" + gr.code, "items", "up", up, 300).catch(() => null);
+      if (!sameGroup()) return;
+      const map = previous?.items || new Map();
+      for (const x of newItems || []) {
+        const cached = map.get(x.id);
+        if (!cached || (x.up || 0) >= cached.up) map.set(x.id, { ...x, d: J(x.data, {}) });
+        up = Math.max(up, x.up || 0);
+      }
       const requests = group.ownerUid === Cloud.uid() && group.approval ? await Cloud.db.list(`groups/${gr.code}/requests`).catch(() => []) : [];
-      st = { group, members, msgs, items: map, itemsUp: up, code: gr.code, requests };
+      if (!sameGroup()) return;
+      st = { group, members, msgs, items: map, itemsUp: up, itemsReadable: newItems !== null, code: gr.code, uid, requests };
       try { checkEvents(); } catch {}
       try { syncKind(); maybeAskKind(); milestones(); } catch {}
       try { checkCalm(); } catch {}
       await dailyDigest();
-    } catch (e) { st = { ...(st || {}), offline: true }; }
-    finally { busy = false; render(); }
+    } catch (e) { if (sameGroup()) st = { ...(st || {}), offline: true }; }
+    finally { busy = false; render(); placesChanged(); }
   }
   // Chỉ hỏi tin nhắn mới (không có tin mới thì chỉ tốn 1 lượt đọc)
   async function loadNew() {
@@ -333,7 +354,7 @@ const Team = (() => {
     const gr = g();
     if (!gr) return;
     try { await post(`🚪 ${P().name || Cloud.alias()} đã rời nhóm.`, "auto"); await Cloud.db.del(`groups/${gr.code}/members/${Cloud.uid()}`); } catch {}
-    delete U().group; st = null; saveDb(); render();
+    delete U().group; st = null; saveDb(); render(); placesChanged();
   }
   async function kick(uid, name) {
     const gr = g();
@@ -596,7 +617,7 @@ const Team = (() => {
     </details>`;
   }
   function extraHtml(lead) {
-    return `<div class="team-extra">${payHtml(lead)}${confirmHtml(lead)}${votesHtml()}${expenseHtml(lead)}${tasksHtml(lead)}${linksHtml(lead)}${lead ? settingsHtml() : ""}</div>`;
+    return `<div class="team-extra">${payHtml(lead)}${confirmHtml(lead)}${votesHtml()}${expenseHtml(lead)}${tasksHtml(lead)}${linksHtml(lead)}<div class="card"><h3>📍 Địa điểm nhóm</h3><button id="showGroupPlaces" class="ghost">Mở địa điểm trong Khám phá</button></div>${lead ? settingsHtml() : ""}</div>`;
   }
   function bindExtra(el, lead) {
     const on = (sel, ev, fn) => { const x = el.querySelector(sel); if (x) x.addEventListener(ev, fn); };
@@ -659,6 +680,7 @@ const Team = (() => {
     el.querySelectorAll("[data-req]").forEach((b) => (b.onclick = () => decide(b.dataset.u, b.dataset.n, b.dataset.req === "1").catch((x) => alert("Chưa làm được: " + (x.code || x.message)))));
     on("#meetForm", "submit", async (e) => { e.preventDefault(); const v = $("#meetIn").value.trim().slice(0, 120);
       try { await Cloud.db.set("groups/" + g().code, { meet: v }, { mask: ["meet"] }); st.group.meet = v; if (v) await post(Tone.say((couple() ? "couple" : "friends"), "meet", { v }), "auto"); render(); refreshOverview(); } catch (x) { alert("Chưa lưu được: " + (x.code || x.message)); } });
+    on("#showGroupPlaces", "click", () => CustomPlaces.showGroup());
     on("#tripPreview", "click", () => { try { sessionStorage.setItem("song.tripPreview", "1"); } catch {} refreshPanels("overview"); switchTab("overview"); });
   }
 
@@ -830,7 +852,7 @@ const Team = (() => {
   }
   function topVotes(n) { return Object.entries(voteCounts()).map(([k, v]) => [k, v.length]).sort((a, b) => b[1] - a[1]).slice(0, n); }
   const isCouple = () => couple();
-  return { isCouple, topVotes, start, render, load, join, joinText, create, onSave, summaryForOverview, mine: g, botReply, bank, qrBlock, myNote, tripInfo, toggleVote, votesFor };
+  return { placeGroup, savePlace, isCouple, topVotes, start, render, load, join, joinText, create, onSave, summaryForOverview, mine: g, botReply, bank, qrBlock, myNote, tripInfo, toggleVote, votesFor };
 })();
 
 // Mỗi lần lưu hồ sơ: cập nhật tiến độ của mình lên nhóm (và báo nhóm nếu vừa góp tiền)
