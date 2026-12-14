@@ -1,4 +1,6 @@
-let team = null, hasGroup = false, teamError = false;
+let team = null, hasGroup = false, teamError = false, budgetOpen = false;
+// Đã đến ngày đi của mình chưa (ngày đi có thể đổi trong tab Kế hoạch)
+const tripStarted = () => new Date().toLocaleDateString("sv-SE") >= TRIP.departureDate;
 async function groupAction(action,input) {
   if (U().role!=="admin") throw Error();
   if(action==="setGroupSize"){
@@ -144,28 +146,30 @@ function renderDashboard() {
       ${(()=>{const t=(typeof Team!=="undefined"&&Team)&&Team.summaryForOverview();
         return t?`<article><small>Nhóm của bạn</small><h3>👥 ${esc(t.name)}</h3><strong>${t.count===null?"…":t.pct+"%"}</strong>${t.count===null?"Đang tải nhóm…":`quỹ chung · ${t.count}${t.size?"/"+t.size:""} thành viên${t.late?` · ⏳ ${t.late} người đang chậm`:""}`}<div><button data-go="group">Mở nhóm</button></div></article>`
         :'<article><small>Đi cùng bạn bè</small><h3>Vào nhóm của bạn</h3><p>Nhập mã nhóm trưởng nhóm gửi để cùng theo dõi tiến độ, hoặc tạo nhóm nếu bạn là trưởng nhóm.</p><button data-go="group">Vào hoặc tạo nhóm</button></article>';})()}
-      <article><h3>Phân bổ ngân sách</h3>
+      ${budgetOpen?`<article class="wide budget-detail"><h3>💡 Vì sao quỹ là ${fmt(fund)}?</h3>
         <div class="parts">${[...groups].map(([,n],i)=>`<i style="flex:${n};background:${colors[i%colors.length]}"></i>`).join("")}</div>
-        ${[...groups].map(([k,n],i)=>`<div class="rowline lineitem"><span><i style="background:${colors[i%colors.length]}"></i>${esc(k.replace(/^\S+ /u,k==="Quỹ dự phòng"?"Quỹ ":""))}</span><b>${fmt(n)}</b></div>`).join("")}
-        <button data-go="explore">Chỉnh lịch trình</button></article>
-      <article><h3>Chi tiêu chuyến đi</h3>
+        ${[...groups].map(([k,n],i)=>`<details class="budget-group"><summary><span><i style="background:${colors[i%colors.length]}"></i>${esc(k)}</span><b>${fmt(n)}</b></summary>
+          ${k==="Quỹ dự phòng"?`<div class="rowline lineitem"><span>${Math.round(CONTINGENCY_RATE*100)}% phòng khi giá tăng, phát sinh</span><b>${fmt(n)}</b></div>`
+            :lines.filter(l=>l.group===k).map(l=>`<div class="rowline lineitem"><span>${esc(l.label)}${l.note?`<small>${esc(l.note)}</small>`:""}</span><b>${fmt(l.amount)}</b></div>`).join("")}</details>`).join("")}
+        <div class="rowline budget-total"><span>Tổng quỹ</span><b>${fmt(fund)}</b></div>
+        <div><button data-go="explore">✏️ Chỉnh kế hoạch</button><button data-go="budget">Thu gọn</button></div></article>`:""}
+      ${tripStarted()?`<article><h3>Chi tiêu chuyến đi</h3>
         <strong>${fmt(spent)}</strong>Đã góp trừ đã chi · ${fmt(paidNow-spent)}
         ${(u.expenses||[]).slice(-5).reverse().map(c=>`<div class="rowline lineitem"><span>${esc(c.label)}</span><b>${fmt(c.amount)}</b></div>`).join("")}
-        <div><button data-go="expense">Thêm khoản chi</button>${spent?'<button data-go="undo">Hoàn tác chi</button>':""}</div></article>
-      <article class="wide"><h3>❤️ Bình chọn địa điểm</h3>
-        ${(()=>{const t=(typeof Team!=="undefined"&&Team)&&Team.mine()&&Team.topVotes?Team.topVotes(5):[];
-          return t.length?"<p>"+t.map(([id,n])=>{const it=CATALOG.find(i=>i.id===id);return it?esc(it.emoji+" "+it.name)+" · <b>"+n+"</b> ❤️":""}).filter(Boolean).join(" &nbsp; ")+"</p>"
-            :"<p>"+((typeof Team!=="undefined"&&Team)&&Team.mine()?"Chưa ai thả tim.":"Vào nhóm để cùng bình chọn với mọi người.")+"</p>";})()}
+        <div><button data-go="expense">Thêm khoản chi</button>${spent?'<button data-go="undo">Hoàn tác chi</button>':""}</div></article>`:""}
+      ${(typeof Team!=="undefined"&&Team)&&Team.mine()&&!Team.mine().pending?`<article class="wide"><h3>❤️ Bình chọn địa điểm</h3>
+        ${(()=>{const t=Team.topVotes?Team.topVotes(5):[];
+          return t.length?"<p>"+t.map(([id,n])=>{const it=CATALOG.find(i=>i.id===id);return it?esc(it.emoji+" "+it.name)+" · <b>"+n+"</b> ❤️":""}).filter(Boolean).join(" &nbsp; ")+"</p>":"<p>Chưa ai thả tim.</p>";})()}
         <p>Thả tim các điểm muốn đi ở tab Khám phá, cả nhóm sẽ thấy điểm nào được chọn nhiều nhất.</p>
-        <div><button data-go="menu">❤️ Mở Khám phá để thả tim</button></div></article>
-      <article class="wide"><h3>Sóng ghi nhớ</h3>
-        ${u.profile.noSeafood?"Ưu tiên món không có hải sản.":"Bạn có thể nhắn “Tôi không thích ăn hải sản”."}
-        <details><summary>Tin nhắn gần đây (${u.dialog?.length||0}/12)</summary>
-        ${(u.dialog||[]).map(x=>"<p>"+esc(x)+"</p>").join("")}
-        <button data-go="forget">Xóa tin đã nhớ</button></details></article>
+        <div><button data-go="menu">❤️ Mở Khám phá để thả tim</button></div></article>`
+      :`<article class="wide"><h3>📍 Gợi ý địa điểm cho bạn</h3>
+        ${CATALOG.filter(x=>["place","photo"].includes(x.cat)&&!u.plan[x.id]).slice(0,5).map(x=>`<div class="rowline lineitem"><span>${x.emoji} ${esc(x.name)}</span><b>${x.price?fmt(x.price):"Miễn phí"}</b></div>`).join("")||"<p>Bạn đã chọn hết các điểm nổi bật rồi 👏</p>"}
+        <div><button data-go="menu">📍 Xem thêm ở Khám phá</button></div></article>`}
     `);
 }
 $("#overview").addEventListener("click",e=>{
+  // Bấm vào số tiền quỹ: mở/đóng chi tiết vì sao ra con số đó
+  if (e.target.closest(".fund-sea-balance")) { budgetOpen=!budgetOpen; refreshPanels("overview"); if (budgetOpen) setTimeout(()=>$("#overview .budget-detail")?.scrollIntoView({behavior:"smooth",block:"nearest"}),60); return; }
   const action=e.target.dataset.go, u=U();
   if (!action || !u) return;
   if (action==="newGroup") {
@@ -186,6 +190,7 @@ $("#overview").addEventListener("click",e=>{
     return;
   }
   if (action==="explore") return switchTab("explore");
+  if (action==="budget") { budgetOpen=!budgetOpen; refreshPanels("overview"); return; }
   if (action==="menu") return switchTab("menu");
   if (action==="notify") return Reminders.enable().then(()=>refreshPanels("overview"));
   if (action==="install") return window.SongInstall && SongInstall();

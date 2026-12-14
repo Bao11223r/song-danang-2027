@@ -1376,6 +1376,7 @@ function costEditorHtml(u, pl) {
   return `<div class="card cost-edit">
     <div class="card-title">🚌 Đi lại và 🎒 tự chi</div>
     <div class="cost-grid">
+      <label>📅 Ngày đi Đà Nẵng<input type="date" id="inDepart" min="${new Date().toLocaleDateString("sv-SE")}" value="${TRIP.departureDate}"></label>
       <label>Phương tiện<select id="selTravel">${Object.entries(TRAVEL_OPTIONS).map(([k, v]) => `<option value="${k}" ${p.travel === k ? "selected" : ""}>${v.label.replace(" (khứ hồi)", "")}</option>`).join("")}</select></label>
       ${tv.mode === "plane" ? `<label>Hãng bay<select id="selCarrier"><option value="">Chưa biết (giá trung bình)</option>${CARRIERS.plane.map((c) => `<option value="${c.id}" ${p.carrier === c.id ? "selected" : ""}>${c.name}</option>`).join("")}</select></label>` : ""}
       <label>⏳ Góp xong trong<select id="selMonths">${Array.from({ length: maxMonths(u) }, (_, i) => i + 1).map((m) => `<option value="${m}" ${planMonths(u) === m ? "selected" : ""}>${m} tháng · ~${fmt(Math.ceil(pl.fund / m / 1000) * 1000)}/tháng</option>`).join("")}</select></label>
@@ -1389,6 +1390,14 @@ function costEditorHtml(u, pl) {
 }
 document.addEventListener("change", (e) => {
   if (e.target.id === "selTravel") { const p = P(); p.travel = e.target.value; if (TRAVEL_OPTIONS[p.travel].mode !== "plane") delete p.carrier; else if (p.carrier === undefined) p.carrier = null; saveDb(); refreshAll(); }
+  if (e.target.id === "inDepart") {
+    const v = e.target.value, today = new Date().toLocaleDateString("sv-SE");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || v < today || v > "2029-12-31") { e.target.value = TRIP.departureDate; return alert("Chọn ngày đi từ hôm nay trở đi nhé."); }
+    const p = P(); if (v === DEFAULT_DEPARTURE) delete p.departDate; else p.departDate = v;
+    applyDeparture(); delete U().shifts; saveDb(); refreshAll(); refreshHeader();
+    bot(`📅 Đã đổi ngày đi thành <b>${v.split("-").reverse().join("/")}</b>. Sóng đã tính lại vé, lịch góp và số ngày còn lại cho bạn.`);
+    return;
+  }
   if (e.target.id === "selMonths") { const u = U(); u.profile.months = +e.target.value; delete u.shifts; saveDb(); refreshAll(); }
   if (e.target.id === "selCarrier") { P().carrier = e.target.value || null; saveDb(); refreshAll(); }
 });
@@ -1642,8 +1651,12 @@ $(".app").inert=true;
 let authMode = "login";
 setupVault();
 const honor = () => ({ male: "Anh", female: "Chị" })[P().gender] || "Bạn";
+// Ngày đi riêng của từng người (mặc định theo cả nhóm). Đổi ngày thì mọi phép tính dùng TRIP.departureDate tự tính lại.
+const DEFAULT_DEPARTURE = TRIP.departureDate;
+function applyDeparture() { TRIP.departureDate = (U() && P().departDate) || DEFAULT_DEPARTURE; }
 function enterApp() {
   const u0 = U();
+  applyDeparture();
   u0.logins = (u0.logins || 0) + 1;
   $("#auth").hidden = true;
   unrenderedPanels.add("menu");

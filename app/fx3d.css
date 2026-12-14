@@ -410,3 +410,30 @@ details.sub summary { cursor: pointer; color: #07687a; font-weight: 700; font-si
 .set-row b { text-align: right; }
 .set-row small, .set-toggle small, .set-card p, .set-card .hint { font-size: 14px; font-weight: 400; color: #3d5a68; line-height: 1.45; }
 .set-actions button, .set-actions button.primary, .set-actions button.danger { font-size: 15px; font-weight: 600; }
+
+/* Tổng quan: bấm số tiền quỹ để xem chi tiết */
+.fund-sea .fund-sea-balance { cursor: pointer; }
+.fund-sea .fund-sea-total { text-decoration: underline dotted; text-underline-offset: 3px; }
+.fund-sea .fund-sea-total::after { content: " ⓘ chi tiết"; font-size: 12px; opacity: .9; }
+.budget-detail .budget-group { border-top: 1px solid #eef4f6; padding: 6px 0; }
+.budget-detail .budget-group summary { display: flex; justify-content: space-between; gap: 10px; cursor: pointer; font-weight: 600; color: #12324a; list-style: none; padding: 4px 0; }
+.budget-detail .budget-group summary::-webkit-details-marker { display: none; }
+.budget-detail .budget-group summary span { display: flex; align-items: center; gap: 8px; }
+.budget-detail .budget-group summary span i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.budget-detail .budget-group summary::after { content: "▾"; color: #7b8d96; margin-left: 4px; }
+.budget-detail .budget-group[open] summary::after { content: "▴"; }
+.budget-detail .lineitem { padding: 4px 0 4px 18px; font-size: 14px; }
+.budget-detail .lineitem small { display: block; color: #6c8592; font-size: 12px; }
+.budget-detail .budget-total { border-top: 2px solid #d8e9ee; margin-top: 6px; padding-top: 8px; font-size: 16px; font-weight: 700; display: flex; justify-content: space-between; }
+/* Thời tiết */
+.wx-now { display: flex; gap: 12px; align-items: center; margin: 6px 0 10px; }
+.wx-ic { font-size: 42px; line-height: 1; }
+.wx-now div { display: grid; gap: 2px; }
+.wx-now strong { font-size: 30px; color: #073954; margin: 0; }
+.wx-now span { font-weight: 600; color: #12324a; }
+.wx-now small { color: #4a6472; }
+.wx-days { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.wx-days div { background: #f0f9fb; border-radius: 12px; padding: 8px; text-align: center; display: grid; gap: 2px; font-size: 13px; color: #12324a; }
+.wx-days b { font-size: 22px; }
+.wx-days small { color: #4a6472; }
+.wx-trip { background: #fff8e6; border-radius: 12px; padding: 8px 10px; margin: 10px 0 0; font-size: 14px; }

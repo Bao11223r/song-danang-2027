@@ -54,6 +54,37 @@ const Trip = (() => {
   return { card, dayIndex };
 })();
 
+/* Thời tiết Đà Nẵng ở Tổng quan: hiện tại, 3 ngày tới và dự báo cho ngày đi (khi còn trong 16 ngày) */
+const DNWeather = (() => {
+  let data = null, at = 0, fail = false, busy = null;
+  const icon = (c) => c === 0 ? "☀️" : c <= 2 ? "🌤️" : c === 3 ? "☁️" : c <= 48 ? "🌫️" : c <= 57 ? "🌦️" : c <= 67 ? "🌧️" : c <= 77 ? "🌨️" : c <= 82 ? "🌦️" : "⛈️";
+  const text = (c) => c === 0 ? "Nắng đẹp" : c <= 2 ? "Nắng nhẹ, ít mây" : c === 3 ? "Nhiều mây" : c <= 48 ? "Sương mù" : c <= 57 ? "Mưa phùn" : c <= 67 ? "Có mưa" : c <= 82 ? "Mưa rào" : "Dông";
+  const wd = (s) => new Date(s + "T00:00:00").toLocaleDateString("vi-VN", { weekday: "short", day: "2-digit", month: "2-digit" });
+  function load() {
+    if (data && Date.now() - at < 30 * 60e3) return Promise.resolve(data);
+    if (busy) return busy;
+    busy = fetch("https://api.open-meteo.com/v1/forecast?latitude=16.0544&longitude=108.2022&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,relative_humidity_2m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max&timezone=Asia%2FBangkok&forecast_days=16")
+      .then((r) => (r.ok ? r.json() : Promise.reject())).then((j) => { data = j; at = Date.now(); fail = false; return j; })
+      .catch(() => { fail = true; return null; }).finally(() => { busy = null; });
+    return busy;
+  }
+  function inner() {
+    if (!data) return fail ? '<p class="hint">Chưa tải được thời tiết, kiểm tra mạng rồi mở lại Tổng quan nhé.</p>' : '<p class="hint">Đang xem thời tiết Đà Nẵng…</p>';
+    const c = data.current, d = data.daily;
+    const trip = [0, 1, 2].map((k) => { const x = new Date(TRIP.departureDate + "T00:00:00"); x.setDate(x.getDate() + k); return x.toLocaleDateString("sv-SE"); });
+    const tripIdx = trip.map((s) => d.time.indexOf(s)).filter((i) => i >= 0);
+    return `<div class="wx-now"><span class="wx-ic">${icon(c.weather_code)}</span><div><strong>${Math.round(c.temperature_2m)}°C</strong><span>${text(c.weather_code)} · cảm giác ${Math.round(c.apparent_temperature)}°C</span><small>Độ ẩm ${c.relative_humidity_2m}% · gió ${Math.round(c.wind_speed_10m)} km/h · UV hôm nay ${Math.round(d.uv_index_max[0] || 0)}</small></div></div>
+      <div class="wx-days">${[1, 2, 3].map((i) => `<div><span>${wd(d.time[i])}</span><b>${icon(d.weather_code[i])}</b><span>${Math.round(d.temperature_2m_min[i])}–${Math.round(d.temperature_2m_max[i])}°</span><small>💧${d.precipitation_probability_max[i] ?? 0}%</small></div>`).join("")}</div>
+      ${tripIdx.length ? `<p class="wx-trip">🧳 Ngày đi của bạn: ${tripIdx.map((i) => `${wd(d.time[i])} ${icon(d.weather_code[i])} ${Math.round(d.temperature_2m_min[i])}–${Math.round(d.temperature_2m_max[i])}°`).join(" · ")}</p>`
+        : `<p class="hint">Dự báo cho ngày đi (${TRIP.departureDate.split("-").reverse().join("/")}) sẽ có khi còn khoảng 2 tuần.</p>`}`;
+  }
+  function card() {
+    if (!data && !fail) load().then(() => { const el = document.querySelector("#dnWeather"); if (el) el.innerHTML = inner(); });
+    return `<article class="wx-card"><small>Đà Nẵng hôm nay</small><h3>🌤️ Thời tiết Đà Nẵng</h3><div id="dnWeather">${inner()}</div></article>`;
+  }
+  return { card, load };
+})();
+
 {
   const qrCard = () => {
     if (!(typeof Team!=="undefined"&&Team) || !Team.mine() || Team.mine().pending || !Team.bank || !VietQR.valid(Team.bank()) || !P().onboarded) return "";
@@ -68,7 +99,7 @@ const Trip = (() => {
     if (!box || !U() || !P().onboarded) return;
     box.querySelectorAll(".x-extra").forEach((x) => x.remove());
     const tmp = document.createElement("div");
-    tmp.innerHTML = Trip.card() + qrCard();
+    tmp.innerHTML = Trip.card() + qrCard() + DNWeather.card();
     const items = [...tmp.children];
     items.forEach((x) => x.classList.add("x-extra"));
     // Chế độ đang đi lên đầu; QR và nhắc mã khôi phục ngay sau thẻ quỹ
