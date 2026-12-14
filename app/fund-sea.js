@@ -1,16 +1,20 @@
 // Chọn cảnh biển theo giờ địa phương và cập nhật khi người dùng quay lại Tổng quan.
 const FundSea = (() => {
   let card;
+  let scene;
+  let party;
   let visible = false;
+  let sceneVisible = false;
   let clock;
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const observer = "IntersectionObserver" in window
     ? new IntersectionObserver(entries => {
-        const entry = entries.find(item => item.target === card);
-        if (!entry) return;
-        visible = entry.isIntersecting;
+        for (const entry of entries) {
+          if (entry.target === card) visible = entry.isIntersecting;
+          if (entry.target === scene) sceneVisible = entry.intersectionRatio >= .55;
+        }
         sync();
-      }, {threshold:.12})
+      }, {threshold:[.12,.55]})
     : null;
 
   function phase(date) {
@@ -27,26 +31,56 @@ const FundSea = (() => {
     const current = phase(new Date());
     if (card.dataset.seaPhase !== current) card.dataset.seaPhase = current;
     const active = visible && !document.hidden;
-    card.toggleAttribute("data-sea-motion", active && !motion.matches);
+    const animate = active && !motion.matches;
+    card.toggleAttribute("data-sea-motion", animate);
+    const showParty = animate && sceneVisible;
+    if (showParty && party.complete && !party.requested) loadPartySprites(party);
+    card.toggleAttribute("data-sea-party-paused", !showParty);
+    if (!party.complete || motion.matches) {
+      card.removeAttribute("data-sea-party");
+    } else if (showParty && party.ready && !party.played) {
+      card.setAttribute("data-sea-party", "");
+    }
     if (!active) return;
     const now = new Date();
     const hourBoundary = new Date(now);
     hourBoundary.setMinutes(60,0,0);
     clock = setTimeout(sync, Math.max(1000,hourBoundary - now));
   }
+  function loadPartySprites(currentParty) {
+    currentParty.requested = true;
+    Promise.all([...currentParty.stage.querySelectorAll("img")].map(image => {
+      image.src = image.dataset.sprite;
+      return image.decode();
+    })).then(() => {
+      currentParty.ready = true;
+      if (party === currentParty) sync();
+    }).catch(() => {
+      currentParty.requested = false;
+    });
+  }
+
   document.addEventListener("visibilitychange", sync);
   motion.addEventListener?.("change", sync);
 
   function render(host, {total, contributed, percent, completion, status}) {
     if (host !== card) {
       if (card) observer?.unobserve(card);
+      if (scene) observer?.unobserve(scene);
       card = host;
-      visible = !observer;
+      visible = sceneVisible = !observer;
       card.innerHTML = `
         <div class="fund-sea-scene" aria-hidden="true">
           <i class="fund-sea-sun"></i>
           <div class="fund-sea-stars"><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <i class="fund-sea-reflection"></i>
+          <div class="fund-sea-party">
+            <div class="fund-sea-sand-road"></div>
+            <div class="fund-sea-confetti"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="fund-sea-cheer"><img data-sprite="media/song-fund-cheer.webp" alt=""></div>
+            <div class="fund-sea-car"><img data-sprite="media/song-fund-drive.webp" alt=""></div>
+            <div class="fund-sea-party-caption"><span>Đủ quỹ rồi! 🎉</span><span>Ra biển thôi! 🌊</span></div>
+          </div>
         </div>
         <div class="fund-sea-content">
           <div class="fundcopy">
@@ -61,7 +95,16 @@ const FundSea = (() => {
             <img class="fund-sea-mascot" src="media/song-fund-point.webp" width="248" height="212" alt="" decoding="async">
           </div>
         </div>`;
+      scene = card.querySelector(".fund-sea-scene");
+      const stage = scene.querySelector(".fund-sea-party");
+      party = { stage, complete:false, requested:false, ready:false, played:false };
+      stage.querySelector(".fund-sea-car").addEventListener("animationend", event => {
+        if (event.animationName !== "fund-drive" || card !== host) return;
+        party.played = true;
+        card.removeAttribute("data-sea-party");
+      });
       observer?.observe(card);
+      observer?.observe(scene);
     }
     const remaining = Math.max(0,total-contributed);
     const gauge = card.querySelector(".fund-tank");
@@ -73,9 +116,10 @@ const FundSea = (() => {
     progress.value = Math.min(contributed,total);
     card.querySelector(".fund-sea-completion").textContent = completion;
     card.querySelector(".fund-sea-target-label strong").textContent = fmt(remaining);
-    card.querySelector(".fund-sea-mascot").hidden = remaining === 0;
     gauge.style.setProperty("--fill", percent + "%");
     gauge.querySelector("b").textContent = percent + "%";
+    party.complete = remaining === 0;
+    if (!party.complete) party.played = false;
     sync();
   }
 
