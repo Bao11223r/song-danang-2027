@@ -9,6 +9,10 @@ const Team = (() => {
   const pct = (a, b) => (b ? Math.min(100, Math.round((a / b) * 100)) : 0);
   const initials = (n) => (n || "?").trim().split(/\s+/).slice(-1)[0].slice(0, 1).toUpperCase();
   const isLeader = () => st && st.group && Cloud.uid() === st.group.ownerUid;
+  // Tin nhắn trên máy chủ ai trong nhóm cũng ghi được, nên luôn coi là chữ thường:
+  // tin của người dùng hiện y nguyên chữ, tin của Sóng chỉ giữ lại in đậm và xuống dòng.
+  const safeBot = (s) => esc(String(s || "")).replace(/&lt;(\/?)b&gt;/g, "<$1b>").replace(/&lt;br\s*\/?&gt;/g, "<br>");
+  const safeText = (x) => x.kind === "user" ? esc(String(x.text || "")).replace(/\n/g, "<br>") : safeBot(x.text);
   const cleanCode = (c) => String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 
   function mySummary() {
@@ -135,31 +139,31 @@ const Team = (() => {
     const size = st.group.size;
     return `📊 <b>Tổng kết nhóm</b>: ${ms.length}${size ? "/" + size : ""} người trong nhóm. Quỹ chung đã góp <b>${fmt(p)}</b> / ${fmt(f)} (${pct(p, f)}%).` +
       `<br>✅ Đã đủ: ${done} người · ⏳ Đang chậm: ${late.length} người` +
-      (late.length ? `<br>Chậm: ${late.map((m) => `${esc(m.name)} (thiếu ${fmt(m.due)})`).join(", ")}` : "") +
-      (ms.length - on.length ? `<br>Chưa lập kế hoạch: ${ms.filter((m) => !m.onboarded).map((m) => esc(m.name)).join(", ")}` : "");
+      (late.length ? `<br>Chậm: ${late.map((m) => `${m.name} (thiếu ${fmt(m.due)})`).join(", ")}` : "") +
+      (ms.length - on.length ? `<br>Chưa lập kế hoạch: ${ms.filter((m) => !m.onboarded).map((m) => m.name).join(", ")}` : "");
   }
   function remindText() {
     const late = others().filter((m) => ["late", "soon"].includes(status(m).cls));
     if (!late.length) return "🙌 Cả nhóm đang đúng lịch góp, không ai cần nhắc. Giữ phong độ nhé!";
-    return `📣 <b>Nhắc góp quỹ</b> từ trưởng nhóm:<br>` + late.map((m) => `• ${esc(m.name)}: cần góp <b>${fmt(m.due)}</b>${m.next ? " (hạn " + m.next.split("-").reverse().join("/") + ")" : ""}`).join("<br>") +
+    return `📣 <b>Nhắc góp quỹ</b> từ trưởng nhóm:<br>` + late.map((m) => `• ${m.name}: cần góp <b>${fmt(m.due)}</b>${m.next ? " (hạn " + m.next.split("-").reverse().join("/") + ")" : ""}`).join("<br>") +
       `<br>Góp xong nhắn Sóng “góp …” trong mục Trò chuyện để cập nhật nhé 💪`;
   }
   function praiseText() {
     const done = others().filter((m) => m.onboarded && m.paid >= m.fund);
     const good = others().filter((m) => status(m).cls === "ok");
     if (!done.length && !good.length) return "Chưa có ai đúng lịch để khen, cố lên cả nhóm ơi! 💪";
-    return `👏 <b>Bảng vàng</b>: ${done.length ? "đã góp đủ: " + done.map((m) => esc(m.name)).join(", ") + ". " : ""}${good.length ? "Đúng lịch: " + good.map((m) => esc(m.name)).join(", ") + "." : ""}`;
+    return `👏 <b>Bảng vàng</b>: ${done.length ? "đã góp đủ: " + done.map((m) => m.name).join(", ") + ". " : ""}${good.length ? "Đúng lịch: " + good.map((m) => m.name).join(", ") + "." : ""}`;
   }
   function membersText() {
     const ms = others();
-    return `👥 Nhóm có <b>${ms.length}${st.group.size ? "/" + st.group.size : ""}</b> người: ` + ms.map((m) => esc(m.name) + (m.id === st.group.ownerUid ? " (trưởng nhóm)" : "")).join(", ") + ".";
+    return `👥 Nhóm có <b>${ms.length}${st.group.size ? "/" + st.group.size : ""}</b> người: ` + ms.map((m) => m.name + (m.id === st.group.ownerUid ? " (trưởng nhóm)" : "")).join(", ") + ".";
   }
   // Ai cũng hỏi Sóng được trong nhóm; Sóng trả lời bằng số liệu thật của nhóm
   function botReply(text) {
     const t = normalized(text);
     if (/(ai|nhung ai).*(chua gop|cham|tre|no)|danh sach cham/.test(t)) {
       const late = others().filter((m) => ["late", "soon"].includes(status(m).cls));
-      return late.length ? "⏳ Đang cần góp: " + late.map((m) => `${esc(m.name)} (${fmt(m.due)})`).join(", ") + "." : "🙌 Không ai đang chậm góp cả!";
+      return late.length ? "⏳ Đang cần góp: " + late.map((m) => `${m.name} (${fmt(m.due)})`).join(", ") + "." : "🙌 Không ai đang chậm góp cả!";
     }
     if (/tien do|tong quy|quy nhom|tong ket|bao nhieu tien/.test(t)) return summaryText();
     if (/bao nhieu nguoi|thanh vien|ai trong nhom|danh sach/.test(t)) return membersText();
@@ -171,7 +175,7 @@ const Team = (() => {
     if (sending || !text.trim()) return;
     sending = true;
     try {
-      await post(esc(text.trim()), "user");
+      await post(text.trim(), "user");
       const reply = botReply(text);
       if (reply) await post(reply, "bot");
     } finally { sending = false; await loadNew(); }
@@ -201,8 +205,8 @@ const Team = (() => {
     await pushMe();
     if (added > 0 && P().onboarded) {
       const fund = computePlan(u).fund;
-      await post(now >= fund ? `🎉 ${esc(P().name)} vừa góp ${fmt(added)} và đã <b>góp đủ quỹ</b>! Tuyệt vời!`
-        : `💸 ${esc(P().name)} vừa góp <b>${fmt(added)}</b>, đạt ${pct(now, fund)}% (${fmt(now)} / ${fmt(fund)}).`, "auto").catch(() => {});
+      await post(now >= fund ? `🎉 ${P().name} vừa góp ${fmt(added)} và đã <b>góp đủ quỹ</b>! Tuyệt vời!`
+        : `💸 ${P().name} vừa góp <b>${fmt(added)}</b>, đạt ${pct(now, fund)}% (${fmt(now)} / ${fmt(fund)}).`, "auto").catch(() => {});
     }
     lastPaid = now;
   }
@@ -272,7 +276,7 @@ const Team = (() => {
         </div>
         <div class="card team-chat"><h3>💬 Trò chuyện nhóm</h3>
           <div class="tmsgs" id="tmsgs">${st.msgs.map((x) => `<div class="tmsg ${x.kind !== "user" ? "bot" : x.uid === Cloud.uid() ? "me" : ""} ${x.at > seen && x.uid !== Cloud.uid() ? "new" : ""}">
-            <span class="who">${x.kind !== "user" ? "🌊 Sóng" : esc(x.name)} · ${new Date(x.at).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })}</span><div class="txt">${x.text}</div></div>`).join("") || '<p class="hint">Chưa có tin nhắn.</p>'}</div>
+            <span class="who">${x.kind !== "user" ? "🌊 Sóng" + (x.uid && x.uid !== Cloud.uid() && st.members.find((m) => m.id === x.uid) ? " · từ " + esc(st.members.find((m) => m.id === x.uid).name) : "") : esc(x.name)} · ${new Date(x.at).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })}</span><div class="txt">${safeText(x)}</div></div>`).join("") || '<p class="hint">Chưa có tin nhắn.</p>'}</div>
           <div class="tchips">${(lead ? [["summary", "📊 Tổng kết nhóm"], ["remind", "📣 Nhắc người chậm góp"], ["praise", "👏 Khen người đúng lịch"], ["members", "👥 Danh sách"]] : [["summary", "📊 Tiến độ nhóm"], ["members", "👥 Ai trong nhóm"]]).map(([k, l]) => `<button data-tact="${k}">${l}</button>`).join("")}</div>
           <form id="tform" class="inline-form"><input id="tinput" maxlength="500" placeholder="Nhắn cả nhóm… (hỏi Sóng: “ai chưa góp?”)" autocomplete="off" /><button>Gửi</button></form>
         </div>
