@@ -399,3 +399,5 @@ details.sub summary { cursor: pointer; color: #07687a; font-weight: 700; font-si
   }
   .postcard .beach3d video { object-position: center; }
 }
+/* Trang Cài đặt cuộn bên trong khung như các tab khác (không đè lên thanh tab) */
+#settings { overflow-y: auto; padding-bottom: 24px; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
