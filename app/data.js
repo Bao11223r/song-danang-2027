@@ -383,6 +383,7 @@ const GEAR_LEVEL_LABEL = { none: "đã có đủ", some: "mua ít", lots: "mua n
 const MEDIA = {
   helio: ["Helio Center, Da Nang (49373528603).jpg", "Khu Helio, nơi họp chợ đêm"],
   haivan: ["Hai_Van_Pass_ocean_view.jpg"],
+  sontranight: ["media/places/sontranight.jpg", "Đà Nẵng về đêm nhìn từ Sơn Trà"],
   chohan: ["Han_Market_Da_Nang.JPG", "Chợ Hàn"],
   baibut: ["Lady_Buddha_Da_Nang_5.jpg", "Tượng Quan Âm chùa Linh Ứng"],
   mykhe: ["My_Khe_Beach_2.jpg"],

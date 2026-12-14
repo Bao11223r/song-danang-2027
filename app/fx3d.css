@@ -153,3 +153,4 @@
 .item-img .no-photo { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 4px; background: #eef5f7; color: #6b8794; font-size: 22px; }
 .item-img .no-photo span { font-size: 12px; font-weight: 600; }
 .item-img.thumb .no-photo { font-size: 14px; }
+[data-img="sontranight"] img { object-position: center 30%; }
