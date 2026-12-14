@@ -16,8 +16,8 @@ function forecast(u, now = new Date()) {
   const plan = due > per
     ? "Hiện bạn đang chậm <b>" + fmt(due) + "</b> so với lịch. Góp bù khoản này rồi giữ mức khoảng " + fmt(per) + " mỗi " + f.unit + " là vẫn kịp."
     : due > 0
-    ? "Kịp nha 👍 " + up1(periodWord(u)) + " bạn góp <b>" + fmt(due) + "</b>, sau đó giữ mức khoảng " + fmt(per) + " mỗi " + f.unit + " là đủ quỹ trước ngày đi (" + end.toLocaleDateString("vi-VN") + ")."
-    : "Bạn đang đúng lịch 👍 Cứ góp khoảng <b>" + fmt(per) + "</b> mỗi " + f.unit + " là đủ quỹ trước ngày đi (" + end.toLocaleDateString("vi-VN") + ").";
+    ? "Kịp nha 👍 " + up1(periodWord(u)) + " bạn góp <b>" + fmt(due) + "</b>, sau đó giữ mức khoảng " + fmt(per) + " mỗi " + f.unit + " là đủ quỹ vào " + rows[rows.length - 1].date.toLocaleDateString("vi-VN") + " như bạn đã chọn."
+    : "Bạn đang đúng lịch 👍 Cứ góp khoảng <b>" + fmt(per) + "</b> mỗi " + f.unit + " là đủ quỹ vào " + rows[rows.length - 1].date.toLocaleDateString("vi-VN") + " như bạn đã chọn.";
   const age = Math.min(30, Math.floor((now-new Date(u.createdAt))/86400000));
   if (age < 14) return plan;
   const recent = sum(u.contributions.filter(c => now-new Date(c.date) <= age*86400000 && new Date(c.date)<=now));

@@ -136,7 +136,7 @@ function renderDashboard() {
         '<article><small>Đi cùng bạn bè</small><h3>Chia sẻ tiến độ</h3><p>Gửi tệp tổng hợp cho trưởng nhóm khi bạn muốn cập nhật.</p><button data-go="report">Tải tệp tiến độ</button><button data-go="newGroup">Tạo nhóm riêng</button></article>'}
       <article class="insight wide"><b>Sóng nhắn bạn</b>
         <p>${gap!==null && gap>=0 && gap<=3 ? (gap?"Còn "+gap+" ngày":"Hôm nay")+" đến kỳ góp "+fmt(next.cum-paidNow)+". " : ""}${forecast(u)}</p>
-        ${u.profile.income?"Mức cần dành mỗi tháng khoảng "+fmt(Math.ceil(remaining(u)/monthsLeft()))+", tương đương "+Math.round(remaining(u)/monthsLeft()/u.profile.income*100)+"% thu nhập.":""}
+        ${u.profile.income?"Bạn chọn góp xong trong "+planMonths(u)+" tháng: mỗi tháng khoảng "+fmt(Math.ceil(remaining(u)/monthsToEnd(u)))+", tương đương "+Math.round(remaining(u)/monthsToEnd(u)/u.profile.income*100)+"% thu nhập.":""}
         <div><button data-go="shift">Điều chỉnh kỳ đóng</button></div></article>
       <article><h3>Phân bổ ngân sách</h3>
         <div class="parts">${[...groups].map(([,n],i)=>`<i style="flex:${n};background:${colors[i%colors.length]}"></i>`).join("")}</div>

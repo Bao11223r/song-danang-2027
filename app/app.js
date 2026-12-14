@@ -67,7 +67,7 @@ const periodWord = (u) => FREQ_OPTIONS[freqOf(u)].word;
 function affordability(u) {
   const p = u.profile;
   const fund = computePlan(u).fund;
-  const perMonth = Math.max(0,fund-paid(u)) / monthsLeft();
+  const perMonth = Math.max(0,fund-paid(u)) / monthsToEnd(u);
   const share = p.income ? perMonth / p.income : 0;
   return { perMonth, share, over: share > OCCUPATION[p.occupation].maxShare };
 }
@@ -80,6 +80,28 @@ function monthsLeft() {
   return Math.max(1, (d.getFullYear() - n.getFullYear()) * 12 + d.getMonth() - n.getMonth());
 }
 const daysLeft = () => Math.max(0, Math.ceil((new Date(TRIP.departureDate) - new Date()) / 86400000));
+
+/* Số tháng góp: mỗi người tự chọn góp xong trong bao nhiêu tháng (mặc định: đến trước ngày đi) */
+function monthlyDates(u, cap) {
+  const p = u.profile, start = new Date(u.createdAt), dep = new Date(TRIP.departureDate), pd = p.payday || TRIP.reminderDay;
+  const dates = [new Date(start.getFullYear(), start.getMonth(), start.getDate())];
+  for (let d = new Date(start.getFullYear(), start.getMonth() + 1, pd); d < dep && (!cap || dates.length < cap); d = new Date(d.getFullYear(), d.getMonth() + 1, pd)) dates.push(d);
+  return dates;
+}
+const maxMonths = (u) => monthlyDates(u).length;
+// Tổng quỹ dự kiến kể cả khi đang khảo sát (chưa lập danh sách hoạt động)
+const fundPreview = (u) => computePlan(u.profile.onboarded ? u : { ...u, plan: autoPlan(u.profile) }).fund;
+const planMonths = (u) => { const m = u.profile.months, mx = maxMonths(u); return Number.isInteger(m) && m >= 1 && m < mx ? m : mx; };
+// Ngày góp xong theo số tháng đã chọn
+function planEnd(u) {
+  const dates = monthlyDates(u, planMonths(u));
+  return dates[dates.length - 1];
+}
+// Còn bao nhiêu tháng góp tính từ hôm nay (ít nhất 1)
+function monthsToEnd(u) {
+  const end = schedule(u).slice(-1)[0].date;
+  return Math.max(1, Math.round((end - new Date()) / (30.44 * 86400000)) + 1);
+}
 
 /* Lịch đóng quỹ: chia đều tổng quỹ theo ngày / tuần / tháng đến 1 tuần trước ngày đi.
    Đóng theo tháng thì rơi vào ngay sau ngày nhận lương/trợ cấp. */
@@ -94,15 +116,17 @@ function schedule(u) {
   const freq = freqOf(u);
   if (freq === "day" || freq === "week") {
     periodMs = (freq === "day" ? 1 : 7) * DAY;
-    const end = new Date(dep.getTime() - 7 * DAY);
+    let end = new Date(dep.getTime() - 7 * DAY);
+    if (planMonths(u) < maxMonths(u)) {
+      const s0 = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+      const cap = new Date(s0.getFullYear(), s0.getMonth() + planMonths(u), s0.getDate() - 1);
+      if (cap < end) end = cap;
+    }
     for (let d = new Date(start.getFullYear(), start.getMonth(), start.getDate()); d <= end; d = new Date(d.getTime() + periodMs)) dates.push(d);
   } else {
     periodMs = 31 * DAY;
-    const pd = p.payday || TRIP.reminderDay;
-    // Start today, then retain every subsequent month's payday.
-    dates.push(new Date(start.getFullYear(), start.getMonth(), start.getDate()));
-    for (let d=new Date(start.getFullYear(),start.getMonth()+1,pd); d<dep;
-         d=new Date(d.getFullYear(),d.getMonth()+1,pd)) dates.push(d);
+    // Hôm nay là kỳ đầu, sau đó mỗi tháng góp ngay sau ngày nhận lương, đến hết số tháng đã chọn
+    dates.push(...monthlyDates(u, planMonths(u)));
   }
   if (!dates.length) dates.push(new Date(start));
   const n = dates.length;
@@ -369,10 +393,10 @@ function handle(raw, label) {
   route(text);
 }
 
-const STEPS = ["name", "age", "occupation", "sources", "income", "freq", "payday", "gender", "styles", "budget", "travel", "carrier", "room", "transport", "bana", "gear", "shopping"];
+const STEPS = ["name", "age", "occupation", "sources", "income", "freq", "payday", "gender", "styles", "budget", "travel", "carrier", "room", "transport", "bana", "gear", "shopping", "months"];
 
 function helpText() {
-  return "Sóng giúp được mấy việc này nè:<br>• <b>Ghi tiền góp</b>: gõ “góp 200k”<br>• <b>Xem tiến độ</b>: “còn thiếu bao nhiêu?”<br>• <b>Có kịp đủ quỹ không</b>: “liệu mình có kịp không?”<br>• <b>Chi phí chuyến đi</b>: “chi phí”<br>• <b>Lịch góp</b>, <b>thời khóa biểu</b>, <b>điểm check-in</b><br>• <b>Hỏi giá</b>: “mì Quảng bao nhiêu?”, “Bà Nà bao nhiêu?”<br>• <b>Tháng này góp thiếu</b>: “tháng này chỉ góp được 300k”<br>• <b>Nhắc lịch</b>: “liên kết lịch”<br>• <b>Sửa thông tin đã khai</b>: “sửa thông tin”, “đổi phương tiện”, hoặc “làm lại từ đầu”";
+  return "Sóng giúp được mấy việc này nè:<br>• <b>Ghi tiền góp</b>: gõ “góp 200k”<br>• <b>Xem tiến độ</b>: “còn thiếu bao nhiêu?”<br>• <b>Có kịp đủ quỹ không</b>: “liệu mình có kịp không?”<br>• <b>Chi phí chuyến đi</b>: “chi phí”<br>• <b>Lịch góp</b>, <b>thời khóa biểu</b>, <b>điểm check-in</b><br>• <b>Hỏi giá</b>: “mì Quảng bao nhiêu?”, “Bà Nà bao nhiêu?”<br>• <b>Tháng này góp thiếu</b>: “tháng này chỉ góp được 300k”<br>• <b>Nhắc lịch</b>: “liên kết lịch”<br>• <b>Sửa thông tin đã khai</b>: “sửa thông tin”, “đổi phương tiện”, “góp trong 3 tháng”, hoặc “làm lại từ đầu”";
 }
 const greetRe = /^(hi|hello|chào|chao|xin chào|alo|hế lô|hey|yo)(?=$|[\s!.,?])/;
 // Hỏi giá một món, địa điểm có trong cẩm nang
@@ -417,7 +441,17 @@ function route(text) {
   if (t.startsWith("__edit:")) return startEdit(t.slice(7));
   if (t === "__cancel_edit") return bot("Ok, giữ nguyên thông tin nha 👍", menuChips());
   {
-    const direct = [["travel", /đổi (phương tiện|hãng bay|sang (máy bay|xe khách|tàu|limo))/], ["income", /đổi thu nhập|thu nhập (mới|thay đổi)|tăng lương|giảm lương/], ["freq", /đổi (nhịp|kiểu) góp|góp theo (ngày|tuần|tháng) (thay|đi)/], ["room", /đổi (số người|phòng)/], ["bana", /(không|bỏ|thêm|có) đi bà nà/], ["budget", /đổi (mức chi|khách sạn|mức chi tiêu)/]];
+    const direct = [["travel", /đổi (phương tiện|hãng bay|sang (máy bay|xe khách|tàu|limo))/], ["income", /đổi thu nhập|thu nhập (mới|thay đổi)|tăng lương|giảm lương/], ["freq", /đổi (nhịp|kiểu) góp|góp theo (ngày|tuần|tháng) (thay|đi)/], ["room", /đổi (số người|phòng)/], ["bana", /(không|bỏ|thêm|có) đi bà nà/], ["budget", /đổi (mức chi|khách sạn|mức chi tiêu)/], ["months", /(đổi|rút ngắn|kéo dài) thời gian góp|góp (xong )?sớm|đóng (xong )?sớm|số tháng góp|góp trong bao (lâu|nhiêu tháng)/]];
+    const mm = t.match(/(góp|đóng)( xong| đủ)? trong (\d+) tháng/);
+    if (mm) {
+      const n = +mm[3], mx = maxMonths(U());
+      if (n >= 1 && n <= mx) return propose(`Đổi thành góp xong trong <b>${n} tháng</b> nhé? Lịch góp sẽ được chia lại.`, () => {
+        const u = U(), before = schedule(u)[0].amount;
+        P().months = n; delete u.shifts; saveDb(); refreshAll();
+        bot(`Đã chia lại lịch ✅ Góp ${schedule(u).length} kỳ, xong trước <b>${schedule(u).slice(-1)[0].date.toLocaleDateString("vi-VN")}</b>, mỗi ${FREQ_OPTIONS[freqOf(u)].unit} khoảng <b>${fmt(schedule(u)[0].amount)}</b> (trước là ${fmt(before)}).` + affordText(u), menuChips());
+      });
+      return bot(`Chuyến đi gần quá nên chỉ góp được tối đa ${mx} tháng thôi nha.`, menuChips());
+    }
     const hit = direct.find(([, re]) => re.test(t));
     if (hit) return startEdit(hit[0] === "income" ? "work" : hit[0]);
   }
@@ -484,6 +518,7 @@ const EDIT_GROUPS = {
   age: { label: "🎂 Tuổi", fields: { age: null } },
   work: { label: "💼 Công việc, thu nhập", fields: { occupation: null, sources: null, income: null, payday: null } },
   freq: { label: "📆 Nhịp góp quỹ", fields: { freq: null, payday: null } },
+  months: { label: "⏳ Góp trong bao nhiêu tháng", fields: { months: undefined } },
   styles: { label: "🎒 Kiểu chơi", fields: { styles: null }, replan: true },
   budget: { label: "💰 Mức chi tiêu, khách sạn", fields: { budget: null }, replan: true },
   travel: { label: "✈️ Phương tiện, hãng", fields: { travel: null, carrier: undefined } },
@@ -502,6 +537,7 @@ function profileSummary(p) {
     ["Tên", esc(p.name || "")], ["Tuổi", p.age || ""],
     ["Công việc", p.occupation === "student" ? "Sinh viên" : "Đã đi làm"], ["Thu nhập", p.income ? fmt(p.income) + "/tháng" : ""],
     ["Nhịp góp", FREQ_OPTIONS[p.freq] ? FREQ_OPTIONS[p.freq].label : ""],
+    ["Góp xong", `trong ${planMonths(U())} tháng (trước ${planEnd(U()).toLocaleDateString("vi-VN")})`],
     ["Mức chi tiêu", BUDGET_OPTIONS[p.budget] ? BUDGET_OPTIONS[p.budget].label : ""],
     ["Đi lại", tv ? tv.label.replace(" (khứ hồi)", "") + (carrier ? " · " + carrier : "") : ""],
     ["Ở phòng", p.room ? p.room + " người" : ""], ["Bà Nà", p.bana ? "Có" : "Không"],
@@ -570,6 +606,7 @@ function nextStep() {
   if (p.bana === undefined) return "bana";
   if (!Number.isFinite(p.gearAmt) && !p.gear) return "gear";
   if (!Number.isFinite(p.shopAmt) && p.shopping === undefined) return "shopping";
+  if (p.months === undefined) return "months";
   return null;
 }
 
@@ -674,6 +711,18 @@ function ask(step, retry) {
       return q(`Bạn muốn đi từ Hà Nội vào Đà Nẵng bằng gì?<br><span class="hint">Giá khứ hồi dự trù cho tháng ${m} (${PEAK_MONTHS.includes(m) ? "cao điểm" : "mùa thường"}), đã tra cứu 12/2026.</span>`,
         Object.entries(TRAVEL_OPTIONS).map(([k, v]) => ({ label: v.label.replace(" (khứ hồi)", "") + " ~" + short(k === "plane" ? planeFare(null, m) : v.amount) + (k === rec ? " · gợi ý" : ""), value: "__" + k })));
     }
+    case "months": {
+      const u = U(), mx = maxMonths(u), fund = fundPreview(u);
+      const share = OCCUPATION[p.occupation] ? OCCUPATION[p.occupation].maxShare : 0.2;
+      const opts = [...new Set([1, 2, 3, 4, 6, mx].filter((m) => m >= 1 && m <= mx))];
+      const per = (m) => Math.ceil(fund / m / 1000) * 1000;
+      const ok = opts.find((m) => p.income && per(m) <= p.income * share);
+      const endOf = (m) => { const d = monthlyDates(u, m).slice(-1)[0]; return `${d.getMonth() + 1}/${d.getFullYear()}`; };
+      const who = p.occupation === "student" ? "tiền bạn có" : "lương";
+      return q(`${editing ? "Bạn" : "Câu cuối: bạn"} muốn góp đủ <b>${fmt(fund)}</b> trong bao nhiêu tháng?<br><span class="hint">Không cần góp đều tới tháng đi. Muốn xong sớm thì mỗi tháng góp nhiều hơn.` +
+        (p.income ? ` Sóng gợi ý mức không quá ${Math.round(share * 100)}% ${who} mỗi tháng.` : "") + ` Gõ số tháng khác cũng được, tối đa ${mx}.</span>`,
+        opts.map((m) => ({ label: `${m === mx ? `Đến ${endOf(m)} (${m} tháng)` : `${m} tháng`} · ~${short(per(m))}/tháng${p.income ? ` (${Math.round(per(m) / p.income * 100)}%)` : ""}${m === ok ? " · gợi ý" : ""}`, value: String(m) })));
+    }
     case "carrier": {
       const m = tripMonth();
       return q(`Bạn muốn bay hãng nào?<br><span class="hint">Giá khứ hồi dự trù tháng ${m}, đã gồm thuế phí. Chưa chắc thì chọn “Chưa biết”, Sóng lấy giá trung bình.</span>`,
@@ -696,7 +745,7 @@ function ask(step, retry) {
         [0, 200000, 500000, 1000000].map((x) => ({ label: x ? fmt(x) : "0đ, có đủ rồi", value: String(x) })));
     }
     case "shopping":
-      return q(`Câu cuối nè: bạn định chi bao nhiêu để mua quà, đặc sản mang về? 🎁<br><span class="hint">Gõ số tiền bạn muốn, ví dụ 350k. Không mua thì chọn 0đ.</span>`,
+      return q(`Bạn định chi bao nhiêu để mua quà, đặc sản mang về? 🎁<br><span class="hint">Gõ số tiền bạn muốn, ví dụ 350k. Không mua thì chọn 0đ.</span>`,
         [0, 200000, 300000, 500000].map((x) => ({ label: x ? fmt(x) : "0đ, không mua", value: String(x) })));
     default:
       return finishSurvey();
@@ -836,6 +885,17 @@ function answer(step, text, t) {
       if (!v) retry = RETRY.choice; else p.bana = v === "yes";
       break;
     }
+    case "months": {
+      const mx = maxMonths(U()), nt = normalized(text);
+      const n = /toi da|den thang (6|di)|het|lau nhat|cham/.test(nt) ? mx : parseInt((nt.match(/\d+/) || [])[0], 10);
+      if (!(n >= 1 && n <= mx)) retry = `Bạn chọn từ 1 đến ${mx} tháng nha.`;
+      else {
+        p.months = n;
+        const per = Math.ceil(fundPreview(U()) / n / 1000) * 1000, sh = OCCUPATION[p.occupation] ? OCCUPATION[p.occupation].maxShare : 0.2;
+        if (p.income && per > p.income * sh) bot(`Okie, góp trong ${n} tháng thì mỗi tháng khoảng <b>${fmt(per)}</b>, bằng ${Math.round(per / p.income * 100)}% thu nhập, hơi nặng một chút. Bạn đổi lúc nào cũng được bằng cách gõ “đổi thời gian góp”.`);
+      }
+      break;
+    }
     case "gear":
     case "shopping": {
       const nt = normalized(text);
@@ -877,7 +937,7 @@ function finishSurvey() {
   const rows = schedule(u2);
   bot(`Xong rồi ${esc(P().name)}! 🎉 Đây là chi phí dự kiến của bạn, tính theo các câu trả lời vừa rồi:`);
   bot(planSummaryHtml(u2));
-  bot(`📅 Để đủ quỹ trước ngày đi, bạn góp khoảng <b>${fmt(rows[0].amount)}</b> mỗi ${f.unit} (${rows.length} kỳ).${affordText(u2)}` +
+  bot(`📅 Bạn góp khoảng <b>${fmt(rows[0].amount)}</b> mỗi ${f.unit} (${rows.length} kỳ), xong trước <b>${rows[rows.length - 1].date.toLocaleDateString("vi-VN")}</b>.${affordText(u2)}` +
     `<br>🗓️ Lịch chơi từng giờ nằm ở tab <b>Kế hoạch</b>, bạn thêm bớt mục ở đó thì chi phí tự tính lại.` +
     `<br>Mỗi lần góp xong, nhắn mình “góp 200k” để mình ghi lại nha.`, menuChips());
 }
@@ -885,7 +945,7 @@ function finishSurvey() {
 function redoSurvey() {
   editing = null;
   const p = P();
-  Object.assign(p, { occupation: null, sources: null, income: null, freq: null, payday: null, travel: null, carrier: undefined, gearAmt: undefined, shopAmt: undefined, styles: null, budget: null, room: null, transport: null, bana: undefined, gear: null, shopping: undefined, onboarded: false });
+  Object.assign(p, { occupation: null, sources: null, income: null, freq: null, payday: null, travel: null, carrier: undefined, months: undefined, gearAmt: undefined, shopAmt: undefined, styles: null, budget: null, room: null, transport: null, bana: undefined, gear: null, shopping: undefined, onboarded: false });
   saveDb();
   bot("Okie, mình hỏi lại từ đầu nha 📝 Tiền đã góp vẫn giữ nguyên.");
   ask(nextStep());
@@ -1295,6 +1355,7 @@ function costEditorHtml(u, pl) {
     <div class="cost-grid">
       <label>Phương tiện<select id="selTravel">${Object.entries(TRAVEL_OPTIONS).map(([k, v]) => `<option value="${k}" ${p.travel === k ? "selected" : ""}>${v.label.replace(" (khứ hồi)", "")}</option>`).join("")}</select></label>
       ${tv.mode === "plane" ? `<label>Hãng bay<select id="selCarrier"><option value="">Chưa biết (giá trung bình)</option>${CARRIERS.plane.map((c) => `<option value="${c.id}" ${p.carrier === c.id ? "selected" : ""}>${c.name}</option>`).join("")}</select></label>` : ""}
+      <label>⏳ Góp xong trong<select id="selMonths">${Array.from({ length: maxMonths(u) }, (_, i) => i + 1).map((m) => `<option value="${m}" ${planMonths(u) === m ? "selected" : ""}>${m} tháng · ~${fmt(Math.ceil(pl.fund / m / 1000) * 1000)}/tháng</option>`).join("")}</select></label>
       <label>👕 Quần áo, đồ đi biển (đ)<input id="inGear" inputmode="numeric" value="${numVal(pl.personal[0].amount)}"></label>
       <label>🎁 Quà, mua sắm (đ)<input id="inShop" inputmode="numeric" value="${numVal(pl.personal[1].amount)}"></label>
     </div>
@@ -1305,6 +1366,7 @@ function costEditorHtml(u, pl) {
 }
 document.addEventListener("change", (e) => {
   if (e.target.id === "selTravel") { const p = P(); p.travel = e.target.value; if (TRAVEL_OPTIONS[p.travel].mode !== "plane") delete p.carrier; else if (p.carrier === undefined) p.carrier = null; saveDb(); refreshAll(); }
+  if (e.target.id === "selMonths") { const u = U(); u.profile.months = +e.target.value; delete u.shifts; saveDb(); refreshAll(); }
   if (e.target.id === "selCarrier") { P().carrier = e.target.value || null; saveDb(); refreshAll(); }
 });
 document.addEventListener("click", (e) => {
