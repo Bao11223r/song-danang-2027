@@ -1,33 +1,85 @@
-/* Sóng – service worker: mở được app khi mất mạng.
-   Trang và code: lấy bản mới trên mạng trước, mất mạng thì dùng bản đã lưu.
-   Ảnh, biểu tượng: dùng bản đã lưu cho nhanh. Không đụng tới dữ liệu máy chủ (Firebase) và trang ngoài. */
-const CACHE = "song-v4";
+/* Giữ đủ giao diện để mở Sóng khi mất mạng, kể cả ngay sau lần truy cập đầu. */
+const CACHE = "song-v5";
 importScripts("./app/remind-core.js");
-const CORE = ["./", "./app/", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/apple-touch-icon.png", "./app/media/da-nang-beach-poster.jpg", "./app/media/login-coconut-palm.webp", "./app/media/login-golden-sand.webp", "./app/media/song-lounge-wink.webp", "./app/media/song-lounge.webp", "./app/media/song-mini.webp"];
-self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).catch(() => {}).then(() => self.skipWaiting()));
-});
-self.addEventListener("activate", (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
-});
-const isStatic = (u) => /\.(png|jpe?g|webp|gif|svg|ico|woff2?)$/i.test(u.pathname);
-self.addEventListener("fetch", (e) => {
-  const req = e.request, url = new URL(req.url);
-  if (req.method !== "GET" || url.origin !== location.origin || req.headers.has("range") || /\.(mp4|webm)$/i.test(url.pathname)) return;
-  if (isStatic(url)) {
-    e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => { if (res.ok) caches.open(CACHE).then((c) => c.put(req, res.clone())); return res; })));
-    return;
-  }
-  // trang, code, dữ liệu: ưu tiên bản mới, mạng chậm quá 5 giây hoặc mất mạng thì dùng bản đã lưu
-  e.respondWith((async () => {
-    const cache = await caches.open(CACHE);
-    try {
-      const res = await Promise.race([fetch(req), new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 5000))]);
-      if (res.ok) cache.put(req, res.clone());
-      return res;
-    } catch {
-      return (await cache.match(req)) || (await cache.match(req, { ignoreSearch: true })) || (req.mode === "navigate" ? (await cache.match("./")) : Response.error());
+
+const scope = new URL(self.registration.scope);
+const app = new URL("app/", scope);
+const core = ["manifest.webmanifest", "icons/icon-192.png", "icons/apple-touch-icon.png",
+  "app/media/da-nang-beach-poster.jpg", "app/media/login-coconut-palm.webp",
+  "app/media/login-golden-sand.webp", "app/media/song-lounge-wink.webp",
+  "app/media/song-lounge.webp", "app/media/song-mini.webp"].map(path => new URL(path, scope).href);
+
+async function prepareOfflineShell() {
+  const pages = await Promise.all([scope, app].map(async url => {
+    const response = await fetch(url, { cache: "reload" });
+    if (!response.ok) throw new Error("Không tải được " + url.pathname);
+    return {url, response, html: await response.clone().text()};
+  }));
+  // Cả hai trang dùng app/ làm thư mục gốc cho CSS và JS. Lưu đúng URL có phiên bản.
+  const assets = new Set(core);
+  for (const {html} of pages) {
+    for (const match of html.matchAll(/\b(?:src|href)=["']([^"']+\.(?:js|css)(?:\?[^"']*)?)["']/g)) {
+      const asset = new URL(match[1], app);
+      if (asset.href.startsWith(app.href)) assets.add(asset.href);
     }
+  }
+  const cache = await caches.open(CACHE);
+  await cache.addAll([...assets].map(url => new Request(url, { cache: "reload" })));
+  await Promise.all(pages.map(({url, response}) => cache.put(url.href, response)));
+}
+
+self.addEventListener("install", event => {
+  event.waitUntil(prepareOfflineShell().then(() => self.skipWaiting()));
+});
+self.addEventListener("activate", event => {
+  event.waitUntil((async () => {
+    const names = await caches.keys();
+    await Promise.all(names.filter(name => /^song-v\d+$/.test(name) && name !== CACHE)
+      .map(name => caches.delete(name)));
+    await self.clients.claim();
+  })());
+});
+
+const image = /\.(png|jpe?g|webp|gif|svg|ico|woff2?)$/i;
+const asset = /\.(js|css|webmanifest|png|jpe?g|webp|gif|svg|ico|woff2?)$/i;
+const entries = new Map([
+  [scope.pathname, scope.href],
+  [new URL("index.html", scope).pathname, scope.href],
+  [app.pathname, app.href],
+  [new URL("index.html", app).pathname, app.href]
+]);
+async function loadFromNetwork(request, cache, key) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 5000);
+  try {
+    const response = await fetch(request, {signal:controller.signal});
+    if (response.ok) await cache.put(key, response.clone()).catch(() => {});
+    return response;
+  } catch {
+    return (await cache.match(key)) ?? Response.error();
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+self.addEventListener("fetch", event => {
+  const request = event.request;
+  const url = new URL(request.url);
+  if (request.method !== "GET" || url.origin !== scope.origin || request.headers.has("range")) return;
+  const entry = request.mode === "navigate" ? entries.get(url.pathname) : null;
+  const appAsset = asset.test(url.pathname) && (
+    url.pathname.startsWith(app.pathname) ||
+    url.pathname.startsWith(new URL("icons/", scope).pathname) ||
+    url.pathname === new URL("manifest.webmanifest", scope).pathname
+  );
+  if (!entry && !appAsset) return;
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    if (!entry && image.test(url.pathname)) {
+      const hit = await cache.match(request);
+      if (hit) return hit;
+    }
+    return loadFromNetwork(request, cache, entry || request);
   })());
 });
 
