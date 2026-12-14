@@ -401,3 +401,12 @@ details.sub summary { cursor: pointer; color: #07687a; font-weight: 700; font-si
 }
 /* Trang Cài đặt cuộn bên trong khung như các tab khác (không đè lên thanh tab) */
 #settings { overflow-y: auto; padding-bottom: 24px; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+/* Cài đặt: một kiểu chữ thống nhất, dễ đọc */
+#settings, #settings * { font-family: inherit; }
+.settings { color: #12324a; font-size: 15px; line-height: 1.45; }
+.settings h2 { font-size: 22px; font-weight: 700; color: #12324a; }
+.set-card h3 { font-size: 17px; font-weight: 700; color: #12324a; margin-bottom: 10px; }
+.set-row span, .set-toggle span, .set-row b, .set-row b.warn, .set-row b.ok { font-size: 15px; font-weight: 600; color: #12324a; }
+.set-row b { text-align: right; }
+.set-row small, .set-toggle small, .set-card p, .set-card .hint { font-size: 14px; font-weight: 400; color: #3d5a68; line-height: 1.45; }
+.set-actions button, .set-actions button.primary, .set-actions button.danger { font-size: 15px; font-weight: 600; }
