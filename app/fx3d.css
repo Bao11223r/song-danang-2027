@@ -437,3 +437,16 @@ details.sub summary { cursor: pointer; color: #07687a; font-weight: 700; font-si
 .wx-days b { font-size: 22px; }
 .wx-days small { color: #4a6472; }
 .wx-trip { background: #fff8e6; border-radius: 12px; padding: 8px 10px; margin: 10px 0 0; font-size: 14px; }
+
+/* Gợi ý theo mùa */
+.season-card h4 { margin: 12px 0 4px; font-size: 15px; color: #12324a; }
+.season-card .lineitem small, .season-plan .lineitem small { display: block; color: #4a6472; font-size: 13px; font-weight: 400; }
+.season-sum, .season-note { color: #33505e; font-size: 14px; line-height: 1.5; }
+.season-note { background: #eef9fb; border-radius: 14px; padding: 10px 12px; margin: 8px 0; }
+.season-warn { color: #9a5b00; font-weight: 600; }
+.season-ok { color: #138a55; font-weight: 600; }
+.season-tag { display: inline-block; font-size: 12px; font-weight: 600; border-radius: 99px; padding: 3px 9px; margin-bottom: 6px; }
+.season-tag.good { background: #e3f6ef; color: #0f7a4b; }
+.season-tag.bad { background: #fff1dc; color: #9a5b00; }
+.season-plan button#seasonFix { border: 0; border-radius: 12px; padding: 10px 14px; background: #07687a; color: #fff; font: inherit; font-weight: 600; cursor: pointer; margin-top: 6px; }
+.season-tag { display: table; }

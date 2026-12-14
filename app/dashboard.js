@@ -161,9 +161,15 @@ function renderDashboard() {
         ${(()=>{const t=Team.topVotes?Team.topVotes(5):[];
           return t.length?"<p>"+t.map(([id,n])=>{const it=CATALOG.find(i=>i.id===id);return it?esc(it.emoji+" "+it.name)+" · <b>"+n+"</b> ❤️":""}).filter(Boolean).join(" &nbsp; ")+"</p>":"<p>Chưa ai thả tim.</p>";})()}
         <p>Thả tim các điểm muốn đi ở tab Khám phá, cả nhóm sẽ thấy điểm nào được chọn nhiều nhất.</p>
+        <p class="season-sum">🌦️ ${Season.monthName()}: ${esc(Season.summary())}</p>
         <div><button data-go="menu">❤️ Mở Khám phá để thả tim</button></div></article>`
-      :`<article class="wide"><h3>📍 Gợi ý địa điểm cho bạn</h3>
-        ${CATALOG.filter(x=>["place","photo"].includes(x.cat)&&!u.plan[x.id]).slice(0,5).map(x=>`<div class="rowline lineitem"><span>${x.emoji} ${esc(x.name)}</span><b>${x.price?fmt(x.price):"Miễn phí"}</b></div>`).join("")||"<p>Bạn đã chọn hết các điểm nổi bật rồi 👏</p>"}
+      :`<article class="wide season-card"><h3>🌦️ Gợi ý hợp ${Season.monthName()}</h3>
+        <p class="season-sum">${esc(Season.summary())}</p>
+        <h4>📍 Nên đi</h4>
+        ${Season.rank(["place","photo"]).slice(0,5).map(r=>`<div class="rowline lineitem"><span>${r.it.emoji} ${esc(r.it.name)}<small>${esc(r.why)}</small></span><b>${u.plan[r.it.id]?"✓ đã có":r.it.price?fmt(r.it.price):"Miễn phí"}</b></div>`).join("")}
+        <h4>🍜 Ăn gì</h4>
+        <p>${Season.rank(["food","drink"]).slice(0,5).map(r=>`${r.it.emoji} ${esc(r.it.name)}`).join(" · ")}</p>
+        ${(()=>{const bad=Season.rank(["place","photo","food","drink"]).filter(r=>r.v<=-2&&u.plan[r.it.id]);return bad.length?`<p class="season-warn">⚠️ Trong kế hoạch có ${bad.length} mục không hợp mùa: ${bad.map(r=>esc(r.it.name)).join(", ")}.</p><div><button data-go="explore">Xem gợi ý thay</button></div>`:""})()}
         <div><button data-go="menu">📍 Xem thêm ở Khám phá</button></div></article>`}
     `);
 }

@@ -499,6 +499,7 @@ function route(text) {
   if (priceLookup(text)) return;
   if (/check.?in|chụp ảnh|sống ảo/.test(t)) { menuFilter = "photo"; refreshPanels("menu"); switchTab("menu"); return bot("Mình mở mục <b>📸 Điểm check-in</b> rồi nè. Mỗi điểm có gợi ý góc chụp ảnh nhóm.", menuChips()); }
   if (/thời khóa biểu|lịch trình|lịch chơi|lịch đi chơi|chỉnh kế hoạch|sửa kế hoạch/.test(t)) { switchTab("explore"); return bot("Mình mở tab <b>Kế hoạch</b> rồi nè 🗓️ Ở đó có lịch từng ngày: mấy giờ, đi đâu, làm gì, tốn bao nhiêu. Bạn thêm bớt mục ngay trong tab đó.", menuChips()); }
+  if (/ăn gì|món gì|đặc sản|món ăn|uống gì|chơi gì|đi đâu|địa điểm|nên đi|hợp mùa|thời tiết/.test(t) && typeof seasonAdvice === "function") return seasonAdvice(t);
   if (/menu|cẩm nang|món ăn|ăn gì|đặc sản|địa điểm|chơi gì|đi đâu|quán/.test(t)) { switchTab("menu"); return bot("Mình mở <b>Menu Đà Nẵng</b> rồi nè 📖 Có ảnh và giá từng món, từng địa điểm, từng khách sạn.", menuChips()); }
   if (/lịch đóng|lịch góp|chia lịch|kỳ tới|kỳ sau|hạn góp|hạn đóng|mỗi tuần góp|mỗi tháng góp|mỗi ngày góp/.test(t)) return showSchedule();
   if (/đổi sở thích|đổi phong cách|đổi kiểu chơi/.test(t)) return startEdit("styles");
@@ -1394,7 +1395,7 @@ document.addEventListener("change", (e) => {
     const v = e.target.value, today = new Date().toLocaleDateString("sv-SE");
     if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || v < today || v > "2029-12-31") { e.target.value = TRIP.departureDate; return alert("Chọn ngày đi từ hôm nay trở đi nhé."); }
     const p = P(); if (v === DEFAULT_DEPARTURE) delete p.departDate; else p.departDate = v;
-    applyDeparture(); delete U().shifts; saveDb(); refreshAll(); refreshHeader();
+    applyDeparture(); delete U().shifts; unrenderedPanels.add("menu"); saveDb(); refreshAll(); refreshHeader();
     bot(`📅 Đã đổi ngày đi thành <b>${v.split("-").reverse().join("/")}</b>. Sóng đã tính lại vé, lịch góp và số ngày còn lại cho bạn.`);
     return;
   }
