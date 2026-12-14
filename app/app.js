@@ -1071,7 +1071,12 @@ function greet() {
   if (remaining(u) === 0) msg += "Bạn đã góp đủ quỹ rồi 🏆 Giờ chỉ việc chờ ngày đi biển thôi!";
   else if (d > 0) msg += `${up1(periodWord(u))} bạn còn cần góp <b>${fmt(d)}</b> để đúng lịch. Góp xong thì nhắn mình ghi lại nha.`;
   else msg += `Bạn đang đúng lịch ✅ Còn ${daysLeft()} ngày nữa là đi Đà Nẵng.`;
-  bot(msg, menuChips());
+  // Lời nhắn riêng của Sóng (trước đây nằm ở Tổng quan): dự báo và mức góp mỗi tháng
+  if (remaining(u) > 0) {
+    try { const f = forecast(u); if (f) msg += "<br>💡 " + f; } catch {}
+    if (p.income) { const m = Math.ceil(remaining(u) / monthsToEnd(u) / 1000) * 1000; msg += `<br>📅 Bạn chọn góp xong trong ${planMonths(u)} tháng: mỗi tháng khoảng <b>${fmt(m)}</b>, tương đương ${Math.round((m / p.income) * 100)}% thu nhập.`; }
+  }
+  bot(msg, remaining(u) > 0 ? [{ label: "🔁 Điều chỉnh kỳ đóng", value: "Tháng này đóng ít, tháng sau bù được không?" }, ...menuChips()].slice(0, 6) : menuChips());
   setTimeout(calendarCheck, 1800);
 }
 

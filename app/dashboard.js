@@ -144,10 +144,6 @@ function renderDashboard() {
       ${(()=>{const t=(typeof Team!=="undefined"&&Team)&&Team.summaryForOverview();
         return t?`<article><small>Nhóm của bạn</small><h3>👥 ${esc(t.name)}</h3><strong>${t.count===null?"…":t.pct+"%"}</strong>${t.count===null?"Đang tải nhóm…":`quỹ chung · ${t.count}${t.size?"/"+t.size:""} thành viên${t.late?` · ⏳ ${t.late} người đang chậm`:""}`}<div><button data-go="group">Mở nhóm</button></div></article>`
         :'<article><small>Đi cùng bạn bè</small><h3>Vào nhóm của bạn</h3><p>Nhập mã nhóm trưởng nhóm gửi để cùng theo dõi tiến độ, hoặc tạo nhóm nếu bạn là trưởng nhóm.</p><button data-go="group">Vào hoặc tạo nhóm</button></article>';})()}
-      <article class="insight wide"><b>Sóng nhắn bạn</b>
-        <p>${gap!==null && gap>=0 && gap<=3 ? (gap?"Còn "+gap+" ngày":"Hôm nay")+" đến kỳ góp "+fmt(next.cum-paidNow)+". " : ""}${forecast(u)}</p>
-        ${u.profile.income?"Bạn chọn góp xong trong "+planMonths(u)+" tháng: mỗi tháng khoảng "+fmt(Math.ceil(remaining(u)/monthsToEnd(u)))+", tương đương "+Math.round(remaining(u)/monthsToEnd(u)/u.profile.income*100)+"% thu nhập.":""}
-        <div><button data-go="shift">Điều chỉnh kỳ đóng</button></div></article>
       <article><h3>Phân bổ ngân sách</h3>
         <div class="parts">${[...groups].map(([,n],i)=>`<i style="flex:${n};background:${colors[i%colors.length]}"></i>`).join("")}</div>
         ${[...groups].map(([k,n],i)=>`<div class="rowline lineitem"><span><i style="background:${colors[i%colors.length]}"></i>${esc(k.replace(/^\S+ /u,k==="Quỹ dự phòng"?"Quỹ ":""))}</span><b>${fmt(n)}</b></div>`).join("")}
