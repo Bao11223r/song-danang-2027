@@ -95,7 +95,12 @@ const FundSea = (() => {
               <span>Còn thiếu</span>
               <strong><span class="fund-sea-amount"></span><span class="fund-sea-zero" hidden><span class="fund-sea-zero-digit">0</span>đ</span></strong>
             </div>
-            <img class="fund-sea-mascot" src="media/song-fund-point.webp" width="248" height="212" alt="" decoding="async">
+            <span class="fund-sea-mascot" aria-hidden="true">
+              <img src="media/song-fund-point.webp" width="248" height="212" alt="" decoding="async">
+              <i class="fund-sea-eyelid fund-sea-eyelid-left"></i>
+              <i class="fund-sea-eyelid fund-sea-eyelid-right"></i>
+              <i class="fund-sea-grin"></i>
+            </span>
           </div>
         </div>`;
       scene = card.querySelector(".fund-sea-scene");
