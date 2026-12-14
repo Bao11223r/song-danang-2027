@@ -53,10 +53,12 @@ const Team = (() => {
   function confirms() { const m = new Map(); for (const x of items("confirm")) m.set(x.target + "|" + x.d.d, x.d.ok); return m; }
   function confirmedOf(m, cf = confirms()) { return J(m.contribs, []).filter((c) => cf.get(m.id + "|" + c.d) === true).reduce((a, c) => a + c.a, 0); }
   function voteCounts() {
-    const c = {};
-    for (const m of others()) for (const id of J(m.votes, [])) (c[id] = c[id] || []).push(m.name);
+    const c = {}, me = Cloud.uid();
+    for (const m of others()) if (m.id !== me) for (const id of J(m.votes, [])) (c[id] = c[id] || []).push(m.name);
+    for (const id of (U() && U().votes) || []) (c[id] = c[id] || []).push(P().name || "Bạn");
     return c;
   }
+  let voteCat = "place";
   // trạng thái một thành viên
   function status(m) {
     if (!m.onboarded) return { cls: "wait", text: "Chưa lập kế hoạch" };
@@ -321,11 +323,18 @@ const Team = (() => {
   }
   function votesHtml() {
     const c = voteCounts(), ranked = Object.entries(c).filter(([id]) => CATALOG.find((i) => i.id === id)).sort((a, b) => b[1].length - a[1].length).slice(0, 10);
-    const n = others().length, need = Math.max(2, Math.ceil(n / 2));
+    const n = others().length, need = Math.max(2, Math.ceil(n / 2)), mine = (U().votes || []);
+    const cats = [["place", "📍 Địa điểm"], ["photo", "📸 Check-in"], ["food", "🍜 Món ăn"], ["drink", "🥤 Đồ uống"]];
+    const list = Season.rank([voteCat]);
     return `<div class="card team-votes"><h3>❤️ Cả nhóm muốn đi đâu</h3>
-      <p class="hint">Thả tim ở tab <b>Khám phá</b>. Điểm được nhiều tim sẽ lên đầu.</p>
-      ${ranked.map(([id, names]) => { const it = CATALOG.find((i) => i.id === id); return `<div class="vote-row"><span>${it.emoji} ${esc(it.name)}</span><span class="vote-n" title="${esc(names.join(", "))}">❤️ ${names.length}</span><div class="bar-wrap small"><i style="width:${pct(names.length, n)}%"></i></div></div>`; }).join("") || '<p class="hint">Chưa ai thả tim. Vào Khám phá chọn chỗ bạn muốn đi nhé!</p>'}
-      ${ranked.some(([, v]) => v.length >= need) ? `<button id="useVotes">➕ Thêm các điểm từ ${need} tim trở lên vào kế hoạch của tôi</button>` : ""}</div>`;
+      ${ranked.map(([id, names]) => { const it = CATALOG.find((i) => i.id === id); return `<div class="vote-row"><span>${it.emoji} ${esc(it.name)}</span><span class="vote-n" title="${esc(names.join(", "))}">❤️ ${names.length}</span><div class="bar-wrap small"><i style="width:${pct(names.length, n)}%"></i></div></div>`; }).join("") || '<p class="hint">Chưa ai thả tim. Chọn chỗ bạn muốn đi ở dưới nhé!</p>'}
+      ${ranked.some(([, v]) => v.length >= need) ? `<button id="useVotes">➕ Thêm các điểm từ ${need} tim trở lên vào kế hoạch của tôi</button>` : ""}
+      <details class="sub vote-pick" ${mine.length ? "" : "open"}><summary>❤️ Thả tim chỗ bạn muốn đi (${mine.length} đã chọn)</summary>
+        <div class="vote-cats">${cats.map(([k, l]) => `<button type="button" data-vcat="${k}" class="${voteCat === k ? "on" : ""}">${l}</button>`).join("")}</div>
+        <p class="hint">Xếp theo độ hợp ${Season.monthName()}. Bấm tim để chọn, bấm lại để bỏ.</p>
+        ${list.map((r) => { const on = mine.includes(r.it.id), cnt = (c[r.it.id] || []).length;
+          return `<div class="vote-item"><span>${r.it.emoji} ${esc(r.it.name)}<small class="${Season.label(r.v)}">${r.v >= 2 ? "✅ " : r.v <= -2 ? "⚠️ " : ""}${esc(r.why || "")}</small></span><button type="button" class="vote-btn2 ${on ? "on" : ""}" data-vote="${esc(r.it.id)}" aria-pressed="${on}">${on ? "❤️" : "🤍"} ${cnt}</button></div>`; }).join("")}
+      </details></div>`;
   }
   function settle(list) {
     const bal = {};
@@ -412,6 +421,8 @@ const Team = (() => {
       try { await putItem("confirm", { d, a, ok }, { id: "cf_" + uid + "_" + Date.parse(d), target: uid });
         if (ok) await post(`✅ Thủ quỹ đã nhận khoản góp <b>${fmt(a)}</b> của ${nameOf(uid)}.`, "auto"); }
       catch (x) { b.disabled = false; alert("Chưa xác nhận được: " + (x.code || x.message)); } }));
+    el.querySelectorAll("[data-vcat]").forEach((b) => (b.onclick = () => { voteCat = b.dataset.vcat; render(); const d = el.querySelector(".vote-pick"); if (d) d.open = true; }));
+    el.querySelectorAll(".vote-btn2[data-vote]").forEach((b) => (b.onclick = () => { toggleVote(b.dataset.vote); render(); const d = el.querySelector(".vote-pick"); if (d) d.open = true; }));
     on("#useVotes", "click", () => {
       const c = voteCounts(), need = Math.max(2, Math.ceil(others().length / 2)), u = U(), added = [];
       for (const [id, names] of Object.entries(c)) { const it = CATALOG.find((i) => i.id === id); if (it && names.length >= need && !u.plan[id]) { u.plan[id] = 1; added.push(it.emoji + " " + it.name); } }

@@ -120,26 +120,7 @@ const DNWeather = (() => {
     if (e.target.dataset && e.target.dataset.trip === "off") { try { sessionStorage.removeItem("song.tripPreview"); } catch {} refreshPanels("overview"); }
   });
 
-  // Thả tim địa điểm trong Khám phá (chỉ khi đã vào nhóm)
-  const _rm = renderMenu;
-  renderMenu = function () {
-    _rm.apply(this, arguments);
-    if (!(typeof Team!=="undefined"&&Team) || !Team.mine() || Team.mine().pending) return;
-    const mine = (U() && U().votes) || [];
-    for (const c of document.querySelectorAll("#menuBody .menu-card")) {
-      const id = c.querySelector(".item-img") && c.querySelector(".item-img").dataset.img;
-      if (!id || !CATALOG.find((i) => i.id === id)) continue;
-      const on = mine.includes(id);
-      c.insertAdjacentHTML("beforeend", `<button class="vote-btn ${on ? "on" : ""}" data-vote="${id}" aria-pressed="${on}">${on ? "❤️" : "🤍"} <span>${Team.votesFor(id)}</span></button>`);
-    }
-  };
-  document.querySelector("#menuBody").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-vote]");
-    if (!b) return;
-    const on = Team.toggleVote(b.dataset.vote);
-    b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
-    b.innerHTML = `${on ? "❤️" : "🤍"} <span>${Team.votesFor(b.dataset.vote)}</span>`;
-  });
+  // Thả tim địa điểm nay nằm trong tab Nhóm
 }
 
 /* Trả lời "ăn gì / đi đâu" trong Trò chuyện theo mùa và thời tiết ngày đi */
