@@ -6,11 +6,196 @@ const Talk = (() => {
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   const nm = () => esc((U() && P().name) || "bạn");
   const N = (s) => " " + normalized(s).replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ") + " ";
-  const has = (t, re) => re.test(t);
   const setCtx = (topic) => { ctx = { topic, n: 0, at: Date.now() }; };
   const live = () => ctx && Date.now() - ctx.at < 20 * 60e3 && ctx.n < 8;
-  const talkChips = (extra = []) => [...extra, { label: "😂 Kể chuyện cười", value: "kể chuyện cười" }, { label: "🌊 Chuyện Đà Nẵng", value: "kể chuyện Đà Nẵng" }, ...menuChips().slice(0, 2)];
+  const stageOf = u => fundStage(paid(u), computePlan(u).fund);
+  const talkChips = (extra = []) => [...extra, tripChip(), { label: "😂 Kể chuyện cười", value: "kể chuyện cười" }, { label: "📊 Xem quỹ", value: "tiến độ quỹ" }];
   function remember(mood) { const u = U(); if (!u) return; u.talk = { mood, at: Date.now(), asked: false }; saveDb(); }
+
+  /* ---------- chuyện chuyến đi ---------- */
+  const MOMENTS = [
+    {
+      id: "sunrise", style: "photo", title: "Bình minh Mỹ Khê", icon: "🌅",
+      tease: "Thử tưởng tượng Mỹ Khê lúc mặt trời vừa lên, cả mặt nước sáng thành một dải vàng.",
+      story: "Mỹ Khê lúc vừa hửng sáng có gió mát, cát còn ẩm và tiếng sóng nghe rõ hơn tiếng xe. Sóng tưởng tượng bạn vừa xuống biển, trong nhóm có người đã giơ điện thoại lên quay mà tóc vẫn còn rối vì gió.",
+      match: / (binh minh|mat troi moc|don nang|day som) /,
+      options: [
+        { label: "Rủ cả nhóm dậy sớm", match: / (ru (ca )?(nhom|ban)|day som|chup anh|ngam binh minh|ngam mat troi) /, reply: "Nhắn cả nhóm từ tối hôm trước, rồi hẹn một điểm dễ thấy sát lối xuống biển. Ai đến sớm nhất có quyền chọn kiểu ảnh tập thể, Sóng bỏ phiếu cho kiểu để gió thổi tóc bay hết 😄" },
+        { label: "Ngủ thêm rồi ra biển", match: / (ngu them|ngu nuong|day muon|ra bien muon) /, reply: "Cho mình thêm một giấc cũng đáng lắm. Mình dành buổi sáng để ăn thong thả, rồi hẹn nhau đi dạo khi trời dịu hơn. Một chuyến nghỉ vẫn có chỗ cho người mê ngủ nướng nha." },
+      ],
+    },
+    {
+      id: "river", style: "party", title: "Sông Hàn lên đèn", icon: "🐉",
+      tease: "Tối ven sông Hàn, ánh đèn từ hai bờ đổ xuống nước, nhìn như cả thành phố đang trôi.",
+      story: "Thử đi bộ ven sông lúc trời vừa tối. Cầu Rồng sáng ở phía xa, gió thổi mát và ai cũng tranh thủ tìm một góc chụp. Có khi cả nhóm đứng sửa đội hình lâu hơn thời gian đi bộ đó 😄",
+      match: / (cau rong|song han|di dem|song len den|pho dem) /,
+      options: [
+        { label: "Chụp ảnh nhóm trước", match: / (chup anh|tao dang|anh nhom|chup hinh) /, reply: "Chọn một đoạn bờ sông nhìn được cả cầu, để đèn ở phía sau vai và đứng sát nhau một chút. Làm một tấm nghiêm túc trước rồi mới tới lượt cả nhóm tạo dáng tự do nhé 📸" },
+        { label: "Đi dạo và trò chuyện", match: / (di dao|tro chuyen|di bo|dao song) /, reply: "Đi chậm một vòng rồi tìm chỗ ngồi nhìn ánh đèn trên nước. Sóng có một câu để mở chuyện cho cả nhóm. Ai đoán được khoảnh khắc nào của chuyến này mình sẽ nhớ lâu nhất?" },
+      ],
+    },
+    {
+      id: "food", style: "food", title: "Hẹn nhau ăn mì Quảng", icon: "🍜",
+      tease: "Một tô mì Quảng với rau và miếng bánh tráng giòn có thể mở đầu buổi đi chơi rất vui.",
+      story: "Tưởng tượng miếng bánh tráng bẻ rắc vào tô mì, khô giòn một lúc rồi mềm dần. Cả bàn đang im vì đói, đúng lúc có đứa hỏi “ăn xong mình làm thêm ly nước dừa không?” là tự nhiên ai cũng cười.",
+      match: / (mi quang|an mi|hen nhau an|hen nhau di an|thu mon dia phuong) /,
+      options: [
+        { label: "Mỗi người gọi một món", match: / (moi nguoi|goi mot mon|thu nhieu mon|an tung mon) /, reply: "Mỗi người chọn một món muốn thử rồi chia nhau nếm một chút. Bữa đó mình còn có thể bình chọn món đáng gọi lại nhất. Sóng tò mò ai sẽ bênh món của mình tới cùng 😄" },
+        { label: "Kết bữa bằng dừa tươi", match: / (dua tuoi|nuoc dua|ngoi uong|chill) /, reply: "Ăn xong thì đem ly dừa ra chỗ có gió, ngồi kể lại đoạn vui nhất lúc mới tới. Sóng nghĩ bữa ăn đó đáng nhớ cả vì câu chuyện của mấy đứa nữa 🥥" },
+      ],
+    },
+    {
+      id: "coast", style: "chill", title: "Dừa tươi bên biển", icon: "🥥",
+      tease: "Sóng đang hình dung một buổi ngồi bên biển, tay cầm trái dừa mát lạnh và bạn bè ngồi ngay cạnh.",
+      story: "Để dép cạnh bậc xuống biển, nghe sóng một lúc, rồi ghé chỗ có bóng mát uống nước dừa. Mình để dành một khoảng trống trong ngày cho những lúc ngồi lâu hơn dự tính như thế nha.",
+      match: / (nuoc dua|dua tuoi|uong dua|nghi ben bien|chill ben bien) /,
+      options: [
+        { label: "Ngồi với bạn bè", match: / (ban be|ngoi cung|ca nhom|ru ban|ngoi voi ban) /, reply: "Cả nhóm thử kể một chuyện vui mà lâu rồi chưa nhắc lại. Biết đâu lâu nhất lại là lúc mấy đứa ngồi cười vì chuyện xảy ra trước cả chuyến đi đó." },
+        { label: "Đi chân trần sát mép nước", match: / (chan tran|mep nuoc|di dao|di bo|di sat bien) /, reply: "Bắt đầu bằng đoạn bãi cát phẳng dễ đi, vừa đi vừa nghe tiếng nước. Nếu gặp một góc mình thích thì dừng lại một chút, chụp ảnh sau cũng được." },
+      ],
+    },
+  ];
+  const byId = id => MOMENTS.find(moment => moment.id === id);
+  const moreTrip = {label:"🌊 Thử cảnh khác", value:"__trip"};
+  const storyChip = moment => ({label:`${moment.icon} ${moment.title}`, value:`__trip:${moment.id}`});
+  function tripChip(stage = stageOf(U())) {
+    const label = {
+      starting:"🌊 Nghe chuyện Đà Nẵng", building:"🌊 Mơ về chuyến đi",
+      near:"🌅 Bàn ngày đầu ở Đà Nẵng", complete:"🧳 Chuẩn bị ra biển",
+    }[stage];
+    return {label, value:"__trip"};
+  }
+  function featuredMoment(u, now) {
+    const recommended = MOMENTS.filter(moment => u.profile.styles?.includes(moment.style)
+      || (moment.id === "river" && u.profile.styles?.includes("explore")));
+    const choices = [...recommended, ...MOMENTS.filter(moment => !recommended.includes(moment))];
+    const created = new Date(u.createdAt);
+    const calendarDay = date => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 864e5;
+    const days = Math.max(0, calendarDay(now) - calendarDay(created)) || 0;
+    return choices[days % choices.length];
+  }
+  function progressNote(stage) {
+    if (stage === "starting") return "💙 Mình bắt đầu từ một khoản vừa sức thôi. Hôm nào muốn đổi gió, Sóng kể bạn nghe một chuyện ở biển nhé?";
+    if (stage === "near") return "🌅 Qua 2/3 rồi! Nếu đến Đà Nẵng từ sáng, bạn muốn cả nhóm ra biển trước hay làm một tô mì Quảng trước?";
+    return "";
+  }
+  let greeted = "";
+  function firstGreeting(stage, now) {
+    const key = "song.chat.checkin." + db.session;
+    const today = `${now.toLocaleDateString("sv-SE")}:${stage}`;
+    if (greeted === today) return false;
+    greeted = today;
+    try {
+      if (localStorage.getItem(key) === today) return false;
+      localStorage.setItem(key, today);
+    } catch {}
+    return true;
+  }
+  function welcome(u, now = new Date()) {
+    const stage = stageOf(u);
+    const today = firstGreeting(stage, now);
+    const moment = featuredMoment(u, now);
+    const saved = byId(u.tripMoment);
+    const mood = checkIn();
+    if (today && !mood && !live()) {
+      setCtx("trip");
+      ctx.suggestion = saved || moment;
+    }
+    const text = {
+      starting: today ? `Hôm nay bạn thế nào? Nếu chưa tiện góp thì mình cứ bắt đầu lúc thấy vừa sức. <br>${moment.tease} Muốn Sóng kể tiếp hay nghe bạn kể chuyện hôm nay?` : "Hôm nay của bạn thế nào? Sóng có chuyện ở Đà Nẵng để kể, hoặc mình ngồi tâm sự một chút cũng được 💙",
+      building: today ? `Mình đã đi được một đoạn rồi đó 🌊 ${moment.tease} Bạn còn muốn dành thời gian cho việc gì trong chuyến này?` : "Sóng đây 🌊 Mình tiếp tục bàn về chuyến đi nhé?",
+      near: today ? `Bạn đã qua 2/3 chặng đường rồi! ${saved ? `Bạn từng chọn “${saved.title}”. Mình tưởng tượng ngày đầu bắt đầu từ đó nhé?` : `${moment.tease} Ngày đầu tới nơi, bạn muốn làm gì trước?`}` : "Đã qua 2/3 rồi 🌅 Sóng nóng lòng bàn với bạn xem ngày đầu mình hẹn cả nhóm ở đâu.",
+      complete: today ? `🏆 Bạn đã hoàn thành chỉ tiêu góp quỹ! ${saved ? `Sóng nhớ bạn chọn “${saved.title}”. Mình bàn cách rủ bạn bè cùng đi nhé?` : "Giờ tới phần vui rồi. Bạn muốn chốt chỗ gặp cả nhóm hay nghĩ xem nên mang gì ra biển?"}` : "🏆 Quỹ của bạn đã đủ. Mình bàn chuyện chuẩn bị đi biển nhé?",
+    }[stage];
+    const first = mood || stage === "starting" ? {label:"💬 Sóng nghe bạn",value:"__talk"} : storyChip(saved || moment);
+    const chips = [first, stage === "starting" || mood ? storyChip(saved || moment) : tripChip(stage),
+      stage === "complete" ? {label:"📜 Lịch sử góp",value:"__contribution_history"} : {label:"📊 Xem tiến độ",value:"tiến độ quỹ"},
+      stage === "complete" ? {label:"🗓️ Mở Kế hoạch",value:"__trip_plan"} : {label:"📅 Lịch góp",value:"lịch đóng"},
+      {label:"❓ Sóng làm được gì",value:"__help"}];
+    return {text:text + mood, chips};
+  }
+  function tripChoices() {
+    const intro = {
+      starting:"Sóng kể bạn nghe một lát cho nhẹ đầu nha. Chọn một cảnh ở Đà Nẵng mà bạn muốn tưởng tượng cùng Sóng.",
+      building:"Mình dành một góc trong chuyến đi cho điều bạn mong chờ nhất. Chọn một cảnh để Sóng kể nha.",
+      near:"Sắp tới biển rồi! Tưởng tượng cả nhóm vừa tới Đà Nẵng. Bạn muốn hẹn nhau ở đâu trước?",
+      complete:"Đủ quỹ rồi, giờ mình nghĩ cách biến cảnh yêu thích thành cuộc hẹn thật. Bạn chọn một khoảnh khắc muốn lên lịch nhé?",
+    }[stageOf(U())];
+    setCtx("trip");
+    bot(intro, MOMENTS.map(storyChip));
+    return true;
+  }
+  function startMoment(moment) {
+    setCtx("trip");
+    ctx.moment = moment;
+    if (U().tripMoment !== moment.id) {
+      U().tripMoment = moment.id;
+      saveDb();
+    }
+    bot(`${moment.icon} <b>${moment.title}</b><br>${moment.story}<br>Bạn sẽ chọn làm gì?`, [
+      ...moment.options.map((option, index) => ({label:option.label, value:`__trip_choice:${moment.id}:${index}`})),
+      moreTrip,
+    ]);
+    return true;
+  }
+  function finishMoment(moment, option) {
+    setCtx("trip");
+    ctx.moment = moment;
+    ctx.answered = true;
+    const next = {
+      starting:"Mình cứ giữ cảnh này để nhớ vì sao muốn đi nhé. Hôm nay bạn đang mong điều gì nhất ở chuyến này?",
+      building:"Nếu rủ một người làm điều đó cùng mình, bạn nghĩ tới ai đầu tiên?",
+      near:"Sóng nghe là thấy chuyến đi gần hơn rồi. Bạn muốn nghĩ thêm một điểm hẹn cùng nhóm hay mở kế hoạch luôn?",
+      complete:"Bạn có thể đưa cuộc hẹn này vào Kế hoạch. Sóng muốn biết bạn sẽ rủ ai đi cùng đầu tiên 😊",
+    }[stageOf(U())];
+    bot(`${option.reply}<br>${next}`, [moreTrip, {label:"🗓️ Mở Kế hoạch",value:"__trip_plan"}, {label:"💬 Tâm sự cùng Sóng",value:"__talk"}]);
+    return true;
+  }
+  function trip(text, t) {
+    if (text === "__trip_plan") { switchTab("explore"); return true; }
+    const button = text.match(/^__trip_choice:([a-z]+):([01])$/);
+    if (button) {
+      const moment = byId(button[1]);
+      return moment ? finishMoment(moment, moment.options[+button[2]]) : false;
+    }
+    const named = text.startsWith("__trip:") && byId(text.slice(7));
+    if (named) return startMoment(named);
+    if (text === "__trip" || / (ke (minh )?(nghe )?(chuyen )?(ve )?canh dep|hinh dung chuyen di|len keo di bien|mong chuyen di|ban ngay dau|chuan bi ra bien) /.test(t)) return tripChoices();
+    if (!live() || ctx.topic !== "trip" || / (gia|bao nhieu|chi phi|quy|dong tien|gop tien|lich su|thoi tiet|mua ve|ke hoach) /.test(t)) return false;
+    const moment = ctx.moment;
+    if (/ (de hom khac|hom khac nha|chua muon ban|khong muon noi chuyen di) /.test(t)) {
+      ctx = null;
+      bot("Ừ, mình để tới lúc bạn muốn nhé. Hôm nay bạn muốn nghỉ một chút hay kể Sóng nghe chuyện khác?", menuChips());
+      return true;
+    }
+    if (!moment && ctx.suggestion && / (ke tiep|ke di|nghe tiep|ke luon) /.test(t)) return startMoment(ctx.suggestion);
+    if (moment && !ctx.answered) {
+      if (moment.id === "sunrise" && / (khong (muon )?day som|khong thich day som) /.test(t)) {
+        return finishMoment(moment, moment.options[1]);
+      }
+      const option = moment.options.find(candidate => candidate.match.test(t));
+      if (option) return finishMoment(moment, option);
+    }
+    if (moment && ctx.keepsake && / (tam anh|chup anh|quay clip|ghi lai|viet|nhat ky) /.test(t)) {
+      ctx.n++;
+      ctx.keepsake = false;
+      const note = / (ghi lai|viet|nhat ky) /.test(t);
+      bot(note
+        ? "Viết một câu về thứ khiến bạn muốn dừng lại lúc đó. Lúc xem lại, chi tiết nhỏ như tiếng gió hay câu đùa của một người có khi còn gợi nhớ hơn tên địa điểm đó."
+        : "Chụp một tấm có cả mọi người và một tấm thật tự nhiên lúc ai cũng đang bận vui. Sau chuyến đi đem hai tấm ra so, biết đâu tấm thứ hai lại là tấm cả nhóm thích hơn 😄",
+      [moreTrip, {label:"🗓️ Mở Kế hoạch",value:"__trip_plan"}]);
+      return true;
+    }
+    const related = MOMENTS.find(candidate => candidate.match.test(t));
+    if (related) return startMoment(related);
+    if (moment && ctx.answered && / (ban than|ban be|nguoi yeu|ca nhom|em gai|anh trai|me|minh se ru|minh muon ru|toi muon ru) /.test(t)) {
+      ctx.n++;
+      ctx.keepsake = true;
+      bot(`Rủ người bạn vừa nhắc tới rồi hẹn trước một giờ dễ nhớ nha. Đến lúc làm điều đó ở Đà Nẵng, bạn muốn giữ một tấm ảnh hay viết một dòng để nhớ buổi đó?`, [moreTrip, {label:"🗓️ Mở Kế hoạch",value:"__trip_plan"}]);
+      return true;
+    }
+    return false;
+  }
 
   /* ---------- an toàn trước hết ---------- */
   const CRISIS = / (muon chet|khong muon song|chang muon song|tu tu|tu sat|ket thuc cuoc doi|ket lieu|chet di cho xong|chet quach|tu lam hai|tu hai|cat tay|rach tay|khong thiet song|song lam gi nua|song de lam gi|bien mat mai mai|khong con ly do de song|nhay cau|uong thuoc ngu) /;
@@ -88,11 +273,32 @@ const Talk = (() => {
     const t = N(text);
     const f = FEEL.find((x) => x.re.test(t));
     if (!f) return false;
+    if (f.k === "excited") return tripChoices();
     setCtx(f.k);
     if (!["happy", "excited"].includes(f.k)) remember(f.k);
     const say = typeof f.say === "function" ? f.say() : f.say;
-    bot(`${pick(say)} ${pick(f.ask)}<br><small>💡 ${f.tip}</small>`, talkChips(f.chips || []));
+    const {ask, tip, chips} = feelingPrompt(f);
+    bot(`${pick(say)} ${pick(ask)}<br><small>💡 ${tip}</small>`, talkChips(chips));
     return true;
+  }
+  function feelingPrompt(feeling) {
+    const stage = stageOf(U());
+    if (feeling.k === "money" && stage === "complete") return {
+      ask:["Chuyện tiền nào đang làm bạn lo nhất?"],
+      tip:"Riêng quỹ Đà Nẵng thì bạn đã hoàn thành chỉ tiêu. Muốn xem từng khoản thì nhắn “lịch sử góp” nha.",
+      chips:[{label:"📜 Lịch sử góp",value:"__contribution_history"}],
+    };
+    if (feeling.k === "money" && stage === "starting") return {
+      ask:["Bạn muốn kể Sóng nghe phần đang làm bạn khó xoay nhất không?"],
+      tip:"Bạn có thể bắt đầu khi thấy vừa sức. Nếu hôm nay muốn tạm gác chuyện quỹ, mình kể chuyện ở biển cùng nhau nha.",
+      chips:[],
+    };
+    if (feeling.k === "happy" && stage === "complete") return {
+      ask:feeling.ask,
+      tip:"Quỹ đã đủ rồi. Mình có thêm lý do để háo hức hẹn bạn bè ra biển nha 🥥",
+      chips:[],
+    };
+    return {ask:feeling.ask, tip:feeling.tip, chips:feeling.chips || []};
   }
   // Đang tâm sự: lắng nghe tiếp, hỏi thêm, rồi nhẹ nhàng khép lại
   const FOLLOW = {
@@ -101,7 +307,7 @@ const Talk = (() => {
     idea: ["Nếu là Sóng, Sóng sẽ cho mình nghỉ một buổi tối, ăn món mình thích rồi tính tiếp vào ngày mai.", "Viết hết ra giấy rồi để đó một đêm, sáng mai đọc lại thường thấy nhẹ hơn nhiều.", "Mình không cần giải quyết hết trong hôm nay. Chọn một việc nhỏ nhất làm trước thôi."],
   };
   function follow(text) {
-    if (!live()) return false;
+    if (!live() || ctx.topic === "trip") return false;
     const t = N(text);
     ctx.n++; ctx.at = Date.now();
     if (/ (do hon|on roi|on hon|nhe hon|cam on|thanks|tot hon roi|thoi khong sao|khong sao dau) /.test(t)) {
@@ -116,7 +322,8 @@ const Talk = (() => {
     }
     if (/\?|sao|lam sao|the nao|nen lam gi|phai lam gi|giup/.test(t)) {
       const f = FEEL.find((x) => x.k === ctx.topic);
-      bot(`${pick(FOLLOW.idea)}${f ? "<br>💡 " + f.tip : ""}<br>${pick(FOLLOW.ask)}`, talkChips(f && f.chips || []));
+      const prompt = f && feelingPrompt(f);
+      bot(`${pick(FOLLOW.idea)}${prompt ? "<br>💡 " + prompt.tip : ""}<br>${pick(FOLLOW.ask)}`, talkChips(prompt?.chips || []));
       return true;
     }
     bot(`${pick(FOLLOW.any)} ${pick(FOLLOW.ask)}`, talkChips());
@@ -165,8 +372,10 @@ const Talk = (() => {
     [/ (chuc ngu ngon|ngu ngon|di ngu day|di ngu thoi|good night) /, () => `Ngủ ngon nha ${nm()} 🌙 Mơ thấy biển Mỹ Khê nhé. Mai Sóng vẫn ở đây.`],
     [/ (chao buoi sang|good morning|buoi sang vui ve) /, () => `${new Date().getHours() < 11 ? "Chào buổi sáng" : "Giờ là " + timeGreet().toLowerCase().replace(" nha", "").replace(" rồi nè", " rồi").replace(" rồi đó", " rồi") + " đó 😄 nhưng Sóng vẫn chào buổi sáng"} ${nm()}! ☀️ Còn <b>${daysLeft()}</b> ngày nữa là ra biển. Hôm nay bạn định làm gì?`],
     [/ (dong luc|nan qua|muon bo cuoc|kho tiet kiem|khong tiet kiem duoc|luoi tiet kiem|khong co ky luat) /, () => {
-      const u = U(), f = computePlan(u).fund, p = paid(u);
-      return `Ai cũng có lúc nản, bình thường thôi 💪 Bạn đã góp được <b>${fmt(p)}</b>, tức <b>${Math.round(Math.min(1, p / f) * 100)}%</b> rồi đó, không phải số 0 đâu!<br>💡 Mẹo nhỏ: góp ngay ngày nhận lương (trước khi tiêu), đặt hình biển Đà Nẵng làm hình nền, và mỗi lần muốn mua linh tinh thì tự hỏi “cái này bằng mấy tô mì Quảng?” 🍜`; }],
+      const u = U(), stage = stageOf(u);
+      if (stage === "complete") return "🏆 Bạn đã hoàn thành chỉ tiêu rồi. Nhớ lại một lần mình vẫn góp được dù khó xoay để thấy bạn đã kiên trì thế nào nha. Giờ bạn mong nhất khoảnh khắc nào ở biển?";
+      return progressNote(stage) || `Ai cũng có lúc nản. Bạn đã góp được <b>${fmt(paid(u))}</b> rồi đó. Hôm nay chọn một bước vừa sức thôi, hoặc nghỉ một chút và kể Sóng nghe sao mình thấy khó nhé.`;
+    }],
     [/ (tam su|muon tam su|muon ke|ke cho ban nghe|muon noi chuyen|minh muon ke them) /, () => { setCtx("open"); return `Sóng nghe nè ${nm()} 💙 Hôm nay của bạn thế nào? Cứ kể thoải mái, chuyện vui hay chuyện buồn đều được.`; }],
     [/ (ke tiep|nua di|them nua) /, () => pick([...FACTS, ...JOKES])],
   ];
@@ -190,23 +399,29 @@ const Talk = (() => {
   function early(text) {
     if (crisis(text)) return true;
     const t = N(text);
-    if (live() && / (do hon|on roi|on hon|nhe hon|tot hon roi|khong sao dau) /.test(t)) return follow(text);
-    if (/^ __talk $/.test(t) || text === "__talk") { open(); return true; }
+    if (live() && / (do hon|on roi|on hon|nhe hon|tot hon roi|khong sao dau) /.test(t) && follow(text)) return true;
+    if (text === "__talk") { open(); return true; }
     if (text === "__call115") { location.href = "tel:115"; return true; }
     if (/ hom nay binh thuong /.test(t)) { setCtx("open"); bot(pick(["Bình thường cũng là một ngày ổn rồi 😊 Có chuyện gì nho nhỏ muốn kể không?", "Ngày bình yên là ngày đẹp đó 🌊 Hôm nay bạn ăn gì ngon không?"]), talkChips()); return true; }
     if (/\d/.test(text) && /gop|dong|chuyen|nop/.test(t)) return false; // đang nói chuyện tiền góp
+    if (text.startsWith("__trip") && trip(text, t)) return true;
     if (feel(text)) return true;
-    return small(text);
+    return trip(text, t) || small(text);
   }
   // Gọi cuối: đang tâm sự thì nghe tiếp, không thì tán gẫu
   function reply(text) { return follow(text) || small(text); }
   // Không hiểu câu nào: trả lời mềm mại thay cho "Mình chưa hiểu"
   function fallback(text) {
-    if (live()) return follow(text);
-    bot(pick([
-      `Sóng chưa chắc hiểu đúng ý ${nm()} 😅 Nếu bạn đang muốn tâm sự thì cứ kể, Sóng nghe. Còn hỏi về quỹ thì thử “còn thiếu bao nhiêu?”, “góp 200k”, “đi đâu”, “ăn gì” nha.`,
-      "Câu này hơi khó với một con sóng nhỏ 🌊 Bạn nói rõ hơn chút được không? Hoặc mình tán gẫu nè, Sóng kể chuyện cười cho nghe nha?",
-    ]), [{ label: "💬 Tâm sự", value: "__talk" }, ...talkChips()]);
+    if (follow(text)) return true;
+    const stage = stageOf(U());
+    const prompt = {
+      starting:"Muốn kể tiếp chuyện hôm nay hay nghe Sóng kể một cảnh ở Đà Nẵng cho thư giãn?",
+      building:"Bạn đang muốn xem quỹ hay đổi gió với một chuyện ở Đà Nẵng?",
+      near:"Bạn đang nghĩ tới buổi đầu ở biển hay muốn xem mình còn thiếu bao nhiêu?",
+      complete:"Bạn đang muốn xem lại lịch sử góp hay chuẩn bị kế hoạch đi biển?",
+    }[stage];
+    bot(`Sóng chưa bắt được ý của bạn. ${prompt}`, [{label:"💬 Tâm sự",value:"__talk"}, ...talkChips(),
+      ...(stage === "complete" ? [{label:"📜 Lịch sử góp",value:"__contribution_history"}] : [])]);
     return true;
   }
   // Lời chào: hỏi thăm lại chuyện buồn/mệt lần trước (một lần, trong 3 ngày)
@@ -217,5 +432,6 @@ const Talk = (() => {
     const word = { sad: "buồn", tired: "mệt", anxious: "lo lắng", lonely: "thấy một mình", angry: "bực", heart: "buồn chuyện tình cảm", work: "căng chuyện công việc", study: "áp lực học hành", money: "lo chuyện tiền", sleep: "mất ngủ", home: "nhớ nhà", crisis: "rất nặng lòng" }[m.mood] || "không vui";
     return `<br>💙 Hôm trước bạn kể là đang ${word}, nay bạn thấy đỡ hơn chưa?`;
   }
-  return { early, reply, fallback, open, checkIn, crisis };
+  function reset() { ctx = null; greeted = ""; }
+  return { early, reply, fallback, open, welcome, tripChip, progressNote, crisis, reset };
 })();

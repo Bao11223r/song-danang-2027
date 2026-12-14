@@ -88,7 +88,8 @@ function understand(text) {
   } else if (/nho gi|so thich cua (toi|minh)|lich su tro chuyen/.test(t)) {
     bot((u.profile.noSeafood?"Bạn muốn tránh hải sản.":"Chưa ghi nhận yêu cầu tránh hải sản.")+"<br>"+(u.dialog||[]).slice(-5).map(esc).join("<br>"),menuChips());
   } else if (/du bao|kip (khong|ko)|co du tien|bao lau nua|toc do tiet kiem/.test(t)) {
-    bot(forecast(u),menuChips());
+    if (remaining(u) === 0) contributionHistory();
+    else bot(forecast(u),menuChips());
   } else if (/thang sau.*bu|bu.*thang (sau|toi)|doi.*thang sau|thang nay.*(chi|toi da)|chi.*thang nay/.test(t) || flow==="shift") {
     flow=null;
     if (!/\d/.test(t)) {
@@ -150,7 +151,7 @@ function classifyQuestion(text) {
     case "progress": return progress();
     case "history": return contributionHistory();
     case "schedule": return showSchedule();
-    case "forecast": return bot(forecast(U()),menuChips());
+    case "forecast": return remaining(U()) === 0 ? contributionHistory() : bot(forecast(U()),menuChips());
     case "food": return mealIdeas();
     default: if (typeof Talk!=="undefined") return Talk.fallback(text); return bot("Mình chưa hiểu ý bạn lắm 😅 Bạn thử hỏi kiểu “còn thiếu bao nhiêu?”, “góp 200k” hoặc “mì Quảng bao nhiêu?”, hay bấm <b>❓ Sóng làm được gì</b> để xem hết nha.",menuChips());
   }

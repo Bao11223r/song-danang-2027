@@ -170,9 +170,10 @@ const FundSea = (() => {
     progress.max = total;
     progress.value = Math.min(contributed,total);
     card.querySelector(".fund-sea-completion").textContent = completion;
-    const complete = remaining === 0;
+    const stage = fundStage(contributed, total);
+    const complete = stage === "complete";
     card.toggleAttribute("data-fund-complete", complete);
-    card.toggleAttribute("data-fund-nearly", !complete && contributed * 3 >= total * 2);
+    card.toggleAttribute("data-fund-nearly", stage === "near");
     const office = scene.querySelector(".fund-sea-desk img");
     if (!complete && !office.hasAttribute("src")) office.src = office.dataset.sprite;
     target.querySelector(".fund-sea-amount").textContent = fmt(remaining);

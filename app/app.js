@@ -77,6 +77,11 @@ function affordability(u) {
 const computePlan = u => calculateBudget(budgetData, u);
 const paid = (u) => sum(u.contributions);
 const remaining = (u) => Math.max(0, computePlan(u).fund - paid(u));
+function fundStage(contributed, total) {
+  if (contributed >= total) return "complete";
+  if (contributed === 0) return "starting";
+  return contributed * 3 >= total * 2 ? "near" : "building";
+}
 function monthsLeft() {
   const n = new Date(), d = new Date(TRIP.departureDate);
   return Math.max(1, (d.getFullYear() - n.getFullYear()) * 12 + d.getMonth() - n.getMonth());
@@ -367,6 +372,7 @@ function setChips(list) {
     b.onclick = () => handle(o.value, o.label);
     chipsEl.appendChild(b);
   });
+  chipsEl.scrollLeft = 0;
 }
 const opts = (obj) => Object.entries(obj).map(([value, v]) => ({ label: typeof v === "string" ? v : v.label, value: "__" + value }));
 
@@ -375,12 +381,16 @@ function menuChips() {
   if (!u || !P().onboarded) return [];
   const d = dueNow(u), left = remaining(u);
   return [
+    ...(typeof Talk === "undefined" ? [] : [Talk.tripChip()]),
+    ...(left === 0 ? [{ label: "📜 Lịch sử góp", value: "__contribution_history" }] : []),
     ...(d > 0 ? [{ label: `💸 Góp ${fmt(d)}`, value: `góp ${d}` }] : []),
     ...(left > 0 ? [{ label: "✍️ Ghi số tiền khác", value: "__other_amount" }] : []),
     { label: "📊 Tiến độ", value: "còn thiếu bao nhiêu" },
     { label: "💬 Đã góp tháng này?", value: "Tháng này mình đã góp bao nhiêu?" },
     { label: "🧾 Chi phí", value: "chi phí" },
     { label: "📅 Lịch góp", value: "lịch đóng" },
+    ...(left > 0 ? [{ label: "📈 Dự báo", value: "dự báo tiến độ" }] : []),
+    ...(left > 0 ? [{ label: "🔁 Điều chỉnh kỳ đóng", value: "Tháng này đóng ít, tháng sau bù được không?" }] : []),
     { label: "✏️ Sửa thông tin", value: "__edit" },
     { label: "💬 Tâm sự", value: "__talk" },
     { label: "❓ Sóng làm được gì", value: "__help" },
@@ -433,6 +443,17 @@ function route(text) {
   const t = text.toLowerCase();
   if (typeof Talk !== "undefined" && Talk.crisis(text)) return;
   if (flow && STEPS.includes(flow)) return answer(flow, text, t);
+  if (P().onboarded) {
+    const monthly = isMonthlyContributionQuestion(text);
+    const intent = monthly ? null : contributionQuestion(text);
+    if (monthly || intent) {
+      flow = null;
+      if (monthly) return showMonthlyContributions(U());
+      if (intent === "history") return contributionHistory();
+      if (intent === "schedule") return showSchedule();
+      return progress();
+    }
+  }
   if (flow === "amount") {
     flow = null;
     if (/^(__no|huỷ|hủy|không|ko|thôi|bỏ qua|để sau)/.test(t)) return bot("Ok, lúc nào góp thì nhắn mình nha 😉", menuChips());
@@ -454,7 +475,6 @@ function route(text) {
   if (!P().onboarded) return ask(nextStep());
 
   if (flow==="shift" && !/^\s*\d/.test(t)) flow=null;
-  if (isMonthlyContributionQuestion(text)) return showMonthlyContributions(U());
   {
     const jm = text.match(/(?:vào|vao|tham gia|join)\s*nhóm\s*:?\s*([A-Za-z0-9]{6})\b/i);
     if (jm) { bot("Đang vào nhóm…"); Team.join(jm[1]).then((r) => bot(Team.joinText(r), menuChips())).catch((e) => bot(esc(e.message), menuChips())); return; }
@@ -967,6 +987,7 @@ function finishSurvey() {
     `<br>🗓️ Lịch chơi từng giờ nằm ở tab <b>Kế hoạch</b>, bạn thêm bớt mục ở đó thì chi phí tự tính lại.` +
     `<br>Mỗi lần góp xong, nhắn mình “góp 200k” để mình ghi lại nha.` +
     (Team.mine() ? "" : `<br>👥 Có mã nhóm thì gõ “vào nhóm ABC123” (thay bằng mã trưởng nhóm gửi) để cùng theo dõi với cả nhóm.`), menuChips());
+  if (typeof Talk !== "undefined") greet();
 }
 
 function redoSurvey() {
@@ -1057,12 +1078,12 @@ function affordText(u) {
 }
 function showSchedule(first) {
   const u = U();
+  if (!first && remaining(u) === 0) return contributionHistory();
   bot(scheduleHtml(u, true));
   const f = FREQ_OPTIONS[freqOf(u)];
   bot(
     (first
       ? `Mỗi ${f.unit} góp <b>${fmt(schedule(u)[0].amount)}</b> là đủ 💪`
-      : remaining(u) === 0 ? "Bạn đã góp đủ quỹ rồi 🏆"
       : dueNow(u) > 0 ? `${up1(periodWord(u))} bạn cần góp thêm <b>${fmt(dueNow(u))}</b> để đúng lịch.`
       : `Bạn đang đúng lịch, ${periodWord(u)} không cần góp thêm ✅`) + affordText(u),
     menuChips()
@@ -1074,31 +1095,41 @@ function greet() {
   const p = P();
   wave();
   if (!p.onboarded) return ask(nextStep());
-  const d = dueNow(u);
-  let msg = `Chào ${honor() === "Bạn" ? "" : honor().toLowerCase() + " "}<b>${esc(p.name)}</b>! 👋 `;
-  if (remaining(u) === 0) msg += "Bạn đã góp đủ quỹ rồi 🏆 Giờ chỉ việc chờ ngày đi biển thôi!";
-  else if (d > 0) msg += `${up1(periodWord(u))} bạn còn cần góp <b>${fmt(d)}</b> để đúng lịch. Góp xong thì nhắn mình ghi lại nha.`;
-  else msg += `Bạn đang đúng lịch ✅ Còn ${daysLeft()} ngày nữa là đi Đà Nẵng.`;
-  // Lời nhắn riêng của Sóng (trước đây nằm ở Tổng quan): dự báo và mức góp mỗi tháng
-  if (remaining(u) > 0) {
-    try { const f = forecast(u); if (f) msg += "<br>💡 " + f; } catch {}
-    if (p.income) { const m = Math.ceil(remaining(u) / monthsToEnd(u) / 1000) * 1000; msg += `<br>📅 Bạn chọn góp xong trong ${planMonths(u)} tháng: mỗi tháng khoảng <b>${fmt(m)}</b>, tương đương ${Math.round((m / p.income) * 100)}% thu nhập.`; }
-  }
-  if (typeof Talk !== "undefined") msg += Talk.checkIn();
-  bot(msg, remaining(u) > 0 ? [{ label: "🔁 Điều chỉnh kỳ đóng", value: "Tháng này đóng ít, tháng sau bù được không?" }, ...menuChips()].slice(0, 6) : menuChips());
+  const hello = `Chào ${honor() === "Bạn" ? "" : honor().toLowerCase() + " "}<b>${esc(p.name)}</b>! 👋`;
+  if (typeof Talk !== "undefined") {
+    const {text, chips} = Talk.welcome(u);
+    bot(`${hello} ${text}`, chips);
+  } else bot(hello, menuChips());
   setTimeout(calendarCheck, 1800);
 }
 
 function progress() {
   const u = U();
   const fund = computePlan(u).fund, pd = paid(u), r = remaining(u);
+  if (r === 0) return contributionHistory();
+  const due = dueNow(u);
   const pct = Math.min(100, Math.round((pd / fund) * 100));
+  const encouragement = typeof Talk === "undefined" ? "" : Talk.progressNote(fundStage(pd, fund));
   bot(
     `📊 Bạn đã góp <b>${fmt(pd)}</b> / ${fmt(fund)} (${pct}%).<br>` +
-      (r > 0 ? `Còn thiếu <b>${fmt(r)}</b>. ` + (dueNow(u) > 0 ? `${up1(periodWord(u))} cần góp thêm <b>${fmt(dueNow(u))}</b> để đúng lịch.<br>` : `Bạn đang đúng lịch, ${periodWord(u)} không cần góp thêm.<br>`) : "Bạn đã góp đủ rồi 🏆<br>") +
-      `⏳ Còn ${daysLeft()} ngày nữa là đi biển!`,
+      `Còn thiếu <b>${fmt(r)}</b>. ` + (due > 0 ? `${up1(periodWord(u))} cần góp thêm <b>${fmt(due)}</b> để đúng lịch.` : `Bạn đang đúng lịch, ${periodWord(u)} chưa đến hạn góp thêm.`) +
+      (encouragement ? `<br>${encouragement}` : ""),
     menuChips()
   );
+}
+
+function contributionQuestion(text) {
+  if (text === "__contribution_history") return "history";
+  const question = " " + normalized(text).replace(/[^a-z0-9]+/g, " ").trim() + " ";
+  const fundWords = / (gop|dong|nop|quy) /.test(question);
+  if (/ (nhom|doi|ca team|sua|xoa|cap nhat|hoan tac|gop nham|ghi nham|gian|bu|huy|du bao|nhac|thong bao) /.test(question)) return null;
+  if ((fundWords && / (lich su|cac lan|nhung lan|lan (gop|dong|nop) (cuoi|gan nhat)) /.test(question))
+    || /^( lich su | sao ke )$/.test(question)) return "history";
+  if (/ (lich (dong|gop)|han (dong|gop)|ky (toi|sau)) /.test(question)) return "schedule";
+  if (/ (chi phi|tieu|gia|ve xe|mua|kip|hai san) /.test(question) || /\d/.test(question)) return null;
+  if (/ (con thieu (bao nhieu|may tien)|tien do quy|quy (den dau|du chua|xong chua)|da du quy) /.test(question)) return "progress";
+  if (fundWords && / (bao nhieu|nhieu tien|may tien|may dong|bao dong|phai (gop|dong)|gop them|du (chua|khong)|het chua|them khong|the nao roi|tinh hinh|tong (tien )?(da )?(gop|dong)) /.test(question)) return "progress";
+  return null;
 }
 
 function isMonthlyContributionQuestion(text) {
@@ -1119,7 +1150,9 @@ function showMonthlyContributions(u, today = new Date()) {
   });
   const total = fmt(sum(entries));
   const detail = entries.length ? ` qua <b>${entries.length} lần góp</b>` : ". Sóng chưa thấy khoản góp nào được ghi trong tháng này";
-  bot(`📅 ${monthLabel(today)}, bạn đã góp <b>${total}</b>${detail}.`, menuChips());
+  const message = `📅 ${monthLabel(today)}, bạn đã góp <b>${total}</b>${detail}.`;
+  if (remaining(u) === 0) return contributionHistory(message);
+  bot(message, menuChips());
 }
 
 function confirmPay(a) {
@@ -1137,12 +1170,20 @@ function confirmPay(a) {
 }
 function doPay() {
   const u = U();
+  const fund = computePlan(u).fund, previous = paid(u);
   u.contributions.push({ amount: pendingAmount, date: new Date().toISOString() });
   jump();
-  const fund=computePlan(u).fund, pct=Math.min(100,Math.round(paid(u)/fund*100));
-  commitAction(remaining(u)===0
-    ? "🎉 Đã ghi "+fmt(pendingAmount)+". Bạn đã góp đủ quỹ "+fmt(fund)+" rồi, giỏi quá!"
-    : "✅ Đã ghi "+fmt(pendingAmount)+". Bạn đã góp "+fmt(paid(u))+" / "+fmt(fund)+" ("+pct+"%), còn thiếu "+fmt(remaining(u))+".");
+  const current = paid(u), stage = fundStage(current, fund);
+  let message = `✅ Sóng đã ghi <b>${fmt(pendingAmount)}</b>. Tổng bạn đã góp <b>${fmt(current)}</b> / ${fmt(fund)}.`;
+  if (stage === "complete") message += previous < fund
+    ? "<br>🏆 Đủ quỹ rồi! Bạn đã hoàn thành chỉ tiêu. Giờ mình chọn chuyện đầu tiên sẽ làm ở Đà Nẵng nhé?"
+    : "<br>Quỹ của bạn đã hoàn thành chỉ tiêu. Bạn có thể mở lịch sử góp để xem lại khoản vừa ghi.";
+  else {
+    message += ` Còn thiếu <b>${fmt(fund - current)}</b>.`;
+    if (stage === "near" && fundStage(previous, fund) !== "near") message += "<br>🌊 Qua 2/3 rồi đó! Sóng đang tưởng tượng cả nhóm hẹn nhau ở biển ngay ngày đầu nè.";
+    else if (previous === 0) message += "<br>💙 Đây là khoản góp đầu tiên của bạn. Một bước nhỏ có thật rồi! Hôm nay mình ăn mừng bằng một câu chuyện ở Mỹ Khê nha?";
+  }
+  commitAction(message);
   calendarCheck.shown = false; setTimeout(calendarCheck, 1500);
 }
 function undoLast() {
@@ -1153,10 +1194,12 @@ function undoLast() {
     commitAction("Đã hoàn tác. Tổng đã góp "+fmt(paid(u))+".");
   });
 }
-function contributionHistory() {
+function contributionHistory(detail = "") {
   const u = U();
   if (!u.contributions.length) return bot("Bạn chưa ghi khoản góp nào. Góp xong thì nhắn “góp 200k” để mình ghi lại nha.", menuChips());
-  bot(`📜 Lịch sử góp:<ul>${u.contributions.map((c) => `<li>${new Date(c.date).toLocaleDateString("vi-VN")}: <b>${fmt(c.amount)}</b></li>`).join("")}</ul>Tổng: <b>${fmt(paid(u))}</b>`, menuChips());
+  const done = remaining(u) === 0 ? "🏆 <b>Bạn đã hoàn thành chỉ tiêu góp quỹ rồi!</b> Đây là các khoản cá nhân Sóng đã ghi cho bạn.<br>" : "";
+  const rows = u.contributions.map(c => `<li>${new Date(c.date).toLocaleDateString("vi-VN")} · <b>${fmt(c.amount)}</b></li>`).join("");
+  bot(`${done}${detail ? detail + "<br>" : ""}📜 <b>Lịch sử góp quỹ</b><ul>${rows}</ul>Tổng đã góp <b>${fmt(paid(u))}</b>`, menuChips());
 }
 
 /* ---------------- Nhắc nhở ---------------- */
@@ -1692,6 +1735,7 @@ function enterApp() {
   unrenderedPanels.add("menu");
   $(".app").inert=false;
   msgs.innerHTML = "";
+  if (typeof Talk !== "undefined") Talk.reset();
   switchTab("chat");
   const p = P();
   if (p.onboarded && (!p.occupation || !p.freq || !p.travel || !OCCUPATION[p.occupation])) { p.onboarded = false; saveDb(); } // tài khoản cũ: hỏi bổ sung
