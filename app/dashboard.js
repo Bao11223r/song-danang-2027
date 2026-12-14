@@ -116,10 +116,11 @@ function renderDashboard() {
   panel.innerHTML=`
     <div class="board">
       <article class="beach-hero wide">
-        ${slides.map(([k],i)=>`<div class="slide${i?"":" on"}"><img data-key="${k}" alt="" decoding="async"></div>`).join("")}
-        <div class="hero-copy"><b>Còn ${daysLeft} ngày nữa là ra biển 🌊</b><span data-caps="${slides.map(s=>s[1]).join("|")}">${slides[0][1]}</span></div>
-        <div class="dots">${slides.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div>
-        <span class="hero-credit">Ảnh thật · Wikimedia</span><i class="hero-wave"></i>
+        <div class="slide on loaded"><video autoplay muted loop playsinline preload="metadata" poster="media/da-nang-beach-poster.jpg"><source src="media/da-nang-beach.webm" type="video/webm" /><source src="media/da-nang-beach.mp4" type="video/mp4"></video></div>
+        ${slides.map(([k])=>`<div class="slide"><img data-key="${k}" alt="" decoding="async"></div>`).join("")}
+        <div class="hero-copy"><b>Còn ${daysLeft} ngày nữa là ra biển 🌊</b><span data-caps="Biển Đà Nẵng (video thật)|${slides.map(s=>s[1]).join("|")}">Biển Đà Nẵng (video thật)</span></div>
+        <div class="dots"><i class="on"></i>${slides.map(()=>"<i></i>").join("")}</div>
+        <span class="hero-credit">Video, ảnh thật Đà Nẵng</span><i class="hero-wave"></i>
       </article>
       <article class="fundbox wide"><div class="fund-tank" style="--fill:${pct}%"><i class="water"></i><b>${pct}%</b></div><div class="fundcopy">
         <div class="rowline"><span>Quỹ đi Đà Nẵng</span><span class="pill">${status.text}</span></div>

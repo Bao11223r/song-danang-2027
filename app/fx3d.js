@@ -14,8 +14,23 @@
   /* ---- Trang đăng nhập ---- */
   const card = document.querySelector(".postcard");
   const photo = document.querySelector(".beach-photo");
+  const video = document.querySelector(".beach-video");
   if (card && photo) {
-    realPhoto(photo, "mykhe", 1280, () => card.classList.add("has-photo"));
+    // Ưu tiên video thật biển Đà Nẵng; không phát được thì dùng ảnh thật Mỹ Khê
+    let usedPhoto = false;
+    const usePhoto = () => { if (usedPhoto) return; usedPhoto = true; realPhoto(photo, "mykhe", 1280, () => card.classList.add("has-photo")); };
+    if (video && !calm) {
+      video.muted = true;
+      const ok = () => card.classList.add("has-photo", "has-video");
+      if (video.readyState >= 2) ok(); else video.addEventListener("loadeddata", ok, { once: true });
+      video.addEventListener("error", usePhoto, { once: true });
+      const srcs = [...video.querySelectorAll("source")];
+      srcs[srcs.length - 1].addEventListener("error", usePhoto, { once: true });
+      const p = video.play(); if (p && p.catch) p.catch(() => { if (video.readyState < 2) usePhoto(); });
+      // Màn hình đăng nhập ẩn đi thì dừng video cho nhẹ máy
+      new MutationObserver(() => { const a = document.getElementById("auth"); if (a && a.hidden) video.pause(); else video.play().catch(() => {}); })
+        .observe(document.getElementById("auth"), { attributes: true, attributeFilter: ["hidden"] });
+    } else usePhoto();
     if (finePointer && !calm) {
       let raf = 0;
       card.closest(".auth-card").addEventListener("pointermove", (e) => {
@@ -61,6 +76,8 @@
     const hero = document.querySelector(".beach-hero:not([data-ready])");
     if (!hero) return;
     hero.dataset.ready = "1";
+    const v = hero.querySelector(".slide video");
+    if (v) { v.muted = true; v.play().catch(() => {}); }
     hero.querySelectorAll(".slide img").forEach((img) => {
       realPhoto(img, img.dataset.key, 1280, () => img.closest(".slide").classList.add("loaded"));
     });

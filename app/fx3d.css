@@ -44,7 +44,7 @@
 @keyframes pop { 55% { opacity: 0; } 62% { opacity: .9; } 85% { opacity: 0; transform: translateY(-3px); } }
 
 /* Sóng nằm ghế tắm nắng */
-.auth-mascot.lounging { width: 230px; left: auto; right: 5%; bottom: 7%; animation: none; filter: drop-shadow(0 10px 8px #00405a40);
+.auth-mascot.lounging { width: 270px; left: auto; right: 5%; bottom: 7%; animation: none; filter: drop-shadow(0 10px 8px #00405a40);
   transform: translate3d(calc(var(--px, 0) * 12px), calc(var(--py, 0) * 6px), 60px); transition: transform .25s ease-out; }
 .lounger-svg { width: 100%; display: block; overflow: visible; }
 .lounger-svg .breathe { transform-box: fill-box; transform-origin: 50% 100%; animation: breathe 3.6s ease-in-out infinite; }
@@ -56,7 +56,7 @@
 .lounger-svg .zz text { fill: #0b5f75; font: 700 14px/1 system-ui; opacity: 0; animation: zz 3.6s ease-in-out infinite; }
 .lounger-svg .zz text:nth-child(2) { animation-delay: 1.2s; font-size: 18px; }
 @keyframes zz { 20% { opacity: .9; } 100% { opacity: 0; transform: translate(10px, -18px); } }
-.lounger-svg .arm-right { transform-box: view-box; transform-origin: 196px 124px; }
+.lounger-svg .arm-right { transform-box: view-box; transform-origin: 206px 128px; }
 .auth-mascot.lounging.waving .arm-right { animation: loungeWave .4s ease-in-out 6 alternate; }
 @keyframes loungeWave { from { transform: rotate(-14deg); } to { transform: rotate(22deg); } }
 .auth-mascot.lounging .coconut { transform-box: fill-box; transform-origin: 30% 100%; animation: sip 7s ease-in-out infinite; }
@@ -68,7 +68,7 @@
 
 @media (max-width: 780px) {
   .postcard { height: 230px !important; }
-  .auth-mascot.lounging { width: 150px; right: 2%; bottom: 4%; }
+  .auth-mascot.lounging { width: 170px; right: 1%; bottom: 3%; }
   .photo-credit { top: 8px; bottom: auto; }
   .shore { height: 34%; }
   .postcard.has-photo::before { background: linear-gradient(90deg, #ffffffd9 0%, #ffffff80 45%, #ffffff00 75%) !important; }
@@ -124,6 +124,21 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .beach-video { display: none; }
   .beach3d *, .lounger-svg *, .board article, .beach-hero *, .fund-tank * { animation: none !important; transition: none !important; }
   .postcard.tilting { transform: none; }
 }
+
+/* Video thật biển Đà Nẵng làm nền đăng nhập */
+.beach-video, .beach-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.beach-video { object-position: center 70%; }
+.postcard.has-video .beach-photo { display: none; }
+.postcard.has-video .beach-video { animation: none; }
+.postcard.has-video .sea-plane { display: none; }
+.postcard:not(.has-video) .beach-video { visibility: hidden; }
+.lounger-svg .side-table .coconut { transform-box: fill-box; transform-origin: 50% 100%; animation: sip 7s ease-in-out infinite; }
+.lounger-svg .legs { transform-box: fill-box; transform-origin: 100% 50%; animation: wiggle 5s ease-in-out infinite; }
+@keyframes wiggle { 0%, 86%, 100% { transform: none; } 90% { transform: rotate(-3deg); } 94% { transform: rotate(2deg); } }
+.lounger-svg .arm-left { transform-box: view-box; transform-origin: 262px 104px; animation: stretch 6s ease-in-out infinite; }
+@keyframes stretch { 0%, 70%, 100% { transform: none; } 80% { transform: rotate(-10deg); } }
+.beach-hero .slide video { width: 100%; height: 100%; object-fit: cover; }
