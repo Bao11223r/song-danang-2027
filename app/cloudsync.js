@@ -59,6 +59,7 @@ const Cloud = (() => {
     queued = { blob, updatedAt, onDone };
     if (running) return;
     running = (async () => {
+      await new Promise((r) => setTimeout(r, 3000));
       while (queued) {
         const q = queued; queued = null;
         try { await push(q.blob, q.updatedAt); q.onDone && q.onDone(true); }
@@ -91,6 +92,13 @@ const Cloud = (() => {
     add: (col, obj) => fs(col, { method: "POST", body: { fields: toFields(obj) } }),
     list: async (col, query = "pageSize=300") => { const j = await fs(col, { query }); return ((j && j.documents) || []).map(fromDoc); },
     del: (path) => fs(path, { method: "DELETE" }),
+    // Chỉ lấy tin mới hơn mốc thời gian đã có (mỗi lần hỏi tốn rất ít lượt đọc)
+    since: async (parent, col, field, after, limit = 50) => {
+      const j = await fs(parent + ":runQuery", { method: "POST", body: { structuredQuery: { from: [{ collectionId: col }],
+        where: { fieldFilter: { field: { fieldPath: field }, op: "GREATER_THAN", value: { integerValue: String(after) } } },
+        orderBy: [{ field: { fieldPath: field }, direction: "ASCENDING" }], limit } } });
+      return (Array.isArray(j) ? j : []).filter((x) => x.document).map((x) => fromDoc(x.document));
+    },
   };
   return { signIn, signUp, pull, push, queue, db, uid: () => s && s.uid, alias: () => s && s.alias, active: () => !!s, signOut: () => { s = null; }, CloudError };
 })();

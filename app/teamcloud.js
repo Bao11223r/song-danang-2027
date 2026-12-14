@@ -32,6 +32,7 @@ const Team = (() => {
   }
 
   /* ---------- máy chủ ---------- */
+  // Tải đầy đủ (nhóm + thành viên + 50 tin gần nhất): khi mở nhóm và mỗi phút một lần
   async function load() {
     const gr = g();
     if (!gr || !Cloud.active() || busy) return;
@@ -40,13 +41,29 @@ const Team = (() => {
       const [group, members, msgs] = await Promise.all([
         Cloud.db.get("groups/" + gr.code),
         Cloud.db.list(`groups/${gr.code}/members`),
-        Cloud.db.list(`groups/${gr.code}/messages`, "orderBy=at%20desc&pageSize=80"),
+        st && st.msgs && st.msgs.length ? Cloud.db.since("groups/" + gr.code, "messages", "at", st.msgs[st.msgs.length - 1].at).then((x) => st.msgs.concat(x).slice(-120))
+          : Cloud.db.list(`groups/${gr.code}/messages`, "orderBy=at%20desc&pageSize=50").then((x) => x.reverse()),
       ]);
       if (!group) { st = { error: "Nhóm không còn tồn tại." }; return; }
       if (!members.some((m) => m.id === Cloud.uid())) { st = { error: "Bạn đã được mời ra khỏi nhóm này." }; return; }
-      st = { group, members, msgs: msgs.reverse() };
+      st = { group, members, msgs };
       await dailyDigest();
     } catch (e) { st = { ...(st || {}), offline: true }; }
+    finally { busy = false; render(); }
+  }
+  // Chỉ hỏi tin nhắn mới (không có tin mới thì chỉ tốn 1 lượt đọc)
+  async function loadNew() {
+    const gr = g();
+    if (!gr || !Cloud.active() || busy || !st || !st.msgs) return load();
+    busy = true;
+    try {
+      const after = st.msgs.length ? st.msgs[st.msgs.length - 1].at : 0;
+      const x = await Cloud.db.since("groups/" + gr.code, "messages", "at", after);
+      if (!x.length) return;
+      st.msgs = st.msgs.concat(x).slice(-120);
+      // có người vừa góp hoặc vào nhóm thì cập nhật luôn danh sách
+      if (x.some((m) => m.kind === "auto")) { busy = false; return load(); }
+    } catch { st.offline = true; }
     finally { busy = false; render(); }
   }
   async function pushMe(force) {
@@ -157,12 +174,12 @@ const Team = (() => {
       await post(esc(text.trim()), "user");
       const reply = botReply(text);
       if (reply) await post(reply, "bot");
-    } finally { sending = false; await load(); }
+    } finally { sending = false; await loadNew(); }
   }
   async function action(kind) {
     const text = { summary: summaryText, remind: remindText, praise: praiseText, members: membersText }[kind]();
     await post(text, "bot");
-    await load();
+    await loadNew();
   }
   // Mỗi ngày trưởng nhóm mở app thì Sóng điểm danh một lần
   async function dailyDigest() {
@@ -294,7 +311,15 @@ const Team = (() => {
     try { pending = sessionStorage.getItem("song.pendingGroup"); sessionStorage.removeItem("song.pendingGroup"); } catch {}
     if (pending && !g()) join(pending).then((n) => bot(`Bạn đã vào nhóm <b>${esc(n)}</b> 🎉 Mở tab <b>Nhóm</b> để xem mọi người nha.`)).catch((e) => bot("Chưa vào được nhóm: " + esc(e.message) + " Bạn nhập lại mã ở tab <b>Nhóm</b> nhé."));
     if (g()) { pushMe(true); load(); }
-    timer = setInterval(() => { if (!document.hidden && g()) load(); }, 12000);
+    // Đang mở tab Nhóm: hỏi tin mới mỗi 15 giây, cả nhóm mỗi phút. Không mở: 2 phút một lần cho số tin chưa đọc
+    let tick = 0;
+    timer = setInterval(() => {
+      if (document.hidden || !g()) return;
+      tick++;
+      const open = !!document.querySelector("#admin.active");
+      if (open) { if (tick % 4 === 0) load(); else loadNew(); }
+      else if (tick % 8 === 0) loadNew();
+    }, 15000);
   }
   function summaryForOverview() {
     if (!g()) return null;
