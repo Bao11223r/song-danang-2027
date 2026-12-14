@@ -156,36 +156,6 @@
   .login-coconut-palm { width: clamp(132px, 50%, 240px); bottom: -5%; right: -8%; }
 }
 
-/* Keep the login video controls available without a text label over the beach. */
-.postcard .beach-toggle {
-  min-width: 44px;
-  min-height: 44px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border-color: transparent;
-  border-radius: 50%;
-  background: radial-gradient(circle at center, #073954d9 0 15px, transparent 16px);
-  font-size: 0;
-}
-.postcard .beach-toggle::before {
-  content: "";
-  width: 12px;
-  height: 14px;
-  background: #fff;
-  clip-path: polygon(0 0, 100% 50%, 0 100%);
-  transform: translateX(1px);
-}
-.postcard .beach-toggle[aria-pressed="true"] {
-  opacity: .58;
-}
-.postcard .beach-toggle[aria-pressed="true"]::before {
-  background: linear-gradient(90deg,#fff 0 33%,transparent 33% 67%,#fff 67% 100%);
-  clip-path: none;
-  transform: none;
-}
-.postcard .beach-toggle:hover, .postcard .beach-toggle:focus-visible { opacity: 1; }
-
 .login-sand {
   position: absolute;
   right: 0;
