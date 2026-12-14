@@ -388,3 +388,14 @@ details.sub summary { cursor: pointer; color: #07687a; font-weight: 700; font-si
 .set-actions button.primary { background: #07687a; color: #fff; }
 .set-actions button.danger { background: #fdecec; color: #b42318; }
 .set-card .hint { color: #7b8d96; font-size: 12px; }
+
+/* Máy tính: cột ảnh dọc nên video ngang bị cắt còn một dải nước. Hiện trọn khung video như tấm bưu thiếp. */
+@media (min-width: 781px) {
+  .postcard .beach3d {
+    inset: auto; left: 30px; right: 30px; top: 300px;
+    aspect-ratio: 960 / 526; z-index: 0; border-radius: 22px; overflow: hidden;
+    box-shadow: 0 18px 40px #05374a55, 0 0 0 5px #ffffffd9;
+    transform: rotate(-1.5deg);
+  }
+  .postcard .beach3d video { object-position: center; }
+}
