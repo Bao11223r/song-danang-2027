@@ -10,32 +10,34 @@
   aspect-ratio: 1100 / 363;
   overflow: hidden;
   pointer-events: none;
-  background: #163448 url("media/fund-sea-dawn.webp") center / cover no-repeat;
+  --water-glint: #ffe2af38;
+  background: #163448 url("media/fund-sea-dawn.webp?v=2") center / cover no-repeat;
 }
 .fund-sea[data-sea-phase="day"] .fund-sea-scene {
-  background-image: url("media/da-nang-beach-poster.jpg");
-  background-position: center 59%;
+  --water-glint: #effaff42;
+  background-image: url("media/fund-sea-day.webp");
 }
 .fund-sea[data-sea-phase="dusk"] .fund-sea-scene {
-  background-image: linear-gradient(135deg,#30104348,#d55d1610), url("media/fund-sea-dawn.webp");
+  --water-glint: #f8a18c32;
+  background-image: url("media/fund-sea-dusk.webp");
 }
 .fund-sea[data-sea-phase="night"] .fund-sea-scene {
-  background-image: url("media/fund-sea-night.webp");
+  --water-glint: #9de5ff38;
+  background-image: url("media/fund-sea-night.webp?v=2");
 }
 .fund-sea-sun {
+  display: none;
   position: absolute;
-  top: 53%;
-  left: 76%;
+  top: 57%;
+  left: 70%;
   translate: -50%;
-  width: clamp(15px,3.3vw,38px);
+  width: clamp(12px,2.8vw,32px);
   aspect-ratio: 1;
   border-radius: 50%;
   background: radial-gradient(circle at 47% 43%,#fff8d7 10%,#ffe29c 67%,#ffbd7575 100%);
   box-shadow: 0 0 24px 6px #ffac5c70;
 }
-[data-sea-phase="day"] .fund-sea-sun { top: 12%; background:#fff5c6; }
-[data-sea-phase="dusk"] .fund-sea-sun { top: 59%; background:#ffb084; box-shadow:0 0 23px 9px #ec63556d; }
-[data-sea-phase="night"] .fund-sea-sun { display: none; }
+[data-sea-phase="dawn"] .fund-sea-sun { display: block; }
 [data-sea-phase="dawn"][data-sea-motion] .fund-sea-sun { animation:fund-sunrise 1.8s ease-out both; }
 @keyframes fund-sunrise {
   from { transform: translateY(95%); opacity: .08; }
@@ -45,11 +47,11 @@
 [data-sea-phase="night"] .fund-sea-stars { display: block; }
 .fund-sea-stars i {
   position:absolute;
-  width:3px;
-  height:3px;
+  width:2px;
+  height:2px;
   border-radius:50%;
   background:#ebfaff;
-  box-shadow:0 0 7px #9cddff;
+  box-shadow:0 0 5px #9cddff;
   opacity:.65;
 }
 .fund-sea-stars i:nth-child(1) { top:13%; left:22%; --delay:0s; }
@@ -67,12 +69,9 @@
   position: absolute;
   inset: 63% 0 0 48%;
   opacity: .7;
-  background: repeating-linear-gradient(175deg,transparent 0 14px,#ffe3ac2a 16px,transparent 21px);
+  background: repeating-linear-gradient(175deg,transparent 0 14px,var(--water-glint) 16px,transparent 21px);
   -webkit-mask-image: radial-gradient(ellipse at 69% 42%,#000,transparent 65%);
   mask-image: radial-gradient(ellipse at 69% 42%,#000,transparent 65%);
-}
-[data-sea-phase="night"] .fund-sea-reflection {
-  background: repeating-linear-gradient(175deg,transparent 0 14px,#9de5ff38 16px,transparent 21px);
 }
 [data-sea-motion] .fund-sea-reflection { animation:fund-water 5s ease-in-out infinite alternate; }
 @keyframes fund-water { to { transform:translate3d(-9px,6px,0); opacity:.33; } }
