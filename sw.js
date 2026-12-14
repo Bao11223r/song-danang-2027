@@ -1,7 +1,7 @@
 /* Sóng – service worker: mở được app khi mất mạng.
    Trang và code: lấy bản mới trên mạng trước, mất mạng thì dùng bản đã lưu.
    Ảnh, biểu tượng: dùng bản đã lưu cho nhanh. Không đụng tới dữ liệu máy chủ (Firebase) và trang ngoài. */
-const CACHE = "song-v2";
+const CACHE = "song-v3";
 const CORE = ["./", "./app/", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/apple-touch-icon.png", "./app/media/da-nang-beach-poster.jpg", "./app/media/login-coconut-palm.webp", "./app/media/login-golden-sand.webp", "./app/media/song-lounge-wink.webp", "./app/media/song-lounge.webp", "./app/media/song-mini.webp"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).catch(() => {}).then(() => self.skipWaiting()));

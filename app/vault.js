@@ -118,7 +118,7 @@ function setupVault(){
     if(submit.disabled)return;
     const name=$("#alias").value.trim().toLowerCase(),pass=$("#password").value;
     if(!/^[a-z0-9._-]{3,32}$/.test(name)) {msg.textContent="Tên đăng nhập cần 3–32 ký tự gồm chữ không dấu, số, dấu chấm, gạch ngang hoặc gạch dưới.";return;}
-    if(pass.length<8){msg.textContent="Mật khẩu cần ít nhất 8 ký tự.";return;}
+    if(pass.length<(mode==="open"?4:8)){msg.textContent="Mật khẩu cần ít nhất 8 ký tự.";return;}
     if(mode==="create" && pass!==$("#repeatPass").value){msg.textContent="Hai mật khẩu chưa khớp.";return;}
     if(mode==="restore" && !$("#backupFile").files[0]){msg.textContent="Hãy chọn tệp sao lưu (.json).";return;}
     if(!crypto.subtle){msg.textContent="Hãy mở trang bằng HTTPS.";return;}
@@ -129,6 +129,7 @@ function setupVault(){
       previous=localStorage.getItem(storageId);
       if(mode!=="open" && previous!==null){msg.textContent="Tên đăng nhập này đã có trên máy. Chọn tên khác hoặc chuyển sang Đăng nhập.";return;}
       let fromCloud=null,cloudErr=null;
+      let legacyRec=null;
       if(mode==="create"){
         // Giữ tên trên máy chủ trước để không ai tạo trùng ở máy khác
         try{await Cloud.signUp(name,pass);}
@@ -140,8 +141,24 @@ function setupVault(){
       if(mode==="open" && previous===null){
         // Chưa có trên máy này: tải hồ sơ đã mã hoá từ máy chủ về
         msg.textContent="Đang tải tài khoản từ máy chủ…";
-        try{await Cloud.signIn(name,pass);fromCloud=await Cloud.pull();}
-        catch(e){
+        let err=null;
+        try{
+          await Cloud.signIn(name,pass);fromCloud=await Cloud.pull();
+        }catch(e){err=e;}
+        // Tài khoản tạo ở phiên bản cũ của Sóng: đúng tên + mật khẩu cũ thì tự chuyển sang bản mới
+        if(err && credBad(err.code)){
+          try{legacyRec=await Cloud.legacy(name,pass);}catch{}
+          if(legacyRec){
+            msg.textContent="Đang chuyển tài khoản từ bản cũ…";
+            try{await Cloud.signUp(name,pass);err=null;}
+            catch(e2){
+              if(e2.code==="EMAIL_EXISTS"){msg.textContent="Tên này đã được dùng ở bản mới với mật khẩu khác. Hãy đăng nhập bằng mật khẩu mới.";return;}
+              err=null;cloudErr=e2.code;
+            }
+          }
+        }
+        if(err){
+          const e=err;
           msg.textContent=credBad(e.code)?"Sai tên đăng nhập hoặc mật khẩu. Chưa có tài khoản thì chọn Tạo tài khoản."
             :e.code==="NETWORK"?"Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại, hoặc khôi phục từ tệp sao lưu."
             :/CONFIGURATION_NOT_FOUND|OPERATION_NOT_ALLOWED|PERMISSION_DENIED/.test(e.code||"")
@@ -151,9 +168,14 @@ function setupVault(){
             :"Máy chủ chưa sẵn sàng ("+e.code+"). Bạn có thể khôi phục từ tệp sao lưu.";
           return;
         }
-        if(!fromCloud){msg.textContent="Tài khoản chưa có dữ liệu trên máy chủ. Hãy đăng nhập trên máy cũ một lần để đồng bộ, hoặc khôi phục từ tệp sao lưu.";return;}
+        if(!fromCloud && !legacyRec){msg.textContent="Tài khoản chưa có dữ liệu trên máy chủ. Hãy đăng nhập trên máy cũ một lần để đồng bộ, hoặc khôi phục từ tệp sao lưu.";return;}
       }
-      if(mode==="create"){
+      if(legacyRec){
+        salt=random(16);
+        vaultKey=await derive(pass,salt);
+        const id=crypto.randomUUID(),{pass:_p,...rest}=legacyRec;
+        db={session:id,users:{[id]:{role:"member",createdAt:new Date().toISOString(),profile:{},contributions:[],plan:{},...rest,calendarId:crypto.randomUUID()}}};
+      }else if(mode==="create"){
         salt=random(16);
         vaultKey=await derive(pass,salt);
         const id=crypto.randomUUID();
@@ -173,14 +195,15 @@ function setupVault(){
       }
       failed=false;
       hasGroup=U().role==="admin";
-      if(mode!=="open"){
+      if(mode!=="open"||legacyRec){
         await saveDb();
         if(failed){failed=false;msg.textContent="Không lưu được trên máy. Hãy kiểm tra quyền lưu trữ.";return;}
       }
       const gcode=($("#groupCodeIn")&&$("#groupCodeIn").value||"").trim();
       if(mode==="create"&&gcode)try{sessionStorage.setItem("song.pendingGroup",gcode);}catch{}
       form.reset();
-      cloudStatus(fromCloud||(mode==="create"&&Cloud.active())?CLOUD_OK:mode==="create"&&cloudErr?CLOUD_FAIL:"Đang đồng bộ…");
+      if(legacyRec)cloudStatus(Cloud.active()?"☁️ Đã chuyển tài khoản từ bản cũ sang bản mới":CLOUD_FAIL);
+      else cloudStatus(fromCloud||(mode==="create"&&Cloud.active())?CLOUD_OK:mode==="create"&&cloudErr?CLOUD_FAIL:"Đang đồng bộ…");
       enterApp();
       if(mode!=="create" && !fromCloud)syncAfterOpen(name,pass);
       if(hasGroup)loadTeam();

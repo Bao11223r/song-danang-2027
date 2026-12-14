@@ -100,5 +100,17 @@ const Cloud = (() => {
       return (Array.isArray(j) ? j : []).filter((x) => x.document).map((x) => fromDoc(x.document));
     },
   };
-  return { signIn, signUp, pull, push, queue, db, uid: () => s && s.uid, alias: () => s && s.alias, active: () => !!s, signOut: () => { s = null; }, CloudError };
+  /* Tài khoản bản cũ: chỉ tìm được khi biết đúng tên + mật khẩu cũ (đường dẫn chứa mã băm của cả hai) */
+  async function legacy(name, pass) {
+    const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(name.toLowerCase() + "::" + pass)))]
+      .map((b) => b.toString(16).padStart(2, "0")).join("");
+    let r;
+    try { r = await fetch(ROOT + "legacy/" + encodeURIComponent(name + "_" + h)); } catch { throw new CloudError("NETWORK"); }
+    if (!r.ok) return null;
+    try {
+      const d = fromDoc(await r.json()), rec = JSON.parse(d.rec);
+      return rec && rec.pass === h && d.name === name ? rec : null;
+    } catch { return null; }
+  }
+  return { signIn, signUp, pull, push, queue, db, legacy, uid: () => s && s.uid, alias: () => s && s.alias, active: () => !!s, signOut: () => { s = null; }, CloudError };
 })();
