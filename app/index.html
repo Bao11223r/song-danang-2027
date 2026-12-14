@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src https://*.wikipedia.org https://commons.wikimedia.org https://www.tiktok.com; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src https://*.wikipedia.org https://commons.wikimedia.org https://www.tiktok.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; object-src 'none'; base-uri 'none'; form-action 'none'" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sóng – Trợ lý quỹ chuyến đi Đà Nẵng</title>
@@ -136,7 +136,7 @@
         <p class="swap" id="swapLine"></p>
         <details class="auth-help">
           <summary>🔒 Tài khoản được lưu ở đâu?</summary>
-          <p>Tài khoản được mã hóa và chỉ lưu trên trình duyệt này. Hãy dùng mật khẩu riêng và sao lưu trước khi đổi máy hoặc xóa dữ liệu. Sóng không thể cấp lại mật khẩu.</p>
+          <p>Tài khoản được mã hóa ngay trên máy rồi mới đồng bộ lên máy chủ của nhóm, nên bạn đăng nhập được trên mọi điện thoại, máy tính bằng tên và mật khẩu của mình. Máy chủ không biết mật khẩu và không đọc được dữ liệu. Sóng không thể cấp lại mật khẩu, hãy nhớ kỹ nhé.</p>
         </details>
         <p class="auth-links"><a href="../legacy.html">Tài khoản phiên bản cũ</a> · <a href="../demo/">Dùng thử không cần tài khoản</a></p>
       </div>
@@ -180,7 +180,8 @@
   <script src="data.js?v=17"></script>
   <script src="functions/budget.js?v=2"></script>
   <script src="assistant.js?v=5"></script>
-  <script src="vault.js?v=3"></script>
+  <script src="cloudsync.js?v=1"></script>
+  <script src="vault.js?v=4"></script>
   <script src="group.js"></script>
   <script src="app.js?v=26"></script>
   <script src="dashboard.js?v=15"></script>

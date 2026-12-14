@@ -1,4 +1,5 @@
-// Per-browser encrypted profiles. No credentials or user records go to a server.
+// Hồ sơ được mã hoá trên máy (PBKDF2 + AES-GCM). Bản đã mã hoá được đồng bộ lên máy chủ qua cloudsync.js
+// để đăng nhập được trên mọi thiết bị; máy chủ không có mật khẩu và không đọc được nội dung.
 const utf8=new TextEncoder();
 const base64=bytes=>{
   let s="";
@@ -7,7 +8,46 @@ const base64=bytes=>{
 };
 const unpack=text=>Uint8Array.from(atob(text),c=>c.charCodeAt(0));
 const random=n=>crypto.getRandomValues(new Uint8Array(n));
-let vaultKey,salt,storageId,previous=null;
+let vaultKey,salt,storageId,previous=null,alias=null;
+const syncKey=()=>"song.sync."+alias;
+const CLOUD_OK="☁️ Đã đồng bộ, đăng nhập máy nào cũng được";
+const CLOUD_FAIL="⚠️ Chưa đồng bộ lên máy chủ, dữ liệu vẫn an toàn trên máy này";
+const credBad=c=>/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(c||"");
+async function openRecord(record,pass){
+  if(record.version!==1)throw Error();
+  const s2=unpack(record.salt),k2=await derive(pass,s2);
+  const bytes=await crypto.subtle.decrypt({name:"AES-GCM",iv:unpack(record.iv)},k2,unpack(record.data));
+  const restored=JSON.parse(new TextDecoder().decode(bytes));
+  if(!/^[a-f0-9-]{36}$/.test(restored.session)||!restored.users?.[restored.session]?.profile)throw Error();
+  return {restored,s2,k2};
+}
+// Sau khi mở hồ sơ trên máy: nối với máy chủ, lấy bản mới hơn từ máy khác hoặc gửi bản trên máy này lên
+async function syncAfterOpen(name,pass){
+  try{
+    try{await Cloud.signIn(name,pass);}
+    catch(e){
+      if(!credBad(e.code))throw e;
+      try{await Cloud.signUp(name,pass);}
+      catch(e2){ if(e2.code==="EMAIL_EXISTS"){cloudStatus("⚠️ Tên đăng nhập này đã có người khác dùng trên máy chủ, hồ sơ chỉ lưu trên máy này");return;} throw e2; }
+    }
+    const remote=await Cloud.pull(), localAt=+(localStorage.getItem(syncKey())||0);
+    if(remote && remote.updatedAt>localAt && remote.blob!==previous){
+      const {restored,s2,k2}=await openRecord(JSON.parse(remote.blob),pass);
+      await writes;
+      db=restored;salt=s2;vaultKey=k2;
+      localStorage.setItem(storageId,remote.blob);previous=remote.blob;
+      localStorage.setItem(syncKey(),String(remote.updatedAt));
+      hasGroup=U().role==="admin";
+      refreshAll();
+      cloudStatus("☁️ Đã cập nhật dữ liệu mới từ máy khác");
+    }else if(previous){
+      const at=localAt||Date.now();
+      await Cloud.push(previous,at);
+      localStorage.setItem(syncKey(),String(at));
+      cloudStatus(CLOUD_OK);
+    }
+  }catch(e){cloudStatus(CLOUD_FAIL);}
+}
 async function derive(password,salt) {
   const source=await crypto.subtle.importKey("raw",utf8.encode(password),"PBKDF2",false,["deriveKey"]);
   return crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt,iterations:600000},source,
@@ -29,6 +69,9 @@ function saveDb(){
     localStorage.setItem(storageId,encrypted);
     previous=encrypted;
     failed=false;
+    const at=Date.now();
+    try{localStorage.setItem(syncKey(),String(at));}catch{}
+    if(Cloud.active())Cloud.queue(encrypted,at,ok=>cloudStatus(ok?CLOUD_OK:CLOUD_FAIL));
   }).catch(()=>{failed=true;}).finally(()=>{
     if(!--pending) cloudStatus(failed?"Chưa lưu. Kiểm tra dung lượng hoặc tab khác.":"Đã lưu trên trình duyệt này");
   });
@@ -49,6 +92,7 @@ async function logout(remove=false){
     localStorage.removeItem(storageId);
   } else if(failed && !confirm("Có thay đổi chưa lưu. Bạn vẫn muốn đóng hồ sơ?"))return;
   failed=false;
+  Cloud.signOut();
   location.reload();
 }
 function setupVault(){
@@ -81,10 +125,30 @@ function setupVault(){
     for(const b of document.querySelectorAll(".auth-tab,#openProfile"))b.disabled=true;
     msg.textContent=mode==="create"?"Đang tạo tài khoản…":"Đang đăng nhập…";
     try{
-      storageId="song.v1."+name;
+      storageId="song.v1."+name;alias=name;
       previous=localStorage.getItem(storageId);
       if(mode!=="open" && previous!==null){msg.textContent="Tên đăng nhập này đã có trên máy. Chọn tên khác hoặc chuyển sang Đăng nhập.";return;}
-      if(mode==="open" && previous===null){msg.textContent="Chưa có tài khoản này trên máy. Hãy tạo tài khoản, hoặc khôi phục từ tệp sao lưu nếu bạn đổi máy.";return;}
+      let fromCloud=null,cloudErr=null;
+      if(mode==="create"){
+        // Giữ tên trên máy chủ trước để không ai tạo trùng ở máy khác
+        try{await Cloud.signUp(name,pass);}
+        catch(e){
+          if(e.code==="EMAIL_EXISTS"){msg.textContent="Tên đăng nhập này đã có người dùng. Chọn tên khác, hoặc chuyển sang Đăng nhập nếu đó là bạn.";return;}
+          cloudErr=e.code;
+        }
+      }
+      if(mode==="open" && previous===null){
+        // Chưa có trên máy này: tải hồ sơ đã mã hoá từ máy chủ về
+        msg.textContent="Đang tải tài khoản từ máy chủ…";
+        try{await Cloud.signIn(name,pass);fromCloud=await Cloud.pull();}
+        catch(e){
+          msg.textContent=credBad(e.code)?"Sai tên đăng nhập hoặc mật khẩu. Chưa có tài khoản thì chọn Tạo tài khoản."
+            :e.code==="NETWORK"?"Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại, hoặc khôi phục từ tệp sao lưu."
+            :"Máy chủ chưa sẵn sàng ("+e.code+"). Bạn có thể khôi phục từ tệp sao lưu.";
+          return;
+        }
+        if(!fromCloud){msg.textContent="Tài khoản chưa có dữ liệu trên máy chủ. Hãy đăng nhập trên máy cũ một lần để đồng bộ, hoặc khôi phục từ tệp sao lưu.";return;}
+      }
       if(mode==="create"){
         salt=random(16);
         vaultKey=await derive(pass,salt);
@@ -94,14 +158,14 @@ function setupVault(){
       }else{
         const file=$("#backupFile").files[0];
         if(mode==="restore" && file.size>5000000)throw Error();
-        const record=JSON.parse(mode==="restore"?await file.text():previous);
-        if(record.version!==1)throw Error();
-        salt=unpack(record.salt);
-        vaultKey=await derive(pass,salt);
-        const bytes=await crypto.subtle.decrypt({name:"AES-GCM",iv:unpack(record.iv)},vaultKey,unpack(record.data));
-        const restored=JSON.parse(new TextDecoder().decode(bytes));
-        if(!/^[a-f0-9-]{36}$/.test(restored.session)||!restored.users?.[restored.session]?.profile)throw Error();
+        const record=JSON.parse(mode==="restore"?await file.text():fromCloud?fromCloud.blob:previous);
+        const {restored,s2,k2}=await openRecord(record,pass);
+        salt=s2;vaultKey=k2;
         db=restored;
+        if(fromCloud){
+          localStorage.setItem(storageId,fromCloud.blob);previous=fromCloud.blob;
+          localStorage.setItem(syncKey(),String(fromCloud.updatedAt));
+        }
       }
       failed=false;
       hasGroup=U().role==="admin";
@@ -110,8 +174,9 @@ function setupVault(){
         if(failed){failed=false;msg.textContent="Không lưu được trên máy. Hãy kiểm tra quyền lưu trữ.";return;}
       }
       form.reset();
-      cloudStatus("Hồ sơ trên trình duyệt này");
+      cloudStatus(fromCloud||(mode==="create"&&Cloud.active())?CLOUD_OK:mode==="create"&&cloudErr?CLOUD_FAIL:"Đang đồng bộ…");
       enterApp();
+      if(mode!=="create" && !fromCloud)syncAfterOpen(name,pass);
       if(hasGroup)loadTeam();
     }catch{
       $("#auth").hidden=false;$(".app").inert=true;
