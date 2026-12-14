@@ -164,3 +164,48 @@
   .scene-tilted { transform: none; }
   .postcard, .board article { transition: none; }
 }
+
+/* The four words crest in sequence, with no layout movement around the form. */
+.auth .headline { animation: none; }
+.auth .headline em {
+  position: relative;
+  display: inline-block;
+  animation: login-word-wave 640ms cubic-bezier(.2,.65,.3,1) both;
+}
+.auth .headline em:nth-of-type(1) { animation-delay: 80ms; }
+.auth .headline em:nth-of-type(2) { animation-delay: 175ms; }
+.auth .headline em:nth-of-type(3) { animation-delay: 270ms; }
+.auth .headline em:nth-of-type(4) { animation-delay: 365ms; }
+.auth .headline em:last-of-type::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -.03em;
+  right: -.03em;
+  bottom: .07em;
+  height: .14em;
+  border-radius: 1em;
+  background: #ffe498;
+  transform-origin: left center;
+  animation: login-word-underline 430ms 740ms ease-out both;
+}
+.auth #authTitle { animation: login-copy-rise 360ms 300ms ease-out both; }
+.auth #authLead { animation: login-copy-rise 360ms 395ms ease-out both; }
+
+@keyframes login-word-wave {
+  0% { opacity: .45; transform: translateY(8px); }
+  48% { opacity: 1; transform: translateY(-4px); }
+  76% { transform: translateY(1px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes login-word-underline {
+  from { opacity: 0; transform: scaleX(0); }
+  to { opacity: .9; transform: scaleX(1); }
+}
+@keyframes login-copy-rise {
+  from { opacity: .6; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth .headline em, .auth .headline em::after, .auth #authTitle, .auth #authLead { animation: none; }
+}
