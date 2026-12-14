@@ -173,6 +173,8 @@ function setupVault(){
         await saveDb();
         if(failed){failed=false;msg.textContent="Không lưu được trên máy. Hãy kiểm tra quyền lưu trữ.";return;}
       }
+      const gcode=($("#groupCodeIn")&&$("#groupCodeIn").value||"").trim();
+      if(mode==="create"&&gcode)try{sessionStorage.setItem("song.pendingGroup",gcode);}catch{}
       form.reset();
       cloudStatus(fromCloud||(mode==="create"&&Cloud.active())?CLOUD_OK:mode==="create"&&cloudErr?CLOUD_FAIL:"Đang đồng bộ…");
       enterApp();

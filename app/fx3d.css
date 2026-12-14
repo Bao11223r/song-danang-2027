@@ -215,3 +215,53 @@
 @media (prefers-reduced-motion: reduce) {
   .song-lounge[data-poked] .song-lounge-photo { animation: none; }
 }
+
+/* ---- Nhóm online ---- */
+#admin .card { background: #fff; border-radius: 20px; padding: 18px 20px; box-shadow: 0 6px 20px #0a4d6612; margin-bottom: 14px; }
+#admin h3 { margin: 0 0 8px; color: #12324a; }
+.team-start { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.inline-form { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.inline-form input { flex: 1 1 140px; min-width: 0; font-size: 16px; padding: 11px 12px; border: 1px solid #c3dce4; border-radius: 12px; }
+.inline-form button, .code-box button, .tchips button, .card > button { border: 0; border-radius: 12px; padding: 11px 16px; background: #07687a; color: #fff; font-weight: 700; cursor: pointer; font: inherit; font-weight: 700; }
+.team-err { color: #c0392b; font-size: 13px; min-height: 1em; margin: 6px 0 0; }
+.team-head { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center;
+  background: linear-gradient(120deg, #073954, #007d80) !important; color: #e9fdff; }
+.team-head h3 { color: #fff !important; font-size: 22px; }
+.team-head small { font-size: 11px; letter-spacing: .12em; font-weight: 800; opacity: .8; }
+.members-count { display: inline-block; background: #ffffff26; border-radius: 99px; padding: 4px 10px; font-weight: 700; font-size: 13px; }
+.code-box { text-align: center; background: #ffffff1f; border-radius: 16px; padding: 10px 14px; }
+.code-box b { display: block; font-size: 26px; letter-spacing: .18em; color: #fff; margin: 2px 0 6px; }
+.code-box button { background: #ffd166; color: #073954; padding: 7px 12px; }
+.team-fund { grid-column: 1 / -1; }
+.team-fund .rowline { display: flex; justify-content: space-between; gap: 8px; }
+.bar-wrap { height: 10px; border-radius: 99px; background: #ffffff33; overflow: hidden; margin: 6px 0 4px; }
+.bar-wrap i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #5ff0e0, #ffd166); transition: width 1s; }
+.team-list .bar-wrap { background: #e4f1f4; height: 7px; }
+.team-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 14px; }
+.member { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-top: 1px solid #eef4f6; }
+.member:first-of-type { border-top: 0; }
+.avatar { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 800; color: #fff; background: linear-gradient(135deg, #2ec4b6, #1769c7); }
+.m-main { flex: 1; min-width: 0; }
+.m-main small { display: block; color: #557080; font-size: 12.5px; }
+.m-main small.upd { color: #93a9b4; font-size: 11px; }
+.st { font-weight: 700; } .st.late { color: #c0392b; } .st.done { color: #138a55; } .st.ok { color: #07687a; } .st.soon { color: #b7791f; } .st.wait { color: #7b8d96; }
+.kick { border: 0; background: #f3f6f7; color: #8a9aa2; border-radius: 10px; width: 30px; height: 30px; cursor: pointer; }
+.team-chat { display: flex; flex-direction: column; }
+.tmsgs { flex: 1; max-height: 420px; min-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 4px 2px 8px; }
+.tmsg { max-width: 88%; background: #f1f6f8; border-radius: 14px 14px 14px 4px; padding: 8px 11px; font-size: 14px; line-height: 1.5; }
+.tmsg.me { align-self: flex-end; background: #07687a; color: #fff; border-radius: 14px 14px 4px 14px; }
+.tmsg.bot { background: linear-gradient(135deg, #e4f9f6, #fff6dc); border: 1px solid #cdeee8; }
+.tmsg.new { box-shadow: 0 0 0 2px #ffd16699; }
+.tmsg .who { display: block; font-size: 11px; font-weight: 700; opacity: .7; margin-bottom: 2px; }
+.tchips { display: flex; gap: 6px; overflow-x: auto; padding: 6px 0; scrollbar-width: none; }
+.tchips button { flex: none; background: #e9f6f8; color: #07687a; padding: 8px 12px; font-size: 13px; }
+.team-foot { text-align: center; } .team-foot .link-btn { background: none; border: 0; color: #8a9aa2; text-decoration: underline; cursor: pointer; }
+.tab .badge { position: absolute; top: 4px; right: 10px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #e74c3c; color: #fff; font: 700 11px/18px system-ui; font-style: normal; }
+.tab { position: relative; }
+.legacy summary { cursor: pointer; font-weight: 700; color: #557080; }
+@media (max-width: 760px) {
+  .team-grid { grid-template-columns: 1fr; }
+  .team-head { grid-template-columns: 1fr; }
+  .code-box { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; }
+  .code-box b { margin: 0; font-size: 22px; }
+}

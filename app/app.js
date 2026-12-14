@@ -451,6 +451,10 @@ function route(text) {
   if (!P().onboarded) return ask(nextStep());
 
   if (flow==="shift" && !/^\s*\d/.test(t)) flow=null;
+  {
+    const jm = text.match(/(?:vào|vao|tham gia|join)\s*nhóm\s*:?\s*([A-Za-z0-9]{6})\b/i);
+    if (jm) { bot("Đang vào nhóm…"); Team.join(jm[1]).then((n) => bot(`Bạn đã vào nhóm <b>${esc(n)}</b> 🎉 Mở tab <b>Nhóm</b> để xem mọi người nha.`, menuChips())).catch((e) => bot(esc(e.message), menuChips())); return; }
+  }
   if (t === "__edit" || /(sửa|cập nhật|thay đổi|chỉnh|đổi) (lại )?(thông tin|câu trả lời|hồ sơ)|khai lại|sửa lại|nhập lại/.test(t)) return editMenu();
   if (t.startsWith("__edit:")) return startEdit(t.slice(7));
   if (t === "__cancel_edit") return bot("Ok, giữ nguyên thông tin nha 👍", menuChips());
@@ -953,7 +957,8 @@ function finishSurvey() {
   bot(planSummaryHtml(u2));
   bot(`📅 Bạn góp khoảng <b>${fmt(rows[0].amount)}</b> mỗi ${f.unit} (${rows.length} kỳ), xong trước <b>${rows[rows.length - 1].date.toLocaleDateString("vi-VN")}</b>.${affordText(u2)}` +
     `<br>🗓️ Lịch chơi từng giờ nằm ở tab <b>Kế hoạch</b>, bạn thêm bớt mục ở đó thì chi phí tự tính lại.` +
-    `<br>Mỗi lần góp xong, nhắn mình “góp 200k” để mình ghi lại nha.`, menuChips());
+    `<br>Mỗi lần góp xong, nhắn mình “góp 200k” để mình ghi lại nha.` +
+    (Team.mine() ? "" : `<br>👥 Có mã nhóm thì gõ “vào nhóm ABC123” (thay bằng mã trưởng nhóm gửi) để cùng theo dõi với cả nhóm.`), menuChips());
 }
 
 function redoSurvey() {
@@ -1597,7 +1602,7 @@ function refreshPanels(...names) {
 }
 function refreshAll() {
   refreshHeader();
-  document.querySelector('[data-tab="admin"]').hidden = U()?.role !== "admin";
+  document.querySelector('[data-tab="admin"]').hidden = !U();
   refreshPanels("overview", "explore", "profile", "admin");
 }
 

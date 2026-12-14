@@ -67,5 +67,30 @@ const Cloud = (() => {
       running = null;
     })();
   }
-  return { signIn, signUp, pull, push, queue, active: () => !!s, signOut: () => { s = null; }, CloudError };
+  /* ---- Đọc/ghi dữ liệu nhóm (Firestore REST) ---- */
+  const ROOT = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/`;
+  const toV = (v) => v === null || v === undefined ? { nullValue: null } : typeof v === "boolean" ? { booleanValue: v }
+    : typeof v === "number" ? (Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v }) : { stringValue: String(v) };
+  const toFields = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, toV(v)]));
+  const fromV = (v) => "integerValue" in v ? +v.integerValue : "doubleValue" in v ? v.doubleValue : "booleanValue" in v ? v.booleanValue : "nullValue" in v ? null : v.stringValue;
+  const fromDoc = (d) => ({ id: d.name.split("/").pop(), ...Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, fromV(v)])) });
+  async function fs(path, { method = "GET", body, query = "" } = {}) {
+    const t = await token();
+    let r;
+    try { r = await fetch(ROOT + path + (query ? "?" + query : ""), { method, headers: { Authorization: "Bearer " + t, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined }); }
+    catch { throw new CloudError("NETWORK"); }
+    if (r.status === 404) return null;
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new CloudError((j.error && (j.error.status || j.error.message)) || "HTTP_" + r.status);
+    return j;
+  }
+  const db = {
+    get: async (path) => { const j = await fs(path); return j ? fromDoc(j) : null; },
+    set: (path, obj, opt = {}) => fs(path, { method: "PATCH", body: { fields: toFields(obj) },
+      query: [opt.mustNotExist ? "currentDocument.exists=false" : "", ...(opt.mask || []).map((m) => "updateMask.fieldPaths=" + m)].filter(Boolean).join("&") }),
+    add: (col, obj) => fs(col, { method: "POST", body: { fields: toFields(obj) } }),
+    list: async (col, query = "pageSize=300") => { const j = await fs(col, { query }); return ((j && j.documents) || []).map(fromDoc); },
+    del: (path) => fs(path, { method: "DELETE" }),
+  };
+  return { signIn, signUp, pull, push, queue, db, uid: () => s && s.uid, alias: () => s && s.alias, active: () => !!s, signOut: () => { s = null; }, CloudError };
 })();

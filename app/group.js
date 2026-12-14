@@ -30,14 +30,15 @@ function summary(){
   return result;
 }
 function renderAdmin(){
-  const tab=document.querySelector('.tab[data-tab="admin"]');
-  tab.hidden=U()?.role!=="admin";
-  if(tab.hidden)return;
+  if(!U())return;
+  if(window.Team)Team.render();
+  const target=$("#legacyBody");
+  if(!target||U().role!=="admin")return;
   const s=summary();
   const complete=s.size===s.count && s.paid===s.fund;
-  $("#adminBody").innerHTML=`
+  target.innerHTML=`
     <div class="actions">${sizeButton()}<label class="btn-like">Nhập tiến độ<input type="file" id="adminImport" accept=".json" multiple hidden></label></div>
-    <p>Nhờ mỗi người chọn Hồ sơ → Gửi tiến độ cho trưởng nhóm. Nhập lại tệp mới khi có thay đổi. Số liệu do từng người tự khai.</p>
+    <p>Dùng khi không có mạng: nhờ mỗi người chọn Hồ sơ → Gửi tiến độ cho trưởng nhóm. Nhập lại tệp mới khi có thay đổi. Số liệu do từng người tự khai.</p>
     <div class="sticky-total">${complete?"🎉 Cả nhóm đã đủ quỹ!":"Đã có "+s.count+(s.size?"/"+s.size:"")+" hồ sơ"} · ${fmt(s.paid)} / ${fmt(s.fund)}</div>
     <table class="team-table"><thead><tr><th>Thành viên</th><th>Đã góp / mục tiêu</th><th>Cập nhật</th></tr></thead><tbody>
     ${reports().map(r=>`<tr><td>${esc(r.name)}</td><td>${fmt(r.paid)} / ${fmt(r.fund)}</td><td>${new Date(r.updated).toLocaleDateString("vi-VN")} ${r.id===db.session?"":`<button data-remove="${esc(r.id)}">Bỏ</button>`}</td></tr>`).join("")}
@@ -56,7 +57,7 @@ function renderAdmin(){
     saveDb();refreshAll();
     if(rejected)alert("Đã bỏ qua "+rejected+" tệp không hợp lệ hoặc cũ hơn.");
   };
-  $("#adminBody").querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{
+  target.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{
     if(confirm("Bỏ báo cáo này khỏi bảng nhóm?")){delete db.reports[b.dataset.remove];saveDb();refreshAll();}
   });
 }

@@ -79,7 +79,6 @@ async function loadTeam() {
     team=null;
     teamError=true;
   }
-  document.querySelector('[data-tab="admin"]').hidden = U()?.role !== "admin";
   refreshPanels("overview", "admin");
   if (team && U()?.role==="admin" && !groupSize() && !askedSize) {
     askedSize=true;
@@ -135,9 +134,9 @@ function renderDashboard() {
         ${next ? "Kỳ "+next.date.toLocaleDateString("vi-VN")+" còn "+fmt(next.cum-paidNow) : "Đã hoàn thành"}
         <div><button data-go="pay">＋ Góp tiền</button> <button data-go="schedule">Xem lịch</button></div>
         ${next ? `<button class="calendarLink" data-dl="ics">${calendarLabel()} ↗</button>`:""}</article>
-      ${hasGroup?`<article><small>Tiến độ các hồ sơ đã nhập</small><strong>${team?.fund?ratio(team.paid,team.fund):"—"}</strong>
-        ${teamCaption()}<div><button data-go="group">Quản lý nhóm</button>${sizeButton()}</div></article>`:
-        '<article><small>Đi cùng bạn bè</small><h3>Chia sẻ tiến độ</h3><p>Gửi tệp tổng hợp cho trưởng nhóm khi bạn muốn cập nhật.</p><button data-go="report">Tải tệp tiến độ</button><button data-go="newGroup">Tạo nhóm riêng</button></article>'}
+      ${(()=>{const t=window.Team&&Team.summaryForOverview();
+        return t?`<article><small>Nhóm của bạn</small><h3>👥 ${esc(t.name)}</h3><strong>${t.count===null?"…":t.pct+"%"}</strong>${t.count===null?"Đang tải nhóm…":`quỹ chung · ${t.count}${t.size?"/"+t.size:""} thành viên${t.late?` · ⏳ ${t.late} người đang chậm`:""}`}<div><button data-go="group">Mở nhóm</button></div></article>`
+        :'<article><small>Đi cùng bạn bè</small><h3>Vào nhóm của bạn</h3><p>Nhập mã nhóm trưởng nhóm gửi để cùng theo dõi tiến độ, hoặc tạo nhóm nếu bạn là trưởng nhóm.</p><button data-go="group">Vào hoặc tạo nhóm</button></article>';})()}
       <article class="insight wide"><b>Sóng nhắn bạn</b>
         <p>${gap!==null && gap>=0 && gap<=3 ? (gap?"Còn "+gap+" ngày":"Hôm nay")+" đến kỳ góp "+fmt(next.cum-paidNow)+". " : ""}${forecast(u)}</p>
         ${u.profile.income?"Bạn chọn góp xong trong "+planMonths(u)+" tháng: mỗi tháng khoảng "+fmt(Math.ceil(remaining(u)/monthsToEnd(u)))+", tương đương "+Math.round(remaining(u)/monthsToEnd(u)/u.profile.income*100)+"% thu nhập.":""}
@@ -173,7 +172,7 @@ $("#overview").addEventListener("click",e=>{
     return;
   }
   if (action==="report") return exportForAdmin();
-  if (action==="group" && hasGroup) return switchTab("admin");
+  if (action==="group") { switchTab("admin"); return window.Team && Team.load(); }
   if (action==="vote") {
     u.vote=$("#vote").value||null;
     saveDb(); refreshPanels("overview"); return;
