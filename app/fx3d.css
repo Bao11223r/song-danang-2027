@@ -504,3 +504,7 @@ details.sub summary { cursor: pointer; color: #07687a; font-weight: 700; font-si
 @keyframes kind-breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06) translateY(-4px); } }
 .calm-ask .kind-btns [data-x="talk"] { background: #e9f6f8; color: #07687a; }
 .calm-ask .kind-btns [data-x="ok"] { background: #07687a; color: #fff; }
+
+/* Ghi công người phát triển ở trang đăng nhập */
+.auth-credit { margin: 14px 0 0; padding-top: 10px; border-top: 1px solid #e3eef1; text-align: center; font-size: 12.5px; line-height: 1.5; color: #4a6472; }
+.auth-credit b { color: #12324a; font-weight: 700; }
