@@ -381,6 +381,7 @@ function menuChips() {
     { label: "🧾 Chi phí", value: "chi phí" },
     { label: "📅 Lịch góp", value: "lịch đóng" },
     { label: "✏️ Sửa thông tin", value: "__edit" },
+    { label: "💬 Tâm sự", value: "__talk" },
     { label: "❓ Sóng làm được gì", value: "__help" },
   ];
 }
@@ -410,7 +411,7 @@ function handle(raw, label) {
 const STEPS = ["name", "age", "occupation", "sources", "income", "freq", "payday", "gender", "styles", "budget", "travel", "carrier", "room", "transport", "bana", "gear", "shopping", "months"];
 
 function helpText() {
-  return "Sóng giúp được mấy việc này nè:<br>• <b>Ghi tiền góp</b>: gõ “góp 200k”<br>• <b>Xem tiến độ</b>: “còn thiếu bao nhiêu?”<br>• <b>Có kịp đủ quỹ không</b>: “liệu mình có kịp không?”<br>• <b>Chi phí chuyến đi</b>: “chi phí”<br>• <b>Lịch góp</b>, <b>thời khóa biểu</b>, <b>điểm check-in</b><br>• <b>Hỏi giá</b>: “mì Quảng bao nhiêu?”, “Bà Nà bao nhiêu?”<br>• <b>Tháng này góp thiếu</b>: “tháng này chỉ góp được 300k”<br>• <b>Nhắc lịch</b>: “liên kết lịch”<br>• <b>Sửa thông tin đã khai</b>: “sửa thông tin”, “đổi phương tiện”, “góp trong 3 tháng”, hoặc “làm lại từ đầu”";
+  return "Sóng giúp được mấy việc này nè:<br>• <b>Ghi tiền góp</b>: gõ “góp 200k”<br>• <b>Xem tiến độ</b>: “còn thiếu bao nhiêu?”<br>• <b>Có kịp đủ quỹ không</b>: “liệu mình có kịp không?”<br>• <b>Chi phí chuyến đi</b>: “chi phí”<br>• <b>Lịch góp</b>, <b>thời khóa biểu</b>, <b>điểm check-in</b><br>• <b>Hỏi giá</b>: “mì Quảng bao nhiêu?”, “Bà Nà bao nhiêu?”<br>• <b>Tháng này góp thiếu</b>: “tháng này chỉ góp được 300k”<br>• <b>Nhắc lịch</b>: “liên kết lịch”<br>• <b>Tâm sự, tán gẫu</b>: “mình buồn quá”, “kể chuyện cười”, “kể chuyện Đà Nẵng”, “làm thơ đi”<br>• <b>Sửa thông tin đã khai</b>: “sửa thông tin”, “đổi phương tiện”, “góp trong 3 tháng”, hoặc “làm lại từ đầu”";
 }
 const greetRe = /^(hi|hello|chào|chao|xin chào|alo|hế lô|hey|yo)(?=$|[\s!.,?])/;
 // Hỏi giá một món, địa điểm có trong cẩm nang
@@ -429,6 +430,7 @@ function priceLookup(text) {
 }
 function route(text) {
   const t = text.toLowerCase();
+  if (typeof Talk !== "undefined" && Talk.crisis(text)) return;
   if (flow && STEPS.includes(flow)) return answer(flow, text, t);
   if (flow === "amount") {
     flow = null;
@@ -473,6 +475,7 @@ function route(text) {
     const hit = direct.find(([, re]) => re.test(t));
     if (hit) return startEdit(hit[0] === "income" ? "work" : hit[0]);
   }
+  if (typeof Talk !== "undefined" && Talk.early(text)) return;
   if (understand(text)) return;
   if (t === "__help" || /giúp gì|làm được gì|hướng dẫn|^help$|trợ giúp/.test(t)) return bot(helpText(), menuChips());
   if (t === "__other_amount") { flow = "amount"; return bot("Bạn vừa góp bao nhiêu? Gõ kiểu <b>500k</b>, <b>1tr2</b> hoặc <b>800.000</b> nha.", [{ label: "Thôi, để sau", value: "__no" }]); }
@@ -528,6 +531,7 @@ function route(text) {
   if (greetRe.test(t)) return greet();
   if (/cảm ơn|cám ơn|thanks|thank|tks/.test(t)) return bot("Không có gì nha! Cần gì cứ nhắn Sóng 💙", menuChips());
   if (/^(ok|oke|okay|ừ|uh|ờ|vâng|dạ|được|hihi|haha)\W*$/.test(t)) return bot("Okie! Cần gì thì nhắn mình nha 😊", menuChips());
+  if (typeof Talk !== "undefined" && Talk.reply(text)) return;
   return classifyQuestion(text);
 }
 
@@ -1078,6 +1082,7 @@ function greet() {
     try { const f = forecast(u); if (f) msg += "<br>💡 " + f; } catch {}
     if (p.income) { const m = Math.ceil(remaining(u) / monthsToEnd(u) / 1000) * 1000; msg += `<br>📅 Bạn chọn góp xong trong ${planMonths(u)} tháng: mỗi tháng khoảng <b>${fmt(m)}</b>, tương đương ${Math.round((m / p.income) * 100)}% thu nhập.`; }
   }
+  if (typeof Talk !== "undefined") msg += Talk.checkIn();
   bot(msg, remaining(u) > 0 ? [{ label: "🔁 Điều chỉnh kỳ đóng", value: "Tháng này đóng ít, tháng sau bù được không?" }, ...menuChips()].slice(0, 6) : menuChips());
   setTimeout(calendarCheck, 1800);
 }

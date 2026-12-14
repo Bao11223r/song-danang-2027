@@ -152,7 +152,7 @@ function classifyQuestion(text) {
     case "schedule": return showSchedule();
     case "forecast": return bot(forecast(U()),menuChips());
     case "food": return mealIdeas();
-    default: return bot("Mình chưa hiểu ý bạn lắm 😅 Bạn thử hỏi kiểu “còn thiếu bao nhiêu?”, “góp 200k” hoặc “mì Quảng bao nhiêu?”, hay bấm <b>❓ Sóng làm được gì</b> để xem hết nha.",menuChips());
+    default: if (typeof Talk!=="undefined") return Talk.fallback(text); return bot("Mình chưa hiểu ý bạn lắm 😅 Bạn thử hỏi kiểu “còn thiếu bao nhiêu?”, “góp 200k” hoặc “mì Quảng bao nhiêu?”, hay bấm <b>❓ Sóng làm được gì</b> để xem hết nha.",menuChips());
   }
 }
 function mealIdeas() {

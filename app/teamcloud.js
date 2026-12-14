@@ -13,6 +13,12 @@ const Team = (() => {
   // tin của người dùng hiện y nguyên chữ, tin của Sóng chỉ giữ lại in đậm và xuống dòng.
   const safeBot = (s) => esc(String(s || "")).replace(/&lt;(\/?)b&gt;/g, "<$1b>").replace(/&lt;br\s*\/?&gt;/g, "<br>");
   const safeText = (x) => x.kind === "user" ? esc(String(x.text || "")).replace(/\n/g, "<br>") : safeBot(x.text);
+  // Nhóm cặp đôi: Sóng nói chuyện ngọt ngào, lãng mạn hơn
+  const couple = (gp) => ((gp || (st && st.group) || {}).kind === "couple");
+  const rnd = (a) => a[Math.floor(Math.random() * a.length)];
+  const partnerOf = (uid) => { const m = others().find((x) => x.id !== uid); return m ? m.name : "người ấy"; };
+  const ROMANTIC = ["rooftop", "cruise", "loveb", "sontranight", "dragon", "muinghe", "marinacafe", "stmarina", "phamvandong", "banco", "chelien", "kembo"];
+  const SWEET = ["Hôm nay mình lại bỏ ống thêm vì chuyến đi với cậu đó 💕", "Đếm từng ngày để được ngắm hoàng hôn Mỹ Khê cùng cậu 🌅", "Góp quỹ chăm vậy là để có cậu cạnh bên ở Đà Nẵng đó nha 💞", "Nhớ cậu một chút, thương cậu nhiều chút, góp quỹ thêm chút 🫶", "Mì Quảng hai tô, cà phê hai ly, chuyến đi này phải có hai đứa mình 🍜☕"];
   const cleanCode = (c) => String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 
   function mySummary() {
@@ -176,17 +182,18 @@ const Team = (() => {
     await Cloud.db.add(`groups/${gr.code}/messages`, { uid: Cloud.uid(), name: kind === "user" ? (P().name || Cloud.alias()) : "Sóng", text: String(text).slice(0, 800), kind, at: Date.now() });
   }
 
-  async function create(name, size) {
+  async function create(name, size, kind) {
     if (!Cloud.active()) throw Error("Cần kết nối máy chủ để tạo nhóm.");
     for (let i = 0; i < 6; i++) {
       const code = Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => CODE_CHARS[b % CODE_CHARS.length]).join("");
       try {
-        await Cloud.db.set("groups/" + code, { name, size: size || null, ownerUid: Cloud.uid(), ownerName: P().name || Cloud.alias(), createdAt: Date.now(), lastDigest: "" }, { mustNotExist: true });
+        await Cloud.db.set("groups/" + code, { name, size: kind === "couple" ? 2 : size || null, kind: kind === "couple" ? "couple" : "friends", ownerUid: Cloud.uid(), ownerName: P().name || Cloud.alias(), createdAt: Date.now(), lastDigest: "" }, { mustNotExist: true });
         U().group = { code, name, leader: true };
         U().role = "admin";
         saveDb();
         await pushMe(true);
-        await post(`🎉 ${P().name || "Trưởng nhóm"} đã tạo nhóm “${name}”. Mã nhóm là <b>${code}</b>, gửi mã này cho mọi người để vào nhóm nhé.`, "auto");
+        await post(kind === "couple" ? `💑 ${P().name || "Bạn"} đã tạo không gian riêng “${name}” cho hai người. Mã là <b>${code}</b>, gửi cho người ấy để cùng nhau góp quỹ đi Đà Nẵng nha 💕`
+          : `🎉 ${P().name || "Trưởng nhóm"} đã tạo nhóm “${name}”. Mã nhóm là <b>${code}</b>, gửi mã này cho mọi người để vào nhóm nhé.`, "auto");
         return code;
       } catch (e) { if (!/ALREADY_EXISTS|FAILED_PRECONDITION|HTTP_409/.test(e.code || "")) throw e; }
     }
@@ -211,7 +218,8 @@ const Team = (() => {
     saveDb();
     await pushMe(true);
     const members = await Cloud.db.list(`groups/${code}/members`).catch(() => []);
-    await post(`👋 ${P().name || Cloud.alias()} vừa vào nhóm. Nhóm hiện có ${members.length}${group.size ? "/" + group.size : ""} người.`, "auto");
+    await post(couple(group) ? `💞 ${P().name || Cloud.alias()} đã vào rồi! Từ giờ hai bạn cùng nhau để dành cho chuyến Đà Nẵng nhé. Sóng sẽ làm “bà mối” giữ quỹ cho hai người 🌊💕`
+      : `👋 ${P().name || Cloud.alias()} vừa vào nhóm. Nhóm hiện có ${members.length}${group.size ? "/" + group.size : ""} người.`, "auto");
     lastPaid = paid(U());
     await load();
     return { name: group.name };
@@ -250,7 +258,12 @@ const Team = (() => {
 
   /* ---------- Sóng trong nhóm ---------- */
   const others = () => (st && st.members) || [];
+  function coupleSummary() {
+    const ms = others(), on = ms.filter((m) => m.onboarded), p = on.reduce((a, m) => a + Math.min(m.paid, m.fund), 0), f = on.reduce((a, m) => a + m.fund, 0);
+    return `💑 <b>Quỹ của hai bạn</b>: <b>${fmt(p)}</b> / ${fmt(f)} (${pct(p, f)}%)<br>` + ms.map((m) => `• ${m.name}: ${m.onboarded ? `${fmt(m.paid)} / ${fmt(m.fund)}` : "chưa lập kế hoạch"}`).join("<br>") + `<br>Còn <b>${daysLeft()}</b> ngày nữa là hai bạn cùng ra biển 🌊💕`;
+  }
   function summaryText() {
+    if (couple()) return coupleSummary();
     const ms = others(), on = ms.filter((m) => m.onboarded);
     const p = on.reduce((a, m) => a + Math.min(m.paid, m.fund), 0), f = on.reduce((a, m) => a + m.fund, 0);
     const done = on.filter((m) => m.paid >= m.fund).length, late = on.filter((m) => status(m).cls === "late");
@@ -261,12 +274,14 @@ const Team = (() => {
       (ms.length - on.length ? `<br>Chưa lập kế hoạch: ${ms.filter((m) => !m.onboarded).map((m) => m.name).join(", ")}` : "");
   }
   function remindText() {
+    if (couple()) { const late = others().filter((m) => ["late", "soon"].includes(status(m).cls)); return late.length ? `💌 Nhắc nhẹ thôi nha: ${late.map((m) => `${m.name} ơi, kỳ này còn <b>${fmt(m.due)}</b> nữa đó`).join(", ")}. Góp xong là được thưởng một cái ôm 🫶` : "💞 Hai bạn đều đúng lịch, đáng yêu quá trời! Cứ đều đều như vậy nha."; }
     const late = others().filter((m) => ["late", "soon"].includes(status(m).cls));
     if (!late.length) return "🙌 Cả nhóm đang đúng lịch góp, không ai cần nhắc. Giữ phong độ nhé!";
     return `📣 <b>Nhắc góp quỹ</b> từ trưởng nhóm:<br>` + late.map((m) => `• ${m.name}: cần góp <b>${fmt(m.due)}</b>${m.next ? " (hạn " + m.next.split("-").reverse().join("/") + ")" : ""}`).join("<br>") +
       `<br>Góp xong nhắn Sóng “góp …” trong mục Trò chuyện để cập nhật nhé 💪`;
   }
   function praiseText() {
+    if (couple()) return rnd(["💕 Hai bạn góp quỹ đều đặn như nhịp sóng, Sóng ngưỡng mộ ghê!", "🌅 Mỗi đồng hai bạn để dành là thêm một khoảnh khắc ở Đà Nẵng cùng nhau. Tuyệt vời lắm!", "🫶 Hai người cùng cố gắng thì chuyến đi nào cũng thành. Sóng khen cả hai!"]);
     const done = others().filter((m) => m.onboarded && m.paid >= m.fund);
     const good = others().filter((m) => status(m).cls === "ok");
     if (!done.length && !good.length) return "Chưa có ai đúng lịch để khen, cố lên cả nhóm ơi! 💪";
@@ -275,6 +290,14 @@ const Team = (() => {
   function membersText() {
     const ms = others();
     return `👥 Nhóm có <b>${ms.length}${st.group.size ? "/" + st.group.size : ""}</b> người: ` + ms.map((m) => m.name + (m.id === st.group.ownerUid ? " (trưởng nhóm)" : "")).join(", ") + ".";
+  }
+  // Gợi ý hẹn hò hợp mùa cho cặp đôi
+  function dateIdeas() {
+    const list = Season.rank(["place", "photo", "drink"]).filter((r) => ROMANTIC.includes(r.it.id) && r.v >= 0).slice(0, 5);
+    const both = Object.entries(voteCounts()).filter(([id, n]) => n.length >= 2 && CATALOG.find((i) => i.id === id)).map(([id]) => CATALOG.find((i) => i.id === id));
+    return `🌅 <b>Gợi ý hẹn hò ở Đà Nẵng ${Season.monthName()}</b>:<br>` + list.map((r) => `• ${r.it.emoji} ${r.it.name} – ${r.why || "lãng mạn"}`).join("<br>") +
+      (both.length ? `<br>💞 Cả hai cùng thả tim: ${both.map((i) => i.emoji + " " + i.name).join(", ")}. Nhớ xếp vào lịch nha!` : "") +
+      "<br>Mẹo của Sóng: đi Cầu Tình Yêu lúc tối, chụp ảnh đôi ở Mũi Nghê lúc bình minh, kết thúc ngày bằng du thuyền sông Hàn 💕";
   }
   // Ai cũng hỏi Sóng được trong nhóm; Sóng trả lời bằng số liệu thật của nhóm
   function botReply(text) {
@@ -286,6 +309,11 @@ const Team = (() => {
     if (/tien do|tong quy|quy nhom|tong ket|bao nhieu tien/.test(t)) return summaryText();
     if (/bao nhieu nguoi|thanh vien|ai trong nhom|danh sach/.test(t)) return membersText();
     if (/nhac/.test(t) && isLeader()) return remindText();
+    if (couple()) {
+      if (/hen ho|lang man|di dau|choi gi|date/.test(t)) return dateIdeas();
+      if (/(yeu|thuong|nho) (cau|em|anh|ban)|yeu nhau|thuong nhau|nho nhau/.test(t)) return rnd(["💕 Sóng nghe thấy rồi nha, ngọt quá trời! Giữ năng lượng này tới Đà Nẵng nhé 🌊", "🫶 Thương nhau thì cùng nhau góp quỹ, cùng nhau ngắm biển. Sóng ủng hộ hai bạn!", "🌅 Ghi lại câu này, đến Mỹ Khê nói lại lần nữa lúc hoàng hôn nha 💞"]);
+      if (/buon|gian|doi|cai nhau|met/.test(t)) return "💙 Sóng thấy có chút mây. Hai bạn nói chuyện nhẹ nhàng với nhau nha, nhớ lý do hai người cùng lên kế hoạch chuyến đi này 🌊";
+    }
     if (/^@?song\b|^soi\b/.test(t)) return "Mình nghe nè! Hỏi mình “tiến độ nhóm”, “ai chưa góp”, “bao nhiêu người”" + (isLeader() ? ", hoặc “nhắc mọi người”." : ".");
     return null;
   }
@@ -299,7 +327,8 @@ const Team = (() => {
     } finally { sending = false; await loadNew(); }
   }
   async function action(kind) {
-    const text = { summary: summaryText, remind: remindText, praise: praiseText, members: membersText }[kind]();
+    if (kind === "sweet") { await post(rnd(SWEET), "user"); await loadNew(); return; }
+    const text = { summary: summaryText, remind: remindText, praise: praiseText, members: membersText, date: dateIdeas }[kind]();
     await post(text, "bot");
     await loadNew();
   }
@@ -309,7 +338,7 @@ const Team = (() => {
     st.group.lastDigest = today();
     try {
       await Cloud.db.set("groups/" + g().code, { lastDigest: today() }, { mask: ["lastDigest"] });
-      await post("☀️ <b>Điểm danh quỹ hôm nay</b><br>" + summaryText().replace("📊 <b>Tổng kết nhóm</b>: ", ""), "bot");
+      await post(couple() ? "☀️ <b>Chào buổi sáng hai bạn</b> 💕<br>" + coupleSummary() : "☀️ <b>Điểm danh quỹ hôm nay</b><br>" + summaryText().replace("📊 <b>Tổng kết nhóm</b>: ", ""), "bot");
       st.msgs = await Cloud.db.list(`groups/${g().code}/messages`, "orderBy=at%20desc&pageSize=80").then((x) => x.reverse());
     } catch {}
   }
@@ -323,7 +352,9 @@ const Team = (() => {
     await pushMe();
     if (added > 0 && P().onboarded) {
       const fund = computePlan(u).fund;
-      await post(now >= fund ? `🎉 ${P().name} vừa góp ${fmt(added)} và đã <b>góp đủ quỹ</b>! Tuyệt vời!`
+      if (couple()) await post(now >= fund ? `🎉💞 ${P().name} đã góp đủ phần của mình rồi! Chuyến đi của hai bạn lại gần thêm một chút, ${partnerOf(Cloud.uid())} ơi cố lên nữa nha 🌅`
+        : rnd([`💌 ${P().name} vừa bỏ ống <b>${fmt(added)}</b> cho chuyến đi của hai người. Một bước gần hơn tới hoàng hôn Mỹ Khê cùng nhau 🌅`, `💕 ${P().name} vừa góp <b>${fmt(added)}</b>. Thương nhau là cùng nhau để dành đó ${partnerOf(Cloud.uid())} ơi!`, `🌊 Sóng báo tin vui: ${P().name} vừa góp <b>${fmt(added)}</b> cho kỷ niệm sắp tới của hai bạn 💞`]) + " Chờ người giữ quỹ duyệt nha.", "auto").catch(() => {});
+      else await post(now >= fund ? `🎉 ${P().name} vừa góp ${fmt(added)} và đã <b>góp đủ quỹ</b>! Tuyệt vời!`
         : `💸 ${P().name} vừa báo đã chuyển <b>${fmt(added)}</b> (${pct(now, fund)}% phần của mình). Chờ trưởng nhóm duyệt.`, "auto").catch(() => {});
     }
     lastPaid = now;
@@ -443,6 +474,7 @@ const Team = (() => {
   function settingsHtml() {
     const gp = st.group, req = st.requests || [];
     return `<details class="card team-settings" ${req.length ? "open" : ""}><summary>⚙️ Cài đặt nhóm (trưởng nhóm)${req.length ? ` <span class="pill">${req.length} người xin vào</span>` : ""}</summary>
+      <label class="toggle"><span><b>Kiểu nhóm</b><small>Cặp đôi: Sóng nói chuyện lãng mạn, gợi ý hẹn hò</small></span><select id="setKind"><option value="friends" ${couple() ? "" : "selected"}>👥 Bạn bè</option><option value="couple" ${couple() ? "selected" : ""}>💑 Cặp đôi</option></select></label>
       <label class="toggle"><input type="checkbox" id="setApproval" ${gp.approval ? "checked" : ""}> <span><b>Duyệt thành viên mới</b><small>Người có mã nhóm phải chờ bạn duyệt mới vào được</small></span></label>
       ${req.map((r) => `<div class="cf-row"><span><b>${esc(r.name)}</b> <small>(${esc(r.alias || "")}) xin vào nhóm</small></span><span><button data-req="1" data-u="${esc(r.id)}" data-n="${esc(r.name)}">Duyệt</button><button class="ghost" data-req="0" data-u="${esc(r.id)}" data-n="${esc(r.name)}">Từ chối</button></span></div>`).join("")}
       <form id="meetForm" class="stack-form"><label>📍 Điểm hẹn trong chuyến <input id="meetIn" maxlength="120" value="${esc(gp.meet || "")}" placeholder="VD: 7h sáng ở sảnh khách sạn"></label><button>Lưu điểm hẹn</button></form>
@@ -470,7 +502,7 @@ const Team = (() => {
       const ok = b.dataset.cf === "1", uid = b.dataset.u, d = b.dataset.d, a = +b.dataset.a;
       b.disabled = true;
       try { await putItem("confirm", { d, a, ok }, { id: "cf_" + uid + "_" + Date.parse(d), target: uid });
-        if (ok) await post(`✅ Thủ quỹ đã nhận khoản góp <b>${fmt(a)}</b> của ${nameOf(uid)}.`, "auto"); }
+        if (ok) await post(couple() ? rnd([`💌 ${P().name || "Người giữ quỹ"} đã nhận <b>${fmt(a)}</b> của ${nameOf(uid)}. Cảm ơn vì đã cùng nhau cố gắng 💕`, `🫶 Đã nhận ${fmt(a)} của ${nameOf(uid)}. Quỹ hẹn hò của hai bạn đầy thêm rồi nè!`]) : `✅ Thủ quỹ đã nhận khoản góp <b>${fmt(a)}</b> của ${nameOf(uid)}.`, "auto"); }
       catch (x) { b.disabled = false; alert("Chưa xác nhận được: " + (x.code || x.message)); } }));
     el.querySelectorAll("[data-vcat]").forEach((b) => (b.onclick = () => { voteCat = b.dataset.vcat; render(); const d = el.querySelector(".vote-pick"); if (d) d.open = true; }));
     el.querySelectorAll(".vote-btn2[data-vote]").forEach((b) => (b.onclick = () => { toggleVote(b.dataset.vote); render(); const d = el.querySelector(".vote-pick"); if (d) d.open = true; }));
@@ -494,10 +526,10 @@ const Team = (() => {
       if (!title) { err.textContent = "Ghi tên việc nhé."; return; }
       err.textContent = "Đang thêm…";
       try { const who = $("#tkWho").value; await putItem("task", { title, due: $("#tkDue").value || "", done: false }, { target: who });
-        if (who) await post(`📋 Việc mới cho ${nameOf(who)}: <b>${title}</b>${$("#tkDue").value ? " (hạn " + $("#tkDue").value.split("-").reverse().join("/") + ")" : ""}.`, "auto"); }
+        if (who) await post(couple() ? `💝 ${P().name || "Người ấy"} nhờ ${nameOf(who)}: <b>${title}</b>` + (who === Cloud.uid() ? " (tự nhận việc, đáng yêu ghê)" : "") + `${$("#tkDue").value ? " (trước " + $("#tkDue").value.split("-").reverse().join("/") + ")" : ""} 💕` : `📋 Việc mới cho ${nameOf(who)}: <b>${title}</b>${$("#tkDue").value ? " (hạn " + $("#tkDue").value.split("-").reverse().join("/") + ")" : ""}.`, "auto"); }
       catch (x) { err.textContent = "Chưa thêm được (" + (x.code || x.message) + ")."; } });
     el.querySelectorAll("[data-done]").forEach((b) => (b.onchange = async () => { const t = st.items.get(b.dataset.done);
-      try { await putItem("task", { ...t.d, done: b.checked }, { id: t.id }); if (b.checked) post(`☑️ ${P().name || "Một bạn"} đã xong việc: <b>${t.d.title}</b>.`, "auto").catch(() => {}); }
+      try { await putItem("task", { ...t.d, done: b.checked }, { id: t.id }); if (b.checked) post(couple() ? `💞 ${P().name || "Người ấy"} đã làm xong “<b>${t.d.title}</b>”. Thưởng một cái ôm nha ${partnerOf(Cloud.uid())}!` : `☑️ ${P().name || "Một bạn"} đã xong việc: <b>${t.d.title}</b>.`, "auto").catch(() => {}); }
       catch { b.checked = !b.checked; } }));
     el.querySelectorAll("[data-delitem]").forEach((b) => (b.onclick = async () => { const x = st.items.get(b.dataset.delitem);
       if (!x || !confirm("Xoá mục này?")) return;
@@ -507,10 +539,12 @@ const Team = (() => {
       if (!ok) { err.textContent = "Link cần bắt đầu bằng https://"; return; }
       err.textContent = "Đang thêm…";
       try { await putItem("link", { title: $("#lkTitle").value.trim(), url }); } catch (x) { err.textContent = "Chưa thêm được (" + (x.code || x.message) + ")."; } });
+    on("#setKind", "change", async (e) => { const k = e.target.value; try { await Cloud.db.set("groups/" + g().code, { kind: k }, { mask: ["kind"] }); st.group.kind = k;
+      await post(k === "couple" ? "💑 Nhóm đã chuyển sang chế độ <b>cặp đôi</b>. Từ giờ Sóng sẽ ngọt ngào hơn với hai bạn nha 💕" : "👥 Nhóm đã chuyển sang chế độ <b>bạn bè</b>.", "auto"); render(); refreshOverview(); } catch (x) { alert("Chưa đổi được: " + (x.code || x.message)); } });
     on("#setApproval", "change", async (e) => { try { await Cloud.db.set("groups/" + g().code, { approval: e.target.checked }, { mask: ["approval"] }); st.group.approval = e.target.checked; } catch { e.target.checked = !e.target.checked; } });
     el.querySelectorAll("[data-req]").forEach((b) => (b.onclick = () => decide(b.dataset.u, b.dataset.n, b.dataset.req === "1").catch((x) => alert("Chưa làm được: " + (x.code || x.message)))));
     on("#meetForm", "submit", async (e) => { e.preventDefault(); const v = $("#meetIn").value.trim().slice(0, 120);
-      try { await Cloud.db.set("groups/" + g().code, { meet: v }, { mask: ["meet"] }); st.group.meet = v; if (v) await post(`📍 Điểm hẹn: <b>${v}</b>`, "auto"); render(); refreshOverview(); } catch (x) { alert("Chưa lưu được: " + (x.code || x.message)); } });
+      try { await Cloud.db.set("groups/" + g().code, { meet: v }, { mask: ["meet"] }); st.group.meet = v; if (v) await post(couple() ? `💕 Điểm hẹn của hai bạn: <b>${v}</b>. Đến sớm một chút để người kia không phải đợi nha 🌅` : `📍 Điểm hẹn: <b>${v}</b>`, "auto"); render(); refreshOverview(); } catch (x) { alert("Chưa lưu được: " + (x.code || x.message)); } });
     on("#tripPreview", "click", () => { try { sessionStorage.setItem("song.tripPreview", "1"); } catch {} refreshPanels("overview"); switchTab("overview"); });
   }
 
@@ -548,14 +582,14 @@ const Team = (() => {
             <form id="joinForm" class="inline-form"><input id="joinCode" maxlength="8" placeholder="VD: DN7K2Q" autocapitalize="characters" autocomplete="off" /><button>Vào nhóm</button></form>
             <small class="hint">Khi vào nhóm, tên, số đã góp và tiến độ của bạn sẽ hiện cho trưởng nhóm và các thành viên.</small><p class="team-err" id="joinErr"></p></div>
           <div class="card"><h3>👑 Bạn là trưởng nhóm?</h3><p>Tạo nhóm để có mã mời mọi người, theo dõi ai đã góp và nhắc nhở tự động.</p>
-            <form id="createForm" class="inline-form"><input id="groupName" maxlength="40" placeholder="Tên nhóm, VD: Đà Nẵng hè 2027" /><input id="groupSize" type="number" min="1" max="100" placeholder="Số người" /><button>Tạo nhóm</button></form><p class="team-err" id="createErr"></p></div>
+            <form id="createForm" class="inline-form"><input id="groupName" maxlength="40" placeholder="Tên nhóm, VD: Đà Nẵng hè 2027" /><input id="groupSize" type="number" min="1" max="100" placeholder="Số người" /><select id="groupKind"><option value="friends">👥 Nhóm bạn bè</option><option value="couple">💑 Cặp đôi (2 người)</option></select><button>Tạo nhóm</button></form><p class="team-err" id="createErr"></p></div>
         </div>${legacy()}`;
       $("#joinForm").onsubmit = async (e) => { e.preventDefault(); const err = $("#joinErr"); err.textContent = "Đang vào nhóm…";
         try { const r = await join($("#joinCode").value); err.textContent = ""; bot(joinText(r)); } catch (x) { err.textContent = x.message; } };
-      $("#createForm").onsubmit = async (e) => { e.preventDefault(); const err = $("#createErr"), name = $("#groupName").value.trim(), size = +$("#groupSize").value || null;
+      $("#createForm").onsubmit = async (e) => { e.preventDefault(); const err = $("#createErr"), name = $("#groupName").value.trim(), size = +$("#groupSize").value || null, kind = $("#groupKind").value;
         if (!name) { err.textContent = "Bạn đặt tên nhóm nhé."; return; }
         err.textContent = "Đang tạo nhóm…";
-        try { await create(name, size); err.textContent = ""; await load(); } catch (x) { err.textContent = x.message; } };
+        try { await create(name, size, kind); err.textContent = ""; await load(); } catch (x) { err.textContent = x.message; } };
       return;
     }
     if (gr.pending) {
@@ -571,18 +605,18 @@ const Team = (() => {
     const seen = U().groupSeen || 0;
     el.innerHTML = `
       <div class="card team-head">
-        <div><small>NHÓM</small><h3>${esc(st.group.name)}</h3><span class="members-count">👥 ${ms.length}${st.group.size ? "/" + st.group.size : ""} thành viên</span>${st.offline ? ' <span class="pill">⚠️ Mất kết nối</span>' : ""}</div>
+        <div><small>${couple() ? "CẶP ĐÔI 💑" : "NHÓM"}</small><h3>${esc(st.group.name)}</h3><span class="members-count">${couple() ? `💕 ${ms.map((m) => esc(m.name)).join(" & ")}` : `👥 ${ms.length}${st.group.size ? "/" + st.group.size : ""} thành viên`}</span>${st.offline ? ' <span class="pill">⚠️ Mất kết nối</span>' : ""}</div>
         <div class="code-box"><small>Mã nhóm</small><b>${esc(g().code)}</b><button id="copyCode">${navigator.share ? "Gửi mã" : "Sao chép"}</button></div>
         ${(() => { const t = totals(), me = mine(); return `<div class="team-fund">
-          <div class="rowline"><span>Cả nhóm cần góp${t.size ? ` (${t.size} người)` : ""}</span><b>${fmt(t.need)}</b></div>
+          <div class="rowline"><span>${couple() ? "Hai bạn cần góp" : `Cả nhóm cần góp${t.size ? ` (${t.size} người)` : ""}`}</span><b>${fmt(t.need)}</b></div>
           <div class="bar-wrap"><i style="width:${pct(t.confirmed, t.need)}%"></i></div>
-          <small>✅ Trưởng nhóm đã duyệt <b>${fmt(t.confirmed)}</b> (${pct(t.confirmed, t.need)}%)${t.pending ? ` · ⏳ chờ duyệt ${fmt(t.pending)}` : ""}${t.missing > 0 ? ` · ${t.missing} người chưa vào nhóm hoặc chưa lập kế hoạch, tạm tính ${fmt(t.avg)}/người` : ""}</small>
+          <small>✅ ${couple() ? "Đã nhận vào quỹ" : "Trưởng nhóm đã duyệt"} <b>${fmt(t.confirmed)}</b> (${pct(t.confirmed, t.need)}%)${t.pending ? ` · ⏳ chờ duyệt ${fmt(t.pending)}` : ""}${t.missing > 0 ? ` · ${t.missing} người chưa vào nhóm hoặc chưa lập kế hoạch, tạm tính ${fmt(t.avg)}/người` : ""}</small>
           <div class="my-share"><span>🙋 Phần của bạn</span><b>${fmt(me.fund)}</b><small>Đã duyệt ${fmt(me.ok)}${me.wait ? ` · chờ duyệt ${fmt(me.wait)}` : ""} · còn phải góp <b>${fmt(me.left)}</b>${me.due > 0 ? ` · kỳ này ${fmt(me.due)}` : ""}</small></div>
           ${isLeader() && t.pending ? `<button class="pending-go" id="goPending">🔔 Có khoản chờ duyệt (${fmt(t.pending)}) · Duyệt ngay</button>` : ""}
         </div>`; })()}
       </div>
       <div class="team-grid">
-        <div class="card team-list"><h3>${lead ? "Tiến độ từng thành viên" : "Thành viên"}</h3>
+        <div class="card team-list"><h3>${couple() ? "💕 Hai bạn" : lead ? "Tiến độ từng thành viên" : "Thành viên"}</h3>
           ${ms.map((m) => { const s = status(m), pc = pct(m.paid, m.fund); return `<div class="member">
             <i class="avatar">${esc(initials(m.name))}</i>
             <div class="m-main"><b>${esc(m.name)}${m.id === st.group.ownerUid ? ' <span class="crown">👑</span>' : ""}${m.id === Cloud.uid() ? ' <small>(bạn)</small>' : ""}</b>
@@ -596,8 +630,8 @@ const Team = (() => {
         <div class="card team-chat"><h3>💬 Trò chuyện nhóm</h3>
           <div class="tmsgs" id="tmsgs">${st.msgs.map((x) => `<div class="tmsg ${x.kind !== "user" ? "bot" : x.uid === Cloud.uid() ? "me" : ""} ${x.at > seen && x.uid !== Cloud.uid() ? "new" : ""}">
             <span class="who">${x.kind !== "user" ? "🌊 Sóng" + (x.uid && x.uid !== Cloud.uid() && st.members.find((m) => m.id === x.uid) ? " · từ " + esc(st.members.find((m) => m.id === x.uid).name) : "") : esc(x.name)} · ${new Date(x.at).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })}</span><div class="txt">${safeText(x)}</div></div>`).join("") || '<p class="hint">Chưa có tin nhắn.</p>'}</div>
-          <div class="tchips">${(lead ? [["summary", "📊 Tổng kết nhóm"], ["remind", "📣 Nhắc người chậm góp"], ["praise", "👏 Khen người đúng lịch"], ["members", "👥 Danh sách"]] : [["summary", "📊 Tiến độ nhóm"], ["members", "👥 Ai trong nhóm"]]).map(([k, l]) => `<button data-tact="${k}">${l}</button>`).join("")}</div>
-          <form id="tform" class="inline-form"><input id="tinput" maxlength="500" placeholder="Nhắn cả nhóm… (hỏi Sóng: “ai chưa góp?”)" autocomplete="off" /><button>Gửi</button></form>
+          <div class="tchips">${(couple() ? [["sweet", "💌 Gửi lời ngọt ngào"], ["date", "🌅 Gợi ý hẹn hò"], ["summary", "💑 Quỹ của hai đứa"], ...(lead ? [["remind", "💗 Nhắc nhẹ người ấy"]] : [])] : lead ? [["summary", "📊 Tổng kết nhóm"], ["remind", "📣 Nhắc người chậm góp"], ["praise", "👏 Khen người đúng lịch"], ["members", "👥 Danh sách"]] : [["summary", "📊 Tiến độ nhóm"], ["members", "👥 Ai trong nhóm"]]).map(([k, l]) => `<button data-tact="${k}">${l}</button>`).join("")}</div>
+          <form id="tform" class="inline-form"><input id="tinput" maxlength="500" placeholder="${couple() ? "Nhắn cho người ấy… (hỏi Sóng: “hẹn hò ở đâu?”)" : "Nhắn cả nhóm… (hỏi Sóng: “ai chưa góp?”)"}" autocomplete="off" /><button>Gửi</button></form>
         </div>
       </div>
       ${extraHtml(lead)}
@@ -665,6 +699,10 @@ const Team = (() => {
       owe: settle(items("expense")).out.filter((t) => t.from === Cloud.uid() || t.to === Cloud.uid()).map((t) => ({ ...t, fromName: nameOf(t.from), toName: nameOf(t.to) })) };
   }
   function toggleVote(id) {
+    if (couple() && !(U().votes || []).includes(id) && others().some((m) => m.id !== Cloud.uid() && J(m.votes, []).includes(id))) {
+      const it = CATALOG.find((i) => i.id === id);
+      if (it) post(`💞 Tâm đầu ý hợp! Cả hai đều muốn đến <b>${it.emoji} ${it.name}</b>. Sóng ghi vào danh sách hẹn hò nha 🌅`, "auto").catch(() => {});
+    }
     const u = U(); u.votes = u.votes || [];
     const i = u.votes.indexOf(id);
     if (i >= 0) u.votes.splice(i, 1); else if (u.votes.length < 40) u.votes.push(id);
@@ -677,7 +715,8 @@ const Team = (() => {
     return n + ((U().votes || []).includes(id) ? 1 : 0);
   }
   function topVotes(n) { return Object.entries(voteCounts()).map(([k, v]) => [k, v.length]).sort((a, b) => b[1] - a[1]).slice(0, n); }
-  return { topVotes, start, render, load, join, joinText, create, onSave, summaryForOverview, mine: g, botReply, bank, qrBlock, myNote, tripInfo, toggleVote, votesFor };
+  const isCouple = () => couple();
+  return { isCouple, topVotes, start, render, load, join, joinText, create, onSave, summaryForOverview, mine: g, botReply, bank, qrBlock, myNote, tripInfo, toggleVote, votesFor };
 })();
 
 // Mỗi lần lưu hồ sơ: cập nhật tiến độ của mình lên nhóm (và báo nhóm nếu vừa góp tiền)
