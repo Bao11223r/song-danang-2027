@@ -497,3 +497,10 @@ details.sub summary { cursor: pointer; color: #07687a; font-weight: 700; font-si
 .kind-btns [data-k="friends"] { background: #e9f6f8; color: #07687a; }
 .kind-ask .later { border: 0; background: none; color: #7b8d96; text-decoration: underline; font: inherit; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .kind-song img, .kind-song .q, .kind-song .glass { animation: none; opacity: 1; } }
+
+/* Sóng nhắn riêng khi đang nóng giận */
+.calm-ask .calm-text { text-align: left; color: #33505e; font-size: 15px; line-height: 1.55; margin: 8px 0; }
+.kind-song.calm img { animation: kind-breathe 3.2s ease-in-out infinite; }
+@keyframes kind-breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06) translateY(-4px); } }
+.calm-ask .kind-btns [data-x="talk"] { background: #e9f6f8; color: #07687a; }
+.calm-ask .kind-btns [data-x="ok"] { background: #07687a; color: #fff; }

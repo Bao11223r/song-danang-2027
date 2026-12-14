@@ -11,8 +11,8 @@ const Team = (() => {
   const isLeader = () => st && st.group && Cloud.uid() === st.group.ownerUid;
   // Tin nhắn trên máy chủ ai trong nhóm cũng ghi được, nên luôn coi là chữ thường:
   // tin của người dùng hiện y nguyên chữ, tin của Sóng chỉ giữ lại in đậm và xuống dòng.
-  const safeBot = (s) => esc(String(s || "").replace(/\s*\[\[(kind|ms):\w+\]\]/g, "")).replace(/&lt;(\/?)b&gt;/g, "<$1b>").replace(/&lt;br\s*\/?&gt;/g, "<br>");
-  const safeText = (x) => x.kind === "user" ? esc(String(x.text || "")).replace(/\n/g, "<br>") : safeBot(x.text);
+  const safeBot = (s) => esc(String(s || "").replace(/\s*\[\[(kind|ms|calm):\w+\]\]/g, "")).replace(/&lt;(\/?)b&gt;/g, "<$1b>").replace(/&lt;br\s*\/?&gt;/g, "<br>");
+  const safeText = (x) => x.kind === "user" ? Peace.mask(esc(String(x.text || ""))).replace(/\n/g, "<br>") : safeBot(x.text);
   // Nhóm cặp đôi: Sóng nói chuyện ngọt ngào, lãng mạn hơn
   /* Bạn bè hay cặp đôi: nhóm tạo mới thì đã chọn sẵn; nhóm cũ thì Sóng đoán theo tên nhóm và số người,
      đoán không ra thì hỏi một trong hai người. Câu trả lời được gửi vào chat (kèm dấu [[kind:…]] ẩn) để máy người kia cũng biết. */
@@ -87,6 +87,30 @@ const Team = (() => {
     const k = kindOf();
     if (!k) return;
     try { await Cloud.db.set("groups/" + g().code, { kind: k }, { mask: ["kind"] }); st.group.kind = k; } catch {}
+  }
+  // Ai đang nóng nhất trong 15 phút gần đây? Nếu là mình thì Sóng nhắn riêng (một lần cho mỗi đợt)
+  function checkCalm() {
+    const since = Date.now() - 15 * 60e3, score = {};
+    let last = 0;
+    for (const m of st.msgs || []) if (m.kind === "user" && m.at > since) { const h = Peace.heat(m.text); if (h) { score[m.uid] = (score[m.uid] || 0) + h; last = Math.max(last, m.at); } }
+    const top = Object.entries(score).sort((a, b) => b[1] - a[1])[0];
+    if (!top || top[1] < 3 || top[0] !== Cloud.uid()) return;
+    const key = "song.calm." + g().code;
+    let seen = 0; try { seen = +localStorage.getItem(key) || 0; } catch {}
+    if (seen >= last - 1 && Date.now() - seen < 15 * 60e3) return;
+    try { localStorage.setItem(key, String(Date.now())); } catch {}
+    const msg = Peace.privateMessage(couple(), partnerOf(Cloud.uid()));
+    bot(msg, [{ label: "💬 Kể Sóng nghe", value: "mình đang bực lắm" }, { label: "🫶 Mình ổn rồi", value: "mình ổn rồi, cảm ơn Sóng" }]);
+    notifyPhone("🤫 Sóng nhắn riêng cho bạn", "Hít thở sâu một chút nha, Sóng có lời muốn nói riêng với bạn.", "calm");
+    if (document.querySelector("#admin.active") && !document.querySelector(".kind-ask")) {
+      const d = document.createElement("dialog");
+      d.className = "kind-ask calm-ask";
+      d.innerHTML = `<div class="kind-song calm" aria-hidden="true"><img src="media/song-mini.webp" alt=""><i class="q q1">💙</i><i class="q q2">🕊️</i><i class="q q3">🍵</i></div><div class="calm-text">${msg}</div><div class="kind-btns"><button data-x="talk">💬 Kể Sóng nghe</button><button data-x="ok">🫶 Mình ổn rồi</button></div>`;
+      document.body.appendChild(d);
+      d.addEventListener("close", () => d.remove());
+      d.addEventListener("click", (e) => { const x = e.target.dataset && e.target.dataset.x; if (!x) return; d.close(); if (x === "talk") { switchTab("chat"); handle("mình đang bực lắm"); } });
+      d.showModal();
+    }
   }
   let askedNow = false;
   function maybeAskKind() {
@@ -207,6 +231,7 @@ const Team = (() => {
       st = { group, members, msgs, items: map, itemsUp: up, code: gr.code, requests };
       try { checkEvents(); } catch {}
       try { syncKind(); maybeAskKind(); milestones(); } catch {}
+      try { checkCalm(); } catch {}
       await dailyDigest();
     } catch (e) { st = { ...(st || {}), offline: true }; }
     finally { busy = false; render(); }
@@ -221,6 +246,7 @@ const Team = (() => {
       const x = await Cloud.db.since("groups/" + gr.code, "messages", "at", after);
       if (!x.length) return;
       st.msgs = st.msgs.concat(x).slice(-120);
+      try { checkCalm(); } catch {}
       // có người vừa góp hoặc vào nhóm thì cập nhật luôn danh sách
       if (x.some((m) => m.kind === "auto")) { busy = false; return load(); }
     } catch { st.offline = true; }
@@ -403,6 +429,11 @@ const Team = (() => {
     sending = true;
     try {
       await post(text.trim(), "user");
+      // Lời lẽ gay gắt: Sóng đứng ra giảng hòa (mỗi 10 phút tối đa một lần)
+      const h = Peace.heat(text), since = Date.now() - 10 * 60e3, msgs = (st && st.msgs) || [];
+      const recentHeat = h + msgs.filter((m) => m.kind === "user" && m.at > since).reduce((a, m) => a + Peace.heat(m.text), 0);
+      const calmed = msgs.some((m) => m.at > since && /\[\[calm:/.test(m.text || ""));
+      if ((h >= 3 || (h >= 1 && recentHeat >= 4)) && !calmed) { await post(Peace.groupMessage(couple()) + " [[calm:1]]", "bot"); return; }
       const reply = botReply(text);
       if (reply) await post(reply, "bot");
     } finally { sending = false; await loadNew(); }
