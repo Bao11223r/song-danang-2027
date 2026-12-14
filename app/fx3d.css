@@ -190,3 +190,28 @@
 [data-img="banco"] img { object-position: center 36%; }
 [data-img="namo"] img { object-position: center 60%; }
 [data-img="cruise"] img { object-position: center 75%; }
+
+.auth-mascot.song-lounge {
+  width: clamp(88px, 32%, 152px);
+  aspect-ratio: 4 / 3;
+  right: 4%;
+  bottom: 6%;
+  filter: none;
+}
+.song-lounge-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+}
+.song-lounge[data-poked] .song-lounge-photo {
+  animation: lounge-react 420ms ease-out;
+}
+@keyframes lounge-react {
+  28% { transform: translateY(-3%) rotate(-3deg); }
+  59% { transform: rotate(1.5deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .song-lounge[data-poked] .song-lounge-photo { animation: none; }
+}
