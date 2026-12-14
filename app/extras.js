@@ -68,7 +68,7 @@ const Trip = (() => {
     if (!box || !U() || !P().onboarded) return;
     box.querySelectorAll(".x-extra").forEach((x) => x.remove());
     const tmp = document.createElement("div");
-    tmp.innerHTML = Trip.card() + qrCard() + Account.overviewCard();
+    tmp.innerHTML = Trip.card() + qrCard();
     const items = [...tmp.children];
     items.forEach((x) => x.classList.add("x-extra"));
     // Chế độ đang đi lên đầu; QR và nhắc mã khôi phục ngay sau thẻ quỹ

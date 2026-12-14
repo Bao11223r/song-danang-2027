@@ -194,16 +194,6 @@
   window.SongInstall = install;
   window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e; });
   window.addEventListener("appinstalled", finishInstall);
-  // Nút ở trang đăng nhập và thanh nhắc nhỏ trong app (tắt được, chỉ hiện trên điện thoại)
+  // Nút cài ở trang đăng nhập; sau khi đăng nhập thì cài trong ⚙️ Cài đặt
   mkButton(document.querySelector(".auth-links"), "on-login");
-  const mobile = matchMedia("(max-width: 900px)").matches || iOS;
-  let dismissed = false; try { dismissed = localStorage.getItem("song.installDismissed") === "1"; } catch {}
-  if (mobile && !dismissed) {
-    bar = document.createElement("div"); bar.className = "install-bar";
-    bar.innerHTML = '<img src="../icons/icon-192.png" alt="" width="36" height="36"><div><b>Cài Sóng như một app</b><small>Mở nhanh từ màn hình chính, toàn màn hình</small></div>';
-    const close = document.createElement("button"); close.type = "button"; close.className = "bar-x"; close.textContent = "✕"; close.setAttribute("aria-label", "Ẩn");
-    close.onclick = () => { bar.remove(); try { localStorage.setItem("song.installDismissed", "1"); } catch {} };
-    mkButton(bar, "small"); bar.appendChild(close);
-    const app = document.querySelector(".app"); if (app) app.prepend(bar);
-  }
 })();
