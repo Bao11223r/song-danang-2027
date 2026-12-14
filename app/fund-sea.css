@@ -1,61 +1,44 @@
-/* Cảnh biển và nội dung quỹ dùng các lớp riêng để ảnh luôn ở sau số liệu. */
+/* Dành riêng một khung ngang để thấy trọn bầu trời và đường chân trời. */
 .board .fund-sea {
-  display: grid;
-  grid-template-columns: minmax(0,1fr) minmax(225px,37%);
-  grid-template-rows: auto auto;
-  align-items: center;
-  gap: 12px 24px;
-  min-height: 216px;
+  padding: 0;
   background: #0b3349;
   color: #f4ffff;
-  isolation: isolate;
 }
 .fund-sea::before { content: none; }
 .fund-sea-scene {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
+  position: relative;
+  aspect-ratio: 1100 / 363;
   overflow: hidden;
   pointer-events: none;
-  background:
-    linear-gradient(90deg,#062638f2 0%,#072b42b5 44%,#1236470d 100%),
-    linear-gradient(0deg,#041d31da,transparent 62%),
-    url("media/fund-sea-dawn.webp") center 51% / cover;
+  background: #163448 url("media/fund-sea-dawn.webp") center / cover no-repeat;
 }
 .fund-sea[data-sea-phase="day"] .fund-sea-scene {
-  background:
-    linear-gradient(90deg,#062c42f0 0%,#074057ad 44%,#011e3208),
-    linear-gradient(0deg,#032839d9,transparent 68%),
-    url("media/da-nang-beach-poster.jpg") center 61% / cover;
+  background-image: url("media/da-nang-beach-poster.jpg");
+  background-position: center 59%;
 }
 .fund-sea[data-sea-phase="dusk"] .fund-sea-scene {
-  background:
-    linear-gradient(90deg,#171d38f0 0%,#291c3eae 44%,#951c4b18),
-    linear-gradient(0deg,#191d33e3,transparent 65%),
-    url("media/fund-sea-dawn.webp") center 47% / cover;
+  background-image: linear-gradient(135deg,#30104348,#d55d1610), url("media/fund-sea-dawn.webp");
 }
 .fund-sea[data-sea-phase="night"] .fund-sea-scene {
-  background:
-    linear-gradient(90deg,#091e35f5 0%,#102641ad 45%,#0010220a),
-    linear-gradient(0deg,#071b32d9,transparent 63%),
-    url("media/fund-sea-night.webp") center 52% / cover;
+  background-image: url("media/fund-sea-night.webp");
 }
 .fund-sea-sun {
   position: absolute;
-  top: 37%;
-  left: 74%;
-  width: clamp(24px,5vw,44px);
+  top: 53%;
+  left: 76%;
+  translate: -50%;
+  width: clamp(15px,3.3vw,38px);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: #ffe3a5;
-  box-shadow: 0 0 25px 10px #ffac5c65;
+  background: radial-gradient(circle at 47% 43%,#fff8d7 10%,#ffe29c 67%,#ffbd7575 100%);
+  box-shadow: 0 0 24px 6px #ffac5c70;
 }
-[data-sea-phase="day"] .fund-sea-sun { top: 11%; background:#fff5c6; }
-[data-sea-phase="dusk"] .fund-sea-sun { top: 42%; background:#ffa178; box-shadow:0 0 23px 9px #ec63556d; }
+[data-sea-phase="day"] .fund-sea-sun { top: 12%; background:#fff5c6; }
+[data-sea-phase="dusk"] .fund-sea-sun { top: 59%; background:#ffb084; box-shadow:0 0 23px 9px #ec63556d; }
 [data-sea-phase="night"] .fund-sea-sun { display: none; }
 [data-sea-phase="dawn"][data-sea-motion] .fund-sea-sun { animation:fund-sunrise 1.8s ease-out both; }
 @keyframes fund-sunrise {
-  from { transform: translateY(32px); opacity: .08; }
+  from { transform: translateY(95%); opacity: .08; }
   to { transform: translateY(0); opacity: 1; }
 }
 .fund-sea-stars { display: none; position: absolute; inset: 0; }
@@ -69,12 +52,12 @@
   box-shadow:0 0 7px #9cddff;
   opacity:.65;
 }
-.fund-sea-stars i:nth-child(1) { top:13%; left:61%; --delay:0s; }
-.fund-sea-stars i:nth-child(2) { top:25%; left:72%; --delay:.8s; }
-.fund-sea-stars i:nth-child(3) { top:11%; left:84%; --delay:1.6s; }
+.fund-sea-stars i:nth-child(1) { top:13%; left:22%; --delay:0s; }
+.fund-sea-stars i:nth-child(2) { top:25%; left:42%; --delay:.8s; }
+.fund-sea-stars i:nth-child(3) { top:11%; left:58%; --delay:1.6s; }
 .fund-sea-stars i:nth-child(4) { top:32%; left:93%; --delay:.3s; }
-.fund-sea-stars i:nth-child(5) { top:36%; left:55%; --delay:1.2s; }
-.fund-sea-stars i:nth-child(6) { top:19%; left:95%; --delay:2.1s; }
+.fund-sea-stars i:nth-child(5) { top:36%; left:73%; --delay:1.2s; }
+.fund-sea-stars i:nth-child(6) { top:18%; left:86%; --delay:2.1s; }
 [data-sea-motion] .fund-sea-stars i { animation:fund-star 3.6s var(--delay) ease-in-out infinite; }
 @keyframes fund-star {
   0%, 100% { opacity:.32; transform:scale(.7); }
@@ -82,7 +65,7 @@
 }
 .fund-sea-reflection {
   position: absolute;
-  inset: 46% 0 0 48%;
+  inset: 63% 0 0 48%;
   opacity: .7;
   background: repeating-linear-gradient(175deg,transparent 0 14px,#ffe3ac2a 16px,transparent 21px);
   -webkit-mask-image: radial-gradient(ellipse at 69% 42%,#000,transparent 65%);
@@ -94,6 +77,18 @@
 [data-sea-motion] .fund-sea-reflection { animation:fund-water 5s ease-in-out infinite alternate; }
 @keyframes fund-water { to { transform:translate3d(-9px,6px,0); opacity:.33; } }
 
+.fund-sea-content {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(225px,37%);
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: 22px 24px;
+  padding: 18px 24px;
+  background: linear-gradient(120deg,#092c40,#10465b);
+}
+[data-sea-phase="night"] .fund-sea-content { background:linear-gradient(120deg,#0c2339,#12354e); }
+[data-sea-phase="dusk"] .fund-sea-content { background:linear-gradient(120deg,#19243c,#303550); }
 .fund-sea .fundcopy { width:auto; grid-row:1 / 3; min-width:0; }
 .fund-sea-title { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; }
 .board .fund-sea h2 { margin:0; font-size:clamp(16px,2vw,20px); letter-spacing:-.015em; }
@@ -157,16 +152,13 @@
   34%,63% { transform:translate3d(-5px,2px,0) rotate(-3deg); }
 }
 @media (max-width: 680px) {
-  .board .fund-sea { grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto auto; gap:12px; }
+  .fund-sea-content { grid-template-columns:minmax(0,1fr) auto; gap:12px; padding:16px; }
   .fund-sea .fundcopy { grid-column:1/-1; grid-row:1; }
   .fund-sea-title,.fund-sea-balance { padding-right:65px; }
   .fund-sea .fund-tank { position:absolute; top:15px; right:11px; width:53px; margin:0; }
   .fund-sea .fund-tank b { font-size:13px; }
   .fund-sea-target { grid-column:1/-1; justify-self:start; }
   .fund-sea-mascot { width:86px; margin:-8px 0; }
-  .fund-sea-sun { left:83%; top:56%; width:24px; }
-  .fund-sea[data-sea-phase="day"] .fund-sea-sun { left:76%; top:30%; }
-  .fund-sea[data-sea-phase="dusk"] .fund-sea-sun { top:57%; }
   .fund-sea .fundcopy progress { margin-block:11px 6px; }
 }
 @media (prefers-reduced-motion: reduce) {

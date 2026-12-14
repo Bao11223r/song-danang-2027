@@ -48,16 +48,18 @@ const FundSea = (() => {
           <div class="fund-sea-stars"><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <i class="fund-sea-reflection"></i>
         </div>
-        <div class="fundcopy">
-          <div class="fund-sea-title"><h2>Quỹ đi Đà Nẵng</h2><span class="pill"></span></div>
-          <div class="fund-sea-balance"><strong class="fund-sea-paid"></strong><span class="fund-sea-total"></span></div>
-          <progress aria-label="Tiến độ góp quỹ"></progress>
-          <b class="fund-sea-completion"></b>
-        </div>
-        <div class="fund-tank" aria-hidden="true"><i class="water"></i><b></b></div>
-        <div class="fund-sea-target">
-          <div class="fund-sea-target-label"><span>Còn thiếu</span><strong></strong></div>
-          <img class="fund-sea-mascot" src="media/song-fund-point.webp" width="248" height="212" alt="" decoding="async">
+        <div class="fund-sea-content">
+          <div class="fundcopy">
+            <div class="fund-sea-title"><h2>Quỹ đi Đà Nẵng</h2><span class="pill"></span></div>
+            <div class="fund-sea-balance"><strong class="fund-sea-paid"></strong><span class="fund-sea-total"></span></div>
+            <progress aria-label="Tiến độ góp quỹ"></progress>
+            <b class="fund-sea-completion"></b>
+          </div>
+          <div class="fund-tank" aria-hidden="true"><i class="water"></i><b></b></div>
+          <div class="fund-sea-target">
+            <div class="fund-sea-target-label"><span>Còn thiếu</span><strong></strong></div>
+            <img class="fund-sea-mascot" src="media/song-fund-point.webp" width="248" height="212" alt="" decoding="async">
+          </div>
         </div>`;
       observer?.observe(card);
     }
