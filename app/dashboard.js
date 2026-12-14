@@ -118,18 +118,25 @@ function renderDashboard() {
         <img class="beach-gallery-photo" src="${fileUrl(MEDIA.cruise[0], 640)}" alt="" decoding="async">
         <div class="hero-copy"><b>Còn ${daysLeft} ngày nữa là ra biển 🌊</b><span>Du thuyền sông Hàn về đêm</span></div>
       </article>
-      <div class="overview-details"></div>
+      <div class="overview-details"><article class="fundbox fund-sea wide"></article></div>
     </div>`;
     board = panel.querySelector(".board");
   }
   board.querySelector(".hero-copy b").textContent = `Còn ${daysLeft} ngày nữa là ra biển 🌊`;
-  board.querySelector(".overview-details").innerHTML = `
-      <article class="fundbox wide"><div class="fund-tank" style="--fill:${pct}%"><i class="water"></i><b>${pct}%</b></div><div class="fundcopy">
-        <div class="rowline"><span>Quỹ đi Đà Nẵng</span><span class="pill">${status.text}</span></div>
-        <strong>${fmt(paidNow)}</strong> / ${fmt(fund)}
-        <progress value="${Math.min(paidNow,fund)}" max="${fund}"></progress>
-        <div class="rowline"><b>${ratio(paidNow,fund)} hoàn thành</b><span>Còn thiếu ${fmt(remaining(u))}</span></div>
-      </div></article>
+  const details = board.querySelector(".overview-details");
+  const fundCard = details.querySelector(".fund-sea");
+  FundSea.render(fundCard, {
+    total:fund,
+    contributed:paidNow,
+    percent:pct,
+    completion:ratio(paidNow,fund)+" hoàn thành",
+    status:status.text
+  });
+  const otherCards = document.createRange();
+  otherCards.selectNodeContents(details);
+  otherCards.setStartAfter(fundCard);
+  otherCards.deleteContents();
+  details.insertAdjacentHTML("beforeend", `
       <article><small>Đã đóng tháng này</small><strong>${fmt(monthly)}</strong>
         ${next ? "Kỳ "+next.date.toLocaleDateString("vi-VN")+" còn "+fmt(next.cum-paidNow) : "Đã hoàn thành"}
         <div><button data-go="pay">＋ Góp tiền</button> <button data-go="schedule">Xem lịch</button></div>
@@ -166,7 +173,7 @@ function renderDashboard() {
         <details><summary>Tin nhắn gần đây (${u.dialog?.length||0}/12)</summary>
         ${(u.dialog||[]).map(x=>"<p>"+esc(x)+"</p>").join("")}
         <button data-go="forget">Xóa tin đã nhớ</button></details></article>
-    `;
+    `);
 }
 $("#overview").addEventListener("click",e=>{
   const action=e.target.dataset.go, u=U();
