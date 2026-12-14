@@ -1,0 +1,22 @@
+name: Nhắc góp quỹ mỗi sáng
+on:
+  schedule:
+    - cron: "37 0 * * *" # 7:37 sáng giờ Việt Nam
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+        working-directory: scripts
+      - run: node send-reminders.mjs
+        working-directory: scripts
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}

@@ -8,8 +8,9 @@
     create: ["Tạo tài khoản 👋", "Chỉ cần tên đăng nhập và mật khẩu là bắt đầu cùng Sóng được rồi."],
     open: ["Chào mừng quay lại! 🌊", "Đăng nhập để xem quỹ đi Đà Nẵng của bạn."],
     restore: ["Đăng nhập trên máy mới 📦", "Chọn tệp sao lưu và nhập mật khẩu cũ để mang tài khoản sang máy này."],
+    reset: ["Quên mật khẩu? 🔑", "Nhập tên đăng nhập và mã khôi phục (20 ký tự) để đặt mật khẩu mới. Dữ liệu góp quỹ vẫn còn nguyên."],
   };
-  const mode = () => ["restore", "create", "open"].find((m) => document.querySelector(`.auth-tab[data-mode="${m}"]`).classList.contains("active")) || "open";
+  const mode = () => ["reset", "restore", "create", "open"].find((m) => document.querySelector(`.auth-tab[data-mode="${m}"]`).classList.contains("active")) || "open";
 
   // Đếm ngược tới ngày đi
   try {
@@ -39,13 +40,14 @@
     $("#swapLine").innerHTML = m === "create"
       ? 'Đã có tài khoản? <button type="button" data-go="open">Đăng nhập</button>'
       : m === "open"
-        ? 'Chưa có tài khoản? <button type="button" data-go="create">Tạo tài khoản</button><br>Đổi máy mới? <button type="button" data-go="restore">Khôi phục từ tệp sao lưu</button>'
+        ? 'Chưa có tài khoản? <button type="button" data-go="create">Tạo tài khoản</button><br>Quên mật khẩu? <button type="button" data-go="reset">Dùng mã khôi phục</button><br>Đổi máy mới? <button type="button" data-go="restore">Khôi phục từ tệp sao lưu</button>'
         : '<button type="button" data-go="open">← Quay lại đăng nhập</button>';
     const [t, l] = TEXT[m];
     $("#authTitle").textContent = t; $("#authLead").textContent = l;
     savedBox.hidden = m === "create" || !saved.length;
-    document.querySelectorAll("[data-only-create]").forEach((el) => (el.hidden = m !== "create"));
-    $("#password").nextElementSibling.textContent = m === "create" ? "Đặt mật khẩu (từ 8 ký tự)" : "Mật khẩu";
+    document.querySelectorAll("[data-only-create]").forEach((el) => (el.hidden = m !== "create" && m !== "reset"));
+    $("#password").nextElementSibling.textContent = m === "create" ? "Đặt mật khẩu (từ 8 ký tự)" : m === "reset" ? "Mật khẩu mới (từ 8 ký tự)" : "Mật khẩu";
+    if (m === "reset") document.querySelectorAll('[data-only="create"]').forEach((el) => { if (el.querySelector("#repeatPass")) el.hidden = false; });
     if (m !== "create" && saved.length === 1 && !alias.value) { alias.value = saved[0]; alias.dispatchEvent(new Event("input")); }
     err.className = "auth-error";
     meter(); match();
@@ -81,7 +83,7 @@
   }
   function match() {
     const el = $("#pwMatch");
-    if (mode() !== "create" || !pass2.value) { el.textContent = ""; el.className = "match"; return; }
+    if ((mode() !== "create" && mode() !== "reset") || !pass2.value) { el.textContent = ""; el.className = "match"; return; }
     const ok = pass2.value === pass.value;
     el.textContent = ok ? "✓ Khớp" : "Chưa khớp"; el.className = "match " + (ok ? "ok" : "bad");
   }

@@ -91,6 +91,7 @@ async function resumeSession(){
     return {restored:await openWithKey(record,vaultKey),s2:salt,k2:vaultKey};
   }).catch(e=>cloudStatus(e&&e.message==="rekey"?"⚠️ Có dữ liệu mới từ máy khác: hãy đăng xuất rồi đăng nhập lại":CLOUD_FAIL));
   if(hasGroup)loadTeam();
+  setTimeout(()=>Account.syncPending(),4000);
   return true;
 }
 async function derive(password,salt) {
@@ -151,11 +152,11 @@ function setupVault(){
     for(const tab of document.querySelectorAll(".auth-tab"))tab.classList.toggle("active",tab.dataset.mode===mode);
     for(const el of form.querySelectorAll("[data-only]"))el.hidden=el.dataset.only!==mode;
     $("#backupFile").disabled=mode!=="restore";
-    $("#repeatPass").disabled=mode!=="create";
+    $("#repeatPass").disabled=mode!=="create"&&mode!=="reset";
     $("#backupFile").required=mode==="restore";
-    $("#repeatPass").required=mode==="create";
-    $("#password").autocomplete=mode==="create"?"new-password":"current-password";
-    (submit.querySelector(".label")||submit).textContent={create:"Tạo tài khoản",open:"Đăng nhập",restore:"Khôi phục và đăng nhập"}[mode];
+    $("#repeatPass").required=mode==="create"||mode==="reset";
+    $("#password").autocomplete=mode==="create"||mode==="reset"?"new-password":"current-password";
+    (submit.querySelector(".label")||submit).textContent={create:"Tạo tài khoản",open:"Đăng nhập",restore:"Khôi phục và đăng nhập",reset:"Đặt mật khẩu mới"}[mode];
     msg.textContent="";
   }
   document.querySelectorAll(".auth-tab").forEach(b=>b.onclick=()=>choose(b.dataset.mode));
@@ -168,21 +169,30 @@ function setupVault(){
   form.onsubmit=async e=>{
     e.preventDefault();
     if(submit.disabled)return;
-    const name=$("#alias").value.trim().toLowerCase(),pass=$("#password").value,keepMe=!$("#rememberMe")||$("#rememberMe").checked;
+    const name=$("#alias").value.trim().toLowerCase(),keepMe=!$("#rememberMe")||$("#rememberMe").checked;
+    let pass=$("#password").value,m=mode,resetTo=null;
     if(!/^[a-z0-9._-]{3,32}$/.test(name)) {msg.textContent="Tên đăng nhập cần 3–32 ký tự gồm chữ không dấu, số, dấu chấm, gạch ngang hoặc gạch dưới.";return;}
     if(pass.length<(mode==="open"?4:8)){msg.textContent="Mật khẩu cần ít nhất 8 ký tự.";return;}
-    if(mode==="create" && pass!==$("#repeatPass").value){msg.textContent="Hai mật khẩu chưa khớp.";return;}
+    if((mode==="create"||mode==="reset") && pass!==$("#repeatPass").value){msg.textContent="Hai mật khẩu chưa khớp.";return;}
+    if(mode==="reset" && Account.norm($("#recoveryCode").value).length!==20){msg.textContent="Mã khôi phục gồm 20 ký tự, dạng ABCD-EFGH-…";return;}
     if(mode==="restore" && !$("#backupFile").files[0]){msg.textContent="Hãy chọn tệp sao lưu (.json).";return;}
     if(!crypto.subtle){msg.textContent="Hãy mở trang bằng HTTPS.";return;}
     for(const b of document.querySelectorAll(".auth-tab,#openProfile"))b.disabled=true;
-    msg.textContent=mode==="create"?"Đang tạo tài khoản…":"Đang đăng nhập…";
+    msg.textContent=mode==="create"?"Đang tạo tài khoản…":mode==="reset"?"Đang kiểm tra mã khôi phục…":"Đang đăng nhập…";
     try{
+      if(m==="reset"){
+        // Quên mật khẩu: mở hộp bằng mã khôi phục để lấy mật khẩu cũ, đăng nhập, rồi đổi sang mật khẩu mới
+        let old=null;
+        try{old=await Account.passFromCode(name,$("#recoveryCode").value);}catch{}
+        if(!old){msg.textContent="Tên đăng nhập hoặc mã khôi phục chưa đúng.";return;}
+        resetTo=pass;pass=old;m="open";
+      }
       storageId="song.v1."+name;alias=name;
       previous=localStorage.getItem(storageId);
-      if(mode!=="open" && previous!==null){msg.textContent="Tên đăng nhập này đã có trên máy. Chọn tên khác hoặc chuyển sang Đăng nhập.";return;}
+      if(m!=="open" && previous!==null){msg.textContent="Tên đăng nhập này đã có trên máy. Chọn tên khác hoặc chuyển sang Đăng nhập.";return;}
       let fromCloud=null,cloudErr=null;
       let legacyRec=null;
-      if(mode==="create"){
+      if(m==="create"){
         // Giữ tên trên máy chủ trước để không ai tạo trùng ở máy khác
         try{await Cloud.signUp(name,pass);}
         catch(e){
@@ -190,7 +200,7 @@ function setupVault(){
           cloudErr=e.code;
         }
       }
-      if(mode==="open" && previous===null){
+      if(m==="open" && previous===null){
         // Chưa có trên máy này: tải hồ sơ đã mã hoá từ máy chủ về
         msg.textContent="Đang tải tài khoản từ máy chủ…";
         let err=null;
@@ -214,7 +224,7 @@ function setupVault(){
           msg.textContent=credBad(e.code)?"Sai tên đăng nhập hoặc mật khẩu. Chưa có tài khoản thì chọn Tạo tài khoản."
             :e.code==="NETWORK"?"Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại, hoặc khôi phục từ tệp sao lưu."
             :/CONFIGURATION_NOT_FOUND|OPERATION_NOT_ALLOWED|PERMISSION_DENIED/.test(e.code||"")
-              ?(matchMedia("(display-mode: standalone)").matches||navigator.standalone
+              ?(matchMedia("(display-m: standalone)").matches||navigator.standalone
                 ?"Máy chủ đồng bộ của nhóm chưa được bật, nên app chưa lấy được tài khoản từ Safari. Tạm thời: mở link bằng Safari để đăng nhập, hoặc vào Hồ sơ trong Safari tải tệp sao lưu rồi chọn “Khôi phục từ tệp sao lưu” ở đây."
                 :"Máy chủ đồng bộ của nhóm chưa được bật, nên chưa đăng nhập được tài khoản tạo ở máy khác. Tạm thời hãy khôi phục từ tệp sao lưu, hoặc đăng nhập trên máy đã tạo tài khoản.")
             :"Máy chủ chưa sẵn sàng ("+e.code+"). Bạn có thể khôi phục từ tệp sao lưu.";
@@ -227,7 +237,7 @@ function setupVault(){
         vaultKey=await derive(pass,salt);
         const id=crypto.randomUUID(),{pass:_p,...rest}=legacyRec;
         db={session:id,users:{[id]:{role:"member",createdAt:new Date().toISOString(),profile:{},contributions:[],plan:{},...rest,calendarId:crypto.randomUUID()}}};
-      }else if(mode==="create"){
+      }else if(m==="create"){
         salt=random(16);
         vaultKey=await derive(pass,salt);
         const id=crypto.randomUUID();
@@ -235,8 +245,8 @@ function setupVault(){
         db={session:id,users:{[id]:{role,createdAt:new Date().toISOString(),profile:{},contributions:[],plan:{},calendarId:crypto.randomUUID()}}};
       }else{
         const file=$("#backupFile").files[0];
-        if(mode==="restore" && file.size>5000000)throw Error();
-        const record=JSON.parse(mode==="restore"?await file.text():fromCloud?fromCloud.blob:previous);
+        if(m==="restore" && file.size>5000000)throw Error();
+        const record=JSON.parse(m==="restore"?await file.text():fromCloud?fromCloud.blob:previous);
         const {restored,s2,k2}=await openRecord(record,pass);
         salt=s2;vaultKey=k2;
         db=restored;
@@ -247,19 +257,24 @@ function setupVault(){
       }
       failed=false;
       hasGroup=U().role==="admin";
-      if(mode!=="open"||legacyRec){
+      if(m!=="open"||legacyRec){
         await saveDb();
         if(failed){failed=false;msg.textContent="Không lưu được trên máy. Hãy kiểm tra quyền lưu trữ.";return;}
       }
       const gcode=($("#groupCodeIn")&&$("#groupCodeIn").value||"").trim();
-      if(mode==="create"&&gcode)try{sessionStorage.setItem("song.pendingGroup",gcode);}catch{}
+      if(m==="create"&&gcode)try{sessionStorage.setItem("song.pendingGroup",gcode);}catch{}
       form.reset();
       if(legacyRec)cloudStatus(Cloud.active()?"☁️ Đã chuyển tài khoản từ bản cũ sang bản mới":CLOUD_FAIL);
-      else cloudStatus(fromCloud||(mode==="create"&&Cloud.active())?CLOUD_OK:mode==="create"&&cloudErr?CLOUD_FAIL:"Đang đồng bộ…");
+      else cloudStatus(fromCloud||(m==="create"&&Cloud.active())?CLOUD_OK:m==="create"&&cloudErr?CLOUD_FAIL:"Đang đồng bộ…");
       remembered=keepMe;
       if(remembered)remember();else forget();
       enterApp();
-      if(mode!=="create" && !fromCloud)syncAfterOpen(name,pass);
+      if(m!=="create" && !fromCloud){const sync=syncAfterOpen(name,pass);if(resetTo)await sync;}
+      if(resetTo){
+        try{await Account.changePassword(pass,resetTo);bot("🔑 Đã đặt <b>mật khẩu mới</b> bằng mã khôi phục. Mã khôi phục cũ vẫn dùng được, xem lại ở tab <b>Hồ sơ</b>.");}
+        catch{bot("⚠️ Đã vào được tài khoản nhưng chưa đổi được mật khẩu (cần mạng). Vào <b>Hồ sơ → Đổi mật khẩu</b> để thử lại nhé.");}
+      }else if(m==="create"||legacyRec)Account.afterCreate(pass);
+      else Account.syncPending();
       if(hasGroup)loadTeam();
     }catch{
       $("#auth").hidden=false;$(".app").inert=true;

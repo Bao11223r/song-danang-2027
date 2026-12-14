@@ -293,3 +293,79 @@
 .resuming #auth{visibility:hidden}
 .notify-card button[data-go]{margin-top:6px}
 .remember:has(input:checked){border-color:#8fd0de;background:#eefafc}
+
+/* ---- Nhóm: chuyển khoản, xác nhận, bình chọn, chia tiền, phân công, link ---- */
+.team-extra { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+.team-extra > .card { margin: 0; }
+.team-extra h3 small { font-size: 12px; font-weight: 600; color: #7b8d96; margin-left: 6px; }
+.team-extra .hint { color: #6c8592; font-size: 13px; }
+.stack-form { display: grid; gap: 8px; margin: 8px 0; }
+.stack-form input, .stack-form select, .qr-amount input { width: 100%; border: 1px solid #cfe2e8; border-radius: 12px; padding: 10px 12px; font: inherit; background: #fbfeff; box-sizing: border-box; }
+.stack-form label { display: grid; gap: 4px; font-size: 13px; color: #557080; font-weight: 600; }
+.stack-form button, .team-extra button.primary, #qrDone { border: 0; border-radius: 12px; padding: 10px 14px; background: #07687a; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.team-extra button.ghost, .cf-row button.ghost { background: #f1f5f7; color: #557080; }
+.cf-row button { border: 0; border-radius: 10px; padding: 7px 10px; background: #e3f6ef; color: #138a55; font: inherit; font-weight: 700; cursor: pointer; margin-left: 4px; }
+.cf-row, .ex-row, .vote-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid #eef4f6; flex-wrap: wrap; }
+.ex-row small { display: block; color: #7b8d96; font-size: 12px; }
+.ex-row a { color: #07687a; font-weight: 700; word-break: break-all; }
+.vote-row { display: grid; grid-template-columns: 1fr auto; }
+.vote-row .bar-wrap { grid-column: 1 / -1; margin: 0; background: #f6e9ec; height: 6px; }
+.vote-row .bar-wrap i { background: linear-gradient(90deg, #ff8fa3, #e5484d); }
+.vote-n { font-weight: 800; color: #c2334a; }
+.settle { background: #fff8e6; border: 1px solid #f6dfa6; border-radius: 12px; padding: 10px 12px; margin: 8px 0; display: grid; gap: 4px; }
+.task-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 8px 0; border-top: 1px solid #eef4f6; align-items: center; }
+.task-row small { grid-column: 1; color: #7b8d96; font-size: 12px; }
+.task-row .kick { grid-row: 1 / span 2; grid-column: 2; }
+.task-row.done span { text-decoration: line-through; color: #93a9b4; }
+.chk { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; font-size: 13px; padding: 6px 0; }
+.chk label { display: flex; gap: 6px; align-items: center; font-weight: 500; }
+details.sub summary { cursor: pointer; color: #07687a; font-weight: 700; font-size: 13px; padding: 4px 0; }
+.qr-box { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
+.qr-box svg { width: 168px; height: 168px; background: #fff; border-radius: 14px; box-shadow: 0 4px 16px #07687a22; flex: none; }
+.qr-info { display: grid; gap: 2px; min-width: 0; }
+.qr-info b { font-size: 22px; color: #07687a; }
+.qr-info span { color: #33505e; font-weight: 600; }
+.qr-info small { color: #7b8d96; word-break: break-word; }
+.qr-amount label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: #557080; }
+.team-settings summary { cursor: pointer; font-weight: 800; color: #33505e; }
+.team-settings { grid-column: 1 / -1; }
+.toggle { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; }
+.toggle small { display: block; color: #7b8d96; font-weight: 500; }
+@media (max-width: 760px) { .team-extra { grid-template-columns: 1fr; } }
+
+/* ---- Thả tim ở Khám phá ---- */
+.menu-card { position: relative; }
+.vote-btn { position: absolute; top: 10px; right: 10px; z-index: 3; border: 0; border-radius: 99px; padding: 6px 10px; background: #ffffffe6; box-shadow: 0 3px 10px #0003; font: inherit; font-weight: 800; color: #c2334a; cursor: pointer; }
+.vote-btn.on { background: #ffe3e8; }
+
+/* ---- Tổng quan: chế độ đang đi, QR ---- */
+.trip-card { background: linear-gradient(135deg, #e6fbff, #fff7e0) !important; border: 1px solid #bfe9ef; }
+.trip-card h3 { font-size: 22px; margin: 4px 0; }
+.trip-card .meet { background: #fff; border-radius: 12px; padding: 8px 12px; }
+.trip-slots { display: grid; gap: 4px; margin: 8px 0; }
+.trip-slots div { display: grid; grid-template-columns: 70px 1fr; gap: 8px; font-size: 14px; }
+.trip-slots span { color: #07687a; font-weight: 700; }
+.sos { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.sos a { background: #fff; border: 1px solid #f3c4c4; color: #b42318; border-radius: 99px; padding: 6px 10px; font-weight: 700; font-size: 13px; text-decoration: none; }
+.qr-card .qr-box svg { width: 140px; height: 140px; }
+
+/* ---- Bảo mật tài khoản ---- */
+.acct-dialog { border: 0; border-radius: 22px; padding: 22px; width: min(420px, 92vw); box-shadow: 0 20px 60px #0a2a3a55; }
+.acct-dialog::backdrop { background: #062a3a99; }
+.acct-dialog .x { position: absolute; right: 10px; top: 8px; }
+.acct-dialog .x button { border: 0; background: none; font-size: 24px; color: #7b8d96; cursor: pointer; }
+.acct-dialog small { letter-spacing: .12em; font-weight: 800; color: #07687a; font-size: 11px; }
+.acct-dialog h2 { margin: 4px 0 8px; font-size: 20px; }
+.acct-dialog p { color: #4a6472; font-size: 14px; }
+.rec-code { font: 700 20px/1.4 ui-monospace, Menlo, monospace; letter-spacing: .06em; background: #f0fbfd; border: 2px dashed #7fd3df; border-radius: 14px; padding: 14px; text-align: center; color: #073954; margin: 12px 0; user-select: all; word-break: break-all; }
+.acct-dialog .actions { display: flex; gap: 8px; margin: 8px 0; }
+.acct-dialog .actions button, .acct-dialog .primary { flex: 1; border: 0; border-radius: 12px; padding: 11px; font: inherit; font-weight: 700; cursor: pointer; background: #e9f6f8; color: #07687a; }
+.acct-dialog .primary { width: 100%; background: #07687a; color: #fff; margin-top: 8px; }
+.acct-dialog .primary:disabled { opacity: .45; }
+.acct-dialog .consent { display: flex; gap: 8px; font-size: 14px; margin: 8px 0; }
+.acct-form { display: grid; gap: 8px; }
+.acct-form input { border: 1px solid #cfe2e8; border-radius: 12px; padding: 11px 12px; font: inherit; }
+.acct-err { color: #c0392b; min-height: 1em; margin: 0; font-size: 13px; }
+.acct-card .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.acct-card .actions button.primary { background: #07687a; color: #fff; }
+.trip-card small .link-btn{background:none!important;color:#07687a!important;padding:0!important;border:0;text-decoration:underline;font-size:11px;font-weight:700;box-shadow:none!important;cursor:pointer}

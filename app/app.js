@@ -453,7 +453,7 @@ function route(text) {
   if (flow==="shift" && !/^\s*\d/.test(t)) flow=null;
   {
     const jm = text.match(/(?:vào|vao|tham gia|join)\s*nhóm\s*:?\s*([A-Za-z0-9]{6})\b/i);
-    if (jm) { bot("Đang vào nhóm…"); Team.join(jm[1]).then((n) => bot(`Bạn đã vào nhóm <b>${esc(n)}</b> 🎉 Mở tab <b>Nhóm</b> để xem mọi người nha.`, menuChips())).catch((e) => bot(esc(e.message), menuChips())); return; }
+    if (jm) { bot("Đang vào nhóm…"); Team.join(jm[1]).then((r) => bot(Team.joinText(r), menuChips())).catch((e) => bot(esc(e.message), menuChips())); return; }
   }
   if (t === "__edit" || /(sửa|cập nhật|thay đổi|chỉnh|đổi) (lại )?(thông tin|câu trả lời|hồ sơ)|khai lại|sửa lại|nhập lại/.test(t)) return editMenu();
   if (t.startsWith("__edit:")) return startEdit(t.slice(7));

@@ -104,6 +104,25 @@ const Cloud = (() => {
       return (Array.isArray(j) ? j : []).filter((x) => x.document).map((x) => fromDoc(x.document));
     },
   };
+  /* Đổi mật khẩu trên máy chủ (đăng nhập bằng khoá tạo từ mật khẩu mới) */
+  async function changeAuth(alias, newPass) {
+    const t = await token();
+    const j = await call(AUTH + "update?key=" + KEY, { idToken: t, password: await authKey(alias, newPass), returnSecureToken: true });
+    return keep(alias, j);
+  }
+  /* Mã khôi phục: hộp chứa mật khẩu đã khoá bằng mã khôi phục, nằm ở đường dẫn chỉ tính được khi biết tên + mã */
+  const sha = async (t) => hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)));
+  const recPath = async (alias, code) => "recovery/" + alias + "_" + (await sha(alias + "::" + code));
+  async function recoveryGet(alias, code) {
+    let r;
+    try { r = await fetch(ROOT + (await recPath(alias, code))); } catch { throw new CloudError("NETWORK"); }
+    if (r.status === 404 || r.status === 403) return null;
+    if (!r.ok) throw new CloudError("HTTP_" + r.status);
+    const d = fromDoc(await r.json());
+    return d.alias === alias ? d : null;
+  }
+  async function recoverySet(alias, code, box) { await db.set(await recPath(alias, code), { uid: s.uid, alias, box, at: Date.now() }); }
+  async function recoveryDel(alias, code) { await db.del(await recPath(alias, code)).catch(() => {}); }
   /* Tài khoản bản cũ: chỉ tìm được khi biết đúng tên + mật khẩu cũ (đường dẫn chứa mã băm của cả hai) */
   async function legacy(name, pass) {
     const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(name.toLowerCase() + "::" + pass)))]
@@ -116,5 +135,5 @@ const Cloud = (() => {
       return rec && rec.pass === h && d.name === name ? rec : null;
     } catch { return null; }
   }
-  return { signIn, signUp, pull, push, queue, db, legacy, resume, onSession: (f) => { onSession = f; }, session: () => s && { uid: s.uid, refreshToken: s.refreshToken }, uid: () => s && s.uid, alias: () => s && s.alias, active: () => !!s, signOut: () => { s = null; }, CloudError };
+  return { signIn, signUp, pull, push, queue, db, legacy, changeAuth, recoveryGet, recoverySet, recoveryDel, resume, onSession: (f) => { onSession = f; }, session: () => s && { uid: s.uid, refreshToken: s.refreshToken }, uid: () => s && s.uid, alias: () => s && s.alias, active: () => !!s, signOut: () => { s = null; }, CloudError };
 })();

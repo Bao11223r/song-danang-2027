@@ -18,9 +18,9 @@ const Reminders = (() => {
   }
   function update() {
     clearTimeout(timer);
-    timer = setTimeout(() => { const r = record(); r ? KV.set("reminder", r) : KV.del("reminder"); }, 400);
+    timer = setTimeout(() => { const r = record(); r ? KV.set("reminder", r) : KV.del("reminder"); if (r && typeof Push !== "undefined") Push.sync(r); }, 1500);
   }
-  const clear = () => Promise.all([KV.del("reminder"), KV.del("notified")]);
+  const clear = () => Promise.all([KV.del("reminder"), KV.del("notified"), typeof Push !== "undefined" ? Push.off() : null]);
   const ready = () => Promise.race([navigator.serviceWorker.ready, new Promise((r) => setTimeout(() => r(null), 3000))]);
   async function show(n) {
     const opt = { body: n.body, tag: n.tag, icon: "../icons/icon-192.png", badge: "../icons/icon-192.png", data: { url: new URL("../", document.baseURI).href } };
@@ -33,6 +33,7 @@ const Reminders = (() => {
     const r = record();
     if (!r) return;
     await KV.set("reminder", r);
+    if (typeof Push !== "undefined") Push.sync(r, true);
     const n = RemindCore.pick(r, await KV.get("notified"));
     if (!n) return;
     try { await show(n); await KV.set("notified", RemindCore.ymd(new Date())); } catch {}
@@ -49,7 +50,7 @@ const Reminders = (() => {
     const s = state();
     if (s !== "default" && s !== "granted") return s;
     const p = s === "granted" ? s : await Notification.requestPermission();
-    if (p === "granted") { update(); periodic(); await check(); }
+    if (p === "granted") { update(); periodic(); if (typeof Push !== "undefined" && record()) Push.sync(record(), true); await check(); }
     return p;
   }
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && U()) check(); });

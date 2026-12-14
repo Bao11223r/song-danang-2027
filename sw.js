@@ -1,5 +1,5 @@
 /* Giữ đủ giao diện để mở Sóng khi mất mạng, kể cả ngay sau lần truy cập đầu. */
-const CACHE = "song-v7";
+const CACHE = "song-v8";
 importScripts("./app/remind-core.js");
 
 const scope = new URL(self.registration.scope);
@@ -107,4 +107,15 @@ self.addEventListener("notificationclick", (e) => {
     const w = list.find((c) => c.url.startsWith(self.registration.scope));
     return w ? w.focus() : self.clients.openWindow(url);
   }));
+});
+
+/* Thông báo đẩy từ tác vụ hẹn giờ (khi app đóng hẳn, kể cả iPhone) */
+self.addEventListener("push", (e) => {
+  let n = {};
+  try { n = e.data ? e.data.json() : {}; } catch {}
+  const title = n.title || "Sóng nhắc góp quỹ 🌊";
+  e.waitUntil(Promise.all([
+    self.registration.showNotification(title, { body: n.body || "Mở Sóng để xem kỳ góp quỹ của bạn nhé.", tag: n.tag || "song", icon: "./icons/icon-192.png", badge: "./icons/icon-192.png", data: { url: self.registration.scope } }),
+    kv("readwrite", (s) => s.put(RemindCore.ymd(new Date()), "notified")).catch(() => {}),
+  ]));
 });

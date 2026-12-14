@@ -148,7 +148,7 @@ function renderDashboard() {
           :st==="unsupported"?'<p>Trình duyệt này chưa hỗ trợ thông báo. Dùng liên kết lịch để điện thoại tự nhắc.</p>'
           :'<p>Sóng báo lên điện thoại khi đến kỳ góp quỹ và trước kỳ 1 ngày, để không ai quên.</p><button data-go="notify">🔔 Bật thông báo</button>';
         return `<article class="notify-card"><small>Nhắc góp quỹ</small><h3>🔔 Thông báo khi đến kỳ</h3>${body}</article>`;})()}
-      ${(()=>{const t=window.Team&&Team.summaryForOverview();
+      ${(()=>{const t=(typeof Team!=="undefined"&&Team)&&Team.summaryForOverview();
         return t?`<article><small>Nhóm của bạn</small><h3>👥 ${esc(t.name)}</h3><strong>${t.count===null?"…":t.pct+"%"}</strong>${t.count===null?"Đang tải nhóm…":`quỹ chung · ${t.count}${t.size?"/"+t.size:""} thành viên${t.late?` · ⏳ ${t.late} người đang chậm`:""}`}<div><button data-go="group">Mở nhóm</button></div></article>`
         :'<article><small>Đi cùng bạn bè</small><h3>Vào nhóm của bạn</h3><p>Nhập mã nhóm trưởng nhóm gửi để cùng theo dõi tiến độ, hoặc tạo nhóm nếu bạn là trưởng nhóm.</p><button data-go="group">Vào hoặc tạo nhóm</button></article>';})()}
       <article class="insight wide"><b>Sóng nhắn bạn</b>
@@ -163,11 +163,12 @@ function renderDashboard() {
         <strong>${fmt(spent)}</strong>Đã góp trừ đã chi · ${fmt(paidNow-spent)}
         ${(u.expenses||[]).slice(-5).reverse().map(c=>`<div class="rowline lineitem"><span>${esc(c.label)}</span><b>${fmt(c.amount)}</b></div>`).join("")}
         <div><button data-go="expense">Thêm khoản chi</button>${spent?'<button data-go="undo">Hoàn tác chi</button>':""}</div></article>
-      <article class="wide"><h3>Bình chọn địa điểm và món ăn</h3>
-        <p>${leaders.map(x=>esc(x.name)+" · "+team.votes[x.id]+" phiếu").join(" &nbsp; ")||"Chưa có phiếu."}</p>
-        <p>Phiếu được lưu trên máy và gửi kèm khi bạn xuất tệp tiến độ.</p>
-        <div><select id="vote" aria-label="Lựa chọn"><option value="">Không bỏ phiếu</option>${options.map(x=>`<option value="${x.id}" ${u.vote===x.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select>
-        <button data-go="vote">Lưu lựa chọn</button></div></article>
+      <article class="wide"><h3>❤️ Bình chọn địa điểm</h3>
+        ${(()=>{const t=(typeof Team!=="undefined"&&Team)&&Team.mine()&&Team.topVotes?Team.topVotes(5):[];
+          return t.length?"<p>"+t.map(([id,n])=>{const it=CATALOG.find(i=>i.id===id);return it?esc(it.emoji+" "+it.name)+" · <b>"+n+"</b> ❤️":""}).filter(Boolean).join(" &nbsp; ")+"</p>"
+            :"<p>"+((typeof Team!=="undefined"&&Team)&&Team.mine()?"Chưa ai thả tim.":"Vào nhóm để cùng bình chọn với mọi người.")+"</p>";})()}
+        <p>Thả tim các điểm muốn đi ở tab Khám phá, cả nhóm sẽ thấy điểm nào được chọn nhiều nhất.</p>
+        <div><button data-go="menu">❤️ Mở Khám phá để thả tim</button></div></article>
       <article class="wide"><h3>Sóng ghi nhớ</h3>
         ${u.profile.noSeafood?"Ưu tiên món không có hải sản.":"Bạn có thể nhắn “Tôi không thích ăn hải sản”."}
         <details><summary>Tin nhắn gần đây (${u.dialog?.length||0}/12)</summary>
@@ -186,7 +187,7 @@ $("#overview").addEventListener("click",e=>{
     return;
   }
   if (action==="report") return exportForAdmin();
-  if (action==="group") { switchTab("admin"); return window.Team && Team.load(); }
+  if (action==="group") { switchTab("admin"); return (typeof Team!=="undefined"&&Team) && Team.load(); }
   if (action==="vote") {
     u.vote=$("#vote").value||null;
     saveDb(); refreshPanels("overview"); return;
@@ -196,6 +197,7 @@ $("#overview").addEventListener("click",e=>{
     return;
   }
   if (action==="explore") return switchTab("explore");
+  if (action==="menu") return switchTab("menu");
   if (action==="notify") return Reminders.enable().then(()=>refreshPanels("overview"));
   if (action==="install") return window.SongInstall && SongInstall();
   switchTab("chat");

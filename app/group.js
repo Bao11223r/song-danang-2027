@@ -31,7 +31,7 @@ function summary(){
 }
 function renderAdmin(){
   if(!U())return;
-  if(window.Team)Team.render();
+  if((typeof Team!=="undefined"&&Team))Team.render();
   const target=$("#legacyBody");
   if(!target||U().role!=="admin")return;
   const s=summary();
