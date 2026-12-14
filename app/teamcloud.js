@@ -59,6 +59,56 @@ const Team = (() => {
     return c;
   }
   let voteCat = "place";
+  /* Tổng cả nhóm phải góp: cộng quỹ của từng người; ai chưa vào nhóm hoặc chưa lập kế hoạch thì tạm tính bằng mức trung bình */
+  function totals() {
+    const ms = others(), on = ms.filter((m) => m.onboarded), cf = confirms();
+    const F = on.reduce((a, m) => a + m.fund, 0), avg = on.length ? Math.round(F / on.length / 1000) * 1000 : 0;
+    const size = Math.max(st.group.size || 0, ms.length), missing = size - on.length;
+    const confirmed = ms.reduce((a, m) => a + confirmedOf(m, cf), 0);
+    const pending = ms.reduce((a, m) => a + J(m.contribs, []).filter((c) => !cf.has(m.id + "|" + c.d)).reduce((x, c) => x + c.a, 0), 0);
+    return { need: F + avg * missing, avg, size, missing, confirmed, pending, joined: ms.length };
+  }
+  // Phần của mình: phải góp bao nhiêu, đã được duyệt bao nhiêu, đang chờ duyệt bao nhiêu
+  function mine() {
+    const u = U(), cf = confirms(), uid = Cloud.uid();
+    const fund = P().onboarded ? computePlan(u).fund : 0;
+    let ok = 0, wait = 0, no = 0;
+    for (const c of u.contributions || []) { const v = cf.get(uid + "|" + c.date); if (v === true) ok += c.amount; else if (v === false) no += c.amount; else wait += c.amount; }
+    return { fund, ok, wait, no, left: Math.max(0, fund - ok - wait), due: P().onboarded ? dueNow(u) : 0 };
+  }
+  /* Báo khi có khoản mới: trưởng nhóm thấy ai vừa chuyển tiền để duyệt, thành viên thấy khoản của mình đã được duyệt */
+  async function notifyPhone(title, body, tag) {
+    try {
+      if (!("Notification" in window) || Notification.permission !== "granted") return false;
+      const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((r) => setTimeout(() => r(null), 2000))]);
+      const opt = { body, tag, icon: "../icons/icon-192.png", badge: "../icons/icon-192.png", data: { url: new URL("../", document.baseURI).href } };
+      if (reg && reg.showNotification) await reg.showNotification(title, opt); else new Notification(title, opt);
+      return true;
+    } catch { return false; }
+  }
+  function checkEvents() {
+    if (!st || !st.members || !st.items) return;
+    const key = "song.seen." + Cloud.uid() + "." + g().code;
+    let seen = null; try { seen = JSON.parse(localStorage.getItem(key) || "null"); } catch {}
+    const cf = confirms(), now = { pend: [], conf: [] };
+    if (isLeader()) for (const m of others()) for (const c of J(m.contribs, [])) if (!cf.has(m.id + "|" + c.d)) now.pend.push(m.id + "|" + c.d);
+    for (const x of items("confirm")) if (x.target === Cloud.uid()) now.conf.push(x.id + ":" + x.d.ok);
+    try { localStorage.setItem(key, JSON.stringify(now)); } catch {}
+    if (!seen) return; // lần đầu: chỉ ghi nhận, không báo lại chuyện cũ
+    const newPend = now.pend.filter((k) => !seen.pend.includes(k));
+    if (newPend.length) {
+      const list = newPend.map((k) => { const [uid, d] = k.split("|"), m = others().find((x) => x.id === uid), c = J(m && m.contribs, []).find((x) => x.d === d); return { name: m ? m.name : "?", a: c ? c.a : 0 }; });
+      const text = list.map((x) => `${x.name} ${fmt(x.a)}`).join(", ");
+      bot(`🔔 <b>Có ${list.length} khoản góp mới chờ bạn duyệt:</b> ${esc(text)}. Mở tab <b>Nhóm</b>, đối chiếu sao kê rồi bấm <b>Đã nhận</b> nhé.`, [{ label: "✅ Mở Nhóm để duyệt", value: "__group" }]);
+      notifyPhone("💸 Có khoản góp mới chờ duyệt", text + " · Mở Sóng để duyệt", "pending");
+    }
+    for (const k of now.conf.filter((k) => !seen.conf.includes(k))) {
+      const x = st.items.get(k.split(":")[0]);
+      if (!x) continue;
+      const msg = x.d.ok ? `✅ Trưởng nhóm đã duyệt khoản góp ${fmt(x.d.a)} của bạn.` : `❌ Trưởng nhóm chưa thấy khoản ${fmt(x.d.a)} của bạn, kiểm tra lại giao dịch hoặc nhắn trưởng nhóm nhé.`;
+      bot(msg); notifyPhone(x.d.ok ? "✅ Khoản góp đã được duyệt" : "❌ Khoản góp chưa được duyệt", msg, "conf-" + x.id);
+    }
+  }
   // trạng thái một thành viên
   function status(m) {
     if (!m.onboarded) return { cls: "wait", text: "Chưa lập kế hoạch" };
@@ -90,6 +140,7 @@ const Team = (() => {
       for (const x of newItems) { map.set(x.id, { ...x, d: J(x.data, {}) }); up = Math.max(up, x.up || 0); }
       const requests = group.ownerUid === Cloud.uid() && group.approval ? await Cloud.db.list(`groups/${gr.code}/requests`).catch(() => []) : [];
       st = { group, members, msgs, items: map, itemsUp: up, code: gr.code, requests };
+      try { checkEvents(); } catch {}
       await dailyDigest();
     } catch (e) { st = { ...(st || {}), offline: true }; }
     finally { busy = false; render(); }
@@ -273,7 +324,7 @@ const Team = (() => {
     if (added > 0 && P().onboarded) {
       const fund = computePlan(u).fund;
       await post(now >= fund ? `🎉 ${P().name} vừa góp ${fmt(added)} và đã <b>góp đủ quỹ</b>! Tuyệt vời!`
-        : `💸 ${P().name} vừa góp <b>${fmt(added)}</b>, đạt ${pct(now, fund)}% (${fmt(now)} / ${fmt(fund)}).`, "auto").catch(() => {});
+        : `💸 ${P().name} vừa báo đã chuyển <b>${fmt(added)}</b> (${pct(now, fund)}% phần của mình). Chờ trưởng nhóm duyệt.`, "auto").catch(() => {});
     }
     lastPaid = now;
   }
@@ -522,7 +573,13 @@ const Team = (() => {
       <div class="card team-head">
         <div><small>NHÓM</small><h3>${esc(st.group.name)}</h3><span class="members-count">👥 ${ms.length}${st.group.size ? "/" + st.group.size : ""} thành viên</span>${st.offline ? ' <span class="pill">⚠️ Mất kết nối</span>' : ""}</div>
         <div class="code-box"><small>Mã nhóm</small><b>${esc(g().code)}</b><button id="copyCode">${navigator.share ? "Gửi mã" : "Sao chép"}</button></div>
-        <div class="team-fund"><div class="rowline"><span>Quỹ chung đã góp</span><b>${fmt(P1)} / ${fmt(F1)}</b></div><div class="bar-wrap"><i style="width:${pct(P1, F1)}%"></i></div><small>${pct(P1, F1)}% · ${on.filter((m) => m.paid >= m.fund).length} người đã đủ${items("confirm").length ? ` · thủ quỹ đã xác nhận <b>${fmt(ms.reduce((a, m) => a + confirmedOf(m), 0))}</b>` : ""}</small></div>
+        ${(() => { const t = totals(), me = mine(); return `<div class="team-fund">
+          <div class="rowline"><span>Cả nhóm cần góp${t.size ? ` (${t.size} người)` : ""}</span><b>${fmt(t.need)}</b></div>
+          <div class="bar-wrap"><i style="width:${pct(t.confirmed, t.need)}%"></i></div>
+          <small>✅ Trưởng nhóm đã duyệt <b>${fmt(t.confirmed)}</b> (${pct(t.confirmed, t.need)}%)${t.pending ? ` · ⏳ chờ duyệt ${fmt(t.pending)}` : ""}${t.missing > 0 ? ` · ${t.missing} người chưa vào nhóm hoặc chưa lập kế hoạch, tạm tính ${fmt(t.avg)}/người` : ""}</small>
+          <div class="my-share"><span>🙋 Phần của bạn</span><b>${fmt(me.fund)}</b><small>Đã duyệt ${fmt(me.ok)}${me.wait ? ` · chờ duyệt ${fmt(me.wait)}` : ""} · còn phải góp <b>${fmt(me.left)}</b>${me.due > 0 ? ` · kỳ này ${fmt(me.due)}` : ""}</small></div>
+          ${isLeader() && t.pending ? `<button class="pending-go" id="goPending">🔔 Có khoản chờ duyệt (${fmt(t.pending)}) · Duyệt ngay</button>` : ""}
+        </div>`; })()}
       </div>
       <div class="team-grid">
         <div class="card team-list"><h3>${lead ? "Tiến độ từng thành viên" : "Thành viên"}</h3>
@@ -549,6 +606,7 @@ const Team = (() => {
     const tm = $("#tmsgs"); tm.scrollTop = tm.scrollHeight;
     const newest = Math.max(0, ...st.msgs.map((x) => x.at));
     if (document.querySelector("#admin.active") && newest > seen) { U().groupSeen = newest; badge(0); }
+    const gp = $("#goPending"); if (gp) gp.onclick = () => el.querySelector(".team-confirm")?.scrollIntoView({ behavior: "smooth", block: "start" });
     $("#copyCode").onclick = async () => { const text = `Vào nhóm "${st.group.name}" trên Sóng để cùng góp quỹ đi Đà Nẵng: mở ${APP_URL} → tạo tài khoản → nhập mã nhóm ${g().code}`;
       try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); $("#copyCode").textContent = "Đã chép ✓"; } } catch {} };
     $("#tform").onsubmit = (e) => { e.preventDefault(); const v = $("#tinput").value; $("#tinput").value = ""; send(v); };
@@ -556,7 +614,8 @@ const Team = (() => {
     el.querySelectorAll("[data-kick]").forEach((b) => (b.onclick = () => { if (confirm(`Mời ${b.dataset.name} ra khỏi nhóm?`)) kick(b.dataset.kick, b.dataset.name); }));
     $("#leaveGroup").onclick = () => { if (confirm("Rời khỏi nhóm này?")) leave(); };
     const unread = st.msgs.filter((x) => x.at > (U().groupSeen || 0) && x.uid !== Cloud.uid()).length;
-    if (!document.querySelector("#admin.active")) badge(unread);
+    const pendN = isLeader() ? others().reduce((a, m) => a + J(m.contribs, []).filter((c) => !confirms().has(m.id + "|" + c.d)).length, 0) : 0;
+    if (!document.querySelector("#admin.active")) badge(unread + pendN); else if (pendN) badge(pendN);
   }
   function badge(n) {
     const tab = document.querySelector('.tab[data-tab="admin"]');
@@ -583,8 +642,9 @@ const Team = (() => {
     // Đang mở tab Nhóm: hỏi tin mới mỗi 15 giây, cả nhóm mỗi phút. Không mở: 2 phút một lần cho số tin chưa đọc
     let tick = 0;
     timer = setInterval(() => {
-      if (document.hidden || !g()) return;
+      if (!g()) return;
       tick++;
+      if (document.hidden) { if (tick % 8 === 0 && !g().pending) load(); return; }
       if (g().pending) { if (tick % 2 === 0) checkApproved(); return; }
       const open = !!document.querySelector("#admin.active");
       if (open) { if (tick % 4 === 0) load(); else loadNew(); }
@@ -596,7 +656,8 @@ const Team = (() => {
     if (!st || !st.members) return { name: g().name, count: null };
     const on = st.members.filter((m) => m.onboarded);
     const p = on.reduce((a, m) => a + Math.min(m.paid, m.fund), 0), f = on.reduce((a, m) => a + m.fund, 0);
-    return { name: st.group.name, count: st.members.length, size: st.group.size, pct: pct(p, f), late: on.filter((m) => status(m).cls === "late").length };
+    const t = totals(), me = mine();
+    return { name: st.group.name, count: st.members.length, size: st.group.size, pct: pct(t.confirmed, t.need), late: on.filter((m) => status(m).cls === "late").length, need: t.need, confirmed: t.confirmed, pending: t.pending, mine: me, leader: isLeader() };
   }
   function tripInfo() {
     if (!st || !st.group) return null;

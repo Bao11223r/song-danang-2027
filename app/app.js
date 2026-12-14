@@ -479,6 +479,7 @@ function route(text) {
   if (t === "__ics" || /liên kết lịch|lịch iphone|app lịch|thêm vào lịch|đặt lịch|lịch điện thoại/.test(t)) return downloadIcs();
   if (t === "__csv" || /tải lịch|excel|tải về/.test(t)) return downloadCsv();
   if (t === "__notify" || t === "__settings") return switchTab("settings");
+  if (t === "__group") { switchTab("admin"); return typeof Team !== "undefined" && Team.load(); }
   if (t === "__redo") return confirmRedo();
   if (/đăng xuất|logout/.test(t)) return bot("Bạn bấm <b>⚙️ Cài đặt</b> ở góc trên → <b>Đăng xuất</b> nhé.", [{ label: "⚙️ Mở Cài đặt", value: "__settings" }]);
   if (/hoàn tác|undo|nhập nhầm|góp nhầm|ghi nhầm/.test(t)) return undoLast();

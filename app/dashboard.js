@@ -144,7 +144,12 @@ function renderDashboard() {
         <div><button data-go="pay">＋ Góp tiền</button> <button data-go="schedule">Xem lịch</button></div>
         ${next ? `<button class="calendarLink" data-dl="ics">${calendarLabel()} ↗</button>`:""}</article>
       ${(()=>{const t=(typeof Team!=="undefined"&&Team)&&Team.summaryForOverview();
-        return t?`<article><small>Nhóm của bạn</small><h3>👥 ${esc(t.name)}</h3><strong>${t.count===null?"…":t.pct+"%"}</strong>${t.count===null?"Đang tải nhóm…":`quỹ chung · ${t.count}${t.size?"/"+t.size:""} thành viên${t.late?` · ⏳ ${t.late} người đang chậm`:""}`}<div><button data-go="group">Mở nhóm</button></div></article>`
+        return t?`<article><small>Nhóm của bạn</small><h3>👥 ${esc(t.name)}</h3>${t.count===null?"<p>Đang tải nhóm…</p>":`<div class="rowline lineitem"><span>Cả nhóm cần góp (${Math.max(t.size||0,t.count)} người)</span><b>${fmt(t.need)}</b></div>
+          <div class="rowline lineitem"><span>Trưởng nhóm đã duyệt</span><b>${fmt(t.confirmed)} · ${t.pct}%</b></div>
+          <div class="rowline lineitem"><span>🙋 Phần của bạn</span><b>${fmt(t.mine.fund)}</b></div>
+          <div class="rowline lineitem"><span>Bạn còn phải góp</span><b>${fmt(t.mine.left)}</b></div>
+          ${t.mine.wait?`<p class="hint">⏳ ${fmt(t.mine.wait)} của bạn đang chờ trưởng nhóm duyệt.</p>`:""}
+          ${t.leader&&t.pending?`<p class="season-warn">🔔 ${fmt(t.pending)} đang chờ bạn duyệt.</p>`:""}`}<div><button data-go="group">${t.leader&&t.pending?"Duyệt khoản góp":"Mở nhóm"}</button></div></article>`
         :'<article><small>Đi cùng bạn bè</small><h3>Vào nhóm của bạn</h3><p>Nhập mã nhóm trưởng nhóm gửi để cùng theo dõi tiến độ, hoặc tạo nhóm nếu bạn là trưởng nhóm.</p><button data-go="group">Vào hoặc tạo nhóm</button></article>';})()}
       ${budgetOpen?`<article class="wide budget-detail"><h3>💡 Vì sao quỹ là ${fmt(fund)}?</h3>
         <div class="parts">${[...groups].map(([,n],i)=>`<i style="flex:${n};background:${colors[i%colors.length]}"></i>`).join("")}</div>

@@ -462,3 +462,10 @@ details.sub summary { cursor: pointer; color: #07687a; font-weight: 700; font-si
 .vote-btn2 { flex: none; border: 1px solid #f3c6cf; border-radius: 99px; padding: 6px 12px; background: #fff; color: #c2334a; font: inherit; font-weight: 700; cursor: pointer; min-width: 58px; }
 .vote-btn2.on { background: #ffe3e8; }
 .vote-pick summary { margin-top: 8px; }
+
+/* Tổng nhóm và phần của mình */
+.team-fund .rowline b { font-size: 18px; }
+.my-share { margin-top: 10px; background: #ffffff1f; border-radius: 14px; padding: 10px 12px; display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; }
+.my-share span { font-weight: 700; } .my-share b { font-size: 18px; color: #fff; }
+.my-share small { grid-column: 1 / -1; opacity: .95; }
+.pending-go { margin-top: 10px; width: 100%; border: 0; border-radius: 12px; padding: 10px 14px; background: #ffd166; color: #073954; font: inherit; font-weight: 700; cursor: pointer; }
