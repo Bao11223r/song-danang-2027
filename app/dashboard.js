@@ -116,9 +116,8 @@ function renderDashboard() {
     panel.innerHTML = `<div class="board">
 
       <article class="beach-hero wide">
-        <div class="slide on loaded"><video muted loop playsinline preload="none" poster="media/da-nang-beach-poster.jpg"><source data-src="media/da-nang-beach.mp4" type="video/mp4" /><source data-src="media/da-nang-beach.webm" type="video/webm"></video></div>
-        <div class="hero-copy"><b>Còn ${daysLeft} ngày nữa là ra biển 🌊</b><span>Biển Đà Nẵng</span></div>
-        <button class="beach-toggle" type="button" aria-pressed="false">Phát video biển</button>
+        <img class="beach-gallery-photo" src="${fileUrl(MEDIA.cruise[0], 640)}" alt="" decoding="async">
+        <div class="hero-copy"><b>Còn ${daysLeft} ngày nữa là ra biển 🌊</b><span>Du thuyền sông Hàn về đêm</span></div>
       </article>
       <div class="overview-details"></div>
     </div>`;

@@ -60,11 +60,10 @@
   enableTilt(overview, ".board article");
 
   const scenes = [
-    {label:"Video biển Đà Nẵng"},
+    {label:"Du thuyền sông Hàn về đêm", key:"cruise"},
     {label:"Sơn Trà về đêm", key:"sontranight"},
     {label:"Đỉnh Bàn Cờ", key:"banco"},
-    {label:"Rạn Nam Ô", key:"namo"},
-    {label:"Du thuyền sông Hàn", key:"cruise"}
+    {label:"Rạn Nam Ô", key:"namo"}
   ];
   let observedHero;
   let disconnectScene;
@@ -75,14 +74,8 @@
     observedHero = hero;
     if (!hero) return;
     const caption = hero.querySelector(".hero-copy span");
-    const play = hero.querySelector(".beach-toggle");
-    const video = hero.querySelector("video");
-    const photo = document.createElement("img");
-    photo.alt = "";
-    photo.className = "beach-gallery-photo";
-    photo.hidden = true;
-    photo.decoding = "async";
-    hero.append(photo);
+    const photo = hero.querySelector(".beach-gallery-photo");
+    if (!photo) return;
     const nav = document.createElement("div");
     nav.className = "beach-gallery-nav";
     nav.setAttribute("aria-label","Ảnh Tổng quan");
@@ -97,7 +90,7 @@
     const prev = button("‹","Ảnh trước"), next = button("›","Ảnh sau");
     hero.append(nav);
     let current = 0, selected = 0, request = 0, timer = 0, visible = false;
-    let autoTurns = 2, playedOnce = false;
+    let autoTurns = 2;
     function cancelTimer() { clearTimeout(timer); timer = 0; }
     function queue() {
       cancelTimer();
@@ -113,24 +106,13 @@
     function show(index) {
       selected = (index+scenes.length)%scenes.length;
       const id = ++request, scene = scenes[selected];
-      if (!scene.key) {
-        current = 0;
-        photo.hidden = true;
-        play.hidden = false;
-        caption.textContent = scene.label;
-        queue();
-        return;
-      }
       const file = MEDIA[scene.key]?.[0];
       if (!file) { queue(); return; }
       const image = new Image();
       image.onload = () => {
         if (id !== request || !hero.isConnected) return;
         current = selected;
-        video.pause();
-        play.hidden = true;
         photo.src = image.src;
-        photo.hidden = false;
         caption.textContent = scene.label;
         queue();
       };
@@ -148,17 +130,8 @@
     }
     prev.addEventListener("click", () => browse(-1));
     next.addEventListener("click", () => browse(1));
-    play.addEventListener("click", event => {
-      if (!event.isTrusted) return;
-      autoTurns = 0;
-      cancelTimer();
-    });
     const intersection = "IntersectionObserver" in window ? new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
-      if (visible && !playedOnce && !selected && canAutoPlay()) {
-        playedOnce = true;
-        autoPlay(play);
-      }
       queue();
     },{threshold:.45}) : null;
     intersection?.observe(hero);
