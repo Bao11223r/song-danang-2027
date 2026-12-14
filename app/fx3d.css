@@ -154,3 +154,5 @@
 .item-img .no-photo span { font-size: 12px; font-weight: 600; }
 .item-img.thumb .no-photo { font-size: 14px; }
 [data-img="sontranight"] img { object-position: center 30%; }
+[data-img="banco"] img { object-position: center 36%; }
+[data-img="namo"] img { object-position: center 60%; }
