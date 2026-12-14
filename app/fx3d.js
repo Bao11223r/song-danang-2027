@@ -20,15 +20,20 @@
     let usedPhoto = false;
     const usePhoto = () => { if (usedPhoto) return; usedPhoto = true; realPhoto(photo, "mykhe", 1280, () => card.classList.add("has-photo")); };
     if (video && !calm) {
-      video.muted = true;
-      const ok = () => card.classList.add("has-photo", "has-video");
-      if (video.readyState >= 2) ok(); else video.addEventListener("loadeddata", ok, { once: true });
-      video.addEventListener("error", usePhoto, { once: true });
+      // iPhone chỉ tự phát video đang hiện trên màn hình, nên cho hiện ngay (ảnh bìa là 1 khung của chính video)
+      video.muted = true; video.defaultMuted = true; video.playsInline = true;
+      card.classList.add("has-photo", "has-video");
+      const fail = () => { card.classList.remove("has-video", "has-photo"); usePhoto(); };
       const srcs = [...video.querySelectorAll("source")];
-      srcs[srcs.length - 1].addEventListener("error", usePhoto, { once: true });
-      const p = video.play(); if (p && p.catch) p.catch(() => { if (video.readyState < 2) usePhoto(); });
-      // Màn hình đăng nhập ẩn đi thì dừng video cho nhẹ máy
-      new MutationObserver(() => { const a = document.getElementById("auth"); if (a && a.hidden) video.pause(); else video.play().catch(() => {}); })
+      srcs[srcs.length - 1].addEventListener("error", fail, { once: true });
+      video.addEventListener("error", fail, { once: true });
+      const play = () => { const p = video.play(); return p && p.catch ? p : Promise.resolve(); };
+      // Bị chặn tự phát (ví dụ chế độ nguồn điện thấp) thì phát ở lần chạm đầu tiên; trong lúc đó vẫn thấy ảnh bìa
+      play().catch(() => {
+        const kick = () => { play().catch(() => {}); };
+        ["touchstart", "pointerdown", "keydown"].forEach((ev) => document.addEventListener(ev, kick, { once: true, passive: true }));
+      });
+      new MutationObserver(() => { const a = document.getElementById("auth"); if (a && a.hidden) video.pause(); else play().catch(() => {}); })
         .observe(document.getElementById("auth"), { attributes: true, attributeFilter: ["hidden"] });
     } else usePhoto();
     if (finePointer && !calm) {

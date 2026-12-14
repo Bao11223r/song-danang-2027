@@ -135,7 +135,6 @@
 .postcard.has-video .beach-photo { display: none; }
 .postcard.has-video .beach-video { animation: none; }
 .postcard.has-video .sea-plane { display: none; }
-.postcard:not(.has-video) .beach-video { visibility: hidden; }
 .lounger-svg .side-table .coconut { transform-box: fill-box; transform-origin: 50% 100%; animation: sip 7s ease-in-out infinite; }
 .lounger-svg .legs { transform-box: fill-box; transform-origin: 100% 50%; animation: wiggle 5s ease-in-out infinite; }
 @keyframes wiggle { 0%, 86%, 100% { transform: none; } 90% { transform: rotate(-3deg); } 94% { transform: rotate(2deg); } }

@@ -116,7 +116,7 @@ function renderDashboard() {
   panel.innerHTML=`
     <div class="board">
       <article class="beach-hero wide">
-        <div class="slide on loaded"><video autoplay muted loop playsinline preload="metadata" poster="media/da-nang-beach-poster.jpg"><source src="media/da-nang-beach.webm" type="video/webm" /><source src="media/da-nang-beach.mp4" type="video/mp4"></video></div>
+        <div class="slide on loaded"><video autoplay muted loop playsinline preload="metadata" poster="media/da-nang-beach-poster.jpg"><source src="media/da-nang-beach.mp4" type="video/mp4" /><source src="media/da-nang-beach.webm" type="video/webm"></video></div>
         ${slides.map(([k])=>`<div class="slide"><img data-key="${k}" alt="" decoding="async"></div>`).join("")}
         <div class="hero-copy"><b>Còn ${daysLeft} ngày nữa là ra biển 🌊</b><span data-caps="Biển Đà Nẵng (video thật)|${slides.map(s=>s[1]).join("|")}">Biển Đà Nẵng (video thật)</span></div>
         <div class="dots"><i class="on"></i>${slides.map(()=>"<i></i>").join("")}</div>
