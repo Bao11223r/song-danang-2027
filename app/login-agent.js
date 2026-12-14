@@ -7,22 +7,6 @@
   const hello = "nhớ biển và tôi rồi đúng không";
   const answer = "tôi đang bận tận hưởng, bạn đừng làm phiền tôi";
   let greeted = false, touched = false, poseTimer, speechTimer;
-  let utterance = null;
-
-  function speakOnTap() {
-    const synth = window.speechSynthesis;
-    if (!synth || typeof SpeechSynthesisUtterance !== "function" || utterance) return;
-    const voice = synth.getVoices().find(item => /^vi(?:[-_]|$)/i.test(item.lang));
-    // Use a Vietnamese voice when one is installed. The speech bubble always works.
-    if (!voice) return;
-    const line = new SpeechSynthesisUtterance(answer);
-    line.lang = "vi-VN";
-    line.voice = voice;
-    line.rate = .95;
-    line.onend = line.onerror = () => { utterance = null; };
-    utterance = line;
-    synth.speak(line);
-  }
 
   function showLine(line, duration) {
     clearTimeout(speechTimer);
@@ -71,7 +55,6 @@
     touched = true;
     showLine(answer, 5200);
     if (!reduced.matches) pose("sip", 1900);
-    speakOnTap();
   });
 
   new MutationObserver(() => {
