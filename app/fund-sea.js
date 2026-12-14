@@ -39,12 +39,13 @@ const FundSea = (() => {
     const point = animate && targetVisible;
     if (point) target.setAttribute("data-fund-point-start", "");
     target.toggleAttribute("data-fund-point-motion", point);
-    const showParty = animate && sceneVisible;
-    if (showParty && party.complete && !party.requested) loadPartySprites(party);
-    card.toggleAttribute("data-sea-party-paused", !showParty);
+    const animateScene = animate && sceneVisible;
+    card.toggleAttribute("data-office-motion", animateScene && !party.complete);
+    if (animateScene && party.complete && !party.requested) loadPartySprites(party);
+    card.toggleAttribute("data-sea-party-paused", !animateScene);
     if (!party.complete || motion.matches) {
       card.removeAttribute("data-sea-party");
-    } else if (showParty && party.ready && !party.played) {
+    } else if (animateScene && party.ready && !party.played) {
       card.setAttribute("data-sea-party", "");
     }
     if (!active) return;
@@ -84,7 +85,16 @@ const FundSea = (() => {
           <div class="fund-sea-work">
             <div class="fund-sea-desk">
               <img data-sprite="media/song-fund-office.webp" width="450" height="340" alt="" decoding="async">
-              <i class="fund-sea-work-hand"></i>
+              <i class="fund-sea-work-hand fund-sea-work-hand-near"></i>
+              <i class="fund-sea-work-hand fund-sea-work-hand-far"></i>
+              <span class="fund-sea-office-face">
+                <span class="fund-sea-office-eye near"><i></i></span>
+                <span class="fund-sea-office-eye far"><i></i></span>
+                <i class="fund-sea-office-nose"></i>
+                <span class="fund-sea-office-mouth"><i></i></span>
+              </span>
+              <i class="fund-sea-office-sleeve"></i>
+              <i class="fund-sea-office-reach"></i>
               <i class="fund-sea-typing"></i>
             </div>
             <div class="fund-sea-dream"><span>🌊</span><span>🥥</span><span>👫</span></div>
@@ -137,6 +147,9 @@ const FundSea = (() => {
         </div>`;
       scene = card.querySelector(".fund-sea-scene");
       target = card.querySelector(".fund-sea-target");
+      scene.querySelector(".fund-sea-desk img").addEventListener("load", () => {
+        scene.setAttribute("data-office-ready", "");
+      }, { once:true });
       const stage = scene.querySelector(".fund-sea-party");
       party = { stage, complete:false, requested:false, ready:false, played:false };
       stage.querySelector(".fund-sea-car").addEventListener("animationend", event => {
