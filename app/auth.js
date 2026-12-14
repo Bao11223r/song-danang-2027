@@ -117,11 +117,5 @@
     if (auth.hidden) { btn.classList.remove("loading"); err.textContent = ""; }
   }).observe(auth, { attributes: true, attributeFilter: ["hidden"] });
 
-  // Sóng vẫy tay
-  const m = $("#authMascot");
-  const wave = () => { m.classList.remove("waving"); void m.offsetWidth; m.classList.add("waving"); };
-  m.addEventListener("click", wave);
-  setTimeout(wave, 600);
-
   sync();
 })();

@@ -5,7 +5,9 @@
 
 const $ = (s) => document.querySelector(s);
 
-const fmt = (n) => Math.round(n).toLocaleString("vi-VN") + "đ";
+const currencyFormat = new Intl.NumberFormat("vi-VN");
+const itineraryDate = new Intl.DateTimeFormat("vi-VN", {weekday:"long", day:"numeric", month:"numeric"});
+const fmt = n => currencyFormat.format(Math.round(n)) + "đ";
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const up1 = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -197,7 +199,7 @@ const userTiktok = (key) => (U() && U().tiktok && U().tiktok[key]) || "";
 const videoOf = (key) => userTiktok(key) || TIKTOK_VIDEO[key] || "";
 const reviewUrl = (key) => videoOf(key) || tiktokUrl(key);
 // Ảnh bìa video TikTok (oEmbed công khai của TikTok), nhớ trong phiên để khỏi tải lại
-async function tiktokThumb(url) {
+async function fetchTikTokThumb(url) {
   const k = "tt.thumb." + url;
   try { const c = sessionStorage.getItem(k); if (c) return c; } catch {}
   const r = await fetch("https://www.tiktok.com/oembed?url=" + encodeURIComponent(url));
@@ -207,78 +209,99 @@ async function tiktokThumb(url) {
   try { sessionStorage.setItem(k, j.thumbnail_url); } catch {}
   return j.thumbnail_url;
 }
-// Ảnh thật lấy lúc chạy: bài Wikipedia của địa điểm, ảnh tìm trên Wikimedia Commons, rồi ảnh rộng hơn cùng loại.
-// Không dùng hình minh họa: thiếu mạng thì dùng ảnh biển Đà Nẵng có sẵn trong app.
-const IMG_CACHE_KEY = "song.imgcache.v2";
-let imgCache = {};
-try { imgCache = JSON.parse(localStorage.getItem(IMG_CACHE_KEY) || "{}"); } catch {}
-const saveImgCache = () => { try { localStorage.setItem(IMG_CACHE_KEY, JSON.stringify(imgCache)); } catch {} };
-const EXTRA_IMG = {
-  stay_budget: { q: "hotel Son Tra Da Nang", cat: "stay" },
-  stay_mid: { q: "hotel My Khe beach Da Nang", cat: "stay" },
-  stay_high: { wiki: ["en:My Khe Beach"], q: "beach resort Da Nang", cat: "stay" },
-  airport: { wiki: ["en:Da Nang International Airport"], q: "Da Nang International Airport terminal" },
-  plane: { wiki: ["en:Vietnam Airlines"], q: "Vietnam Airlines Airbus Da Nang" },
-  bus: { q: "sleeper bus Vietnam" },
-  bike: { q: "motorbike Da Nang street" },
-  hanmarket: { wiki: ["en:Hàn Market", "vi:Chợ Hàn"], q: "Han Market Da Nang" },
-};
-function imgInfo(key) {
-  const it = CATALOG.find((x) => x.id === key);
-  if (it) return { wiki: it.wiki || [], q: it.q || it.name.replace(/\(.*?\)|[–&"]/g, " ").replace(/\s+/g, " ").trim() + " Đà Nẵng", cat: it.cat };
-  return EXTRA_IMG[key] || { q: "Da Nang beach", cat: "place" };
-}
-async function wikiImage(key) {
-  if (imgCache[key]) return imgCache[key];
-  const info = imgInfo(key);
-  let offline = false;
-  for (const w of info.wiki || []) {
-    const [lang, ...rest] = w.split(":");
-    try {
-      const r = await fetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(rest.join(":").replace(/ /g, "_"))}`);
-      if (!r.ok) continue;
-      const j = await r.json();
-      const src = (j.originalimage && j.originalimage.source) || (j.thumbnail && j.thumbnail.source);
-      if (src && !/\.svg|Flag_of|Location|map/i.test(src)) {
-        const img = { src: j.thumbnail ? j.thumbnail.source.replace(/\/\d+px-/, "/640px-") : src, page: j.content_urls && j.content_urls.desktop.page };
-        imgCache[key] = img; saveImgCache(); return img;
-      }
-    } catch { offline = true; }
+const photoLookups = new Map();
+function sharedPhotoLookup(key, lookup) {
+  if (!photoLookups.has(key)) {
+    const result = lookup().finally(() => photoLookups.delete(key));
+    photoLookups.set(key, result);
   }
-  throw new Error(offline ? "offline" : "none");
+  return photoLookups.get(key);
 }
+const tiktokThumb = url => sharedPhotoLookup("tiktok:" + url, () => fetchTikTokThumb(url));
 
-function hydrateImages(root) {
-  root.querySelectorAll("[data-img]").forEach((box) => {
+const pendingPhotos = new WeakMap();
+const photoObserver = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    const box = entry.target;
+    if (!entry.isIntersecting) continue;
+    photoObserver.unobserve(box);
+    const start = pendingPhotos.get(box);
+    pendingPhotos.delete(box);
+    if (box.isConnected) start?.();
+  }
+}, { rootMargin: "160px" }) : null;
+function replaceImageMarkup(root, html, keepPhotos = false) {
+  const oldPhotos = root.querySelectorAll("[data-img]");
+  if (!keepPhotos) {
+    for (const box of oldPhotos) {
+      photoObserver?.unobserve(box);
+      pendingPhotos.delete(box);
+    }
+    root.innerHTML = html;
+    return;
+  }
+  const photosByKey = new Map();
+  for (const box of oldPhotos) {
     const key = box.dataset.img;
-    const sig = (MEDIA[key] ? "m" : "") + videoOf(key);
-    if (box.dataset.done === sig) return;
+    if (!photosByKey.has(key)) photosByKey.set(key, []);
+    photosByKey.get(key).push(box);
+  }
+  const template = document.createElement("template");
+  template.innerHTML = html;
+  for (const placeholder of template.content.querySelectorAll("[data-img]")) {
+    const previous = photosByKey.get(placeholder.dataset.img)?.shift();
+    if (previous) placeholder.replaceWith(previous);
+  }
+  for (const unused of photosByKey.values()) for (const box of unused) {
+    photoObserver?.unobserve(box);
+    pendingPhotos.delete(box);
+  }
+  root.replaceChildren(template.content);
+}
+function hydrateImages(root) {
+  for (const box of root.querySelectorAll("[data-img]")) {
+    const key = box.dataset.img;
+    const video = videoOf(key), media = MEDIA[key];
+    const sig = (media ? "m" : "") + video;
+    if (box.dataset.done === sig) continue;
     box.dataset.done = sig;
+    const current = () => box.isConnected && box.dataset.done === sig;
     const small = box.classList.contains("thumb");
     const tt = small ? "" : `<a class="tt-btn" href="${reviewUrl(key)}" target="_blank" rel="noopener">🎬 TikTok</a>`;
-    // Trong lúc tải: khung ảnh mờ chạy sáng, không hiện hình vẽ
     box.innerHTML = `<i class="img-skel"></i>${tt}`;
     const show = (src, next) => {
+      if (!current()) return;
       const img = new Image();
-      img.alt = nameOf(key); img.decoding = "async";
-      img.onload = () => { if (box.dataset.done !== sig) return; box.innerHTML = ""; box.appendChild(img); box.insertAdjacentHTML("beforeend", tt); };
-      img.onerror = next;
+      img.alt = nameOf(key);
+      img.decoding = "async";
+      img.onload = () => {
+        if (!current()) return;
+        box.querySelector(".img-skel")?.replaceWith(img);
+      };
+      img.onerror = () => { if (current()) next(); };
       img.src = src;
     };
-    // Chưa có ảnh đúng của mục này thì nói rõ, không lấy ảnh khác thế vào
-    const none = () => { if (box.dataset.done !== sig) return; box.innerHTML = `<div class="no-photo">📷<span>${small ? "" : "Chưa có ảnh thật"}</span></div>${tt}`; };
-    const fromVideo = () => { const v = videoOf(key); if (!v) return none(); tiktokThumb(v).then((src) => show(src, none)).catch(none); };
-    const start = () => {
-      const m = MEDIA[key];
-      if (userTiktok(key) || !m) return fromVideo();
-      show(fileUrl(m[0], small ? 200 : 640), fromVideo);
+    const noPhoto = () => {
+      if (current()) box.querySelector(".img-skel")?.replaceWith(
+        Object.assign(document.createElement("div"), {
+          className:"no-photo", textContent:small ? "📷" : "Chưa có ảnh thật"
+        })
+      );
     };
-    // Chỉ tải ảnh khi khung sắp hiện trên màn hình cho nhẹ máy
-    if ("IntersectionObserver" in window) {
-      const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); start(); } }, { rootMargin: "300px" });
-      io.observe(box);
+    const fromVideo = () => {
+      if (!current()) return;
+      if (video) tiktokThumb(video).then(src => show(src, noPhoto)).catch(noPhoto);
+      else noPhoto();
+    };
+    const start = () => {
+      if (userTiktok(key) || !media) fromVideo();
+      else show(fileUrl(media[0], small ? 200 : 640), fromVideo);
+    };
+    if (photoObserver) {
+      pendingPhotos.set(box, start);
+      photoObserver.observe(box);
     } else start();
-  });
+  }
 }
 const TT_RE = /^https:\/\/((www|m|vm|vt)\.)?tiktok\.com\/\S+$/i;
 function reviewRow(key) {
@@ -294,7 +317,7 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest(".review-set");
   if (!b || !U()) return;
   const row = b.closest("[data-review]"), key = row.dataset.review;
-  if (b.dataset.act === "clear") { delete U().tiktok[key]; saveDb(); renderMenu(); renderExplore(); return; }
+  if (b.dataset.act === "clear") { delete U().tiktok[key]; saveDb(); refreshPanels("menu", "explore"); return; }
   const f = row.querySelector(".review-form");
   f.hidden = !f.hidden;
   if (!f.hidden) f.querySelector("input").focus();
@@ -306,37 +329,33 @@ document.addEventListener("submit", (e) => {
   const key = f.closest("[data-review]").dataset.review, v = f.querySelector("input").value.trim();
   if (!TT_RE.test(v)) { f.querySelector("small").textContent = "Link cần bắt đầu bằng https://www.tiktok.com/ hoặc https://vt.tiktok.com/"; return; }
   (U().tiktok ||= {})[key] = v.slice(0, 300);
-  saveDb(); renderMenu(); renderExplore();
+  saveDb(); refreshPanels("menu", "explore");
 });
 
 /* ---------------- Chat UI ---------------- */
 const msgs = $("#messages");
 const chipsEl = $("#chips");
-let botQueue = Promise.resolve();
+let chatScrollFrame = 0;
+function scrollChatToEnd() {
+  if (chatScrollFrame || !$("#chat").classList.contains("active")) return;
+  chatScrollFrame = requestAnimationFrame(() => {
+    chatScrollFrame = 0;
+    if ($("#chat").classList.contains("active")) msgs.scrollTop = msgs.scrollHeight;
+  });
+}
 
 function addMsg(html, who) {
   const row = document.createElement("div");
   row.className = "msg " + who;
-  row.innerHTML = (who === "bot" ? '<div class="mini-avatar">🌊</div>' : "") + `<div class="bubble">${html}</div>`;
+  row.innerHTML = (who === "bot" ? '<img class="mini-avatar" src="media/song-mini.webp" width="36" height="36" alt="Sóng">' : "") + `<div class="bubble">${html}</div>`;
   msgs.appendChild(row);
-  msgs.scrollTop = msgs.scrollHeight;
+  scrollChatToEnd();
   return row;
 }
 function bot(html, chips) {
-  botQueue = botQueue.then(
-    () =>
-      new Promise((res) => {
-        const typing = addMsg('<span class="typing"><i></i><i></i><i></i></span>', "bot");
-        setTimeout(() => {
-          typing.querySelector(".bubble").innerHTML = html;
-          hydrateImages(typing);
-          msgs.scrollTop = msgs.scrollHeight;
-          if (chips !== undefined) setChips(chips);
-          res();
-        }, 350 + Math.min(650, html.length * 2));
-      })
-  );
-  return botQueue;
+  const row = addMsg(html, "bot");
+  hydrateImages(row);
+  if (chips !== undefined) setChips(chips);
 }
 function setChips(list) {
   chipsEl.innerHTML = "";
@@ -367,15 +386,11 @@ function menuChips() {
 }
 
 /* ---------------- Linh vật ---------------- */
-function mascotDo(cls, ms) {
-  const el = $("#mascot");
-  el.classList.remove(cls);
-  void el.offsetWidth;
-  el.classList.add(cls);
-  setTimeout(() => el.classList.remove(cls), ms);
+function mascotDo(action) {
+  $("#mascot").dispatchEvent(new CustomEvent("song-animate", {detail:action}));
 }
-const wave = () => mascotDo("waving", 2600);
-const jump = () => mascotDo("jumping", 1300);
+const wave = () => mascotDo("wave");
+const jump = () => mascotDo("jump");
 
 /* ---------------- Hội thoại ---------------- */
 function handle(raw, label) {
@@ -387,7 +402,7 @@ function handle(raw, label) {
   if (P().onboarded && !text.startsWith("__") && !flow && text.length>3) {
     remember(U(),text);
     saveDb();
-    renderDashboard();
+    refreshPanels("overview");
   }
   route(text);
 }
@@ -478,7 +493,7 @@ function route(text) {
     }
   }
   if (priceLookup(text)) return;
-  if (/check.?in|chụp ảnh|sống ảo/.test(t)) { menuFilter = "photo"; renderMenu(); switchTab("menu"); return bot("Mình mở mục <b>📸 Điểm check-in</b> rồi nè. Mỗi điểm có gợi ý góc chụp ảnh nhóm.", menuChips()); }
+  if (/check.?in|chụp ảnh|sống ảo/.test(t)) { menuFilter = "photo"; refreshPanels("menu"); switchTab("menu"); return bot("Mình mở mục <b>📸 Điểm check-in</b> rồi nè. Mỗi điểm có gợi ý góc chụp ảnh nhóm.", menuChips()); }
   if (/thời khóa biểu|lịch trình|lịch chơi|lịch đi chơi|chỉnh kế hoạch|sửa kế hoạch/.test(t)) { switchTab("explore"); return bot("Mình mở tab <b>Kế hoạch</b> rồi nè 🗓️ Ở đó có lịch từng ngày: mấy giờ, đi đâu, làm gì, tốn bao nhiêu. Bạn thêm bớt mục ngay trong tab đó.", menuChips()); }
   if (/menu|cẩm nang|món ăn|ăn gì|đặc sản|địa điểm|chơi gì|đi đâu|quán/.test(t)) { switchTab("menu"); return bot("Mình mở <b>Menu Đà Nẵng</b> rồi nè 📖 Có ảnh và giá từng món, từng địa điểm, từng khách sạn.", menuChips()); }
   if (/lịch đóng|lịch góp|chia lịch|kỳ tới|kỳ sau|hạn góp|hạn đóng|mỗi tuần góp|mỗi tháng góp|mỗi ngày góp/.test(t)) return showSchedule();
@@ -1326,7 +1341,7 @@ function itineraryHtml(u) {
   const names = ["Ngày 1 · Đến nơi", "Ngày 2 · Khám phá", "Ngày 3 · Về nhà"];
   const html = days
     .map((d, i) => {
-      const date = new Date(dep.getTime() + i * 86400000).toLocaleDateString("vi-VN", { weekday: "long", day: "numeric", month: "numeric" });
+      const date = itineraryDate.format(new Date(dep.getTime() + i * 86400000));
       const total = sum(d, (x) => x.cost);
       return `<div class="day">
         <div class="day-head"><b>${names[i]}</b><span>${date}</span><span class="day-total">${fmt(total)}</span></div>
@@ -1380,55 +1395,77 @@ function renderExplore() {
   const u = U();
   const box = $("#exploreBody");
   if (!u || !P().onboarded) {
-    box.innerHTML = '<p class="empty">Trò chuyện với Sóng vài câu để Sóng lập kế hoạch riêng cho bạn trước nha 💬</p>';
+    replaceImageMarkup(box, '<p class="empty">Trò chuyện với Sóng vài câu để Sóng lập kế hoạch riêng cho bạn trước nha 💬</p>');
     return;
   }
-  const p = P();
-  const pl = computePlan(u);
-  const stay = Object.entries(STAY_TIERS)
-    .map(([k, s]) => `<button class="stay ${p.stay === k ? "on" : ""}" data-stay="${k}"><div class="item-img stay-img" data-img="stay_${k}"><span>${s.emoji}</span></div><b>${s.name}</b><span class="price">~${fmt(s.perNight)}/phòng/đêm → ${fmt(roundK((s.perNight * TRIP.nights) / p.room))}/người</span><small>${s.desc}</small><small class="src">Nguồn: ${s.src}</small></button>`)
-    .join("");
-  const groups = Object.keys(CAT_LABEL)
-    .map((cat) => {
-      const cards = CATALOG.filter((i) => i.cat === cat)
-        .map((i) => {
-          const q = u.plan[i.id] || 0;
-          return `<div class="item ${q ? "picked" : ""}">
-            <div class="item-img" data-img="${i.id}"><span>${i.emoji}</span></div>
-            <div class="item-body">
-              <b>${i.name}</b>
-              <p>${i.desc}</p>
-              <div class="item-foot">
-                <span class="price">${i.price ? fmt(i.price) + " / " + i.unit : "Miễn phí"}</span>
-                <span class="stepper"><button data-dec="${i.id}">−</button><span>${q}</span><button data-inc="${i.id}">+</button></span>
-              </div>
-              <small class="src">Nguồn giá: ${i.src}</small>
-            </div>
-          </div>`;
-        })
-        .join("");
-      return `<h3>${CAT_LABEL[cat]}</h3><div class="grid">${cards}</div>`;
-    })
-    .join("");
-  const open = box.querySelector("details") && box.querySelector("details").open;
-  box.innerHTML = `
+  const p = P(), pl = computePlan(u);
+  if (!box.querySelector(".plan-summary")) {
+    replaceImageMarkup(box, `
+      <div class="plan-summary"></div>
+      <details class="plan-options"><summary>✏️ Thêm / bớt hoạt động, đổi chỗ ở</summary>
+        <h3>🏨 Chỗ ở <small>(ở <span class="room-count"></span> người/phòng · <a href="#" id="changeRoom">đổi</a>)</small></h3>
+        <div class="stays"></div>
+        <div class="activity-options"></div>
+      </details>
+      <p class="note">Giá là mức tham khảo từ bài review và chia sẻ của người đi trước (tra cứu 12/2026). Ảnh địa điểm: Wikipedia, Wikimedia Commons (giấy phép CC BY-SA) và video review TikTok.</p>`);
+    box.querySelector(".activity-options").innerHTML = activityOptions();
+    box.querySelector(".stays").innerHTML = stayOptions();
+  }
+  box.querySelector(".room-count").textContent = p.room;
+  for (const stay of box.querySelectorAll("[data-stay]")) {
+    const key = stay.dataset.stay;
+    const tier = STAY_TIERS[key];
+    stay.classList.toggle("on", key === p.stay);
+    stay.querySelector(".price").textContent = `~${fmt(tier.perNight)}/phòng/đêm → ${fmt(roundK(tier.perNight * TRIP.nights / p.room))}/người`;
+  }
+  for (const item of box.querySelectorAll(".activity-options .item")) {
+    const stepper = item.querySelector(".stepper");
+    const decrement = stepper.firstElementChild, increment = stepper.lastElementChild;
+    const quantity = u.plan[increment.dataset.inc] || 0;
+    item.classList.toggle("picked", quantity > 0);
+    if (decrement.nextElementSibling.textContent !== String(quantity)) decrement.nextElementSibling.textContent = quantity;
+    decrement.disabled = quantity <= 0;
+    increment.disabled = quantity >= 9;
+  }
+  replaceImageMarkup(box.querySelector(".plan-summary"), `
     <div class="sticky-total">Tổng cần đóng quỹ: <b>${fmt(pl.fund)}</b> · khoảng <b>${fmt(schedule(u)[0].amount)}</b>/${FREQ_OPTIONS[freqOf(u)].unit}</div>
     <h3>🗓️ Thời khóa biểu ${TRIP.duration} của ${esc(p.name)}</h3>
     ${itineraryHtml(u)}
-    ${costEditorHtml(u, pl)}
-    <details ${open ? "open" : ""}><summary>✏️ Thêm / bớt hoạt động, đổi chỗ ở</summary>
-    <h3>🏨 Chỗ ở <small>(ở ${p.room} người/phòng · <a href="#" id="changeRoom">đổi</a>)</small></h3>
-    <div class="stays">${stay}</div>
-    ${groups}
-    </details>
-    <p class="note">Giá là mức tham khảo từ bài review và chia sẻ của người đi trước (tra cứu 12/2026). Ảnh địa điểm: Wikipedia, Wikimedia Commons (giấy phép CC BY-SA) và video review TikTok.</p>`;
+    ${costEditorHtml(u, pl)}`, true);
   hydrateImages(box);
+}
+
+function stayOptions() {
+  return Object.entries(STAY_TIERS).map(([key, stay]) => `
+    <button class="stay" data-stay="${key}">
+      <div class="item-img stay-img" data-img="stay_${key}"><span>${stay.emoji}</span></div>
+      <b>${stay.name}</b><span class="price"></span><small>${stay.desc}</small><small class="src">Nguồn: ${stay.src}</small>
+    </button>`).join("");
+}
+
+function activityOptions() {
+  return Object.keys(CAT_LABEL).map(category => {
+    const cards = CATALOG.filter(item => item.cat === category).map(item => `
+      <div class="item">
+        <div class="item-img" data-img="${item.id}"><span>${item.emoji}</span></div>
+        <div class="item-body">
+          <b>${item.name}</b><p>${item.desc}</p>
+          <div class="item-foot">
+            <span class="price">${item.price ? fmt(item.price) + " / " + item.unit : "Miễn phí"}</span>
+            <span class="stepper"><button data-dec="${item.id}" aria-label="Bớt ${esc(item.name)}">−</button><span>0</span><button data-inc="${item.id}" aria-label="Thêm ${esc(item.name)}">+</button></span>
+          </div>
+          <small class="src">Nguồn giá: ${item.src}</small>
+        </div>
+      </div>`).join("");
+    return `<h3>${CAT_LABEL[category]}</h3><div class="grid">${cards}</div>`;
+  }).join("");
 }
 
 $("#exploreBody").addEventListener("click", (e) => {
   const u = U();
   if (!u) return;
   const inc = e.target.closest("[data-inc]"), dec = e.target.closest("[data-dec]"), stay = e.target.closest("[data-stay]");
+  if (stay?.dataset.stay === P().stay) return;
   if (inc && P().noSeafood && ["haisan","bunchaca","bunmam"].includes(inc.dataset.inc))
     return alert("Bạn đang tránh hải sản. Nhắn Sóng “ăn lại hải sản” nếu muốn đổi.");
   if ((inc || dec || stay || e.target.id==="changeRoom") && u.shifts) {
@@ -1504,15 +1541,16 @@ function renderMenu() {
     sections.push(`<h3>🏨 Khách sạn</h3><div class="menu-grid">${Object.entries(STAY_TIERS)
       .map(([k, s]) => card("stay_" + k, s.emoji, s.name, s.desc, `${fmt(s.perNight)} <small>/ phòng / đêm</small>`, s.src)).join("")}</div>`);
   }
-  box.innerHTML = `<div class="filters">${filters}</div>${sections.join("")}
-    <p class="note">Giá tham khảo từ bài viết, review của người đi trước (tra cứu 12/2026); giá thực tế có thể đổi theo mùa. Ảnh: Wikimedia Commons hoặc ảnh bìa video TikTok review. Bạn gán link review riêng thì ảnh bìa video đó sẽ hiện thay.</p>`;
+  replaceImageMarkup(box, `<div class="filters">${filters}</div>${sections.join("")}
+    <p class="note">Giá tham khảo từ bài viết, review của người đi trước (tra cứu 12/2026); giá thực tế có thể đổi theo mùa. Ảnh: Wikimedia Commons hoặc ảnh bìa video TikTok review. Bạn gán link review riêng thì ảnh bìa video đó sẽ hiện thay.</p>`);
   hydrateImages(box);
 }
 $("#menuBody").addEventListener("click", (e) => {
   const f = e.target.closest("[data-filter]");
   if (!f) return;
+  if (menuFilter === f.dataset.filter) return;
   menuFilter = f.dataset.filter;
-  renderMenu();
+  refreshPanels("menu");
 });
 
 /* ---------------- Trưởng nhóm (admin) ---------------- */
@@ -1543,13 +1581,40 @@ function refreshHeader() {
   $("#bar").style.width = pct + "%";
   $("#progressLabel").textContent = `Đã góp ${fmt(pd)} / ${fmt(fund)} (${pct}%)`;
 }
-function refreshAll() { renderDashboard(); refreshHeader(); renderExplore(); renderProfile(); renderMenu(); renderAdmin(); }
+const unrenderedPanels = new Set(["overview", "explore", "profile", "menu", "admin"]);
+function renderActivePanel() {
+  const name = $(".tab.active")?.dataset.tab;
+  if (!unrenderedPanels.delete(name)) return;
+  if (name === "overview") renderDashboard();
+  if (name === "explore") renderExplore();
+  if (name === "profile") renderProfile();
+  if (name === "menu") renderMenu();
+  if (name === "admin") renderAdmin();
+}
+function refreshPanels(...names) {
+  names.forEach(name => unrenderedPanels.add(name));
+  renderActivePanel();
+}
+function refreshAll() {
+  refreshHeader();
+  document.querySelector('[data-tab="admin"]').hidden = U()?.role !== "admin";
+  refreshPanels("overview", "explore", "profile", "admin");
+}
 
 function switchTab(name) {
-  document.querySelectorAll(".tab, .panel").forEach((el) => el.classList.remove("active"));
-  document.querySelector(`.tab[data-tab="${name}"]`).classList.add("active");
-  $("#" + name).classList.add("active");
-  $(".tab.active").scrollIntoView({block:"nearest",inline:"nearest"});
+  const current = $(".tab.active");
+  const next = document.querySelector(`.tab[data-tab="${name}"]`);
+  if (!next || next.hidden) return;
+  if (current !== next) {
+    current?.classList.remove("active");
+    current?.removeAttribute("aria-current");
+    $(".panel.active")?.classList.remove("active");
+    next.classList.add("active");
+    $("#" + name).classList.add("active");
+  }
+  next.setAttribute("aria-current", "page");
+  renderActivePanel();
+  if (name === "chat") scrollChatToEnd();
 }
 document.querySelectorAll(".tab").forEach((tab) => tab.addEventListener("click", () => switchTab(tab.dataset.tab)));
 
@@ -1559,42 +1624,18 @@ $("#composer").addEventListener("submit", (e) => {
   $("#input").value = "";
   handle(v);
 });
-$("#mascot").addEventListener("click", wave);
 $("#btnLogout").addEventListener("click", logout);
 
 /* ---------------- Đăng nhập / đăng ký ---------------- */
 $(".app").inert=true;
 let authMode = "login";
 setupVault();
-// Cách xưng hô theo giới tính đã khai
 const honor = () => ({ male: "Anh", female: "Chị" })[P().gender] || "Bạn";
-// Lời chào khi đăng nhập lần 2 trở đi: Sóng vẫy tay rồi chuyển cảnh mượt vào app
-function welcomeBack(done) {
-  const p = P(), hon = honor();
-  const box = document.createElement("div");
-  box.className = "welcome-back";
-  box.setAttribute("role", "status");
-  box.innerHTML = `<div class="wb-card"><div class="wb-mascot mascot waving">${$("#mascot").innerHTML.replace(/bodyGrad/g, "bodyGrad3")}</div>
-    <h2>Xin chào ${hon} <span></span>! 👋</h2><p>Chào mừng ${hon.toLowerCase() === "bạn" ? "bạn" : hon} quay lại với Sóng 🌊</p></div>`;
-  box.querySelector("h2 span").textContent = p.name || "";
-  document.body.appendChild(box);
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  setTimeout(() => {
-    box.classList.add("out");
-    document.querySelector(".app").classList.add("app-enter");
-    done();
-    setTimeout(() => { box.remove(); document.querySelector(".app").classList.remove("app-enter"); }, 700);
-  }, reduce ? 900 : 2200);
-}
 function enterApp() {
   const u0 = U();
-  const returning = !!(u0.profile.onboarded && u0.profile.name);
   u0.logins = (u0.logins || 0) + 1;
-  const auth = $("#auth");
-  if (returning && !auth.hidden) {
-    auth.classList.add("leaving");
-    setTimeout(() => { auth.hidden = true; auth.classList.remove("leaving"); }, 380);
-  } else auth.hidden = true;
+  $("#auth").hidden = true;
+  unrenderedPanels.add("menu");
   $(".app").inert=false;
   msgs.innerHTML = "";
   switchTab("chat");
@@ -1610,7 +1651,6 @@ function enterApp() {
     return ask(nextStep());
   }
   switchTab("overview");
-  if (returning) return welcomeBack(() => { greet(); maybeNotify(); });
   greet();
   maybeNotify();
 }

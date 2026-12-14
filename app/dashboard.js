@@ -55,8 +55,7 @@ $("#sizeForm").addEventListener("submit",async e=>{
     if (team) team.size=size;
     dialog.close();
     db.groupDoneNotified=false;
-    renderDashboard();
-    renderAdmin();
+    refreshPanels("overview", "admin");
     bot("Mình đã ghi nhận nhóm mình có <b>"+size+" người</b> đi Đà Nẵng.");
     await loadTeam();
   } catch (ex) {
@@ -80,8 +79,8 @@ async function loadTeam() {
     team=null;
     teamError=true;
   }
-  renderDashboard();
-  renderAdmin();
+  document.querySelector('[data-tab="admin"]').hidden = U()?.role !== "admin";
+  refreshPanels("overview", "admin");
   if (team && U()?.role==="admin" && !groupSize() && !askedSize) {
     askedSize=true;
     askSize();
@@ -110,18 +109,23 @@ function renderDashboard() {
   const options=CATALOG.filter(x=>["food","place","photo"].includes(x.cat));
   const leaders=options.filter(x=>team?.votes[x.id]).sort((a,b)=>team.votes[b.id]-team.votes[a.id]);
   const status=memberStatus(u);
-  const slides=[["mykhe","Biển Mỹ Khê"],["dragon","Cầu Rồng về đêm"],["sontra","Bán đảo Sơn Trà"],["muinghe","Bình minh Sơn Trà"]];
   const daysLeft=Math.max(0,Math.ceil((new Date(TRIP.departureDate)-today)/86400000));
   const pct=Math.round(Math.min(paidNow/fund,1)*100);
-  panel.innerHTML=`
-    <div class="board">
+  let board = panel.querySelector(".board");
+  if (!board) {
+    panel.innerHTML = `<div class="board">
+
       <article class="beach-hero wide">
-        <div class="slide on loaded"><video autoplay muted loop playsinline preload="metadata" poster="media/da-nang-beach-poster.jpg"><source src="media/da-nang-beach.mp4" type="video/mp4" /><source src="media/da-nang-beach.webm" type="video/webm"></video></div>
-        ${slides.map(([k])=>`<div class="slide"><img data-key="${k}" alt="" decoding="async"></div>`).join("")}
-        <div class="hero-copy"><b>Còn ${daysLeft} ngày nữa là ra biển 🌊</b><span data-caps="Biển Đà Nẵng (video thật)|${slides.map(s=>s[1]).join("|")}">Biển Đà Nẵng (video thật)</span></div>
-        <div class="dots"><i class="on"></i>${slides.map(()=>"<i></i>").join("")}</div>
-        <i class="hero-wave"></i>
+        <div class="slide on loaded"><video muted loop playsinline preload="none" poster="media/da-nang-beach-poster.jpg"><source data-src="media/da-nang-beach.mp4" type="video/mp4" /><source data-src="media/da-nang-beach.webm" type="video/webm"></video></div>
+        <div class="hero-copy"><b>Còn ${daysLeft} ngày nữa là ra biển 🌊</b><span>Biển Đà Nẵng</span></div>
+        <button class="beach-toggle" type="button" aria-pressed="false">Phát video biển</button>
       </article>
+      <div class="overview-details"></div>
+    </div>`;
+    board = panel.querySelector(".board");
+  }
+  board.querySelector(".hero-copy b").textContent = `Còn ${daysLeft} ngày nữa là ra biển 🌊`;
+  board.querySelector(".overview-details").innerHTML = `
       <article class="fundbox wide"><div class="fund-tank" style="--fill:${pct}%"><i class="water"></i><b>${pct}%</b></div><div class="fundcopy">
         <div class="rowline"><span>Quỹ đi Đà Nẵng</span><span class="pill">${status.text}</span></div>
         <strong>${fmt(paidNow)}</strong> / ${fmt(fund)}
@@ -157,7 +161,7 @@ function renderDashboard() {
         <details><summary>Tin nhắn gần đây (${u.dialog?.length||0}/12)</summary>
         ${(u.dialog||[]).map(x=>"<p>"+esc(x)+"</p>").join("")}
         <button data-go="forget">Xóa tin đã nhớ</button></details></article>
-    </div>`;
+    `;
 }
 $("#overview").addEventListener("click",e=>{
   const action=e.target.dataset.go, u=U();
@@ -173,10 +177,10 @@ $("#overview").addEventListener("click",e=>{
   if (action==="group" && hasGroup) return switchTab("admin");
   if (action==="vote") {
     u.vote=$("#vote").value||null;
-    saveDb(); renderDashboard(); return;
+    saveDb(); refreshPanels("overview"); return;
   }
   if (action==="forget") {
-    if (confirm("Xóa các tin nhắn đã nhớ?")) { u.dialog=[]; saveDb(); renderDashboard(); }
+    if (confirm("Xóa các tin nhắn đã nhớ?")) { u.dialog=[]; saveDb(); refreshPanels("overview"); }
     return;
   }
   if (action==="explore") return switchTab("explore");
