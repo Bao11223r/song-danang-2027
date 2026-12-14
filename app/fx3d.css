@@ -265,3 +265,26 @@
   .code-box { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; }
   .code-box b { margin: 0; font-size: 22px; }
 }
+
+/* ---- Cài thành app ---- */
+.install-btn { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 14px; padding: 11px 16px; margin-top: 12px; cursor: pointer;
+  background: linear-gradient(135deg, #0aa4b8, #07687a); color: #fff; font: inherit; font-weight: 700; box-shadow: 0 6px 16px #07687a33; }
+.install-btn img { border-radius: 6px; }
+.install-btn.on-login { display: flex; width: 100%; justify-content: center; }
+.install-bar { display: flex; align-items: center; gap: 10px; margin: 0 4px 10px; padding: 10px 12px; border-radius: 16px; background: #fff; box-shadow: 0 6px 18px #0a4d6618; }
+.install-bar img { border-radius: 9px; flex: none; }
+.install-bar div { flex: 1; min-width: 0; line-height: 1.3; }
+.install-bar b { display: block; color: #12324a; font-size: 14px; }
+.install-bar small { color: #5a7a86; font-size: 12px; }
+.install-bar .install-btn.small { margin: 0; padding: 8px 12px; font-size: 13px; flex: none; }
+.install-bar .bar-x { border: 0; background: none; color: #8aa0aa; font-size: 16px; padding: 6px; cursor: pointer; }
+#installSheet { border: 0; border-radius: 22px; padding: 0; max-width: 360px; width: calc(100% - 32px); }
+#installSheet::backdrop { background: #062a3a99; }
+#installSheet .sheet { padding: 22px 22px 18px; text-align: center; }
+#installSheet img { border-radius: 16px; box-shadow: 0 6px 16px #0003; }
+#installSheet h3 { margin: 10px 0 6px; color: #12324a; }
+#installSheet ol { text-align: left; padding-left: 20px; line-height: 1.65; color: #29485a; }
+#installSheet .ios-share { display: inline-block; border: 1.5px solid currentColor; border-radius: 4px; padding: 0 4px; font-size: 12px; }
+#installSheet .sheet-close { width: 100%; border: 0; border-radius: 14px; padding: 12px; background: #07687a; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+/* khi mở như app: chừa chỗ tai thỏ / thanh trạng thái */
+.is-app body { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
