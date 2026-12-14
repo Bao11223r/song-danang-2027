@@ -22,26 +22,82 @@ const FREQ_OPTIONS = {
 };
 
 /* Phương tiện Hà Nội ⇄ Đà Nẵng – mỗi người tự chọn */
+/* =========================================================
+   BẢNG GIÁ ĐI LẠI HÀ NỘI ⇄ ĐÀ NẴNG (tra cứu 12/2026)
+   - Máy bay: giá trần hạng phổ thông cơ bản cho đường bay 500–850 km là
+     2.250.000đ/chiều, CHƯA gồm VAT và phí phục vụ hành khách, an ninh
+     (Thông tư 34/2023/TT-BGTVT, hiệu lực 01/03/2024; Bộ Xây dựng cho biết chưa điều chỉnh).
+     Chặng Hà Nội – Đà Nẵng dài khoảng 628 km nên thuộc nhóm này.
+   - Giá vé thực tế thay đổi theo ngày, giờ bay và hạng vé; số ở đây là giá đã gặp
+     trên trang chính thức / báo chí, dùng để dự trù. Đặt vé thật phải xem trang hãng.
+   ========================================================= */
+const FARE_CAP = { oneWay: 2250000, distanceKm: 628, rule: "Thông tư 34/2023/TT-BGTVT (nhóm 500–850 km)", note: "chưa gồm VAT, phí phục vụ hành khách và phí an ninh" };
+
+// Mùa giá: cao điểm hè (6–8), Tết (1–2), dịp 30/4 (4–5); còn lại là thường
+const PEAK_MONTHS = [1, 2, 4, 5, 6, 7, 8];
+
+const CARRIERS = {
+  plane: [
+    { id: "vna", name: "Vietnam Airlines", type: "Truyền thống, đã gồm 23kg hành lý ký gửi ở nhiều hạng vé",
+      oneWayFrom: 1216000, rtPeak: 3400000, rtNormal: 2600000, url: "https://www.vietnamairlines.com/vi-vn/",
+      src: "vietnamairlines.com: vé phổ thông HN–ĐN từ 1.216.000đ/chiều đã gồm thuế phí; VnExpress: khách mua khứ hồi giữa tháng 7/2026 giá 3,4 triệu" },
+    { id: "vj", name: "Vietjet Air", type: "Giá rẻ, hành lý ký gửi mua thêm",
+      oneWayFrom: 1200000, rtPeak: 2800000, rtNormal: 2000000, url: "https://www.vietjetair.com/vi",
+      src: "VnExpress 5/2026: vé bay đêm đầu tuần dịp hè từ 1,2 triệu/chiều đã gồm thuế phí; vé khuyến mãi chưa thuế phí từ 109.000đ" },
+    { id: "vu", name: "Vietravel Airlines", type: "Giá rẻ, hành lý ký gửi mua thêm",
+      oneWayFrom: 1200000, rtPeak: 2800000, rtNormal: 2000000, url: "https://www.vietravelairlines.com/vn/vi",
+      src: "VnExpress 5/2026: vé bay đêm đầu tuần dịp hè từ 1,2 triệu/chiều đã gồm thuế phí" },
+    { id: "qh", name: "Bamboo Airways", type: "Có bay thẳng HN–ĐN; hành lý ký gửi tăng giá từ cuối 5/2026",
+      oneWayFrom: 1200000, rtPeak: 3000000, rtNormal: 2200000, url: "https://www.bambooairways.com/vn/vi",
+      src: "KAYAK: có chuyến bay thẳng HAN–DAD; Lao Động: Bamboo, Vietjet tăng giá hành lý ký gửi nội địa từ cuối 5/2026" },
+  ],
+  bus: [
+    { name: "Futa Hà Sơn" }, { name: "Tân Kim Chi" }, { name: "Kim Chi" }, { name: "Hoàng Long" },
+    { name: "Queen Cafe" }, { name: "Vạn Lục Tùng" }, { name: "Camel Travel" }, { name: "Duy Khánh Limousine" },
+  ],
+  train: [{ name: "Đường sắt Việt Nam (tàu SE)", url: "https://dsvn.vn" }],
+};
+const BOOKING_LINKS = {
+  plane: CARRIERS.plane.map((c) => ({ name: c.name, url: c.url })),
+  bus: [{ name: "MoMo – vé xe Hà Nội đi Đà Nẵng", url: "https://www.momo.vn/ve-xe/ve-xe-khach-tu-ha-noi-di-da-nang" }, { name: "Vexere", url: "https://vexere.com" }],
+  train: [{ name: "Đường sắt Việt Nam (dsvn.vn)", url: "https://dsvn.vn" }],
+};
+
 const TRAVEL_OPTIONS = {
   plane: {
-    label: "✈️ Máy bay (khứ hồi)",
-    amount: 2100000,
-    note: "Bay ~1 tiếng 20 phút. Mùa hè có thể tăng 30–50% nếu đặt muộn, nên đặt trước 2–3 tháng",
-    src: "vinwonders.com, vietnambooking.com",
+    mode: "plane", label: "✈️ Máy bay (khứ hồi)", amount: 3400000,
+    note: "Bay khoảng 1 giờ 20 phút. Giá theo hãng và mùa, chọn hãng để Sóng tính đúng hơn",
+    src: "vietnamairlines.com, VnExpress (2026)",
   },
   bus: {
-    label: "🚌 Xe khách giường nằm (khứ hồi)",
-    amount: 800000,
-    note: "Khoảng 350k–450k/chiều, đi đêm ~15–17 tiếng (nhà xe Ngọc Ánh, Vân Khôi, Kim Chi…)",
-    src: "mia.vn",
+    mode: "bus", label: "🚌 Xe khách giường nằm (khứ hồi)", amount: 1240000,
+    note: "Từ 620.000đ/chiều, 12–16 tiếng, đi đêm. Trên MoMo vé tuyến này 451.200đ–951.200đ/chiều tùy nhà xe",
+    src: "12Go qua vietnamtourism.com (24/10/2026), MoMo (12/2026)",
   },
   limo: {
-    label: "🛏️ Xe limousine / cabin (khứ hồi)",
-    amount: 1000000,
-    note: "Khoảng 500k/chiều, giường rộng có rèm, đi đêm",
-    src: "mia.vn",
+    mode: "bus", label: "🛏️ Xe cabin / limousine (khứ hồi)", amount: 1900000,
+    note: "Cabin riêng có rèm. Tính theo mức cao trên MoMo ~951.200đ/chiều; có chuyến cabin từ 590.000đ nếu đặt sớm",
+    src: "MoMo (12/2026), 12Go (24/10/2026)",
+  },
+  train_seat: {
+    mode: "train", label: "🚆 Tàu hỏa ghế mềm điều hòa (khứ hồi)", amount: 1480000,
+    note: "580.000đ–740.000đ/chiều, 15–18 tiếng. Tính theo mức cao vì đi mùa hè",
+    src: "Giá dsvn.vn do seat61 tổng hợp 10/6/2026 (qua vietnamtourism.com)",
+  },
+  train_berth: {
+    mode: "train", label: "🚆 Tàu hỏa giường mềm khoang 4 (khứ hồi)", amount: 2840000,
+    note: "1.140.000đ–1.420.000đ/chiều, 15–18 tiếng, nằm ngủ được. Tính theo mức cao vì đi mùa hè",
+    src: "Giá dsvn.vn do seat61 tổng hợp 10/6/2026 (qua vietnamtourism.com)",
   },
 };
+
+// Giá máy bay khứ hồi ước tính cho một hãng vào một tháng (dựa trên giá đã tra cứu)
+function planeFare(carrierId, month) {
+  const c = CARRIERS.plane.find((x) => x.id === carrierId);
+  const peak = PEAK_MONTHS.includes(month);
+  if (!c) { const all = CARRIERS.plane.map((x) => (peak ? x.rtPeak : x.rtNormal)); return Math.round(all.reduce((a, b) => a + b, 0) / all.length / 1000) * 1000; }
+  return peak ? c.rtPeak : c.rtNormal;
+}
 
 /* Khoản cố định, ai cũng như nhau */
 const FIXED_COSTS = [
@@ -316,5 +372,5 @@ const TIKTOK_Q = {
   stay_high: "khách sạn view biển Đà Nẵng",
 };
 
-const budgetData = { TRIP, TRAVEL_OPTIONS, FIXED_COSTS, TRANSPORT_OPTIONS, STAY_TIERS, CATALOG, CAT_LABEL, CONTINGENCY_RATE, GEAR, GEAR_LEVEL_LABEL, SHOPPING_BUDGET };
+const budgetData = { TRIP, CARRIERS, PEAK_MONTHS, planeFare, TRAVEL_OPTIONS, FIXED_COSTS, TRANSPORT_OPTIONS, STAY_TIERS, CATALOG, CAT_LABEL, CONTINGENCY_RATE, GEAR, GEAR_LEVEL_LABEL, SHOPPING_BUDGET };
 if (typeof module !== "undefined") module.exports = budgetData;

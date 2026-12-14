@@ -1,12 +1,18 @@
 // The browser and Firebase use the same integer VND calculation.
-function calculateBudget({ TRIP, TRAVEL_OPTIONS, FIXED_COSTS, TRANSPORT_OPTIONS, STAY_TIERS, CATALOG, CAT_LABEL, CONTINGENCY_RATE, GEAR, GEAR_LEVEL_LABEL, SHOPPING_BUDGET }, u) {
+function calculateBudget({ TRIP, CARRIERS, PEAK_MONTHS, planeFare, TRAVEL_OPTIONS, FIXED_COSTS, TRANSPORT_OPTIONS, STAY_TIERS, CATALOG, CAT_LABEL, CONTINGENCY_RATE, GEAR, GEAR_LEVEL_LABEL, SHOPPING_BUDGET }, u) {
   const roundK = n => Math.ceil(n / 1000) * 1000;
   const fmt = n => Math.round(n).toLocaleString("vi-VN") + "đ";
   const sum = rows => rows.reduce((total, row) => total + row.amount, 0);
   const p = u.profile;
   const lines = [];
   const tv = TRAVEL_OPTIONS[p.travel] || TRAVEL_OPTIONS.plane;
-  lines.push({ group: "🚌 Đi lại", label: "Hà Nội ⇄ Đà Nẵng: " + tv.label, amount: tv.amount, note: tv.note });
+  if (tv.mode === "plane" && planeFare) {
+    const month = new Date(TRIP.departureDate).getMonth() + 1;
+    const c = (CARRIERS.plane || []).find((x) => x.id === p.carrier);
+    const peak = (PEAK_MONTHS || []).includes(month);
+    lines.push({ group: "🚌 Đi lại", label: "Hà Nội ⇄ Đà Nẵng: ✈️ " + (c ? c.name : "máy bay, giá trung bình các hãng") + " (khứ hồi)",
+      amount: planeFare(p.carrier, month), note: `Ước tính tháng ${month} (${peak ? "cao điểm" : "mùa thường"}), đã gồm thuế phí. Giá thật xem trên trang hãng khi đặt` });
+  } else lines.push({ group: "🚌 Đi lại", label: "Hà Nội ⇄ Đà Nẵng: " + tv.label, amount: tv.amount, note: tv.note });
   FIXED_COSTS.forEach((c) => lines.push({ group: "🚌 Đi lại", label: c.label, amount: c.amount, note: c.note }));
   const t = TRANSPORT_OPTIONS[p.transport] || TRANSPORT_OPTIONS.share;
   lines.push({ group: "🚌 Đi lại", label: "Thuê xe máy 3 ngày: " + t.label.replace(/^\S+\s/, ""), amount: t.amount });
@@ -31,8 +37,13 @@ function calculateBudget({ TRIP, TRAVEL_OPTIONS, FIXED_COSTS, TRANSPORT_OPTIONS,
   const contingency = roundK(subtotal * CONTINGENCY_RATE);
   const fund = subtotal + contingency;
   const g = GEAR[p.gender] || GEAR.other;
-  const personal = [{ label: `👙 Đồ đi biển (${GEAR_LEVEL_LABEL[p.gear]}): ${g.items}`, amount: g.levels[p.gear] || 0 }];
-  if (p.shopping) personal.push({ label: "🛍️ Quà lưu niệm, mua sắm", amount: SHOPPING_BUDGET });
+  // Số tiền người dùng tự nhập; tài khoản cũ dùng mức đã chọn trước đây
+  const gearAmt = Number.isFinite(p.gearAmt) ? p.gearAmt : (g.levels[p.gear] || 0);
+  const shopAmt = Number.isFinite(p.shopAmt) ? p.shopAmt : (p.shopping ? SHOPPING_BUDGET : 0);
+  const personal = [
+    { id: "gear", label: "👕 Quần áo, đồ đi biển", amount: gearAmt },
+    { id: "shop", label: "🎁 Quà, mua sắm", amount: shopAmt },
+  ];
   return { lines, subtotal, contingency, fund, personal, personalTotal: sum(personal) };
 }
 

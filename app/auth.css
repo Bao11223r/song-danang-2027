@@ -191,3 +191,21 @@
   #menuBody .filter { flex: none; white-space: nowrap; }
   .menu-card .item-img { height: 170px; }
 }
+
+/* Bảng giá vé và ô chỉnh chi phí */
+.fare table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 14px; }
+.fare td { padding: 7px 6px; border-bottom: 1px solid #e3eff2; vertical-align: top; }
+.fare td:last-child { text-align: right; white-space: nowrap; }
+.fare tr.me td { background: #eef8fa; }
+.fare a, .bubble a { color: #07687a; font-weight: 700; }
+.fare small { color: #5a7a86; }
+.cost-edit { margin: 14px 0; }
+.cost-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 8px 0; }
+.cost-grid label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: #35596a; }
+.cost-grid select, .cost-grid input { font-size: 16px; padding: 10px; border: 1px solid #c3dce4; border-radius: 10px; background: #fff; min-width: 0; }
+.cost-now { margin: 6px 0 10px; line-height: 1.6; }
+.fare-more { margin-top: 10px; }
+.fare-more summary { cursor: pointer; color: #07687a; font-weight: 700; }
+.bubble-like { background: #f6fbfc; border-radius: 12px; padding: 10px 12px; margin-top: 8px; line-height: 1.55; }
+#saveCosts { width: 100%; padding: 12px; border: 0; border-radius: 12px; background: linear-gradient(135deg, #0aa4b8, #07687a); color: #fff; font-weight: 700; font-size: 15px; cursor: pointer; }
+#saveCosts:active { transform: scale(.98); }

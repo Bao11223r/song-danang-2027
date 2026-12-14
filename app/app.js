@@ -323,7 +323,7 @@ function handle(raw, label) {
   route(text);
 }
 
-const STEPS = ["name", "age", "occupation", "sources", "income", "freq", "payday", "gender", "styles", "budget", "travel", "room", "transport", "bana", "gear", "shopping"];
+const STEPS = ["name", "age", "occupation", "sources", "income", "freq", "payday", "gender", "styles", "budget", "travel", "carrier", "room", "transport", "bana", "gear", "shopping"];
 
 function helpText() {
   return "Sóng giúp được mấy việc này nè:<br>• <b>Ghi tiền góp</b>: gõ “góp 200k”<br>• <b>Xem tiến độ</b>: “còn thiếu bao nhiêu?”<br>• <b>Có kịp đủ quỹ không</b>: “liệu mình có kịp không?”<br>• <b>Chi phí chuyến đi</b>: “chi phí”<br>• <b>Lịch góp</b>, <b>thời khóa biểu</b>, <b>điểm check-in</b><br>• <b>Hỏi giá</b>: “mì Quảng bao nhiêu?”, “Bà Nà bao nhiêu?”<br>• <b>Tháng này góp thiếu</b>: “tháng này chỉ góp được 300k”<br>• <b>Nhắc lịch</b>: “liên kết lịch”";
@@ -376,6 +376,20 @@ function route(text) {
   if (t === "__redo") return confirmRedo();
   if (/đăng xuất|logout/.test(t)) return logout();
   if (/hoàn tác|undo|nhập nhầm|góp nhầm|ghi nhầm/.test(t)) return undoLast();
+  if (/(giá|vé|bao nhiêu|hãng|nhà xe).*(máy bay|bay|xe khách|nhà xe|limo|cabin|tàu)|(hãng bay|hãng nào|nhà xe nào|tàu hỏa)/.test(t)) return fareAnswer(text);
+  {
+    const m = t.match(/(quà|đặc sản|mua sắm|quần áo|đồ đi biển|đồ bơi)[^\d]*([\d.,]+\s*(k|tr|triệu|nghìn|ngàn|củ)?\s*\d*)/);
+    if (m) {
+      const a = /^0+$/.test(m[2].trim()) ? 0 : parseAmount(m[2]);
+      const key = /quà|đặc sản|mua sắm/.test(m[1]) ? "shopAmt" : "gearAmt";
+      const label = key === "shopAmt" ? "quà, mua sắm" : "quần áo, đồ đi biển";
+      return propose(`Đổi khoản <b>${label}</b> thành <b>${fmt(a)}</b> nhé? Tổng chi phí cả chuyến sẽ được tính lại.`, () => {
+        P()[key] = a; saveDb(); refreshAll();
+        const pl = computePlan(U());
+        bot(`Đã cập nhật ✅ Tự chi giờ là <b>${fmt(pl.personalTotal)}</b>, tổng cả chuyến <b>${fmt(pl.fund + pl.personalTotal)}</b>.`, menuChips());
+      });
+    }
+  }
   if (priceLookup(text)) return;
   if (/check.?in|chụp ảnh|sống ảo/.test(t)) { menuFilter = "photo"; renderMenu(); switchTab("menu"); return bot("Mình mở mục <b>📸 Điểm check-in</b> rồi nè. Mỗi điểm có gợi ý góc chụp ảnh nhóm.", menuChips()); }
   if (/thời khóa biểu|lịch trình|lịch chơi|lịch đi chơi|chỉnh kế hoạch|sửa kế hoạch/.test(t)) { switchTab("explore"); return bot("Mình mở tab <b>Kế hoạch</b> rồi nè 🗓️ Ở đó có lịch từng ngày: mấy giờ, đi đâu, làm gì, tốn bao nhiêu. Bạn thêm bớt mục ngay trong tab đó.", menuChips()); }
@@ -424,18 +438,45 @@ function nextStep() {
   if (!p.gender) return "gender";
   if (!p.styles) return "styles";
   if (!p.budget) return "budget";
-  if (!p.travel) return "travel";
+  if (!p.travel || !TRAVEL_OPTIONS[p.travel]) return "travel";
+  if (p.travel === "plane" && p.carrier === undefined) return "carrier";
   if (!p.room) return "room";
   if (!p.transport) return "transport";
   if (p.bana === undefined) return "bana";
-  if (!p.gear) return "gear";
-  if (p.shopping === undefined) return "shopping";
+  if (!Number.isFinite(p.gearAmt) && !p.gear) return "gear";
+  if (!Number.isFinite(p.shopAmt) && p.shopping === undefined) return "shopping";
   return null;
+}
+
+const tripMonth = () => new Date(TRIP.departureDate).getMonth() + 1;
+const short = (n) => (n >= 1e6 ? (Math.round(n / 1e5) / 10).toLocaleString("vi-VN") + "tr" : Math.round(n / 1000) + "k");
+const linkList = (arr) => arr.map((l) => `<a href="${l.url}" target="_blank" rel="noopener">${esc(l.name)}</a>`).join(" · ");
+// Gợi ý hãng/nhà xe và giá cho một loại phương tiện vào một tháng
+function travelInfo(kind, month, carrierId) {
+  const m = month || tripMonth(), peak = PEAK_MONTHS.includes(m), season = peak ? "cao điểm" : "mùa thường";
+  const tv = TRAVEL_OPTIONS[kind] || TRAVEL_OPTIONS.plane;
+  if (tv.mode === "plane") {
+    const rows = CARRIERS.plane.map((c) => `<tr${c.id === carrierId ? ' class="me"' : ""}><td><a href="${c.url}" target="_blank" rel="noopener">${c.name}</a><br><small>${esc(c.type)}</small></td><td>từ ${fmt(c.oneWayFrom)}/chiều<br><b>~${fmt(planeFare(c.id, m))}</b> khứ hồi</td></tr>`).join("");
+    return `✈️ <b>Giá vé máy bay Hà Nội ⇄ Đà Nẵng, tháng ${m} (${season})</b>` +
+      `<div class="fare"><table>${rows}</table></div>` +
+      `<span class="hint">Giá “từ” là giá thấp nhất đã gặp, gồm thuế phí. Khứ hồi là mức dự trù. Giá trần nhà nước: ${fmt(FARE_CAP.oneWay)}/chiều (${FARE_CAP.note}, ${FARE_CAP.rule}). Đặt sớm 1–2 tháng, chọn chuyến sáng sớm hoặc tối thường rẻ hơn.</span>`;
+  }
+  const list = tv.mode === "train" ? CARRIERS.train : CARRIERS.bus;
+  return `<b>${esc(tv.label)}</b>: dự trù <b>${fmt(tv.amount)}</b> khứ hồi.<br>${esc(tv.note)}.` +
+    `<br>${tv.mode === "train" ? "Đơn vị chạy tàu" : "Nhà xe đang bán vé tuyến này"}: ${list.map((x) => esc(x.name)).join(", ")}.` +
+    `<br><span class="hint">Nguồn: ${esc(tv.src)}. Dịp lễ, cuối tuần giá có thể cao hơn. Giá thật xem khi đặt: ${linkList(BOOKING_LINKS[tv.mode])}</span>`;
+}
+// Trả lời câu hỏi giá vé theo thời điểm
+function fareAnswer(text) {
+  const n = normalized(text);
+  const mm = n.match(/thang\s*(\d{1,2})/); const m = mm ? Math.min(12, Math.max(1, +mm[1])) : null;
+  const kind = /may bay|\bbay\b|hang bay/.test(n) ? "plane" : /tau/.test(n) ? (/giuong|nam|khoang/.test(n) ? "train_berth" : "train_seat") : /limo|cabin/.test(n) ? "limo" : /xe/.test(n) ? "bus" : (P().travel || "plane");
+  bot(travelInfo(kind, m, P().carrier) + `<br><span class="hint">⚠️ Sóng không tự lên mạng tra giá theo thời gian thực được. Số trên lấy từ trang hãng, trang bán vé và báo chí (tra cứu 12/2026); bấm vào tên hãng để xem giá chính xác ngày bạn đi.</span>`, menuChips());
 }
 
 // Thứ tự câu hỏi thật sự áp dụng cho người này (bỏ câu không liên quan)
 function surveySteps(p) {
-  return STEPS.filter((x) => !(x === "sources" && p.occupation === "worker") && !(x === "payday" && p.freq && p.freq !== "month"));
+  return STEPS.filter((x) => !(x === "sources" && p.occupation === "worker") && !(x === "payday" && p.freq && p.freq !== "month") && !(x === "carrier" && p.travel && p.travel !== "plane"));
 }
 function stepTag(step) {
   const list = surveySteps(P());
@@ -503,8 +544,14 @@ function ask(step, retry) {
     }
     case "travel": {
       const rec = p.occupation === "student" || p.budget === "save" ? "bus" : "plane";
-      return q("Bạn muốn đi từ Hà Nội vào Đà Nẵng bằng gì?<br><span class=\"hint\">Máy bay khứ hồi ~2,1 triệu, bay hơn 1 tiếng. Xe khách giường nằm khứ hồi ~800k, đi đêm 15–17 tiếng.</span>",
-        Object.entries(TRAVEL_OPTIONS).map(([k, v]) => ({ label: v.label + (k === rec ? " · gợi ý" : ""), value: "__" + k })));
+      const m = tripMonth();
+      return q(`Bạn muốn đi từ Hà Nội vào Đà Nẵng bằng gì?<br><span class="hint">Giá khứ hồi dự trù cho tháng ${m} (${PEAK_MONTHS.includes(m) ? "cao điểm" : "mùa thường"}), đã tra cứu 12/2026.</span>`,
+        Object.entries(TRAVEL_OPTIONS).map(([k, v]) => ({ label: v.label.replace(" (khứ hồi)", "") + " ~" + short(k === "plane" ? planeFare(null, m) : v.amount) + (k === rec ? " · gợi ý" : ""), value: "__" + k })));
+    }
+    case "carrier": {
+      const m = tripMonth();
+      return q(`Bạn muốn bay hãng nào?<br><span class="hint">Giá khứ hồi dự trù tháng ${m}, đã gồm thuế phí. Chưa chắc thì chọn “Chưa biết”, Sóng lấy giá trung bình.</span>`,
+        [...CARRIERS.plane.map((c) => ({ label: `${c.name} ~${short(planeFare(c.id, m))}`, value: "__" + c.id })), { label: "🤷 Chưa biết", value: "__any" }]);
     }
     case "room":
       return q("Bạn muốn ở chung phòng mấy người?<br><span class=\"hint\">Ở càng đông, tiền phòng mỗi người càng rẻ.</span>", [
@@ -519,17 +566,12 @@ function ask(step, retry) {
         [{ label: "🚠 Có, muốn đi", value: "__yes" }, { label: "🙅 Không, để tiết kiệm", value: "__no" }]);
     case "gear": {
       const g = GEAR[p.gender] || GEAR.other;
-      return q(`Đồ đi biển thường cần: <i>${g.items}</i>. Bạn đã có đủ chưa?<br><span class="hint">Khoản này bạn tự mua, không tính vào quỹ chung.</span>`, [
-        { label: "👌 Có đủ rồi", value: "__none" },
-        { label: `🛍️ Mua thêm ít (~${fmt(g.levels.some)})`, value: "__some" },
-        { label: `🛍️ Mua nhiều (~${fmt(g.levels.lots)})`, value: "__lots" },
-      ]);
+      return q(`Bạn định chi khoảng bao nhiêu cho quần áo, đồ đi biển?<br><span class="hint">Thường gồm: ${g.items}. Gõ số tiền bạn muốn, ví dụ 450k. Không mua thì chọn 0đ. Khoản này bạn tự chi, không góp vào quỹ chung.</span>`,
+        [0, 200000, 500000, 1000000].map((x) => ({ label: x ? fmt(x) : "0đ, có đủ rồi", value: String(x) })));
     }
     case "shopping":
-      return q(`Câu cuối nè: bạn có định mua quà lưu niệm không? 🎁<br><span class="hint">Sóng sẽ ghi thêm ~${fmt(SHOPPING_BUDGET)} vào phần tự chi, không tính vào quỹ.</span>`, [
-        { label: "🎁 Có", value: "__yes" },
-        { label: "🙅 Không", value: "__no" },
-      ]);
+      return q(`Câu cuối nè: bạn định chi bao nhiêu để mua quà, đặc sản mang về? 🎁<br><span class="hint">Gõ số tiền bạn muốn, ví dụ 350k. Không mua thì chọn 0đ.</span>`,
+        [0, 200000, 300000, 500000].map((x) => ({ label: x ? fmt(x) : "0đ, không mua", value: String(x) })));
     default:
       return finishSurvey();
   }
@@ -541,7 +583,8 @@ const CHOICE_WORDS = {
   freq: [["day", /ngay/], ["week", /tuan/], ["month", /thang/]],
   gender: [["other", /khong muon|bi mat|khac|other/], ["female", /\bnu\b|con gai|female/], ["male", /\bnam\b|con trai|male/]],
   budget: [["save", /tiet kiem|\bre\b|it tien|save/], ["comfy", /thoai mai|sang|xin|comfy/], ["normal", /vua|binh thuong|trung binh|normal/]],
-  travel: [["limo", /limo|cabin/], ["plane", /may bay|\bbay\b|plane/], ["bus", /xe khach|giuong nam|\bxe\b|bus/]],
+  travel: [["limo", /limo|cabin/], ["plane", /may bay|\bbay\b|plane/], ["train_berth", /tau.*(giuong|nam|khoang)|giuong mem|khoang 4/], ["train_seat", /tau|ghe mem/], ["bus", /xe khach|giuong nam|\bxe\b|bus/]],
+  carrier: [["vna", /vietnam airlines|vna|quoc gia/], ["vj", /vietjet|vj/], ["vu", /vietravel/], ["qh", /bamboo/], ["any", /chua biet|khong biet|sao cung duoc|any/]],
   transport: [["solo", /rieng|mot minh|1 minh|solo/], ["share", /chung|cho nhau|share|2 nguoi/]],
   gear: [["lots", /nhieu|lots/], ["some", /\bit\b|mot chut|vai mon|some/], ["none", /du|co roi|khong can|none/]],
   yesno: [["no", /^(__no|khong|ko|k|thoi|no|bo qua)\b|khong (di|can|mua)/], ["yes", /^(__yes|co|yes|ok|di|muon|dong y|phai)\b/]],
@@ -636,7 +679,19 @@ function answer(step, text, t) {
     }
     case "travel": {
       const v = chooseWord("travel", text);
-      if (!TRAVEL_OPTIONS[v]) retry = RETRY.choice; else p.travel = v;
+      if (!TRAVEL_OPTIONS[v]) retry = RETRY.choice;
+      else { p.travel = v; if (v !== "plane") delete p.carrier; else if (p.carrier === null) p.carrier = undefined; if (v !== "plane") bot(travelInfo(v)); }
+      break;
+    }
+    case "carrier": {
+      const v = chooseWord("carrier", text);
+      if (!["vna", "vj", "vu", "qh", "any"].includes(v)) retry = RETRY.choice;
+      else {
+        p.carrier = v === "any" ? null : v;
+        const c = CARRIERS.plane.find((x) => x.id === p.carrier), m = tripMonth();
+        bot(c ? `Chốt ${c.name}, dự trù <b>~${fmt(planeFare(c.id, m))}</b> khứ hồi tháng ${m} ✈️<br><span class="hint">${esc(c.type)}. Đặt vé hoặc xem giá đúng ngày: <a href="${c.url}" target="_blank" rel="noopener">${c.name}</a></span>`
+          : `Okie, Sóng tạm tính giá trung bình các hãng: <b>~${fmt(planeFare(null, m))}</b> khứ hồi tháng ${m}. Khi nào chọn được hãng thì đổi ở tab Kế hoạch nha.`);
+      }
       break;
     }
     case "room": {
@@ -654,14 +709,13 @@ function answer(step, text, t) {
       if (!v) retry = RETRY.choice; else p.bana = v === "yes";
       break;
     }
-    case "gear": {
-      const v = chooseWord("gear", text);
-      if (!["none", "some", "lots"].includes(v)) retry = RETRY.choice; else p.gear = v;
-      break;
-    }
+    case "gear":
     case "shopping": {
-      const v = chooseWord("yesno", text);
-      if (!v) retry = RETRY.choice; else p.shopping = v === "yes";
+      const nt = normalized(text);
+      const a = /^(0|0d|khong|ko|k|khong mua|du roi|co du roi)\b/.test(nt) ? 0 : parseAmount(t);
+      if (!(a === 0 || (a >= 10000 && a <= 100000000))) retry = "Bạn gõ số tiền giúp mình nha, ví dụ 300k hoặc 1tr. Không mua thì gõ 0.";
+      else if (step === "gear") { p.gearAmt = a; p.gear = a ? "some" : "none"; }
+      else { p.shopAmt = a; p.shopping = a > 0; }
       break;
     }
   }
@@ -702,7 +756,7 @@ function finishSurvey() {
 
 function redoSurvey() {
   const p = P();
-  Object.assign(p, { occupation: null, sources: null, income: null, freq: null, payday: null, travel: null, styles: null, budget: null, room: null, transport: null, bana: undefined, gear: null, shopping: undefined, onboarded: false });
+  Object.assign(p, { occupation: null, sources: null, income: null, freq: null, payday: null, travel: null, carrier: undefined, gearAmt: undefined, shopAmt: undefined, styles: null, budget: null, room: null, transport: null, bana: undefined, gear: null, shopping: undefined, onboarded: false });
   saveDb();
   bot("Okie, mình hỏi lại từ đầu nha 📝 Tiền đã góp vẫn giữ nguyên.");
   ask(nextStep());
@@ -724,8 +778,9 @@ function planHtml(u) {
     <table>${rows}
       <tr><td>Dự phòng phát sinh (${Math.round(CONTINGENCY_RATE * 100)}%)</td><td>${fmt(pl.contingency)}</td></tr>
       <tr class="total"><td>Tổng cần đóng quỹ</td><td>${fmt(pl.fund)}</td></tr></table>
-    <div class="card-title">🎒 Tự chuẩn bị (ngoài quỹ)</div>
-    <ul>${pl.personal.map((x) => `<li>${x.label}: ~${fmt(x.amount)}</li>`).join("")}</ul>
+    <div class="card-title">🎒 Tự chi (không góp vào quỹ)</div>
+    <ul>${pl.personal.map((x) => `<li>${x.label}: ${fmt(x.amount)}</li>`).join("")}</ul>
+    ${pl.personalTotal ? `<p class="hint">Muốn để dành dần khoản này thì mỗi ${FREQ_OPTIONS[freqOf(u)].unit} cất thêm khoảng ${fmt(Math.ceil(pl.personalTotal / Math.max(1, schedule(u).length) / 1000) * 1000)}. Đổi số tiền: gõ “mua quà 500k” hoặc sửa ở tab Kế hoạch.</p>` : ""}
     <div class="grand">Tổng dự kiến cả chuyến: <b>${fmt(pl.fund + pl.personalTotal)}</b></div>
   </div>`;
 }
@@ -985,12 +1040,14 @@ function buildItinerary(u) {
 
   // ---- Ngày 1: đến nơi ----
   const tv = TRAVEL_OPTIONS[p.travel] || TRAVEL_OPTIONS.plane;
-  const byBus = p.travel !== "plane" && !!p.travel;
+  const travelLine = pl.lines.find((l) => l.label.startsWith("Hà Nội ⇄ Đà Nẵng"));
+  const byBus = tv.mode !== "plane" && !!p.travel;
+  const byTrain = tv.mode === "train";
   if (byBus) {
-    add(0, "00:00", "🚌", "Lên xe khách ở Hà Nội", `${tv.label}. Xe chạy đêm ~15–17 tiếng, ngủ trên xe. ${tv.note}.`, tv.amount, null, "bus", "18:00 hôm trước");
-    add(0, "08:00", "🚕", "Đến bến xe Đà Nẵng, về khách sạn", "Taxi/Grab về khách sạn gửi đồ, ăn sáng nhẹ.", fixed("transfer").amount, null, "bus");
+    add(0, "00:00", byTrain ? "🚆" : "🚌", byTrain ? "Lên tàu ở ga Hà Nội" : "Lên xe khách ở Hà Nội", `${tv.label}. ${byTrain ? "Tàu đêm 15–18 tiếng" : "Xe chạy đêm 12–16 tiếng"}, ngủ trên ${byTrain ? "tàu" : "xe"}. ${tv.note}.`, travelLine.amount, null, "bus", "18:00 hôm trước");
+    add(0, "08:00", "🚕", byTrain ? "Đến ga Đà Nẵng, về khách sạn" : "Đến bến xe Đà Nẵng, về khách sạn", "Taxi/Grab về khách sạn gửi đồ, ăn sáng nhẹ.", fixed("transfer").amount, null, "bus");
   } else {
-    add(0, "07:00", "✈️", "Bay Hà Nội → Đà Nẵng", `Có mặt sân bay trước 1,5 tiếng. ${tv.note}.`, tv.amount, null, "plane");
+    add(0, "07:00", "✈️", "Bay Hà Nội → Đà Nẵng", `Có mặt sân bay trước 1,5 tiếng. ${travelLine.note}.`, travelLine.amount, null, "plane");
     add(0, "09:30", "🚕", "Đến sân bay Đà Nẵng, về khách sạn", "Taxi/Grab từ sân bay (khứ hồi).", fixed("transfer").amount, null, "airport");
   }
   add(0, "10:00", "🏨", st.name, `${TRIP.nights} đêm, ở ${p.room} người/phòng. Nhận phòng chính thức ~14:00.`, hotel, null, "stay_" + p.stay);
@@ -1043,10 +1100,10 @@ function buildItinerary(u) {
   if (beach3) put(2, "06:00", beach3, "Tắm biển sáng sớm lần cuối trước khi về.");
   snack(2, "10:30");
   meal(2, "11:30", "lunch", "Ăn trưa");
-  add(2, "12:30", "🧳", "Trả phòng, mua quà ở chợ Hàn", p.shopping ? `Mua đặc sản làm quà (ngoài quỹ, khoảng ${fmt(SHOPPING_BUDGET)}).` : "Ghé chợ Hàn nếu muốn mua đặc sản.", 0, null, "hanmarket");
+  add(2, "12:30", "🧳", "Trả phòng, mua quà ở chợ Hàn", pl.personal[1].amount ? `Mua đặc sản làm quà (tự chi, khoảng ${fmt(pl.personal[1].amount)}).` : "Ghé chợ Hàn nếu muốn mua đặc sản.", 0, null, "hanmarket");
   if (byBus) {
-    add(2, "16:30", "🚕", "Ra bến xe", "Mua thêm đồ ăn nhẹ, nước cho chuyến xe đêm.", 0, null, "bus");
-    add(2, "17:00", "🚌", "Xe khách về Hà Nội", "Về đến Hà Nội sáng hôm sau. Kết thúc chuyến đi 🎉", 0, null, "bus");
+    add(2, "16:30", "🚕", byTrain ? "Ra ga Đà Nẵng" : "Ra bến xe", "Mua thêm đồ ăn nhẹ, nước cho chuyến đi đêm.", 0, null, "bus");
+    add(2, "17:00", byTrain ? "🚆" : "🚌", byTrain ? "Tàu về Hà Nội" : "Xe khách về Hà Nội", "Về đến Hà Nội sáng hôm sau. Kết thúc chuyến đi 🎉", 0, null, "bus");
   } else {
     add(2, "14:00", "🚕", "Ra sân bay", "", 0, null, "airport");
     add(2, "15:30", "✈️", "Bay về Hà Nội", "Kết thúc chuyến đi 🎉", 0, null, "plane");
@@ -1099,6 +1156,36 @@ function itineraryHtml(u) {
 }
 
 /* ---------------- Tab Khám phá ---------------- */
+// Ô chỉnh phương tiện, hãng bay và số tiền tự chi ở tab Kế hoạch
+function costEditorHtml(u, pl) {
+  const p = u.profile, tv = TRAVEL_OPTIONS[p.travel] || TRAVEL_OPTIONS.plane;
+  const tl = pl.lines.find((l) => l.label.startsWith("Hà Nội ⇄ Đà Nẵng"));
+  const numVal = (n) => (n ? n.toLocaleString("vi-VN") : "0");
+  return `<div class="card cost-edit">
+    <div class="card-title">🚌 Đi lại và 🎒 tự chi</div>
+    <div class="cost-grid">
+      <label>Phương tiện<select id="selTravel">${Object.entries(TRAVEL_OPTIONS).map(([k, v]) => `<option value="${k}" ${p.travel === k ? "selected" : ""}>${v.label.replace(" (khứ hồi)", "")}</option>`).join("")}</select></label>
+      ${tv.mode === "plane" ? `<label>Hãng bay<select id="selCarrier"><option value="">Chưa biết (giá trung bình)</option>${CARRIERS.plane.map((c) => `<option value="${c.id}" ${p.carrier === c.id ? "selected" : ""}>${c.name}</option>`).join("")}</select></label>` : ""}
+      <label>👕 Quần áo, đồ đi biển (đ)<input id="inGear" inputmode="numeric" value="${numVal(pl.personal[0].amount)}"></label>
+      <label>🎁 Quà, mua sắm (đ)<input id="inShop" inputmode="numeric" value="${numVal(pl.personal[1].amount)}"></label>
+    </div>
+    <p class="cost-now">Vé đi lại đang tính: <b>${fmt(tl.amount)}</b> khứ hồi · Tự chi: <b>${fmt(pl.personalTotal)}</b> · Tổng cả chuyến: <b>${fmt(pl.fund + pl.personalTotal)}</b></p>
+    <button id="saveCosts">Lưu và tính lại</button>
+    <details class="fare-more"><summary>Xem giá các hãng / nhà xe và nguồn</summary><div class="bubble-like">${travelInfo(p.travel, null, p.carrier)}</div></details>
+  </div>`;
+}
+document.addEventListener("change", (e) => {
+  if (e.target.id === "selTravel") { const p = P(); p.travel = e.target.value; if (TRAVEL_OPTIONS[p.travel].mode !== "plane") delete p.carrier; else if (p.carrier === undefined) p.carrier = null; saveDb(); refreshAll(); }
+  if (e.target.id === "selCarrier") { P().carrier = e.target.value || null; saveDb(); refreshAll(); }
+});
+document.addEventListener("click", (e) => {
+  if (e.target.id !== "saveCosts") return;
+  const read = (id) => { const v = $(id).value.trim(); return /^0*$/.test(v.replace(/\D/g, "")) ? 0 : parseAmount(v.replace(/\./g, "")); };
+  const g = read("#inGear"), sh = read("#inShop");
+  if (!(g >= 0 && g <= 1e8 && sh >= 0 && sh <= 1e8)) return;
+  const p = P(); p.gearAmt = g; p.shopAmt = sh; saveDb(); refreshAll();
+});
+
 function renderExplore() {
   const u = U();
   const box = $("#exploreBody");
@@ -1138,6 +1225,7 @@ function renderExplore() {
     <div class="sticky-total">Tổng cần đóng quỹ: <b>${fmt(pl.fund)}</b> · khoảng <b>${fmt(schedule(u)[0].amount)}</b>/${FREQ_OPTIONS[freqOf(u)].unit}</div>
     <h3>🗓️ Thời khóa biểu ${TRIP.duration} của ${esc(p.name)}</h3>
     ${itineraryHtml(u)}
+    ${costEditorHtml(u, pl)}
     <details ${open ? "open" : ""}><summary>✏️ Thêm / bớt hoạt động, đổi chỗ ở</summary>
     <h3>🏨 Chỗ ở <small>(ở ${p.room} người/phòng · <a href="#" id="changeRoom">đổi</a>)</small></h3>
     <div class="stays">${stay}</div>
@@ -1186,7 +1274,7 @@ function renderProfile() {
         ${fact("Hiện tại", OCCUPATION[p.occupation].label)}${fact(p.occupation === "student" ? "Tiền mỗi tháng" : "Lương mỗi tháng", fmt(p.income))}
         ${fact("Đóng quỹ", FREQ_OPTIONS[freqOf(u)].label + (p.payday ? ` (ngày ${p.payday})` : ""))}${fact("Vai trò", u.role === "admin" ? "👑 Trưởng nhóm" : "Thành viên")}
         ${fact("Phong cách", p.styles.map((s) => STYLE_OPTIONS[s]).join("<br>"))}${fact("Chi tiêu", BUDGET_OPTIONS[p.budget].label)}
-        ${fact("Ở phòng", p.room + " người")}${fact("Đi Đà Nẵng bằng", (TRAVEL_OPTIONS[p.travel] || TRAVEL_OPTIONS.plane).label)}${fact("Xe máy", (TRANSPORT_OPTIONS[p.transport] || TRANSPORT_OPTIONS.share).label)}
+        ${fact("Ở phòng", p.room + " người")}${fact("Đi Đà Nẵng bằng", (TRAVEL_OPTIONS[p.travel] || TRAVEL_OPTIONS.plane).label.replace(" (khứ hồi)", "") + (p.travel === "plane" ? " · " + ((CARRIERS.plane.find((c) => c.id === p.carrier) || {}).name || "chưa chọn hãng") : ""))}${fact("Xe máy", (TRANSPORT_OPTIONS[p.transport] || TRANSPORT_OPTIONS.share).label)}
       </div>
       <div class="actions"><button data-act="backup">Sao lưu mã hóa</button><button data-act="redo">📝 Làm lại khảo sát</button><button data-act="export">📤 Gửi tiến độ cho trưởng nhóm</button><button data-act="delete" class="danger">Xóa hồ sơ</button></div>
     </div>
