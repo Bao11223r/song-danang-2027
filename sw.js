@@ -1,7 +1,8 @@
 /* Sóng – service worker: mở được app khi mất mạng.
    Trang và code: lấy bản mới trên mạng trước, mất mạng thì dùng bản đã lưu.
    Ảnh, biểu tượng: dùng bản đã lưu cho nhanh. Không đụng tới dữ liệu máy chủ (Firebase) và trang ngoài. */
-const CACHE = "song-v3";
+const CACHE = "song-v4";
+importScripts("./app/remind-core.js");
 const CORE = ["./", "./app/", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/apple-touch-icon.png", "./app/media/da-nang-beach-poster.jpg", "./app/media/login-coconut-palm.webp", "./app/media/login-golden-sand.webp", "./app/media/song-lounge-wink.webp", "./app/media/song-lounge.webp", "./app/media/song-mini.webp"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).catch(() => {}).then(() => self.skipWaiting()));
@@ -28,4 +29,29 @@ self.addEventListener("fetch", (e) => {
       return (await cache.match(req)) || (await cache.match(req, { ignoreSearch: true })) || (req.mode === "navigate" ? (await cache.match("./")) : Response.error());
     }
   })());
+});
+
+/* Nhắc góp quỹ khi không mở app (Chrome Android đã cài app): đọc lịch góp gọn trên máy rồi báo nếu đến kỳ */
+const kv = (mode, fn) => new Promise((res, rej) => {
+  const o = indexedDB.open("song", 1);
+  o.onupgradeneeded = () => o.result.createObjectStore("kv");
+  o.onerror = () => rej(o.error);
+  o.onsuccess = () => { const tx = o.result.transaction("kv", mode), r = fn(tx.objectStore("kv")); tx.oncomplete = () => res(r && r.result); tx.onerror = () => rej(tx.error); };
+});
+async function remind() {
+  const rec = await kv("readonly", (s) => s.get("reminder")).catch(() => null);
+  const last = await kv("readonly", (s) => s.get("notified")).catch(() => null);
+  const n = RemindCore.pick(rec, last);
+  if (!n) return;
+  await self.registration.showNotification(n.title, { body: n.body, tag: n.tag, icon: "./icons/icon-192.png", badge: "./icons/icon-192.png", data: { url: self.registration.scope } });
+  await kv("readwrite", (s) => s.put(RemindCore.ymd(new Date()), "notified")).catch(() => {});
+}
+self.addEventListener("periodicsync", (e) => { if (e.tag === "song-reminder") e.waitUntil(remind()); });
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || self.registration.scope;
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+    const w = list.find((c) => c.url.startsWith(self.registration.scope));
+    return w ? w.focus() : self.clients.openWindow(url);
+  }));
 });

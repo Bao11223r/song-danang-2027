@@ -134,6 +134,13 @@ function renderDashboard() {
         ${next ? "Kỳ "+next.date.toLocaleDateString("vi-VN")+" còn "+fmt(next.cum-paidNow) : "Đã hoàn thành"}
         <div><button data-go="pay">＋ Góp tiền</button> <button data-go="schedule">Xem lịch</button></div>
         ${next ? `<button class="calendarLink" data-dl="ics">${calendarLabel()} ↗</button>`:""}</article>
+      ${(()=>{const st=typeof Reminders!=="undefined"?Reminders.state():"unsupported";
+        if(st==="granted")return "";
+        const body=st==="needs-install"?'<p>Trên iPhone, cài Sóng lên màn hình chính rồi mở từ biểu tượng để nhận thông báo khi đến kỳ góp.</p><button data-go="install">Cài Sóng lên điện thoại</button>'
+          :st==="denied"?'<p>Điện thoại đang chặn thông báo của Sóng. Vào Cài đặt → Thông báo để cho phép lại.</p>'
+          :st==="unsupported"?'<p>Trình duyệt này chưa hỗ trợ thông báo. Dùng liên kết lịch để điện thoại tự nhắc.</p>'
+          :'<p>Sóng báo lên điện thoại khi đến kỳ góp quỹ và trước kỳ 1 ngày, để không ai quên.</p><button data-go="notify">🔔 Bật thông báo</button>';
+        return `<article class="notify-card"><small>Nhắc góp quỹ</small><h3>🔔 Thông báo khi đến kỳ</h3>${body}</article>`;})()}
       ${(()=>{const t=window.Team&&Team.summaryForOverview();
         return t?`<article><small>Nhóm của bạn</small><h3>👥 ${esc(t.name)}</h3><strong>${t.count===null?"…":t.pct+"%"}</strong>${t.count===null?"Đang tải nhóm…":`quỹ chung · ${t.count}${t.size?"/"+t.size:""} thành viên${t.late?` · ⏳ ${t.late} người đang chậm`:""}`}<div><button data-go="group">Mở nhóm</button></div></article>`
         :'<article><small>Đi cùng bạn bè</small><h3>Vào nhóm của bạn</h3><p>Nhập mã nhóm trưởng nhóm gửi để cùng theo dõi tiến độ, hoặc tạo nhóm nếu bạn là trưởng nhóm.</p><button data-go="group">Vào hoặc tạo nhóm</button></article>';})()}
@@ -182,6 +189,8 @@ $("#overview").addEventListener("click",e=>{
     return;
   }
   if (action==="explore") return switchTab("explore");
+  if (action==="notify") return Reminders.enable().then(()=>refreshPanels("overview"));
+  if (action==="install") return window.SongInstall && SongInstall();
   switchTab("chat");
   if (action==="chat") return;
   flow=null; proposal=null;

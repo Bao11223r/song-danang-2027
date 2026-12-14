@@ -288,3 +288,8 @@
 #installSheet .sheet-close { width: 100%; border: 0; border-radius: 14px; padding: 12px; background: #07687a; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
 /* khi mở như app: chừa chỗ tai thỏ / thanh trạng thái */
 .is-app body { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+
+/* Đang mở lại tài khoản đã ghi nhớ: ẩn màn đăng nhập cho khỏi nháy */
+.resuming #auth{visibility:hidden}
+.notify-card button[data-go]{margin-top:6px}
+.remember:has(input:checked){border-color:#8fd0de;background:#eefafc}

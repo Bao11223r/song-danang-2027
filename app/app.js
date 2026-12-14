@@ -1176,17 +1176,16 @@ document.addEventListener("click", (e) => {
 });
 
 async function enableNotify() {
-  if (!("Notification" in window)) return bot("Trình duyệt này chưa hỗ trợ thông báo 😢 Bạn dùng “Liên kết lịch” để điện thoại tự nhắc nhé.", menuChips());
-  const p = await Notification.requestPermission();
-  bot(p === "granted" ? "Đã bật thông báo 🔔 Mỗi lần mở app mà kỳ này chưa góp đủ, Sóng sẽ nhắc bạn." : "Bạn chưa cho phép thông báo. Không sao, dùng “Liên kết lịch” để điện thoại tự nhắc cũng được nha.", menuChips());
+  const r = await Reminders.enable();
+  bot(r === "granted" ? "Đã bật thông báo 🔔 Đến kỳ góp quỹ (và trước kỳ 1 ngày), Sóng sẽ báo lên điện thoại của bạn."
+    : r === "needs-install" ? "Trên iPhone, thông báo chỉ chạy khi Sóng đã được cài lên màn hình chính. Bấm <b>Cài Sóng lên điện thoại</b>, mở app từ biểu tượng rồi bật lại nhé."
+    : r === "denied" ? "Điện thoại đang chặn thông báo của Sóng. Vào Cài đặt → Thông báo (hoặc Cài đặt trang web) để cho phép lại nhé."
+    : r === "unsupported" ? "Trình duyệt này chưa hỗ trợ thông báo 😢 Bạn dùng “Liên kết lịch” để điện thoại tự nhắc nhé."
+    : "Bạn chưa cho phép thông báo. Không sao, dùng “Liên kết lịch” để điện thoại tự nhắc cũng được nha.", menuChips());
+  refreshPanels("overview");
 }
 function maybeNotify() {
-  const u = U();
-  if (!u || !P().onboarded) return;
-  const d = dueNow(u);
-  if (d > 0 && "Notification" in window && Notification.permission === "granted") {
-    try { new Notification("Sóng nhắc góp quỹ 🌊", { body: `${P().name} ơi, ${periodWord(u)} còn ${fmt(d)} nữa nha!` }); } catch (e) {}
-  }
+  if (U() && P().onboarded) Reminders.check();
 }
 
 /* ---------------- Thời khóa biểu 3 ngày ---------------- */

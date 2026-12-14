@@ -22,7 +22,11 @@ const Cloud = (() => {
     if (!r.ok) throw new CloudError((j.error && (j.error.message || j.error.status)) || "HTTP_" + r.status);
     return j;
   }
-  const keep = (alias, j) => (s = { alias, uid: j.localId || j.user_id, idToken: j.idToken || j.id_token, refreshToken: j.refreshToken || j.refresh_token, exp: Date.now() + (+(j.expiresIn || j.expires_in || 3600) - 120) * 1000 });
+  let onSession = null;
+  const keep = (alias, j) => { setS({ alias, uid: j.localId || j.user_id, idToken: j.idToken || j.id_token, refreshToken: j.refreshToken || j.refresh_token, exp: Date.now() + (+(j.expiresIn || j.expires_in || 3600) - 120) * 1000 }); return s; };
+  function setS(v) { s = v; if (onSession) try { onSession(s && { uid: s.uid, refreshToken: s.refreshToken }); } catch {} }
+  // Mở lại phiên đã ghi nhớ trên máy (không cần mật khẩu): lấy mã truy cập mới khi cần
+  function resume(alias, c) { if (c && c.uid && c.refreshToken) s = { alias, uid: c.uid, refreshToken: c.refreshToken, idToken: "", exp: 0 }; }
   async function signIn(alias, pass) {
     const j = await call(AUTH + "signInWithPassword?key=" + KEY, { email: email(alias), password: await authKey(alias, pass), returnSecureToken: true });
     return keep(alias, j);
@@ -112,5 +116,5 @@ const Cloud = (() => {
       return rec && rec.pass === h && d.name === name ? rec : null;
     } catch { return null; }
   }
-  return { signIn, signUp, pull, push, queue, db, legacy, uid: () => s && s.uid, alias: () => s && s.alias, active: () => !!s, signOut: () => { s = null; }, CloudError };
+  return { signIn, signUp, pull, push, queue, db, legacy, resume, onSession: (f) => { onSession = f; }, session: () => s && { uid: s.uid, refreshToken: s.refreshToken }, uid: () => s && s.uid, alias: () => s && s.alias, active: () => !!s, signOut: () => { s = null; }, CloudError };
 })();

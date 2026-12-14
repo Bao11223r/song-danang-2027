@@ -30,6 +30,7 @@
     if (iOS) return sheet(`<ol><li>Bấm nút <b>Chia sẻ</b> <span class="ios-share">⬆︎</span> ở thanh dưới Safari (trên iPad: góc trên).</li><li>Kéo xuống, chọn <b>Thêm vào MH chính</b> (Add to Home Screen).</li><li>Bấm <b>Thêm</b>. Biểu tượng Sóng sẽ hiện trên màn hình chính.</li></ol><p class="hint">Lần đầu mở app, đăng nhập lại bằng tên và mật khẩu của bạn.</p>`);
     sheet(`<ol><li>Bấm nút <b>⋮</b> ở góc trên của Chrome.</li><li>Chọn <b>Thêm vào màn hình chính</b> hoặc <b>Cài đặt ứng dụng</b>.</li><li>Bấm <b>Cài đặt</b>.</li></ol>`);
   }
+  window.SongInstall = install;
   window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e; });
   window.addEventListener("appinstalled", () => buttons.forEach((b) => b.remove()));
   // Nút ở trang đăng nhập và thanh nhắc nhỏ trong app (tắt được, chỉ hiện trên điện thoại)
