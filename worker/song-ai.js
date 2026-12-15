@@ -2,7 +2,8 @@
    - Giữ khóa API ở máy chủ, trình duyệt không bao giờ thấy.
    - Chỉ nhận người đã đăng nhập Sóng: kiểm tra Firebase ID token (chữ ký RS256 của Google, đúng project).
    - Giới hạn lượt hỏi mỗi người mỗi ngày, cắt độ dài câu hỏi, chỉ cho trang Sóng gọi (CORS).
-   Mô hình: mặc định Workers AI miễn phí (binding tên AI, MODEL = @cf/google/gemma-3-12b-it).
+   Mô hình: mặc định Workers AI miễn phí (binding tên AI, MODEL = @cf/meta/llama-3.3-70b-instruct-fp8-fast;
+   tài khoản mới không được dùng Gemma 3, nên Gemma để cuối danh sách dự phòng).
    Muốn dùng Anthropic thì đặt MODEL = claude-haiku-5-5 và secret ANTHROPIC_API_KEY.
    Biến khác: ALLOWED_ORIGIN, FIREBASE_PROJECT (mặc định song-danang), DAILY_LIMIT (mặc định 30). Tùy chọn: KV binding tên RATE để đếm lượt bền hơn. */
 
@@ -56,10 +57,10 @@ async function allow(env, uid) {
 }
 
 export const SYSTEM = `Bạn là Sóng, trợ lý góp quỹ cho chuyến đi Đà Nẵng của một nhóm bạn trẻ Việt Nam.
-Trả lời bằng tiếng Việt, thân thiện, ngắn gọn (tối đa khoảng 80 từ), xưng "Sóng", gọi người dùng là "bạn" hoặc tên của họ.
+Trả lời bằng tiếng Việt, thân thiện, ngắn gọn (thường dưới 120 từ), xưng "Sóng", gọi người dùng là "bạn" hoặc tên của họ.
 Chỉ dùng thông tin trong phần "Bối cảnh" khi nói về quỹ, lịch góp, giá; không tự bịa giá, giờ mở cửa hay số liệu.
 Nếu không chắc, nói thẳng là chưa chắc và gợi ý kiểm tra lại. Không tự ghi, xóa hay sửa khoản góp: hướng dẫn người dùng nhắn "góp 200k" hoặc bấm nút trong app.
-Nếu câu hỏi ngoài chuyện chuyến đi, tiền quỹ hay tâm sự đời thường, trả lời ngắn rồi lái nhẹ về chuyến đi.
+Nếu câu hỏi ngoài chuyện chuyến đi (toán, học tập, kiến thức chung…), vẫn trả lời đúng và đủ ý; bài toán thì trình bày các bước ngắn gọn và nêu đáp số rõ ràng. Có thể nhắc nhẹ về chuyến đi ở cuối, không bắt buộc.
 Nếu người dùng có dấu hiệu muốn tự làm hại bản thân, hãy quan tâm và đưa số: đường dây Ngày Mai 096 306 1414, cấp cứu 115.`;
 
 export function buildMessages(input) {
@@ -81,13 +82,25 @@ export function buildMessages(input) {
   return messages;
 }
 
+// Các mô hình miễn phí trên Workers AI, theo thứ tự ưu tiên (đều đọc hiểu tiếng Việt)
+const FALLBACK_MODELS = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/mistralai/mistral-small-3.1-24b-instruct", "@cf/meta/llama-3.1-8b-instruct-fast", "@cf/meta/llama-3.1-8b-instruct", "@cf/google/gemma-3-12b-it"];
+let lastModel = "";
 // Gọi mô hình: Workers AI của Cloudflare (miễn phí 10.000 neuron/ngày, cần binding tên AI) hoặc Anthropic (cần ANTHROPIC_API_KEY)
 async function ask(env, messages) {
-  const model = env.MODEL || (env.AI ? "@cf/google/gemma-3-12b-it" : "claude-haiku-5-5");
+  const model = env.MODEL || (env.AI ? FALLBACK_MODELS[0] : "claude-haiku-5-5");
   if (model.startsWith("@cf/")) {
     if (!env.AI) throw new Error("thiếu binding AI");
-    const out = await env.AI.run(model, { messages: [{ role: "system", content: SYSTEM }, ...messages], max_tokens: 350, temperature: 0.6 });
-    return String(out?.response ?? out?.choices?.[0]?.message?.content ?? "").trim();
+    // Thử mô hình đã chọn trước; tài khoản không được dùng mô hình đó (lỗi 5018…) thì thử mô hình kế tiếp
+    const tried = [];
+    for (const m of [model, ...FALLBACK_MODELS.filter((x) => x !== model)]) {
+      try {
+        const out = await env.AI.run(m, { messages: [{ role: "system", content: SYSTEM }, ...messages], max_tokens: 400, temperature: 0.5 });
+        const text = String(out?.response ?? out?.choices?.[0]?.message?.content ?? "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
+        if (text) { lastModel = m; return text; }
+        tried.push(m + ": rỗng");
+      } catch (e) { tried.push(m + ": " + String(e.message || e).slice(0, 60)); }
+    }
+    throw new Error(tried.join(" | "));
   }
   if (!env.ANTHROPIC_API_KEY) throw new Error("thiếu ANTHROPIC_API_KEY");
   const r = await fetch("https://api.anthropic.com/v1/messages", {
@@ -116,8 +129,8 @@ export default {
     if (!String(input.question || "").trim()) return json({ error: "empty" }, 400, origin);
     let reply;
     try { reply = await ask(env, buildMessages(input)); }
-    catch (e) { return json({ error: "upstream", detail: String(e.message || e).slice(0, 120) }, 502, origin); }
+    catch (e) { return json({ error: "upstream", detail: String(e.message || e).slice(0, 600) }, 502, origin); }
     if (!reply) return json({ error: "empty-reply" }, 502, origin);
-    return json({ reply: reply.slice(0, 1500) }, 200, origin);
+    return json({ reply: reply.slice(0, 1500), model: lastModel || undefined }, 200, origin);
   },
 };

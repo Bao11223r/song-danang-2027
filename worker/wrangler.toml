@@ -7,7 +7,7 @@ compatibility_date = "2026-12-01"
 [vars]
 ALLOWED_ORIGIN = "https://bao11223r.github.io"
 FIREBASE_PROJECT = "song-danang"
-MODEL = "@cf/google/gemma-3-12b-it"
+MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
 DAILY_LIMIT = "30"
 
 # Tùy chọn: đếm lượt bền hơn qua KV (npx wrangler kv namespace create RATE rồi dán id vào đây)

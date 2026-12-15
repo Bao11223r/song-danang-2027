@@ -65,3 +65,16 @@ test("Workers AI miễn phí: dùng binding AI, không cần khóa", async () =>
     assert.equal(seen.model, "@cf/google/gemma-3-12b-it"); assert.equal(seen.opt.messages[0].role, "system");
   } finally { globalThis.fetch = realFetch; }
 });
+
+test("Tài khoản không được dùng mô hình đầu: tự chuyển sang mô hình kế tiếp", async () => {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({ keys: [jwk] }));
+  try {
+    const calls = [];
+    const env = { ALLOWED_ORIGIN: "https://bao11223r.github.io", MODEL: "@cf/google/gemma-3-12b-it",
+      AI: { run: async (m) => { calls.push(m); if (calls.length < 3) throw new Error("5018: This account is not allowed"); return { response: "x = 2 hoặc x = 3" }; } } };
+    const r = await worker.fetch(new Request("https://w.dev/", { method: "POST", headers: { Origin: "https://bao11223r.github.io", Authorization: "Bearer " + await token({ sub: "fb1" }) }, body: JSON.stringify({ question: "x^2-5x+6=0" }) }), env);
+    const j = await r.json();
+    assert.equal(r.status, 200); assert.equal(j.reply, "x = 2 hoặc x = 3"); assert.equal(calls.length, 3); assert.equal(j.model, calls[2]);
+  } finally { globalThis.fetch = realFetch; }
+});
