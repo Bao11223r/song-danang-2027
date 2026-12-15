@@ -6,7 +6,8 @@
 const $ = (s) => document.querySelector(s);
 
 const currencyFormat = new Intl.NumberFormat("vi-VN");
-const itineraryDate = new Intl.DateTimeFormat("vi-VN", {weekday:"long", day:"numeric", month:"numeric"});
+const itineraryDate = new Intl.DateTimeFormat("vi-VN", {weekday:"long", day:"numeric", month:"numeric", timeZone:"UTC"});
+const vietnamDay = new Intl.DateTimeFormat("sv-SE", {timeZone:"Asia/Ho_Chi_Minh"});
 const fmt = n => currencyFormat.format(Math.round(n)) + "đ";
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -75,6 +76,18 @@ function affordability(u) {
 }
 
 const computePlan = u => calculateBudget(budgetData, u);
+const currentTrip = (u = U()) => tripWindow(budgetData, u?.profile || {});
+const dateLabel = date => date.split("-").reverse().join("/");
+const departureDate = (u = U()) => tripDay(currentTrip(u).start);
+const durationLabel = ms => {
+  const minutes = Math.round(ms / TRIP_MINUTE), hours = Math.floor(minutes / 60);
+  return [hours ? hours + " giờ" : "", minutes % 60 ? minutes % 60 + " phút" : ""].filter(Boolean).join(" ") || "0 giờ";
+};
+const countdownText = () => {
+  const days = daysLeft();
+  return days ? `Còn ${days} ngày nữa là đi biển!`
+    : vietnamDay.format() === departureDate() ? "Hôm nay lên đường! 🌊" : "Xem lịch chuyến đi Đà Nẵng 🌊";
+};
 const paid = (u) => sum(u.contributions);
 const remaining = (u) => Math.max(0, computePlan(u).fund - paid(u));
 function fundStage(contributed, total) {
@@ -83,14 +96,14 @@ function fundStage(contributed, total) {
   return contributed * 3 >= total * 2 ? "near" : "building";
 }
 function monthsLeft() {
-  const n = new Date(), d = new Date(TRIP.departureDate);
+  const n = new Date(), d = new Date(departureDate() + "T00:00:00");
   return Math.max(1, (d.getFullYear() - n.getFullYear()) * 12 + d.getMonth() - n.getMonth());
 }
-const daysLeft = () => Math.max(0, Math.ceil((new Date(TRIP.departureDate) - new Date()) / 86400000));
+const daysLeft = () => Math.max(0, (tripTimestamp(departureDate()) - tripTimestamp(vietnamDay.format())) / TRIP_DAY);
 
 /* Số tháng góp: mỗi người tự chọn góp xong trong bao nhiêu tháng (mặc định: đến trước ngày đi) */
 function monthlyDates(u, cap) {
-  const p = u.profile, start = new Date(u.createdAt), dep = new Date(TRIP.departureDate), pd = p.payday || TRIP.reminderDay;
+  const p = u.profile, start = new Date(u.createdAt), dep = new Date(departureDate(u) + "T00:00:00"), pd = p.payday || TRIP.reminderDay;
   const dates = [new Date(start.getFullYear(), start.getMonth(), start.getDate())];
   for (let d = new Date(start.getFullYear(), start.getMonth() + 1, pd); d < dep && (!cap || dates.length < cap); d = new Date(d.getFullYear(), d.getMonth() + 1, pd)) dates.push(d);
   return dates;
@@ -116,7 +129,7 @@ function contributionDates(u, months = planMonths(u)) {
   if (freq === "month") return monthlyDates(u, months);
   const start = new Date(u.createdAt);
   const first = new Date(start.getFullYear(), start.getMonth(), start.getDate());
-  const end = new Date(TRIP.departureDate);
+  const end = new Date(departureDate(u) + "T00:00:00");
   end.setDate(end.getDate() - 7);
   const length = freq === "day" ? 1 : 7;
   const dates = [];
@@ -516,8 +529,10 @@ function route(text) {
   if (t === "__edit" || /(sửa|cập nhật|thay đổi|chỉnh|đổi) (lại )?(thông tin|câu trả lời|hồ sơ)|khai lại|sửa lại|nhập lại/.test(t)) return editMenu();
   if (t.startsWith("__edit:")) return startEdit(t.slice(7));
   if (t === "__cancel_edit") return bot("Ok, giữ nguyên thông tin nha 👍", menuChips());
+  if (/^(sua|doi|chinh) (tien |chi phi )?(quan ao|do di bien)\s*$/.test(normalized(text))) return startEdit("gear");
+  if (/^(sua|doi|chinh) (tien |chi phi )?(mua )?(qua|mua sam)\s*$/.test(normalized(text))) return startEdit("shop");
   {
-    const direct = [["travel", /đổi (phương tiện|hãng bay|sang (máy bay|xe khách|tàu|limo))/], ["income", /đổi thu nhập|thu nhập (mới|thay đổi)|tăng lương|giảm lương/], ["freq", /đổi (nhịp|kiểu) góp|góp theo (ngày|tuần|tháng) (thay|đi)/], ["room", /đổi (số người|phòng)/], ["bana", /(không|bỏ|thêm|có) đi bà nà/], ["budget", /đổi (mức chi|khách sạn|mức chi tiêu)/], ["months", /(đổi|rút ngắn|kéo dài) thời gian góp|góp (xong )?sớm|đóng (xong )?sớm|số tháng góp|góp trong bao (lâu|nhiêu tháng)/]];
+    const direct = [["travel", /(?:đổi|sửa|chỉnh) (phương tiện|hãng bay|sang (máy bay|xe khách|tàu|limo))/], ["income", /đổi thu nhập|thu nhập (mới|thay đổi)|tăng lương|giảm lương/], ["freq", /đổi (nhịp|kiểu) góp|góp theo (ngày|tuần|tháng) (thay|đi)/], ["room", /đổi (số người|phòng)/], ["bana", /(không|bỏ|thêm|có) đi bà nà/], ["budget", /đổi (mức chi|khách sạn|mức chi tiêu)/], ["months", /(?:đổi|sửa|chỉnh|rút ngắn|kéo dài) (thời gian góp|hạn góp)|góp (xong )?sớm|đóng (xong )?sớm|số tháng góp|góp trong bao (lâu|nhiêu tháng)/]];
     const mm = t.match(/(góp|đóng)( xong| đủ)? trong (\d+) tháng/);
     if (mm) {
       const n = +mm[3], mx = maxMonths(U());
@@ -605,7 +620,7 @@ const EDIT_GROUPS = {
   room: { label: "🛏️ Số người ở chung phòng", fields: { room: null } },
   transport: { label: "🛵 Thuê xe máy", fields: { transport: null } },
   bana: { label: "🚠 Đi Bà Nà hay không", fields: { bana: undefined }, replan: true },
-  gear: { label: "👕 Tiền quần áo, đồ biển", fields: { gearAmt: undefined, gear: null, gender: null } },
+  gear: { label: "👕 Tiền quần áo, đồ biển", fields: { gearAmt: undefined, gear: null } },
   shop: { label: "🎁 Tiền mua quà", fields: { shopAmt: undefined, shopping: undefined } },
 };
 let editing = null; // { before: bản sao hồ sơ, fundBefore, perBefore, replan }
@@ -636,6 +651,7 @@ function startEdit(key) {
   if (!g) return editMenu();
   const u = U(), p = P();
   editing = { before: JSON.parse(JSON.stringify(p)), fundBefore: computePlan(u).fund, perBefore: schedule(u)[0].amount, replan: !!g.replan, key };
+  if (key === "travel") return ask("travel");
   for (const [f, v] of Object.entries(g.fields)) { if (v === undefined) delete p[f]; else p[f] = v; }
   saveDb();
   bot(`Okie, mình hỏi lại phần <b>${g.label.replace(/^\S+\s/, "")}</b> nha. Đổi ý thì gõ “thôi” để giữ như cũ.`);
@@ -690,7 +706,7 @@ function nextStep() {
   return null;
 }
 
-const tripMonth = () => new Date(TRIP.departureDate).getMonth() + 1;
+const tripMonth = () => Number(departureDate().slice(5, 7));
 const short = (n) => (n >= 1e6 ? (Math.round(n / 1e5) / 10).toLocaleString("vi-VN") + "tr" : Math.round(n / 1000) + "k");
 const linkList = (arr) => arr.map((l) => `<a href="${l.url}" target="_blank" rel="noopener">${esc(l.name)}</a>`).join(" · ");
 // Gợi ý hãng/nhà xe và giá cho một loại phương tiện vào một tháng
@@ -936,7 +952,10 @@ function answer(step, text, t) {
     case "travel": {
       const v = chooseWord("travel", text);
       if (!TRAVEL_OPTIONS[v]) retry = RETRY.choice;
-      else { p.travel = v; if (v !== "plane") delete p.carrier; else if (p.carrier === null) p.carrier = undefined; if (v !== "plane") bot(travelInfo(v)); }
+      else if (p.returnDate && !tripWindow(budgetData, {...p, travel:v}).confirmed) {
+        return ask(step, "Ngày và giờ đã chọn chưa đủ cho cả hai chặng bằng phương tiện này. Bạn có thể đổi ngày hoặc giờ ở Tổng quan, rồi quay lại đây chọn phương tiện.");
+      }
+      else { p.travel = v; delete p.carrier; if (v !== "plane") bot(travelInfo(v)); }
       break;
     }
     case "carrier": {
@@ -946,7 +965,7 @@ function answer(step, text, t) {
         p.carrier = v === "any" ? null : v;
         const c = CARRIERS.plane.find((x) => x.id === p.carrier), m = tripMonth();
         bot(c ? `Chốt ${c.name}, dự trù <b>~${fmt(planeFare(c.id, m))}</b> khứ hồi tháng ${m} ✈️<br><span class="hint">${esc(c.type)}. Đặt vé hoặc xem giá đúng ngày: <a href="${c.url}" target="_blank" rel="noopener">${c.name}</a></span>`
-          : `Okie, Sóng tạm tính giá trung bình các hãng: <b>~${fmt(planeFare(null, m))}</b> khứ hồi tháng ${m}. Khi nào chọn được hãng thì đổi ở tab Kế hoạch nha.`);
+          : `Okie, Sóng tạm tính giá trung bình các hãng: <b>~${fmt(planeFare(null, m))}</b> khứ hồi tháng ${m}. Khi chọn được hãng, nhắn Sóng “đổi hãng bay” nha.`);
       }
       break;
     }
@@ -1315,152 +1334,93 @@ const MEALS = {
   dinner: ["haisan", "bethui", "goica", "banhxeo", "banhtrang", "comga", "bunchaca", "oc"],
   snack: ["chelien", "xoaxoa", "kembo", "cafe", "marinacafe", "nuocdua", "banhbeo"],
 };
-const FULLDAY_INFO = {
-  bana: ["07:30", "Đi Bà Nà Hills cả ngày", "Lên cáp treo sớm để tránh đông, check-in Cầu Vàng, Làng Pháp. Về lại khoảng 16:30."],
-};
-
 function buildItinerary(u) {
-  const p = u.profile;
-  const q = { ...u.plan };
-  const has = (id) => (q[id] || 0) > 0;
-  const take = (id) => (has(id) ? (q[id]--, CATALOG.find((x) => x.id === id)) : null);
-  const days = [[], [], []];
-  const add = (d, time, emoji, title, detail, cost, tip, img, label) => days[d].push({ time, emoji, title, detail, cost: cost || 0, tip, img, label });
-  const put = (d, time, it, detail) => it && add(d, time, it.emoji, it.name, detail || it.desc, it.price, it.tip, it.id);
-  const meal = (d, time, kind, label) => {
-    for (const id of MEALS[kind]) { const f = take(id); if (f) return put(d, time, f, `${label} · ${f.desc}`); }
-    add(d, time, "🍽️", label, "Ăn tự chọn quanh khu đang chơi.", 0);
+  const trip = currentTrip(u);
+  const plan = computePlan(u);
+  const profile = u.profile;
+  const stay = STAY_TIERS[profile.stay];
+  const quantities = {...u.plan};
+  const items = new Map(CATALOG.map(item => [item.id, item]));
+  const has = id => quantities[id] > 0 && items.has(id);
+  const take = ids => {
+    const id = ids.find(has);
+    if (!id) return null;
+    quantities[id]--;
+    return items.get(id);
   };
-  const snack = (d, time) => { for (const id of MEALS.snack) { const f = take(id); if (f) return put(d, time, f); } };
-  const firstOf = (list) => { for (const id of list) if (has(id)) return take(id); return null; };
-  const allOf = (list) => list.filter(has).map(take);
-  const timeAdd = (t, mins) => { const [h, m] = t.split(":").map(Number); const x = h * 60 + m + mins; return `${String(Math.floor(x / 60)).padStart(2, "0")}:${String(x % 60).padStart(2, "0")}`; };
-  // khối Sơn Trà (buổi sáng): bán đảo + các điểm check-in đi kèm
-  const sontraBlock = (d, t, max = 3) => {
-    const items = SLOT.sontra.filter(has).slice(0, max).map(take);
-    items.forEach((it, i) => put(d, timeAdd(t, i * 45), it));
-    return items.length;
-  };
-  // dạo một vòng bờ sông Hàn: các điểm gần nhau nên gom chung một buổi tối
-  const RIVER = ["dragon", "loveb", "songhan", "apec", "chodemst"];
-  const eveningBlock = (d, t, max = 3) => {
-    let i = 0;
-    for (const id of RIVER) { if (i >= max) break; const it = take(id); if (it) put(d, timeAdd(t, 30 * i++), it); }
-    if (i) return;
-    const it = firstOf(SLOT.evening);
-    if (it) put(d, t, it);
-  };
-  const pl = computePlan(u);
-  const fixed = (id) => FIXED_COSTS.find((c) => c.id === id);
-  const st = STAY_TIERS[p.stay];
-  const hotel = roundK((st.perNight * TRIP.nights) / p.room);
-  const tr = TRANSPORT_OPTIONS[p.transport] || TRANSPORT_OPTIONS.share;
-  const full = firstOf(SLOT.fullday);
+  const mainFood = CATALOG.filter(item => item.cat === "food").map(item => item.id);
+  const longActivities = ["bana","thantai","mikazuki","hoaphuthanh","haivan"];
+  const general = CATALOG.filter(item => ["place","photo"].includes(item.cat)
+    && ![...longActivities,...SLOT.sunrise,...SLOT.evening,"mykhe"].includes(item.id)).map(item => item.id);
+  const days = [];
+  let mealReserve = plan.mealReserve;
+  const travel = plan.lines.find(line => line.label.startsWith("Hà Nội ⇄ Đà Nẵng"));
+  const transfer = FIXED_COSTS.find(line => line.id === "transfer");
+  const travelIcon = {plane:"✈️",bus:"🚌",train:"🚆"}[trip.mode];
+  const travelImage = trip.mode === "plane" ? "airport" : trip.mode === "bus" ? "bus" : null;
+  const returnDetail = trip.confirmed
+    ? `Bao gồm thời gian ra điểm đón và lên phương tiện. Dự kiến về đến Hà Nội ${tripClock(trip.finish)} ngày ${dateLabel(tripDay(trip.finish))}.`
+    : "Chừa thời gian ra điểm đón và làm thủ tục trước chặng về.";
 
-  // ---- Ngày 1: đến nơi ----
-  const tv = TRAVEL_OPTIONS[p.travel] || TRAVEL_OPTIONS.plane;
-  const travelLine = pl.lines.find((l) => l.label.startsWith("Hà Nội ⇄ Đà Nẵng"));
-  const byBus = tv.mode !== "plane" && !!p.travel;
-  const byTrain = tv.mode === "train";
-  if (byBus) {
-    add(0, "00:00", byTrain ? "🚆" : "🚌", byTrain ? "Lên tàu ở ga Hà Nội" : "Lên xe khách ở Hà Nội", `${tv.label}. ${byTrain ? "Tàu đêm 15–18 tiếng" : "Xe chạy đêm 12–16 tiếng"}, ngủ trên ${byTrain ? "tàu" : "xe"}. ${tv.note}.`, travelLine.amount, null, "bus", "18:00 hôm trước");
-    add(0, "08:00", "🚕", byTrain ? "Đến ga Đà Nẵng, về khách sạn" : "Đến bến xe Đà Nẵng, về khách sạn", "Taxi/Grab về khách sạn gửi đồ, ăn sáng nhẹ.", fixed("transfer").amount, null, "bus");
-  } else {
-    add(0, "07:00", "✈️", "Bay Hà Nội → Đà Nẵng", `Có mặt sân bay trước 1,5 tiếng. ${travelLine.note}.`, travelLine.amount, null, "plane");
-    add(0, "09:30", "🚕", "Đến sân bay Đà Nẵng, về khách sạn", "Taxi/Grab từ sân bay (khứ hồi).", fixed("transfer").amount, null, "airport");
-  }
-  add(0, "10:00", "🏨", st.name, `${TRIP.nights} đêm, ở ${p.room} người/phòng. Nhận phòng chính thức ~14:00.`, hotel, null, "stay_" + p.stay);
-  add(0, "10:15", "🛵", "Nhận xe máy thuê", tr.label.replace(/^\S+\s/, "") + " cho cả 3 ngày. Nhớ mang CCCD, bằng lái, kiểm tra xe và chụp ảnh xe trước khi nhận.", tr.amount, null, "bike");
-  meal(0, "11:30", "lunch", "Ăn trưa");
-  add(0, "13:00", "😴", "Nhận phòng, nghỉ trưa", "Tránh nắng gắt buổi trưa mùa hè.", 0, null, "stay_" + p.stay);
-  {
-    const af = firstOf(SLOT.afternoon) || take("conga");
-    if (af) put(0, "15:00", af);
-    const beach = take("mykhe");
-    if (beach) put(0, "16:30", beach, "Tắm biển lúc chiều mát, chụp ảnh hoàng hôn cả nhóm.");
-    meal(0, "18:30", "dinner", "Ăn tối");
-    eveningBlock(0, "20:00");
-    snack(0, "21:45");
-  }
-
-  // ---- Ngày 2 ----
-  const sunrise = take("muinghe");
-  if (sunrise) put(1, "05:00", sunrise);
-  meal(1, "06:30", "breakfast", "Ăn sáng");
-  if (full) {
-    const [t, title, detail] = FULLDAY_INFO[full.id];
-    add(1, t, full.emoji, title, `${detail} ${full.desc}`, full.price, full.tip, full.id);
-    meal(1, "12:00", "lunch", "Ăn trưa (trong khu/đảo)");
-    add(1, "17:00", "😴", "Về khách sạn nghỉ ngơi, tắm rửa", "", 0);
-    meal(1, "19:00", "dinner", "Ăn tối");
-    eveningBlock(1, "20:00");
-  } else {
-    const n = sontraBlock(1, "07:30");
-    const m = firstOf(SLOT.morning);
-    if (m) put(1, n ? timeAdd("07:30", n * 45) : "08:00", m);
-    meal(1, "11:30", "lunch", "Ăn trưa");
-    add(1, "13:00", "😴", "Nghỉ trưa", "", 0);
-    const af = firstOf(SLOT.afternoon);
-    if (af) put(1, "15:00", af);
-    else { const m2 = firstOf(SLOT.morning); if (m2) put(1, "15:00", m2); }
-    meal(1, "18:30", "dinner", "Ăn tối");
-    eveningBlock(1, "20:00");
-  }
-  snack(1, "21:30");
-
-  // ---- Ngày 3: về ----
-  meal(2, "06:30", "breakfast", "Ăn sáng");
-  let t3 = "07:30";
-  const n3 = full ? sontraBlock(2, t3) : 0;
-  t3 = timeAdd(t3, n3 * 45);
-  const m3 = firstOf(SLOT.morning);
-  if (m3) put(2, t3, m3);
-  const beach3 = take("mykhe");
-  if (beach3) put(2, "06:00", beach3, "Tắm biển sáng sớm lần cuối trước khi về.");
-  snack(2, "10:30");
-  meal(2, "11:30", "lunch", "Ăn trưa");
-  add(2, "12:30", "🧳", "Trả phòng, mua quà ở chợ Hàn", pl.personal[1].amount ? `Mua đặc sản làm quà (tự chi, khoảng ${fmt(pl.personal[1].amount)}).` : "Ghé chợ Hàn nếu muốn mua đặc sản.", 0, null, "hanmarket");
-  if (byBus) {
-    add(2, "16:30", "🚕", byTrain ? "Ra ga Đà Nẵng" : "Ra bến xe", "Mua thêm đồ ăn nhẹ, nước cho chuyến đi đêm.", 0, null, "bus");
-    add(2, "17:00", byTrain ? "🚆" : "🚌", byTrain ? "Tàu về Hà Nội" : "Xe khách về Hà Nội", "Về đến Hà Nội sáng hôm sau. Kết thúc chuyến đi 🎉", 0, null, "bus");
-  } else {
-    add(2, "14:00", "🚕", "Ra sân bay", "", 0, null, "airport");
-    add(2, "15:30", "✈️", "Bay về Hà Nội", "Kết thúc chuyến đi 🎉", 0, null, "plane");
-  }
-
-  // lấp chỗ trống bằng đồ uống, ăn vặt và các điểm buổi tối còn lại
-  const used = (d, t) => days[d].some((x) => x.time === t);
-  const fillTimes = [...(byBus ? [[2, "14:00"], [2, "15:15"]] : []), [0, "15:45"], [1, "17:30"], [2, "09:30"], [2, "13:15"], [0, "22:00"], [1, "22:00"], [2, "10:30"], [1, "15:30"]];
-  for (const id of [...MEALS.snack, "banhtrang", "banhxeo", "comga", "bunchaca", "bunmam", "miquang", "banhcanh", "oc", "goica", "bethui"]) {
-    while (has(id)) {
-      const slot = fillTimes.find(([d, t]) => !used(d, t));
-      if (!slot) break;
-      const it = take(id);
-      put(slot[0], slot[1], it, (MEALS.snack.includes(id) ? "Giải nhiệt · " : "Ăn thêm · ") + it.desc);
+  for (let day = trip.firstDay; day <= trip.lastDay; day += TRIP_DAY) {
+    const first = day === trip.firstDay, last = day === trip.lastDay;
+    const rows = [];
+    const {fits, meals} = tripDaySlots(trip, day);
+    const at = minute => day + minute * TRIP_MINUTE;
+    const add = (ms, emoji, title, detail, cost = 0, img, tip, length) => {
+      const time = tripClock(ms);
+      const label = length ? time + "–" + tripClock(ms + length * TRIP_MINUTE) : time;
+      rows.push({ms,time,label,emoji,title,detail,cost,img,tip});
+    };
+    const put = (minute, length, item, label) => {
+      if (item) add(at(minute), item.emoji, label ? `${label} · ${item.name}` : item.name, item.desc, item.price, item.id, item.tip, length);
+    };
+    const activity = (minute, length, ids) => {
+      if (fits(minute,length)) put(minute,length,take(ids));
+    };
+    if (first) {
+      add(trip.arrival, travelIcon, "Đến Đà Nẵng", "Mốc đến sau chặng từ Hà Nội và thời gian dự trù cho trung chuyển. Vé đi lại được tính khứ hồi.", travel.amount + transfer.amount, travelImage);
+      if (trip.nights) add(trip.arrival, "🏨", "Gửi đồ / nhận phòng", `${stay.name} · ${trip.nights} đêm, ${profile.room} người/phòng. Kiểm tra giờ nhận phòng.`, roundK(stay.perNight * trip.nights / profile.room), "stay_" + profile.stay);
+      add(trip.arrival, "🛵", "Nhận xe di chuyển trong thành phố", `Dự kiến thuê ${trip.rentalDays} ngày.`, plan.rental, "bike");
     }
+
+    const full = fits(8*60, 8*60+30) && take(longActivities);
+    if (full) put(8*60,8*60+30,full);
+    else {
+      activity(6*60,60,[...SLOT.sunrise,"mykhe"]);
+      activity(8*60+30,90,[...SLOT.sontra,...SLOT.morning,...general]);
+      activity(10*60+15,75,[...SLOT.morning,...general]);
+      activity(14*60,95,[...SLOT.afternoon.filter(id => !longActivities.includes(id)),...general]);
+      activity(16*60,90,["mykhe",...SLOT.sontra,...general]);
+    }
+    for (const [minute, kind, label] of meals) {
+      const choice = take([...MEALS[kind],...mainFood]);
+      if (choice) put(minute,45,choice,full && kind === "lunch" ? "Ăn trưa trong khu tham quan" : label);
+      else {
+        const allowance = Math.min(plan.mealRate, mealReserve);
+        mealReserve -= allowance;
+        add(at(minute), "🍽️", label, allowance ? "Tự chọn quanh khu đang chơi. Đã tính suất dự trù." : "Tự chọn quanh khu đang chơi.", allowance, null, null, 45);
+      }
+    }
+    activity(20*60,90,["dragon","loveb","songhan",...SLOT.evening]);
+    activity(21*60+35,20,MEALS.snack);
+    if (last) add(trip.leave, travelIcon, "Bắt đầu chặng về từ Đà Nẵng", returnDetail, 0, travelImage);
+    rows.sort((a,b) => a.ms - b.ms);
+    days.push(rows);
   }
-  for (const [d, t] of [[1, "21:00"], [0, "21:00"], [2, "07:00"]]) {
-    if (used(d, t)) continue;
-    const it = firstOf(["helio", "cruise", "rooftop", ...SLOT.evening]);
-    if (it) put(d, t, it);
-  }
-  // những gì còn lại chưa xếp
-  const leftovers = [];
-  for (const [id, n] of Object.entries(q)) if (n > 0) { const it = CATALOG.find((x) => x.id === id); if (it) leftovers.push({ it, n }); }
-  days.forEach((d) => d.sort((a, b) => a.time.localeCompare(b.time)));
-  return { days, leftovers, contingency: pl.contingency, fund: pl.fund };
+  const leftovers = Object.entries(quantities).filter(([id,n]) => n > 0 && items.has(id)).map(([id,n]) => ({it:items.get(id),n}));
+  return {days,leftovers,contingency:plan.contingency,fund:plan.fund,trip};
 }
 
 function itineraryHtml(u) {
-  const { days, leftovers, contingency, fund } = buildItinerary(u);
-  const dep = new Date(TRIP.departureDate);
-  const names = ["Ngày 1 · Đến nơi", "Ngày 2 · Khám phá", "Ngày 3 · Về nhà"];
+  const {days,leftovers,contingency,fund,trip} = buildItinerary(u);
   const html = days
     .map((d, i) => {
-      const date = itineraryDate.format(new Date(dep.getTime() + i * 86400000));
+      const date = itineraryDate.format(new Date(trip.firstDay + i * TRIP_DAY));
+      const phase = days.length === 1 ? "Đến và về" : i === 0 ? "Đến nơi" : i === days.length - 1 ? "Về nhà" : "Khám phá";
       const total = sum(d, (x) => x.cost);
       return `<div class="day">
-        <div class="day-head"><b>${names[i]}</b><span>${date}</span><span class="day-total">${fmt(total)}</span></div>
+        <div class="day-head"><b>Ngày ${i + 1} · ${phase}</b><span>${date}</span><span class="day-total">${fmt(total)}</span></div>
         ${d.map((x) => `<div class="slot"><div class="slot-time">${x.label || x.time}</div><div class="item-img thumb" ${x.img ? `data-img="${x.img}"` : ""}><span>${x.emoji}</span></div>
           <div class="slot-body"><b>${x.title}</b>${x.detail ? `<p>${x.detail}</p>` : ""}${x.tip ? `<p class="tip">📸 Gợi ý chụp nhóm: ${x.tip}</p>` : ""}</div>
           <div class="slot-cost">${x.cost ? fmt(x.cost) : "—"}</div></div>`).join("")}
@@ -1468,54 +1428,24 @@ function itineraryHtml(u) {
     })
     .join("");
   const left = leftovers.length
-    ? `<div class="day leftovers"><div class="day-head"><b>🗂️ Chưa xếp vào lịch</b><span>3 ngày hơi chật, bạn có thể bỏ bớt hoặc đổi chỗ</span></div>
+    ? `<div class="day leftovers"><div class="day-head"><b>🗂️ Chưa xếp vào lịch</b><span>Các mục này vẫn tính trong quỹ. Bạn có thể đổi chỗ hoặc bỏ bớt.</span></div>
        ${leftovers.map(({ it, n }) => `<div class="slot"><div class="slot-time">–</div><div class="item-img thumb" data-img="${it.id}"><span>${it.emoji}</span></div><div class="slot-body"><b>${it.name}${n > 1 ? " × " + n : ""}</b></div><div class="slot-cost">${it.price ? fmt(it.price * n) : "—"}</div></div>`).join("")}</div>`
     : "";
   return `${html}${left}<p class="note">Cộng thêm dự phòng ${Math.round(CONTINGENCY_RATE * 100)}% (${fmt(contingency)}) → tổng quỹ <b>${fmt(fund)}</b>. Cầu Rồng chỉ phun lửa tối thứ Sáu, thứ Bảy, Chủ nhật.</p>`;
 }
 
 /* ---------------- Tab Khám phá ---------------- */
-// Ô chỉnh phương tiện, hãng bay và số tiền tự chi ở tab Kế hoạch
-function costEditorHtml(u, pl) {
-  const p = u.profile, tv = TRAVEL_OPTIONS[p.travel] || TRAVEL_OPTIONS.plane;
-  const tl = pl.lines.find((l) => l.label.startsWith("Hà Nội ⇄ Đà Nẵng"));
-  const numVal = (n) => (n ? n.toLocaleString("vi-VN") : "0");
-  return `<div class="card cost-edit">
+function costSummaryHtml(u, pl) {
+  const p = u.profile;
+  const mode = TRAVEL_OPTIONS[p.travel] || TRAVEL_OPTIONS.plane;
+  const travel = pl.lines.find(line => line.label.startsWith("Hà Nội ⇄ Đà Nẵng"));
+  return `<section class="card cost-edit">
     <div class="card-title">🚌 Đi lại và 🎒 tự chi</div>
-    <div class="cost-grid">
-      <label>📅 Ngày đi Đà Nẵng<input type="date" id="inDepart" min="${new Date().toLocaleDateString("sv-SE")}" value="${TRIP.departureDate}"></label>
-      <label>Phương tiện<select id="selTravel">${Object.entries(TRAVEL_OPTIONS).map(([k, v]) => `<option value="${k}" ${p.travel === k ? "selected" : ""}>${v.label.replace(" (khứ hồi)", "")}</option>`).join("")}</select></label>
-      ${tv.mode === "plane" ? `<label>Hãng bay<select id="selCarrier"><option value="">Chưa biết (giá trung bình)</option>${CARRIERS.plane.map((c) => `<option value="${c.id}" ${p.carrier === c.id ? "selected" : ""}>${c.name}</option>`).join("")}</select></label>` : ""}
-      <label>⏳ Góp xong trong<select id="selMonths">${Array.from({ length: maxMonths(u) }, (_, i) => i + 1).map((m) => `<option value="${m}" ${planMonths(u) === m ? "selected" : ""}>${m} tháng · ~${fmt(Math.ceil(pl.fund / m / 1000) * 1000)}/tháng</option>`).join("")}</select></label>
-      <label>👕 Quần áo, đồ đi biển (đ)<input id="inGear" inputmode="numeric" value="${numVal(pl.personal[0].amount)}"></label>
-      <label>🎁 Quà, mua sắm (đ)<input id="inShop" inputmode="numeric" value="${numVal(pl.personal[1].amount)}"></label>
-    </div>
-    <p class="cost-now">Vé đi lại đang tính: <b>${fmt(tl.amount)}</b> khứ hồi · Tự chi: <b>${fmt(pl.personalTotal)}</b> · Tổng cả chuyến: <b>${fmt(pl.fund + pl.personalTotal)}</b></p>
-    <button id="saveCosts">Lưu và tính lại</button>
+    <p class="cost-now">${esc(mode.label)} <b>${fmt(travel.amount)}</b> · Tự chi <b>${fmt(pl.personalTotal)}</b> · Tổng cả chuyến <b>${fmt(pl.fund + pl.personalTotal)}</b></p>
+    <button type="button" id="editCostsInChat">💬 Nhờ Sóng chỉnh</button>
     <details class="fare-more"><summary>Xem giá các hãng / nhà xe và nguồn</summary><div class="bubble-like">${travelInfo(p.travel, null, p.carrier)}</div></details>
-  </div>`;
+  </section>`;
 }
-document.addEventListener("change", (e) => {
-  if (e.target.id === "selTravel") { const p = P(); p.travel = e.target.value; if (TRAVEL_OPTIONS[p.travel].mode !== "plane") delete p.carrier; else if (p.carrier === undefined) p.carrier = null; saveDb(); refreshAll(); }
-  if (e.target.id === "inDepart") {
-    const v = e.target.value, today = new Date().toLocaleDateString("sv-SE");
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || v < today || v > "2029-12-31") { e.target.value = TRIP.departureDate; return alert("Chọn ngày đi từ hôm nay trở đi nhé."); }
-    const p = P(); if (v === DEFAULT_DEPARTURE) delete p.departDate; else p.departDate = v;
-    applyDeparture(); delete U().shifts; unrenderedPanels.add("menu"); saveDb(); refreshAll(); refreshHeader();
-    bot(`📅 Đã đổi ngày đi thành <b>${v.split("-").reverse().join("/")}</b>. Sóng đã tính lại vé, lịch góp và số ngày còn lại cho bạn.`);
-    return;
-  }
-  if (e.target.id === "selMonths") { const u = U(); u.profile.months = +e.target.value; delete u.shifts; saveDb(); refreshAll(); }
-  if (e.target.id === "selCarrier") { P().carrier = e.target.value || null; saveDb(); refreshAll(); }
-});
-document.addEventListener("click", (e) => {
-  if (e.target.id !== "saveCosts") return;
-  const read = (id) => { const v = $(id).value.trim(); return /^0*$/.test(v.replace(/\D/g, "")) ? 0 : parseAmount(v.replace(/\./g, "")); };
-  const g = read("#inGear"), sh = read("#inShop");
-  if (!(g >= 0 && g <= 1e8 && sh >= 0 && sh <= 1e8)) return;
-  const p = P(); p.gearAmt = g; p.shopAmt = sh; saveDb(); refreshAll();
-});
-
 function renderExplore() {
   const u = U();
   const box = $("#exploreBody");
@@ -1524,6 +1454,7 @@ function renderExplore() {
     return;
   }
   const p = P(), pl = computePlan(u);
+  const trip = currentTrip(u);
   if (!box.querySelector(".plan-summary")) {
     replaceImageMarkup(box, `
       <div class="plan-summary"></div>
@@ -1541,7 +1472,7 @@ function renderExplore() {
     const key = stay.dataset.stay;
     const tier = STAY_TIERS[key];
     stay.classList.toggle("on", key === p.stay);
-    stay.querySelector(".price").textContent = `~${fmt(tier.perNight)}/phòng/đêm → ${fmt(roundK(tier.perNight * TRIP.nights / p.room))}/người`;
+    stay.querySelector(".price").textContent = `~${fmt(tier.perNight)}/phòng/đêm → ${fmt(roundK(tier.perNight * trip.nights / p.room))}/người`;
   }
   for (const item of box.querySelectorAll(".activity-options .item")) {
     const stepper = item.querySelector(".stepper");
@@ -1554,9 +1485,10 @@ function renderExplore() {
   }
   replaceImageMarkup(box.querySelector(".plan-summary"), `
     <div class="sticky-total">Tổng cần đóng quỹ: <b>${fmt(pl.fund)}</b> · khoảng <b>${fmt(schedule(u)[0].amount)}</b>/${FREQ_OPTIONS[freqOf(u)].unit}</div>
-    <h3>🗓️ Thời khóa biểu ${TRIP.duration} của ${esc(p.name)}</h3>
+    <h3>🗓️ Lịch ở Đà Nẵng của ${esc(p.name)}</h3>
+    ${trip.confirmed ? "" : '<p class="hint">Lịch dưới đây là dự kiến. <button type="button" class="link-btn" id="tripDatesInOverview">Điền ngày đi và ngày về trong Tổng quan</button></p>'}
     ${itineraryHtml(u)}
-    ${costEditorHtml(u, pl)}`, true);
+    ${costSummaryHtml(u, pl)}`, true);
   hydrateImages(box);
 }
 
@@ -1589,6 +1521,17 @@ function activityOptions() {
 $("#exploreBody").addEventListener("click", (e) => {
   const u = U();
   if (!u) return;
+  if (e.target.closest("#editCostsInChat")) {
+    switchTab("chat");
+    if (editing) return ask(flow || nextStep());
+    flow = null;
+    proposal = null;
+    return editMenu();
+  }
+  if (e.target.closest("#tripDatesInOverview")) {
+    switchTab("overview");
+    return $("#tripDatesForm [name=departDate]")?.focus();
+  }
   const inc = e.target.closest("[data-inc]"), dec = e.target.closest("[data-dec]"), stay = e.target.closest("[data-stay]");
   if (stay?.dataset.stay === P().stay) return;
   if (inc && P().noSeafood && ["haisan","bunchaca","bunmam"].includes(inc.dataset.inc))
@@ -1713,7 +1656,8 @@ function memberStatus(u) {
 }
 function refreshHeader() {
   const u = U();
-  $("#countdown").textContent = `Còn ${daysLeft()} ngày nữa là đi biển!`;
+  $("#countdown").textContent = countdownText();
+  $(".trip-tag").textContent = "Đà Nẵng · " + (currentTrip(u).confirmed ? `${currentTrip(u).nights + 1}N${currentTrip(u).nights}Đ ở Đà Nẵng` : "Lịch chuyến đi");
   $("#btnLogout").hidden = !u;
   if (!u || !P().onboarded) {
     $("#heroTitle").textContent = u && P().name ? `Chào ${P().name}! 👋` : "Xin chào bạn! 👋";
@@ -1780,12 +1724,8 @@ $(".app").inert=true;
 let authMode = "login";
 setupVault();
 const honor = () => ({ male: "Anh", female: "Chị" })[P().gender] || "Bạn";
-// Ngày đi riêng của từng người (mặc định theo cả nhóm). Đổi ngày thì mọi phép tính dùng TRIP.departureDate tự tính lại.
-const DEFAULT_DEPARTURE = TRIP.departureDate;
-function applyDeparture() { TRIP.departureDate = (U() && P().departDate) || DEFAULT_DEPARTURE; }
 function enterApp() {
   const u0 = U();
-  applyDeparture();
   u0.logins = (u0.logins || 0) + 1;
   $("#auth").hidden = true;
   unrenderedPanels.add("menu");
@@ -1799,7 +1739,8 @@ function enterApp() {
   wave();
   if (!p.onboarded) {
     if (!p.name) {
-      bot("Xin chào! 👋 Mình là <b>Sóng</b> 🌊, trợ lý góp quỹ cho chuyến đi Đà Nẵng hè 2027. Mình hỏi bạn khoảng 15 câu ngắn (chừng 2 phút), rồi lập kế hoạch chi phí và lịch góp riêng cho bạn nha!");
+      bot("Xin chào! 👋 Mình là <b>Sóng</b> 🌊. Bạn chọn ngày đi và ngày về ở Tổng quan trước để mình tính thời gian ở Đà Nẵng. Sau đó mình hỏi vài câu để lập kế hoạch chi phí và lịch góp riêng nha!");
+      if (!currentTrip(u0).confirmed) switchTab("overview");
     }
     if (!nextStep()) return finishSurvey();
     return ask(nextStep());

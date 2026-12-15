@@ -31,7 +31,7 @@ const Season = (() => {
     haisan: ["seafood"], goica: ["seafood"], banhbeo: [], banhtrang: [], banhmi: [],
     kembo: ["cold"], chelien: ["cold"], xoaxoa: ["cold"], nuocdua: ["cold"], cafe: [], marinacafe: [],
   };
-  const tripMonth = () => +TRIP.departureDate.slice(5, 7);
+  const tripMonth = () => Number(tripDay(currentTrip().arrival).slice(5, 7));
   let forecast = null; // { rainy: bool, hot: bool } từ dự báo thật
   function setForecast(f) { forecast = f; }
   function now(m = tripMonth()) {

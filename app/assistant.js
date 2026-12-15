@@ -7,7 +7,7 @@ function remember(u,text) {
 function forecast(u, now = new Date()) {
   const left = remaining(u);
   if (!left) return "Bạn đã góp đủ quỹ rồi 🏆 Chắc chắn kịp!";
-  const end = new Date(TRIP.departureDate);
+  const end = new Date(departureDate(u) + "T00:00:00");
   const days = Math.ceil((end-now)/86400000);
   if (days <= 0) return "Đã tới ngày đi rồi, quỹ của bạn còn thiếu " + fmt(left) + ".";
   const deadline = planEnd(u);

@@ -129,7 +129,7 @@ const STAY_TIERS = {
   },
 };
 
-/* Đi lại trong Đà Nẵng: bắt buộc thuê xe máy 3 ngày.
+/* Đi lại trong Đà Nẵng: mức thuê xe tham khảo cho 3 ngày, chia theo số ngày cần thuê.
    Giá thuê xe số ~80k–120k/ngày, xăng ~50k (sunparadiseland.com, vinpearl.com) */
 const TRANSPORT_OPTIONS = {
   share: { label: "🛵 Thuê chung 1 xe, 2 người chở nhau (chia đôi tiền xe + xăng)", amount: 230000 },

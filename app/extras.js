@@ -1,19 +1,19 @@
 /* Phần thêm cho Tổng quan và Khám phá:
-   - Chế độ "đang đi" (15–17/6/2027): lịch hôm nay, điểm hẹn, việc của mình, thời tiết, số khẩn cấp, ai nợ ai
+   - Chế độ "đang đi": lịch hôm nay, điểm hẹn, việc của mình, thời tiết, số khẩn cấp, ai nợ ai
    - Thẻ quét QR góp kỳ này, thẻ nhắc tạo mã khôi phục
    - Nút thả tim ở từng địa điểm trong Khám phá */
 const Trip = (() => {
   const DN = { lat: 16.0544, lon: 108.2022 };
-  const start = () => new Date(TRIP.departureDate + "T00:00:00");
-  const ymd = (d) => d.toLocaleDateString("sv-SE");
   let weather = null, weatherAt = 0, weatherFail = false;
-  // Ngày thứ mấy của chuyến (0, 1, 2), -1 là hôm trước ngày đi, null là ngoài chuyến
+  // Chỉ số ngày ở Đà Nẵng, -1 là ngày trước lúc xuất phát.
   function dayIndex(now = new Date()) {
-    const s = start(), d = Math.floor((new Date(ymd(now) + "T00:00:00") - s) / 864e5);
+    const trip = currentTrip(), today = tripTimestamp(vietnamDay.format(now));
+    const d = (today - trip.firstDay) / TRIP_DAY;
     let preview = false;
     try { preview = sessionStorage.getItem("song.tripPreview") === "1"; } catch {}
     if (preview) return 0;
-    return d >= -1 && d <= 2 ? d : null;
+    if (today === tripDayStart(trip.start) - TRIP_DAY) return -1;
+    return d >= 0 && d <= trip.nights ? d : null;
   }
   async function loadWeather() {
     if (weather && Date.now() - weatherAt < 3 * 3600e3) return weather;
@@ -34,11 +34,11 @@ const Trip = (() => {
   function card() {
     const u = U(), di = dayIndex();
     if (di === null || !u || !P().onboarded) return "";
-    const day = Math.max(0, di), date = new Date(start().getTime() + day * 864e5), dateStr = ymd(date);
+    const day = Math.max(0, di), trip = currentTrip(u), dateStr = tripDay(trip.firstDay + day * TRIP_DAY);
     const info = ((typeof Team!=="undefined"&&Team) && Team.tripInfo && Team.tripInfo()) || { meet: "", tasks: [], owe: [] };
     const slots = (buildItinerary(u).days[day] || []);
     if (!weather) loadWeather().then((w) => { const el0 = document.querySelector("#tripWeather"); if (!w && el0) el0.innerHTML = weatherHtml(dateStr); if (w) { const el = document.querySelector("#tripWeather"); if (el) el.innerHTML = weatherHtml(dateStr); } });
-    const title = di === -1 ? "Mai lên đường rồi! 🎒" : ["Ngày 1 · Đến Đà Nẵng 🛬", "Ngày 2 · Khám phá 🌊", "Ngày 3 · Về nhà 🧳"][day];
+    const title = di === -1 ? "Mai lên đường rồi! 🎒" : `Ngày ${day + 1} · ${day === 0 ? "Đến Đà Nẵng 🛬" : day === trip.nights ? "Về nhà 🧳" : "Khám phá 🌊"}`;
     return `<article class="trip-card wide">
       <small>CHẾ ĐỘ ĐANG ĐI${sessionStorage.getItem("song.tripPreview") === "1" ? ' · <button class="link-btn" data-trip="off">tắt xem trước</button>' : ""}</small>
       <h3>${title}</h3>
@@ -69,8 +69,12 @@ const DNWeather = (() => {
     return busy;
   }
   // Ngày đi đã có trong dự báo: dùng mưa/nắng thật để gợi ý địa điểm, món ăn
+  function tripForecastIndices(daily) {
+    const trip = currentTrip(), first = tripDay(trip.firstDay), last = tripDay(trip.lastDay);
+    return daily.time.flatMap((day, index) => day >= first && day <= last ? [index] : []);
+  }
   function useForTrip(j) {
-    const d = j.daily, idx = [0, 1, 2].map((k) => { const x = new Date(TRIP.departureDate + "T00:00:00"); x.setDate(x.getDate() + k); return d.time.indexOf(x.toLocaleDateString("sv-SE")); }).filter((i) => i >= 0);
+    const d = j.daily, idx = tripForecastIndices(d);
     if (!idx.length) { Season.setForecast(null); return; }
     const rain = idx.map((i) => d.precipitation_probability_max[i] || 0), hot = idx.some((i) => d.temperature_2m_max[i] >= 33);
     Season.setForecast({ rainy: rain.some((r) => r >= 60), dry: rain.every((r) => r < 25), hot });
@@ -79,14 +83,14 @@ const DNWeather = (() => {
   function inner() {
     if (!data) return fail ? '<p class="hint">Chưa tải được thời tiết, kiểm tra mạng rồi mở lại Tổng quan nhé.</p>' : '<p class="hint">Đang xem thời tiết Đà Nẵng…</p>';
     const c = data.current, d = data.daily;
-    const trip = [0, 1, 2].map((k) => { const x = new Date(TRIP.departureDate + "T00:00:00"); x.setDate(x.getDate() + k); return x.toLocaleDateString("sv-SE"); });
-    const tripIdx = trip.map((s) => d.time.indexOf(s)).filter((i) => i >= 0);
+    const tripIdx = tripForecastIndices(d);
     return `<div class="wx-now"><span class="wx-ic">${icon(c.weather_code)}</span><div><strong>${Math.round(c.temperature_2m)}°C</strong><span>${text(c.weather_code)} · cảm giác ${Math.round(c.apparent_temperature)}°C</span><small>Độ ẩm ${c.relative_humidity_2m}% · gió ${Math.round(c.wind_speed_10m)} km/h · UV hôm nay ${Math.round(d.uv_index_max[0] || 0)}</small></div></div>
       <div class="wx-days">${[1, 2, 3].map((i) => `<div><span>${wd(d.time[i])}</span><b>${icon(d.weather_code[i])}</b><span>${Math.round(d.temperature_2m_min[i])}–${Math.round(d.temperature_2m_max[i])}°</span><small>💧${d.precipitation_probability_max[i] ?? 0}%</small></div>`).join("")}</div>
       ${tripIdx.length ? `<p class="wx-trip">🧳 Ngày đi của bạn: ${tripIdx.map((i) => `${wd(d.time[i])} ${icon(d.weather_code[i])} ${Math.round(d.temperature_2m_min[i])}–${Math.round(d.temperature_2m_max[i])}°`).join(" · ")}</p>`
-        : `<p class="hint">Dự báo cho ngày đi (${TRIP.departureDate.split("-").reverse().join("/")}) sẽ có khi còn khoảng 2 tuần.</p>`}`;
+        : `<p class="hint">Dự báo cho ngày đến Đà Nẵng (${dateLabel(tripDay(currentTrip().firstDay))}) sẽ có khi còn khoảng 2 tuần.</p>`}`;
   }
   function card() {
+    if (data) useForTrip(data);
     if (!data && !fail) load().then(() => { const el = document.querySelector("#dnWeather"); if (el) el.innerHTML = inner(); });
     return `<article class="wx-card"><small>Đà Nẵng hôm nay</small><h3>🌤️ Thời tiết Đà Nẵng</h3><div id="dnWeather">${inner()}</div></article>`;
   }

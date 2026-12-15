@@ -1,6 +1,5 @@
 let team = null, hasGroup = false, teamError = false, budgetOpen = false;
-// Đã đến ngày đi của mình chưa (ngày đi có thể đổi trong tab Kế hoạch)
-const tripStarted = () => new Date().toLocaleDateString("sv-SE") >= TRIP.departureDate;
+const tripStarted = () => vietnamDay.format() >= departureDate();
 async function groupAction(action,input) {
   if (U().role!=="admin") throw Error();
   if(action==="setGroupSize"){
@@ -87,12 +86,110 @@ async function loadTeam() {
     askSize();
   }
 }
-function renderDashboard() {
-  const panel=$("#overview"), u=U();
-  if (!u?.profile.onboarded) {
-    panel.innerHTML='<button data-go="chat">Tiếp tục trả lời Sóng để lập kế hoạch</button>';
+function renderTripDates(panel, u) {
+  let card = panel.querySelector(".trip-dates");
+  if (!card || card.dataset.account !== db.session) {
+    card?.remove();
+    panel.querySelector(".board")?.remove();
+    panel.insertAdjacentHTML("afterbegin", `<section class="trip-dates" aria-labelledby="tripDatesTitle">
+      <h2 id="tripDatesTitle">📅 Ngày đi và ngày về</h2>
+      <p>Tính từ lúc rời Hà Nội đến lúc về đến Hà Nội.</p>
+      <form id="tripDatesForm" novalidate>
+        <div class="cost-grid">
+          <label>Ngày đi<input type="date" name="departDate" required></label>
+          <label>Ngày về<input type="date" name="returnDate" required></label>
+        </div>
+        <details class="trip-date-times"><summary>Giờ đi và giờ về dự kiến</summary>
+          <div class="cost-grid">
+            <label>Giờ rời Hà Nội<input type="time" name="departTime" required></label>
+            <label>Giờ về đến Hà Nội<input type="time" name="returnTime" required></label>
+          </div>
+        </details>
+        <p class="trip-date-error" role="alert" hidden></p>
+        <button type="submit">Lưu ngày và tính lịch</button>
+      </form>
+      <div class="trip-date-summary" aria-live="polite"></div>
+    </section>`);
+    card = panel.querySelector(".trip-dates");
+    card.dataset.account = db.session;
+  }
+  const form = card.querySelector("form");
+  if (!form.dataset.dirty) {
+    const fields = form.elements;
+    fields.departDate.value = u.profile.departDate || "";
+    fields.returnDate.value = u.profile.returnDate || "";
+    fields.departTime.value = u.profile.departTime || "07:00";
+    fields.returnTime.value = u.profile.returnTime || "21:00";
+  }
+  const trip = currentTrip(u);
+  const mode = (TRAVEL_OPTIONS[u.profile.travel] || TRAVEL_OPTIONS.plane).label.replace(" (khứ hồi)", "");
+  const summary = card.querySelector(".trip-date-summary");
+  if (!trip.confirmed) {
+    summary.innerHTML = "<p>Điền đủ hai ngày để Sóng tính thời gian ở Đà Nẵng và điều chỉnh chi phí theo chuyến của bạn.</p>";
     return;
   }
+  const days = (tripDayStart(trip.finish) - tripDayStart(trip.start)) / TRIP_DAY + 1;
+  const plan = u.profile.onboarded ? computePlan(u) : null;
+  let available = 0;
+  for (let day = trip.firstDay; day <= trip.lastDay; day += TRIP_DAY) {
+    const slots = tripDaySlots(trip, day);
+    available += Math.max(0, slots.to - slots.from);
+  }
+  summary.innerHTML = `<p><b>${days} ngày cả chuyến · ${trip.nights + 1} ngày theo lịch ở Đà Nẵng · ${trip.nights} đêm lưu trú</b></p>
+    <p>${mode} · khoảng ${durationLabel(trip.transit * 2)} cả hai chiều, gồm thời gian trung chuyển dự kiến.</p>
+    <p>Ở Đà Nẵng từ <b>${tripClock(trip.arrival)} ${dateLabel(tripDay(trip.arrival))}</b> đến <b>${tripClock(trip.leave)} ${dateLabel(tripDay(trip.leave))}</b>.</p>
+    <p>Khung giờ ban ngày để xếp hoạt động <b>khoảng ${durationLabel(available)}</b>.</p>
+    ${plan ? `<p>Tổng dự kiến <b>${fmt(plan.fund + plan.personalTotal)}</b> <button type="button" data-go="explore">Xem lịch từng ngày</button></p>` : "<p>Trò chuyện với Sóng để chọn phương tiện và tính chi phí của bạn.</p>"}`;
+}
+
+$("#overview").addEventListener("input", e => {
+  const form = e.target.closest("#tripDatesForm");
+  if (form) form.dataset.dirty = "true";
+});
+
+$("#overview").addEventListener("submit", e => {
+  if (e.target.id !== "tripDatesForm") return;
+  e.preventDefault();
+  const u = U();
+  if (!u) return;
+  const form = e.target, data = new FormData(form), error = form.querySelector(".trip-date-error");
+  const draft = Object.fromEntries(data);
+  const previous = currentTrip(u);
+  const trip = tripWindow(budgetData, {...u.profile, ...draft});
+  if (!trip.confirmed) {
+    const start = tripTimestamp(draft.departDate, draft.departTime), finish = tripTimestamp(draft.returnDate, draft.returnTime);
+    error.textContent = !Number.isFinite(start) || !Number.isFinite(finish) || finish <= start
+      ? "Chọn ngày và giờ về sau lúc xuất phát."
+      : finish - start >= 366 * TRIP_DAY ? "Chọn khoảng ngày dưới một năm để Sóng xếp lịch."
+      : `Chưa đủ thời gian cho hai chặng, dự kiến mất ${durationLabel(trip.transit * 2)}. Thử về muộn hơn hoặc xuất phát sớm hơn.`;
+    error.hidden = false;
+    return;
+  }
+  error.hidden = true;
+  delete form.dataset.dirty;
+  Object.assign(u.profile, draft);
+  if (editing) Object.assign(editing.before, draft);
+  if (tripDay(trip.start) !== tripDay(previous.start)) delete u.shifts;
+  Season.setForecast(null);
+  refreshPanels("menu");
+  saveDb();
+  refreshAll();
+  if (u.profile.onboarded) {
+    calendarCheck.shown = false;
+    bot(`📅 Sóng đã tính lại chuyến đi từ ${dateLabel(draft.departDate)} đến ${dateLabel(draft.returnDate)}. Lịch trong tab Kế hoạch bắt đầu lúc ${tripClock(trip.arrival)} ngày ${dateLabel(tripDay(trip.arrival))} ở Đà Nẵng.`, menuChips());
+  }
+});
+
+function renderDashboard() {
+  const panel=$("#overview"), u=U();
+  if (!u) return;
+  renderTripDates(panel, u);
+  if (!u?.profile.onboarded) {
+    panel.querySelector(".board")?.remove();
+    if (!panel.querySelector(".trip-continue")) panel.insertAdjacentHTML("beforeend", '<button class="trip-continue" data-go="chat">Trò chuyện với Sóng để lập kế hoạch</button>');
+    return;
+  }
+  panel.querySelector(".trip-continue")?.remove();
   const {lines,fund,contingency}=computePlan(u);
   const ratio=(a,b)=>(Math.min(a/b,1)*100).toLocaleString("vi-VN",{maximumFractionDigits:1})+"%";
   const paidNow=paid(u), spent=sum(u.expenses||[]);
@@ -105,21 +202,20 @@ function renderDashboard() {
   const options=CATALOG.filter(x=>["food","place","photo"].includes(x.cat));
   const leaders=options.filter(x=>team?.votes[x.id]).sort((a,b)=>team.votes[b.id]-team.votes[a.id]);
   const status=memberStatus(u);
-  const daysLeft=Math.max(0,Math.ceil((new Date(TRIP.departureDate)-today)/86400000));
   const pct=Math.round(Math.min(paidNow/fund,1)*100);
   let board = panel.querySelector(".board");
   if (!board) {
-    panel.innerHTML = `<div class="board">
+    panel.insertAdjacentHTML("beforeend", `<div class="board">
 
       <article class="beach-hero wide">
         <img class="beach-gallery-photo" src="${fileUrl(MEDIA.cruise[0], 640)}" alt="" decoding="async">
-        <div class="hero-copy"><b>Còn ${daysLeft} ngày nữa là ra biển 🌊</b><span>Du thuyền sông Hàn về đêm</span></div>
+        <div class="hero-copy"><b></b><span>Du thuyền sông Hàn về đêm</span></div>
       </article>
       <div class="overview-details"><article class="fundbox fund-sea wide"></article></div>
-    </div>`;
+    </div>`);
     board = panel.querySelector(".board");
   }
-  board.querySelector(".hero-copy b").textContent = `Còn ${daysLeft} ngày nữa là ra biển 🌊`;
+  board.querySelector(".hero-copy b").textContent = countdownText();
   const details = board.querySelector(".overview-details");
   const fundCard = details.querySelector(".fund-sea");
   FundSea.render(fundCard, {
