@@ -3,8 +3,12 @@
 .app { min-width:0; }
 .app > .panel { min-width:0; min-height:0; }
 .app > .panel:not(#chat):not(#menu) { overscroll-behavior-y:contain; }
-#chat { gap:5px; }
-#chat .messages { min-height:0; border:1px solid var(--layout-line); overscroll-behavior-y:contain; }
+#chat { gap:6px; }
+.app:has(> #chat.active) > .hero :is(.progress, #progressLabel, #cloudStatus) { display:none; }
+#chat .messages {
+  min-height:0; border:1px solid var(--layout-line); overscroll-behavior-y:contain;
+  touch-action:pan-y pinch-zoom;
+}
 #chat .bubble { overflow-wrap:anywhere; }
 #chat .composer { min-width:0; flex:none; }
 #chat .composer input { min-width:0; min-height:48px; padding:10px 12px; font-size:16px; }
@@ -57,8 +61,13 @@
 .slot > * { min-width:0; }
 
 @media (max-width:999px) {
+  html:has(body > .app:not([inert]) > #chat.active),
+  body:has(> .app:not([inert]) > #chat.active) {
+    overflow:hidden; overscroll-behavior-y:none;
+  }
+  .is-app body:has(> .app:not([inert]) > #chat.active) { padding-block:0; }
   .app {
-    height:var(--chat-height,100dvh);
+    height:100dvh;
     padding: max(8px,env(safe-area-inset-top)) max(9px,env(safe-area-inset-right))
       max(6px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left));
   }
@@ -78,9 +87,14 @@
   .app > .tabs .tab.active { background:#d9f4ef; color:#085762; box-shadow:none; }
   .app > .tabs .tab .badge { right:2px; top:0; }
   .app > .tabs:has([data-tab="admin"]:not([hidden])) .tab:not([hidden]) { font-size:clamp(9px,2.55vw,12px); }
-  .app[data-chat-keyboard] > .tabs { display:none; }
+  .app[data-chat-keyboard] {
+    position:fixed; inset-inline:0; top:var(--chat-top,0px); height:var(--chat-height);
+    overflow:hidden; padding-bottom:6px;
+  }
+  .app[data-chat-keyboard] > .tabs,.app[data-chat-short] > .hero { display:none; }
+  .app[data-chat-keyboard] #chat { overflow:hidden; }
+  .app[data-chat-keyboard] #chat .chips:empty { display:none; }
   .app[data-chat-keyboard] > .hero { margin-bottom:4px; }
-  .app[data-chat-keyboard] .hero .progress,.app[data-chat-keyboard] #progressLabel,.app[data-chat-keyboard] #cloudStatus { display:none; }
   .auth { padding: max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right))
       max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)); }
 }
@@ -92,6 +106,7 @@
   :root { --layout-gap:10px; }
   .app > .hero { gap:7px; }
   .hero h1 { font-size:18px; }
+  .app:has(> #chat.active) > .hero { margin-bottom:5px; }
   #chat .messages { padding:10px 8px; }
   #chat .msg { gap:6px; }
   #chat .mini-avatar { width:28px; height:28px; }
@@ -158,9 +173,9 @@
   .app > .panel { grid-area:2/2; scrollbar-gutter:stable; }
   .app > #chat,.app > #menu { scrollbar-gutter:auto; }
 
-  #chat { max-width:1040px; width:100%; margin-inline:auto; }
+  #chat { max-width:1180px; width:100%; margin-inline:auto; }
   #chat .messages { padding-inline:clamp(14px,3vw,35px); }
-  #chat .bubble { max-width:min(74%,72ch); }
+  #chat .bubble { max-width:min(82%,74ch); }
 
   #overview .board { grid-template-columns:minmax(0,.84fr) minmax(0,1.55fr); }
   #overview .board .beach-hero { grid-area:1/1; min-height:230px; height:auto; }

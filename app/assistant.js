@@ -74,7 +74,8 @@ function avoidSeafood(plan) {
 }
 function understand(text) {
   const t=normalized(text), u=U();
-  const money=parseAmount(text);
+  const amount = readNumberReply(text, true);
+  const money = amount?.kind === "exact" ? amount.low : null;
   if (/an gi|an mon gi|goi y mon|goi y bua/.test(t)) {mealIdeas();return true;}
   if (/khong (thich|an|muon an)|tranh|ghet/.test(t) && /hai san/.test(t)) {
     const plan={...u.plan};
@@ -95,7 +96,12 @@ function understand(text) {
     if (!/\d/.test(t)) {
       flow="shift"; bot("Tháng này bạn còn góp được bao nhiêu nữa? Phần thiếu mình dời sang kỳ sau. Gõ 0 nếu muốn dời hết."); return true;
     }
-    if (/\d.*\s+.*\d/.test(t) || /-\s*\d/.test(t)) {bot("Hãy nhập một số tiền duy nhất cho tháng này.",menuChips());return true;}
+    if (money === null) {
+      flow = "shift";
+      bot("Bạn cho Sóng số tiền cụ thể để chia lại kỳ góp nha. Nếu chưa biết, giữ lịch hiện tại cũng được.",
+        [{label:"Giữ lịch",value:"__cancel_shift"}]);
+      return true;
+    }
     const change=shiftProposal(u,money);
     if (change.error) bot(change.error,menuChips());
     else propose("Tháng này còn phải đóng <b>"+fmt(money)+"</b>. Mình chuyển "+fmt(change.delta)+" sang kỳ "+change.date+", nâng kỳ đó lên <b>"+fmt(change.next)+"</b>. Tổng quỹ giữ nguyên. Thao tác này chỉ đổi lịch, chưa ghi tiền.",()=>{
@@ -110,8 +116,8 @@ function understand(text) {
     else propose("Sửa khoản góp cuối từ "+fmt(last.amount)+" thành "+fmt(money)+"?",()=>{
       last.amount=money;commitAction("Đã sửa khoản góp cuối.");
     });
-  } else if (/^(da |toi |minh )*(chi |tieu |tra tien )/.test(t) && money && !t.startsWith("chi phi")) {
-    if (money>1e9 || /-\s*\d/.test(t)) {bot("Số tiền chưa hợp lệ.");return true;}
+  } else if (/^(da |toi |minh )*(chi |tieu |tra tien )/.test(t) && /\d/.test(t) && !t.startsWith("chi phi")) {
+    if (!money || money>1e9) {bot("Bạn cho mình số tiền đã chi chính xác để ghi vào sổ nhé.",menuChips());return true;}
     propose("Ghi chi tiêu chuyến đi <b>"+fmt(money)+"</b>? Khoản này tách riêng với tiền đã góp.",()=>{
       (u.expenses ||= []).push({label:text.slice(0,80),amount:money,date:new Date().toISOString()});
       commitAction("Đã ghi chi tiêu. Tổng đã chi "+fmt(sum(u.expenses))+".");
