@@ -109,15 +109,24 @@ const Discovery = (() => {
     if (item) placeAnswer(item);
     else {
       selected = null;
-      answer.innerHTML = "<p>Hỏi Sóng về giờ đi, giá vé hoặc các điểm gần nhau.</p>";
+      answer.innerHTML = "<p>Bạn muốn tìm chỗ chơi, món ăn hay khách sạn?</p>";
       chips(generalPrompts);
     }
     if (!guide.open) guide.showModal();
   }
 
+  function openLodging(value = "") {
+    guide.close();
+    if (value) addMsg(esc(value), "user");
+    HotelAdvice.start(value);
+  }
+
   function respond(value) {
     const phrase = words(value);
     if (!phrase) return;
+    const lodging = /\b(khach san|cho o|cho nghi|phong doi|phong khach san|resort|homestay|can ho|villa)\b/;
+    if (lodging.test(phrase) && !/\b(ve vao|cong vien nuoc)\b/.test(phrase))
+      return openLodging(value.trim());
     const padded = " " + phrase + " ";
     let best;
     let length = 0;
@@ -191,8 +200,12 @@ const Discovery = (() => {
     if (key) open(key);
   });
   guide.addEventListener("click", e => {
-    const close = e.target.closest("[data-guide-close]");
-    if (close) return guide.close();
+    if (e.target.closest("[data-guide-close]")) return guide.close();
+    if (e.target.closest("[data-guide-lodging]")) return openLodging();
+    if (e.target.closest("[data-guide-chat]")) {
+      guide.close();
+      return switchTab("chat");
+    }
     const button = e.target.closest("[data-guide-place],[data-guide-locate],[data-guide-prompt]");
     if (!button) return;
     if (button.dataset.guideLocate) return locate(button.dataset.guideLocate);

@@ -24,7 +24,7 @@
   <link rel="stylesheet" href="login-agent.css?v=3" />
   <link rel="stylesheet" href="fund-sea.css?v=8" />
   <link rel="stylesheet" href="places.css?v=2" />
-  <link rel="stylesheet" href="discovery.css?v=1" />
+  <link rel="stylesheet" href="discovery.css?v=2" />
   <link rel="stylesheet" href="hotels.css?v=2" />
   <link rel="stylesheet" href="responsive.css?v=2" />
 </head>
@@ -92,14 +92,18 @@
       <dialog id="discoveryGuide" aria-labelledby="discoveryGuideTitle">
         <header>
           <img src="media/song-mini.webp" width="38" height="38" alt="">
-          <h2 id="discoveryGuideTitle">Hỏi Sóng về điểm đến</h2>
+          <h2 id="discoveryGuideTitle">Hỏi Sóng</h2>
           <button type="button" data-guide-close aria-label="Đóng">×</button>
         </header>
         <div class="discovery-guide-body">
+          <div class="discovery-guide-actions" aria-label="Chọn cách hỏi Sóng">
+            <button type="button" data-guide-chat>Trò chuyện</button>
+            <button type="button" data-guide-lodging>Tư vấn khách sạn</button>
+          </div>
           <div id="discoveryAnswer" aria-live="polite" aria-atomic="true"></div>
           <div class="discovery-prompt-list" aria-label="Câu hỏi gợi ý"></div>
           <form id="discoveryQuestion">
-            <input type="text" aria-label="Câu hỏi về địa điểm" maxlength="180" placeholder="Đi đâu khi trời mưa?" required>
+            <input type="text" aria-label="Câu hỏi cho Sóng" maxlength="360" placeholder="Bạn muốn hỏi gì?" required>
             <button type="submit">Hỏi</button>
           </form>
         </div>
@@ -278,7 +282,7 @@
   <script src="hotel-advice.js?v=1"></script>
   <script src="app.js?v=66"></script>
   <script src="places.js?v=4"></script>
-  <script src="discovery.js?v=4"></script>
+  <script src="discovery.js?v=5"></script>
   <script src="responsive.js?v=2"></script>
   <script src="account.js?v=5"></script>
   <script src="fund-sea.js?v=9"></script>
