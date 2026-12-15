@@ -5,7 +5,7 @@
 ## New capabilities
 - Financial calculation, room groups, catalog filter, consent-based group budget, itinerary with user-supplied cost/time/opening constraints, explicit error handling, simulated mascot mood, optional Web Speech, weather from Open-Meteo, text itinerary export.
 - Encrypted personal preferences in separate localStorage records with existing vault key and owner-bound AES-GCM additional data; not synced. Password/key change may make previous preferences unreadable; delete and re-create them.
-- AI via existing Worker; optional explicit sharing of most recent calculation. No automatic sharing of saved preferences or ledger data. This is read-only tool-assisted reasoning, not native model function calling.
+- AI via existing Worker; optional explicit sharing of most recent calculation. No automatic sharing of saved preferences or ledger data. The model can propose one allowlisted tool via strict JSON; user confirms and the tool uses visible inputs. Optional explicit preference sharing. This is read-only app-mediated tool selection, not native provider function calling.
 - Existing app's notifications stay unchanged. New advice triggers on user action only, not on a new background schedule.
 ## Limitations
 No live hotel inventory, pricing, traffic or events API; no booking, autonomous actions, real-time routing, cross-device memory, automatic background alerts or voice lip sync. Weather limited to 7 days; source Open-Meteo https://open-meteo.com/en/docs. Web Speech support and network usage vary. Catalog date from existing hours.js, not a new verification. Room suggestions for mixed groups still require explicit separation decisions. Group consent is user-attested, not verified per account.

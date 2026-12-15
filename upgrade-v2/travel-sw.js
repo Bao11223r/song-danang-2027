@@ -1,6 +1,6 @@
 // Dedicated scope upgrade-v2/; never touches original app caches.
-const NAME="song-companion-v2-1";
-const paths=["travel.html","companion.css","travel-entry.mjs","companion.mjs","agent.mjs","tools.mjs","travel.mjs","catalog.mjs","../app/hotel-data.js"];
+const NAME="song-companion-v2-2";
+const paths=["travel.html","companion.css","travel-entry.mjs","companion.mjs","agent.mjs","tools.mjs","travel.mjs","catalog.mjs","tool-choice.mjs","../app/hotel-data.js"];
 const urls=paths.map(p=>new URL(p,self.registration.scope).href);
 self.addEventListener("install",e=>e.waitUntil(caches.open(NAME).then(c=>c.addAll(urls)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil((async()=>{for(const name of await caches.keys())if(name.startsWith("song-companion-v2-")&&name!==NAME)await caches.delete(name);await self.clients.claim();})()));

@@ -5,7 +5,7 @@ import {readMemory} from "../upgrade-v2/memory.mjs";
 const button=document.createElement("button");button.id="song-v2-open";button.type="button";button.textContent="🌊 Sóng Beta";button.hidden=true;document.body.append(button);
 const dialog=document.createElement("dialog");dialog.className="songv2";dialog.setAttribute("aria-label","Sóng Travel Companion Beta");
 const close=document.createElement("button");close.type="button";close.textContent="Đóng Beta";const area=document.createElement("div");dialog.append(close,area);document.body.append(dialog);
-const current=()=>{try{return U()&&vaultKey&&Cloud.active()&&Cloud.uid()?{owner:Cloud.uid(),key:vaultKey,local:db.session}:null;}catch{return null;}};
+const current=()=>{try{return U()&&vaultKey&&Cloud.active()&&Cloud.uid()&&Cloud.alias()===alias?{owner:Cloud.uid(),key:vaultKey,local:db.session}:null;}catch{return null;}};
 let cleanup=null,session=null;
 const refresh=()=>{const c=current();button.hidden=!c;if(dialog.open&&!session?.stillCurrent())dialog.close();};
 setInterval(refresh,700);refresh();
@@ -21,9 +21,11 @@ button.addEventListener("click",()=>{
   load:async()=>readMemory(await loadPrefs(s),s.owner),
   save:patch=>savePrefs(s,patch,true),
   clear:()=>clearPrefs(s,true),
-  ask:async(question,summary)=>{
+  ask:async(question,summary,sharePrefs=false)=>{
    if(!s.stillCurrent())throw Error();const token=await Cloud.idToken();if(!token||!s.stillCurrent())throw Error();
-   const response=await fetch(SONG_AI_URL,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},signal:AbortSignal.timeout(30000),body:JSON.stringify({question:question.slice(0,600),context:summary?{verifiedLocalCalculation:summary.slice(0,1100)}:{},history:[],...SongAI.pref()})});
+   const preferences=sharePrefs?readMemory(await loadPrefs(s),s.owner):null;if(!s.stillCurrent())throw Error();
+   const context={};if(summary)context.verifiedLocalCalculation=summary.slice(0,550);if(preferences){const limited={...preferences,foodPreferences:(preferences.foodPreferences||[]).slice(0,4).map(x=>x.slice(0,40))};context.userPreferences=limited;}
+   const response=await fetch(SONG_AI_URL,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},signal:AbortSignal.timeout(30000),body:JSON.stringify({question:question.slice(0,600),context,history:[],...SongAI.pref()})});
    if(!response.ok||!s.stillCurrent())throw Error();const data=await response.json();if(!s.stillCurrent()||typeof data.reply!=="string"||!data.reply.trim())throw Error();return data.reply.slice(0,3000);
   }
  });dialog.showModal();
