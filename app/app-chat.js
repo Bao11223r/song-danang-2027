@@ -136,12 +136,15 @@ function priceLookup(text) {
 function route(text) {
   const t = text.toLowerCase();
   if (typeof Talk !== "undefined" && Talk.crisis(text)) return;
+  if ((!flow || flow === "hotelAdvice") && typeof SongKnow !== "undefined" && SongKnow.hotelByName(text)) return;
   if (flow !== "confirmPay" && HotelAdvice.route(text)) return;
   if (flow !== "confirmPay" && typeof HotelAsk !== "undefined" && HotelAsk.handle(text)) return;
+  if (!flow && typeof SongKnow !== "undefined" && SongKnow.handle(text)) return;
   if (flow && STEPS.includes(flow)) return answer(flow, text, t);
   if (typeof Feedback !== "undefined" && P().onboarded) {
     if (Feedback.active()) return Feedback.follow(text);
     const busy = ["confirmPay", "amount", "pickAmount"].includes(flow);
+    if (!busy && typeof FundEdit !== "undefined" && FundEdit.handle(text)) return;
     if (!busy && typeof QuickEdit !== "undefined" && QuickEdit.handle(text)) return;
     if (!busy && Feedback.handle(text)) return;
   }

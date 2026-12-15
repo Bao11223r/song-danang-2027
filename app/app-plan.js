@@ -202,9 +202,9 @@ function undoLast() {
 }
 function contributionHistory(detail = "") {
   const u = U();
-  if (!u.contributions.length) return bot("Bạn chưa ghi khoản góp nào. Góp xong thì nhắn “góp 200k” để mình ghi lại nha.", menuChips());
+  if (!u.contributions.length) return bot((u.fundArchive ? "Quỹ đang ở 0đ (bạn đã đặt lại, nhắn “khôi phục quỹ” nếu cần lấy lại). " : "") + "Bạn chưa ghi khoản góp nào. Góp xong thì nhắn “góp 200k” để mình ghi lại nha.", menuChips());
   const done = remaining(u) === 0 ? "🏆 <b>Bạn đã hoàn thành chỉ tiêu góp quỹ rồi!</b> Đây là các khoản cá nhân Sóng đã ghi cho bạn.<br>" : "";
-  const rows = u.contributions.map(c => `<li>${new Date(c.date).toLocaleDateString("vi-VN")} · <b>${fmt(c.amount)}</b></li>`).join("");
+  const rows = u.contributions.map(c => `<li>${new Date(c.date).toLocaleDateString("vi-VN")} · <b>${fmt(c.amount)}</b>${c.note ? ` · <small>${esc(c.note)}</small>` : ""}</li>`).join("");
   bot(`${done}${detail ? detail + "<br>" : ""}📜 <b>Lịch sử góp quỹ</b><ul>${rows}</ul>Tổng đã góp <b>${fmt(paid(u))}</b>`, menuChips());
 }
 

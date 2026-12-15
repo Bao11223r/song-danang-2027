@@ -76,8 +76,9 @@ function changedRows(beforeRows, afterRows) {
 }
 function editMenu() {
   const p = P();
-  bot(`✏️ <b>Thông tin bạn đã khai</b>${profileSummary(p)}Bạn muốn sửa mục nào? Sóng chỉ hỏi lại mục đó rồi tính lại chi phí và lịch góp. Tiền đã góp vẫn giữ nguyên.<br><span class="hint">Mẹo: nhắn thẳng cũng được, ví dụ “đổi tuổi thành 24”, “góp hàng tuần thôi”, “ở 3 sao”, “đổi hãng sang Bamboo”.</span>`,
+  bot(`✏️ <b>Thông tin bạn đã khai</b>${profileSummary(p)}Bạn muốn sửa mục nào? Sóng chỉ hỏi lại mục đó rồi tính lại chi phí và lịch góp. Tiền đã góp vẫn giữ nguyên.<br><span class="hint">Mẹo: nhắn thẳng cũng được, ví dụ “đổi tuổi thành 24”, “góp hàng tuần thôi”, “ở 3 sao”, “đổi hãng sang Bamboo”, “rút 2 triệu khỏi quỹ”, “đổi ngày đi sang 20/6”, “bỏ Bà Nà khỏi kế hoạch”.</span>`,
     [...Object.entries(EDIT_GROUPS).map(([k, g]) => ({ label: g.label, value: "__edit:" + k })),
+      { label: "💵 Tiền trong quỹ", value: "__fund:menu" },
       { label: "🔄 Làm lại từ đầu", value: "__redo" }, { label: "✖️ Thôi", value: "__cancel_edit" }]);
 }
 function startEdit(key, lodging) {

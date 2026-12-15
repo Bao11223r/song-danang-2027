@@ -55,7 +55,7 @@ const SongAI = (() => {
   async function ask(text, hist = history()) {
     if (!enabled()) throw new Error("off");
     const r = await fetch(SONG_AI_URL, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + await Cloud.idToken() },
-      body: JSON.stringify({ question: String(text).slice(0, 600), history: hist, context: context(), ...pref() }) });
+      body: JSON.stringify({ question: String(text).slice(0, 600), history: hist, context: { ...context(), ...(typeof SongKnow !== "undefined" ? SongKnow.forAI(text) : {}) }, ...pref() }) });
     if (r.status === 429) { off = true; throw new Error("limit"); }
     if (!r.ok) { if (++fails >= 3) off = true; throw new Error("http " + r.status); }
     const { reply, tier, effort } = await r.json();

@@ -22,6 +22,7 @@ const HotelCatalog = (() => {
     const script = document.createElement("script");
     script.src = "hotel-directory.js?v=1";
     script.onload = () => {
+      document.dispatchEvent(new Event("song-hotel-directory"));
       loading = null;
       directory = HOTEL_DIRECTORY.flatMap(([stars,status,source,rows],group) =>
         rows.map(([name,address], index) => ({
@@ -230,5 +231,5 @@ const HotelCatalog = (() => {
       <div><button type="button" data-edit-lodging>Sửa với Sóng</button><button type="button" data-browse-lodging>Tìm khách sạn</button></div></div>`;
   }
 
-  return {render,open,summary,description,bookingLink,resetPage:()=>{limit=perPage;}};
+  return {render,open,summary,description,bookingLink,load,resetPage:()=>{limit=perPage;}};
 })();
