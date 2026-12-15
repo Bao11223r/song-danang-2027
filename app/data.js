@@ -407,8 +407,6 @@ const MEDIA = {
     wikimediaCredit("Bảo tàng Mỹ thuật Đà Nẵng.jpeg", "Linhcandng", "CC BY-SA 3.0")],
   hoangsa: ["media/places/song-wiki-hoangsa.webp", "Nhà trưng bày Hoàng Sa",
     wikimediaCredit("Hoang Sa Exhibition House, Da Nang.jpeg", "Linhcandng", "CC BY-SA 3.0")],
-  thuanphuoc: ["media/places/song-wiki-thuanphuoc.webp", "Cầu Thuận Phước",
-    wikimediaCredit("Thuan Phuoc Bridge-2.jpg", "Nick Hewson", "CC BY 2.0")],
   helio: ["Helio Center, Da Nang (49373528603).jpg", "Khu Helio, nơi họp chợ đêm"],
   haivan: ["Hai_Van_Pass_ocean_view.jpg"],
   sontranight: ["media/places/sontranight.jpg", "Đà Nẵng về đêm nhìn từ Sơn Trà"],
@@ -447,6 +445,22 @@ const MEDIA = {
   airport: ["Da_Nang_International_Airport_(domestic_terminal).jpg"],
   plane: ["Vietnam_Airlines_Airbus_A321neo_VN-A512_Da_Nang_2023_(02).jpg"],
   hanmarket: ["Han_Market_Da_Nang.JPG", "Chợ Hàn"],
+  // Ảnh mục 7–21 do người phát triển gửi (12/2026)
+  chocon: ["https://danangfantasticity.com/wp-content/uploads/2024/10/cho-con-thanh-pho-da-nang-1536x864.jpg", "Mặt tiền cổng chính Chợ Cồn Đà Nẵng"],
+  nguhanhvillage: ["https://statics.vinpearl.com/lang-da-my-nghe-non-nuoc-01_1636966781.jpg", "Nghệ nhân điêu khắc tại Làng đá mỹ nghệ Non Nước"],
+  apec: ["https://img.cnt.traveloka.com/tvlk/blog/2024/10/cong-vien-apec-1.jpg?tr=q-70,c-at_max,w-1000,h-600", "Công viên APEC bên bờ sông Hàn lúc hoàng hôn"],
+  stmarina: ["https://danangaztravel.com/wp-content/uploads/2025/12/son-tra-marina.jpeg", "Kiến trúc trắng xanh Địa Trung Hải tại Sơn Trà Marina"],
+  tranthily: ["https://upload.wikimedia.org/wikipedia/commons/b/b4/C%E1%BA%A7u_Tr%E1%BA%A7n_Th%E1%BB%8B_L%C3%BD.jpeg", "Cầu Trần Thị Lý nhìn từ mặt đường dẫn"],
+  thuanphuoc: ["https://upload.wikimedia.org/wikipedia/commons/f/ff/Thuan_Phuoc_bridge%2CDN_city.jpg", "Cầu Thuận Phước lên đèn lúc chiều tà"],
+  phamvandong: ["https://images2.thanhnien.vn/528068263637045248/2025/5/17/h7-17474988696981580383280.jpg", "Bình minh trên bãi biển Phạm Văn Đồng Đà Nẵng"],
+  goica: ["https://dulichviet.com.vn/images/bandidau/am-thuc/goi-ca-nam-o-da-nang-du-lich-viet.jpg", "Mẹt gỏi cá Nam Ô kèm bánh tráng và rau rừng"],
+  bethui: ["https://statics.vinpearl.com/be-thui-cau-mong-06_1634016495.jpg", "Bê thui Cầu Mống ăn kèm mắm nêm và rau sống"],
+  banhcanh: ["https://statics.vinpearl.com/banh-canh-ruong-da-nang-0_1702108926.jpg", "Tô bánh canh ruộng cá nướng Đà Nẵng"],
+  banhbeo: ["https://mms.img.susercontent.com/vn-11134259-820l4-mejqefo7864m49@resize_ss1242x600!@crop_w1242_h600_cT", "Mẹt bánh bèo, bánh nậm, bánh lọc Đà Nẵng"],
+  oc: ["https://dacsanlamqua.com/wp-content/uploads/2016/04/oc-le-1.jpg", "Ốc hút, ốc gạo xào sả ớt Đà Nẵng"],
+  marinacafe: ["https://datviettour.com.vn/uploads/images/tin-tuc-SEO/mien-trung/Da-Nang/danh-thang/quan-cafe-duoc-cac-tour-du-lich-da-nang-san-don.jpg", "Không gian cà phê hướng biển tại Sơn Trà Marina"],
+  xoaxoa: ["https://statics.vinpearl.com/che-xoa-xoa-hat-luu-1_1669718123.png", "Ly chè xoa xoa hạt lựu phân tầng nước cốt dừa"],
+  nuocdua: ["https://nongsandatviet.com/wp-content/uploads/2024/11/z6011235874876_782dcf630dbc9e857592cd77242cae4c.jpg", "Dừa xiêm tươi gọt vỏ giải khát tại Đà Nẵng"],
   // bike: chưa có ảnh riêng → hiện video TikTok
 };
 

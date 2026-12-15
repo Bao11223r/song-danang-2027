@@ -194,3 +194,13 @@ def test_talk_mode_uses_ai_for_real_requests(app):
     c.say("tâm sự")
     r = c.say("Tôi muốn được bạn kể câu chuyện tình yêu sâu sắc")
     assert "con sóng nhỏ" in r and app.ai_calls
+
+
+def test_long_requests_go_to_ai_short_feelings_stay_canned(app):
+    app.ai_calls.clear()
+    c = app.new_user("route1", WORKER, ai=lambda b: "AI trả lời thật")
+    r = c.say("hôm nay mình mệt quá, bạn kể cho mình một câu chuyện tình yêu thật sâu sắc được không?")
+    assert "AI trả lời thật" in r
+    n = len(app.ai_calls)
+    c.say("mình mệt quá")                                       # cảm xúc ngắn: câu soạn sẵn, không tốn lượt AI
+    assert len(app.ai_calls) == n

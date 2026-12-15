@@ -1,0 +1,21 @@
+/* Làm gọn chữ toàn hệ thống: tiền màu xanh (không dùng đỏ cho giá thường), mô tả tối đa 2 dòng, danh sách thoáng. */
+.slot-cost { color:#07687a !important; font-weight:700; }
+.slot-cost.free:empty { display:none; }
+.slot-body p { margin:2px 0 0; font-size:13px; line-height:1.4; color:#4c6973;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.slot-body p.tip { -webkit-line-clamp:2; color:#6a4fa0; }
+.slot-body b { font-size:14.5px; line-height:1.35; }
+.slot-time { font-size:12px; color:#5f7c86; line-height:1.3; }
+.day-head .day-total { color:#07687a !important; }
+.leftover-list { list-style:none; margin:6px 0 0; padding:0; }
+.leftover-list li { display:flex; justify-content:space-between; gap:10px; padding:8px 2px; border-bottom:1px solid #e3eef0; font-size:14px; }
+.leftover-list li:last-child { border-bottom:0; }
+.leftover-list b { white-space:nowrap; color:#07687a; }
+.leftover-list b.free, .lineitem b:where(:not(:empty)) { font-variant-numeric:tabular-nums; }
+.leftover-list b.free { color:#2e7d4f; font-weight:600; font-size:13px; }
+/* Dòng mô tả dài trong thẻ Tổng quan, Hồ sơ: chữ phụ nhỏ, nhạt, tối đa 2 dòng */
+.lineitem small, .rowline small { display:block; font-size:12px; color:#6b8790; line-height:1.35;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.season-card .season-sum { font-size:14px; line-height:1.5; color:#355561; }
+.card p, .board p { line-height:1.5; }
+.hint { line-height:1.45; }

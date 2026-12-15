@@ -52,13 +52,13 @@ function itineraryHtml({days,leftovers,unscheduledTotal,contingency,fund,trip}) 
         <div class="day-head"><b>Ngày ${i + 1} · ${phase}</b><span>${date}</span><span class="day-total">${fmt(total)}</span></div>
         ${d.map((x) => `<div class="slot"><div class="slot-time">${x.label || x.time}</div><div class="item-img thumb" ${x.img ? `data-img="${x.img}"` : ""}><span>${x.emoji}</span></div>
           <div class="slot-body"><b>${x.title}</b>${x.detail ? `<p>${esc(x.detail)}</p>` : ""}${x.tip ? `<p class="tip">📸 Gợi ý chụp nhóm: ${x.tip}</p>` : ""}</div>
-          <div class="slot-cost">${x.cost ? fmt(x.cost) : "—"}</div></div>`).join("")}
+          <div class="slot-cost${x.cost ? "" : " free"}">${x.cost ? fmt(x.cost) : x.kind === "move" || x.kind === "stay" ? "" : ""}</div></div>`).join("")}
       </div>`;
     })
     .join("");
   const left = leftovers.length
     ? `<div class="day leftovers"><div class="day-head"><b>🗂️ Chưa xếp vào lịch</b><span>${trip.confirmed ? unscheduledTotal ? "Dự trù ngoài quỹ " + fmt(unscheduledTotal) : "Chưa tính vào quỹ" : "Đã tính dự trù vào quỹ."}</span></div>
-       ${leftovers.map(({ it, n }) => `<div class="slot"><div class="slot-time">–</div><div class="item-img thumb" data-img="${it.id}"><span>${it.emoji}</span></div><div class="slot-body"><b>${it.name}${n > 1 ? " × " + n : ""}</b></div><div class="slot-cost">${it.price ? fmt(it.price * n) : "—"}</div></div>`).join("")}</div>`
+       <ul class="leftover-list">${leftovers.map(({ it, n }) => `<li><span>${it.emoji} ${esc(it.name)}${n > 1 ? ` <small>× ${n}</small>` : ""}</span><b class="${it.price ? "" : "free"}">${it.price ? fmt(it.price * n) : "Miễn phí"}</b></li>`).join("")}</ul></div>`
     : "";
   return `${html}${left}<p class="note">Cộng thêm dự phòng ${Math.round(CONTINGENCY_RATE * 100)}% (${fmt(contingency)}) → tổng quỹ <b>${fmt(fund)}</b>. Cầu Rồng chỉ phun lửa tối thứ Sáu, thứ Bảy, Chủ nhật.</p>`;
 }

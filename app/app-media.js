@@ -8,7 +8,7 @@ const nameOf = (key) => {
   return it ? it.name : key;
 };
 const tiktokUrl = (key) => "https://www.tiktok.com/search?q=" + encodeURIComponent(TIKTOK_Q[key] || nameOf(key).replace(/\(.*?\)/g, "") + " Đà Nẵng");
-const fileUrl = (f, w = 640) => /^media\//.test(f) ? f : `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f)}?width=${w}`;
+const fileUrl = (f, w = 640) => /^media\//.test(f) || /^https:\/\//.test(f) ? f : `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f)}?width=${w}`;
 const TT_RE = /^https:\/\/((www|m|vm|vt)\.)?tiktok\.com\/\S+$/i;
 // Link TikTok review của một mục: link người dùng tự gán > video có sẵn > trang tìm kiếm
 const userTiktok = (key) => {
@@ -110,6 +110,7 @@ function hydrateImages(root) {
       const img = new Image();
       img.alt = alt;
       img.decoding = "async";
+      img.referrerPolicy = "no-referrer"; // một số trang chặn ảnh khi có trang khác dẫn link
       img.onload = () => {
         if (!current()) return;
         box.querySelector(".img-skel")?.replaceWith(img);

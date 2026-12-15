@@ -269,7 +269,16 @@ const Talk = (() => {
       ask: ["Bạn mong nhất được làm gì ở Đà Nẵng?", "Bạn định mặc gì đi biển chưa?"],
       tip: "Muốn biết đi tháng đó nên chơi gì, ăn gì thì hỏi Sóng “đi đâu”, “ăn gì” nha." },
   ];
+  // Câu soạn sẵn chỉ dùng khi tin nhắn ngắn, đúng ý. Câu dài có yêu cầu hay câu hỏi thật thì nhường AI
+  // (AI có lịch sử trò chuyện nên vẫn hiểu cảm xúc của người dùng).
+  function wantsAI(text) {
+    if (typeof SongAI === "undefined" || !SongAI.enabled()) return false;
+    const t = N(text), n = t.trim().split(" ").length;
+    const ask = /\?/.test(text) || / (ke|giai thich|tai sao|vi sao|lam sao|lam the nao|cach|cho (toi|minh|em)|giup|hay|nen|co the|bao nhieu|o dau|la gi|nghia la|viet|dich|tinh|so sanh|goi y|tu van) /.test(t);
+    return n >= 8 && ask;
+  }
   function feel(text) {
+    if (wantsAI(text)) return false;
     const t = N(text);
     const f = FEEL.find((x) => x.re.test(t));
     if (!f) return false;
@@ -393,6 +402,7 @@ const Talk = (() => {
     [/ (ke tiep|nua di|them nua) /, () => pick([...FACTS, ...JOKES])],
   ];
   function small(text) {
+    if (wantsAI(text)) return false;
     const t = N(text);
     const hit = SMALL.find(([re]) => re.test(t));
     if (!hit) return false;
