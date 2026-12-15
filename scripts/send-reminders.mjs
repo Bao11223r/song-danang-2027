@@ -2,7 +2,7 @@
 // Đọc các đăng ký trong Firestore "push/*" (đã được khoá bằng khoá công khai bên dưới), mở bằng khoá bí mật
 // VAPID_PRIVATE_KEY (lưu trong GitHub Secrets), rồi gửi thông báo cho ai hôm nay đến kỳ, mai đến kỳ, hoặc đang chậm.
 import crypto from "node:crypto";
-import webpush from "web-push";
+import * as webpush from "web-push"; // web-push 4 chỉ có export theo tên
 
 const PUBLIC = "BBvK05Qf8PnIpjiH4klQQGqdxpktW7kT2qfZwrDAWnzwXJ_-fdl_iLhiuVHNoNZhV9fRrvmchg-LZ1-ZJdt9O5Q";
 const PRIVATE = process.env.VAPID_PRIVATE_KEY;
