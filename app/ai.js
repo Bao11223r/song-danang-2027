@@ -63,6 +63,18 @@ const SongAI = (() => {
     fails = 0;
     return reply;
   }
+  // Bỏ ký hiệu LaTeX/Markdown mà một số mô hình hay viết, đổi sang chữ dễ đọc trên điện thoại
+  function tidy(t) {
+    let s = String(t);
+    for (let i = 0; i < 3; i++) s = s.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, "($1)/($2)").replace(/\\sqrt\{([^{}]*)\}/g, "√($1)").replace(/\\(?:text|mathrm|mathbf|boxed)\{([^{}]*)\}/g, "$1");
+    s = s.replace(/\^\{([^{}]{1,6})\}/g, (m, e) => /^[0-9]$/.test(e) ? "⁰¹²³⁴⁵⁶⁷⁸⁹"[e] : "^" + e)
+      .replace(/\^([0-9])(?![0-9])/g, (m, e) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[e])
+      .replace(/\\(?:cdot)/g, "·").replace(/\\times/g, "×").replace(/\\pm/g, "±").replace(/\\(?:Rightarrow|implies)/g, "⇒").replace(/\\(?:le|leq)\b/g, "≤").replace(/\\(?:ge|geq)\b/g, "≥").replace(/\\neq\b/g, "≠").replace(/\\Delta/g, "Δ")
+      .replace(/\\[\[\]()]/g, "").replace(/\\[,;!]|\\quad|\\qquad/g, " ").replace(/\$\$?/g, "")
+      .replace(/^#{1,6}\s*/gm, "").replace(/\*\*([^*]+)\*\*/g, "$1").replace(/^\s*[-*]\s+/gm, "• ")
+      .replace(/[ \t]{2,}/g, " ");
+    return s.trim();
+  }
   // Trả về true nếu đã nhận việc trả lời (kể cả khi đang chờ AI)
   function answer(text, fallback, after) {
     if (!enabled()) return false;
@@ -71,7 +83,7 @@ const SongAI = (() => {
     ask(text).then((reply) => {
       typing.remove();
       const who = lastMeta?.tier ? `${lastMeta.tier}${lastMeta.effort ? " · " + lastMeta.effort : ""}` : "AI";
-      bot(esc(reply).replace(/\n+/g, "<br>") + `<br><span class="hint">✨ Sóng trả lời bằng ${esc(who)}, có thể chưa chính xác. Thấy sai thì nhắn “sai rồi” nha.</span>`, after ? [] : menuChips());
+      bot(esc(tidy(reply)).replace(/\n+/g, "<br>") + `<br><span class="hint">✨ Sóng trả lời bằng ${esc(who)}, có thể chưa chính xác. Thấy sai thì nhắn “sai rồi” nha.</span>`, after ? [] : menuChips());
       if (after) setTimeout(after, 600);
     }).catch(() => { typing.remove(); fallback(); });
     return true;
@@ -90,7 +102,7 @@ const SongAI = (() => {
     return / (giai|phuong trinh|bat phuong trinh|dao ham|tich phan|chung minh|la gi|nghia la|tai sao|vi sao|lam sao|the nao|nhu nao|giai thich|cho hoi|hoi chut|cong thuc|dich sang|dich giup|viet giup|ke chuyen|bao nhieu phan tram) /.test(t)
       || /[=^√∫]|\bx\s*\^?2\b/.test(raw);
   }
-  return { answer, ask, enabled, looksLikeQuestion, isSideQuestion, MODELS, EFFORTS, pref, setPref, labelOf };
+  return { answer, ask, tidy, enabled, looksLikeQuestion, isSideQuestion, MODELS, EFFORTS, pref, setPref, labelOf };
 })();
 
 // Khi quy tắc không hiểu: hỏi AI trước, AI lỗi thì quay về câu "chưa bắt được ý"

@@ -530,7 +530,7 @@ const Team = (() => {
       if (toSong && question.length >= 4 && (!reply || /^Mình nghe nè!/.test(reply)) && typeof SongAI !== "undefined" && SongAI.enabled()) {
         try {
           const hist = ((st && st.msgs) || []).slice(-6).map((m) => ({ role: m.kind === "user" ? "user" : "assistant", text: String(m.text || "").replace(/\[\[[^\]]*\]\]/g, "").slice(0, 300) }));
-          reply = (await SongAI.ask(question, hist)).slice(0, 900) + "\n✨ (AI)";
+          reply = SongAI.tidy(await SongAI.ask(question, hist)).slice(0, 900) + "\n✨ (AI)";
         } catch { /* AI lỗi: giữ câu trả lời của quy tắc */ }
       }
       if (reply) await post(reply, "bot");
