@@ -121,7 +121,7 @@ const HotelChat = (() => {
       case "hotelSharing":
         if (choice === "separate" || /tach|chia rieng|chia nam|nam.*phong.*nu|rieng/.test(t) && !/khong tach|khong chia|giu rieng/.test(t)) p.sharing = "separate";
         else if (choice === "together" || /o chung|chung phong|chung nhau|khong tach|khong chia/.test(t)) p.sharing = "together";
-        else if (choice === "later" || anyWords(t) || keepsNumberPrivate(t)) { p.sharing = "later"; p.groups = []; }
+        else if (choice === "later" || /chia sau|chua chia|chua quyet dinh/.test(t) || anyWords(t) || keepsNumberPrivate(t)) { p.sharing = "later"; p.groups = []; }
         else return error("Bạn muốn cho cả đoàn ở chung hay tách nam và nữ ra các phòng riêng?");
         break;
       case "hotelParty":
