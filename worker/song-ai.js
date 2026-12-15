@@ -35,11 +35,13 @@ export async function verifyFirebaseToken(token, project, now = Date.now() / 100
   try { head = JSON.parse(new TextDecoder().decode(b64u(parts[0]))); body = JSON.parse(new TextDecoder().decode(b64u(parts[1]))); } catch { return null; }
   if (head.alg !== "RS256" || !head.kid) return null;
   if (body.aud !== project || body.iss !== "https://securetoken.google.com/" + project) return null;
-  if (!body.sub || body.exp < now || body.iat > now + 300) return null;
-  const key = await getKey(head.kid);
-  if (!key) return null;
-  const ok = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, b64u(parts[2]), new TextEncoder().encode(parts[0] + "." + parts[1]));
-  return ok ? body.sub : null;
+  if (typeof body.sub !== "string" || !body.sub || body.sub.length > 128 || !Number.isFinite(body.exp) || !Number.isFinite(body.iat) || body.exp <= now || body.iat > now + 300 || body.exp <= body.iat) return null;
+  try {
+    const key = await getKey(head.kid);
+    if (!key) return null;
+    const ok = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, b64u(parts[2]), new TextEncoder().encode(parts[0] + "." + parts[1]));
+    return ok ? body.sub : null;
+  } catch { return null; }
 }
 
 // cost: số lượt trừ cho câu hỏi này (mô hình mạnh hoặc nỗ lực cao trừ nhiều hơn)
@@ -72,7 +74,7 @@ export const EFFORT = {
 };
 const LABEL = { "@cf/meta/llama-3.1-8b-instruct": "Bảo 1.1", "@cf/google/gemma-3-12b-it": "Bảo 1.2", ...Object.fromEntries(Object.values(TIERS).map((t) => [t.model, t.label])) };
 export function plan(input) {
-  const tier = TIERS[input.model] || null, effort = EFFORT[input.effort] || EFFORT.medium;
+  const tier = Object.hasOwn(TIERS, input.model) ? TIERS[input.model] : null, effort = Object.hasOwn(EFFORT, input.effort) ? EFFORT[input.effort] : EFFORT.medium;
   return { tier, effort, cost: (tier ? tier.cost : 1) + effort.cost };
 }
 
@@ -247,17 +249,30 @@ export default {
     const uid = await verifyFirebaseToken((req.headers.get("Authorization") || "").replace(/^Bearer /, ""), env.FIREBASE_PROJECT || "song-danang");
     if (!uid) return json({ error: "auth" }, 401, origin);
     let input;
-    try { input = await req.json(); } catch { return json({ error: "body" }, 400, origin); }
+    try {
+      const reader = req.body?.getReader();
+      if (!reader) return json({ error: "body" }, 400, origin);
+      let size = 0, raw = ""; const decoder = new TextDecoder();
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        size += value.byteLength;
+        if (size > 65536) { await reader.cancel(); return json({ error: "body-too-large" }, 413, origin); }
+        raw += decoder.decode(value, { stream: true });
+      }
+      input = JSON.parse(raw + decoder.decode());
+      if (!input || typeof input !== "object" || Array.isArray(input)) return json({ error: "body" }, 400, origin);
+    } catch { return json({ error: "body" }, 400, origin); }
     if (input.action === "notify-group") {
       try { return json(await notifyGroup(env, (req.headers.get("Authorization") || "").replace(/^Bearer /, ""), uid, input), 200, origin); }
       catch (e) { return json({ error: "notify", detail: String(e.message || e).slice(0, 200) }, 400, origin); }
     }
+    if (typeof input.question !== "string" || !input.question.trim()) return json({ error: "empty" }, 400, origin);
     const p = plan(input);
     if (!(await allow(env, uid, p.cost))) return json({ error: "limit" }, 429, origin);
-    if (!String(input.question || "").trim()) return json({ error: "empty" }, 400, origin);
     let reply, lastModel;
     try { ({ text: reply, model: lastModel } = await ask(env, buildMessages(input, p.effort.hist), p)); }
-    catch (e) { return json({ error: "upstream", detail: String(e.message || e).slice(0, 600) }, 502, origin); }
+    catch (e) { return json({ error: "upstream" }, 502, origin); }
     if (!reply) return json({ error: "empty-reply" }, 502, origin);
     return json({ reply: reply.slice(0, 3000), model: lastModel || undefined, tier: LABEL[lastModel] || null, effort: p.effort.label }, 200, origin);
   },
