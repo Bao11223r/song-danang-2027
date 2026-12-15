@@ -227,7 +227,7 @@ const Talk = (() => {
       say: ["Nghe là thấy bực rồi 😤 Cứ xả ra đây, Sóng hứng hết.", "Ai làm bạn bực vậy? Kể Sóng nghe, Sóng đứng về phía bạn 🌊"],
       ask: ["Chuyện gì xảy ra vậy?", "Bạn bực nhất ở điểm nào?"],
       tip: "Lúc đang nóng thì thử hít sâu 4 giây, giữ 4 giây, thở ra 6 giây, làm 3 lần rồi hẵng trả lời ai nhé." },
-    { k: "anxious", re: / (lo lang|lo qua|so qua|hoi hop|bat an|cang thang|stress|ap luc|hoang|run qua|overthinking|nghi nhieu) /,
+    { k: "anxious", re: / (lo lang|lo qua|so qua|hoi hop|bat an|cang thang|stress|ap luc|hoang loan|hoang so|hoang qua|bi hoang|hoang hot|run qua|overthinking|nghi nhieu) /,
       say: ["Nghe bạn đang căng quá. Mình cùng thả lỏng một chút nhé 🌊", "Lo lắng nhiều thì đầu óc nặng lắm. Sóng nghe bạn đây 💙"],
       ask: ["Điều gì đang làm bạn lo nhất?", "Chuyện đó sắp diễn ra hay đang kéo dài rồi?"],
       tip: "Thử viết ra 3 điều đang lo, rồi đánh dấu điều nào mình làm được gì ngay hôm nay. Phần còn lại để mai tính, không sao cả." },
@@ -400,6 +400,15 @@ const Talk = (() => {
   ];
   function open() { setCtx("open"); bot(`${timeGreet()} ${nm()} 💙 Hôm nay của bạn thế nào? Chọn một cảm xúc hoặc cứ kể Sóng nghe nha.`, moodChips()); }
 
+  /* ---------- người làm ra Sóng ---------- */
+  const CREATOR_RE = / (ai (la nguoi )?(code|lam|tao|viet|lap trinh|phat trien|thiet ke|xay dung|che tao)( ra)? (may|ban|song|app|ung dung|he thong|cai nay)|(may|ban|song|app nay|ung dung nay) (do|duoc) ai (code|lam|tao|viet|phat trien)|nguoi (code|lam|tao|phat trien|lap trinh) (ra )?(may|ban|song|app|ung dung|he thong)|tac gia (cua )?(song|app|ban)|cha de (cua )?(song|ban|may)|ai (la )?(cha|me|bo) (cua )?(song|ban|may)|ai sinh ra (song|ban|may)|hoang van bao) /;
+  function creator(t) {
+    if (!CREATOR_RE.test(t)) return false;
+    const yes = / hoang van bao /.test(t);
+    bot((yes ? "Đúng rồi! " : "") + "Sóng được tạo ra bởi <b>Hoàng Văn Bảo</b>, sinh viên Trường Đại học Công nghệ, ĐHQG Hà Nội 🌊 Bảo code ra Sóng để giữ quỹ cho chuyến đi Đà Nẵng của cả nhóm. Có góp ý gì cho Sóng thì cứ nhắn “góp ý …”, Sóng chuyển lời tới Bảo nha 💙", talkChips());
+    return true;
+  }
+
   /* ---------- các điểm nối vào luồng trò chuyện ---------- */
   // Gọi sớm: an toàn và cảm xúc rõ ràng (trước khi đoán là lệnh góp tiền, hỏi giá…)
   function early(text) {
@@ -411,6 +420,7 @@ const Talk = (() => {
     if (/ hom nay binh thuong /.test(t)) { setCtx("open"); bot(pick(["Bình thường cũng là một ngày ổn rồi 😊 Có chuyện gì nho nhỏ muốn kể không?", "Ngày bình yên là ngày đẹp đó 🌊 Hôm nay bạn ăn gì ngon không?"]), talkChips()); return true; }
     if (/\d/.test(text) && /gop|dong|chuyen|nop/.test(t)) return false; // đang nói chuyện tiền góp
     if (text.startsWith("__trip") && trip(text, t)) return true;
+    if (creator(t)) return true;
     if (feel(text)) return true;
     return trip(text, t) || small(text);
   }

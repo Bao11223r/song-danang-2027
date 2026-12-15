@@ -165,3 +165,13 @@ def test_ai_answers_side_question_during_onboarding(app):
     assert c.js("P().age") in (None, 0) or not c.js("P().age")      # con số trong câu hỏi không bị ghi thành tuổi
     c.say("20")
     assert c.js("P().age") == 20
+
+
+def test_who_made_song(onboarded):
+    c = onboarded
+    r = c.say("Ai là người code ra mày")
+    assert "Hoàng Văn Bảo" in r
+    r = c.say("Có phải Hoàng Văn Bảo không?")
+    assert "Đúng rồi" in r and "căng" not in r                   # "Hoàng" từng bị hiểu nhầm là "hoảng"
+    assert "Hoàng Văn Bảo" in c.say("Sóng do ai làm vậy")
+    assert "thả lỏng" in c.say("mình đang hoảng quá") or "lo" in c.say("mình đang lo lắng")

@@ -16,7 +16,7 @@ const SongAI = (() => {
   function context() {
     try {
       const u = U(), p = u.profile;
-      const base = { name: p.name || null, onboarded: !!p.onboarded, couple: typeof Team !== "undefined" && Team.isCouple ? Team.isCouple() : false };
+      const base = { app: "Sóng do Hoàng Văn Bảo (sinh viên Trường Đại học Công nghệ, ĐHQG Hà Nội) tự code ra", name: p.name || null, onboarded: !!p.onboarded, couple: typeof Team !== "undefined" && Team.isCouple ? Team.isCouple() : false };
       if (!p.onboarded) return base;
       const plan = computePlan(u);
       return { ...base, tripMonth: Season.tripMonth(), departure: P().departDate || null, travel: p.travel, carrier: p.carrier,
