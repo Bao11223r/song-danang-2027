@@ -2,7 +2,7 @@
    Tắt mặc định. Bật bằng cách điền SONG_AI_URL (địa chỉ worker/song-ai.js đã triển khai) ở dưới.
    Gửi đi: câu hỏi, 6 tin gần nhất và bối cảnh tối thiểu (tên, tháng đi, phương tiện, quỹ, đã góp, số người).
    Không gửi thu nhập, mật khẩu hay dữ liệu người khác. Mọi việc ghi tiền vẫn do quy tắc của Sóng làm. */
-const SONG_AI_URL = window.__songAIUrl || ""; // điền địa chỉ worker vào chuỗi rỗng, ví dụ "https://song-ai.<tên-tài-khoản>.workers.dev" (__songAIUrl chỉ để bộ kiểm tra dùng)
+const SONG_AI_URL = window.__songAIUrl || "https://song-ai.hoangvanbao0811.workers.dev"; // điền địa chỉ worker vào chuỗi rỗng, ví dụ "https://song-ai.<tên-tài-khoản>.workers.dev" (__songAIUrl chỉ để bộ kiểm tra dùng)
 
 const SongAI = (() => {
   let off = false; // tắt tạm nếu máy chủ báo hết lượt hoặc lỗi liên tục

@@ -2,8 +2,9 @@
    - Giữ khóa API ở máy chủ, trình duyệt không bao giờ thấy.
    - Chỉ nhận người đã đăng nhập Sóng: kiểm tra Firebase ID token (chữ ký RS256 của Google, đúng project).
    - Giới hạn lượt hỏi mỗi người mỗi ngày, cắt độ dài câu hỏi, chỉ cho trang Sóng gọi (CORS).
-   Biến môi trường: ANTHROPIC_API_KEY (secret), ALLOWED_ORIGIN, FIREBASE_PROJECT (mặc định song-danang),
-   MODEL (mặc định claude-haiku-5-5), DAILY_LIMIT (mặc định 30). Tùy chọn: KV binding tên RATE để đếm lượt bền hơn. */
+   Mô hình: mặc định Workers AI miễn phí (binding tên AI, MODEL = @cf/google/gemma-3-12b-it).
+   Muốn dùng Anthropic thì đặt MODEL = claude-haiku-5-5 và secret ANTHROPIC_API_KEY.
+   Biến khác: ALLOWED_ORIGIN, FIREBASE_PROJECT (mặc định song-danang), DAILY_LIMIT (mặc định 30). Tùy chọn: KV binding tên RATE để đếm lượt bền hơn. */
 
 const JWKS = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
 let keyCache = { at: 0, keys: {} };
@@ -80,6 +81,25 @@ export function buildMessages(input) {
   return messages;
 }
 
+// Gọi mô hình: Workers AI của Cloudflare (miễn phí 10.000 neuron/ngày, cần binding tên AI) hoặc Anthropic (cần ANTHROPIC_API_KEY)
+async function ask(env, messages) {
+  const model = env.MODEL || (env.AI ? "@cf/google/gemma-3-12b-it" : "claude-haiku-5-5");
+  if (model.startsWith("@cf/")) {
+    if (!env.AI) throw new Error("thiếu binding AI");
+    const out = await env.AI.run(model, { messages: [{ role: "system", content: SYSTEM }, ...messages], max_tokens: 350, temperature: 0.6 });
+    return String(out?.response ?? out?.choices?.[0]?.message?.content ?? "").trim();
+  }
+  if (!env.ANTHROPIC_API_KEY) throw new Error("thiếu ANTHROPIC_API_KEY");
+  const r = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
+    body: JSON.stringify({ model, max_tokens: 350, system: SYSTEM, messages }),
+  });
+  if (!r.ok) throw new Error("anthropic " + r.status);
+  const data = await r.json();
+  return (data.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n").trim();
+}
+
 export default {
   async fetch(req, env) {
     const origin = req.headers.get("Origin") || "";
@@ -94,14 +114,10 @@ export default {
     let input;
     try { input = await req.json(); } catch { return json({ error: "body" }, 400, origin); }
     if (!String(input.question || "").trim()) return json({ error: "empty" }, 400, origin);
-    const r = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({ model: env.MODEL || "claude-haiku-5-5", max_tokens: 350, system: SYSTEM, messages: buildMessages(input) }),
-    });
-    if (!r.ok) return json({ error: "upstream", status: r.status }, 502, origin);
-    const data = await r.json();
-    const reply = (data.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n").trim();
+    let reply;
+    try { reply = await ask(env, buildMessages(input)); }
+    catch (e) { return json({ error: "upstream", detail: String(e.message || e).slice(0, 120) }, 502, origin); }
+    if (!reply) return json({ error: "empty-reply" }, 502, origin);
     return json({ reply: reply.slice(0, 1500) }, 200, origin);
   },
 };

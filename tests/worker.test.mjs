@@ -52,3 +52,16 @@ test("Máy chủ: chặn trang lạ, chặn chưa đăng nhập, trả lời khi
     assert.equal((await call("https://bao11223r.github.io", good)).status, 429);
   } finally { globalThis.fetch = realFetch; }
 });
+
+test("Workers AI miễn phí: dùng binding AI, không cần khóa", async () => {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => new Response(JSON.stringify({ keys: [jwk] }));
+  try {
+    let seen;
+    const env = { ALLOWED_ORIGIN: "https://bao11223r.github.io", MODEL: "@cf/google/gemma-3-12b-it",
+      AI: { run: async (model, opt) => { seen = { model, opt }; return { response: "Chào bạn, Sóng đây!" }; } } };
+    const r = await worker.fetch(new Request("https://w.dev/", { method: "POST", headers: { Origin: "https://bao11223r.github.io", Authorization: "Bearer " + await token({ sub: "free1" }) }, body: JSON.stringify({ question: "hi" }) }), env);
+    assert.equal(r.status, 200); assert.equal((await r.json()).reply, "Chào bạn, Sóng đây!");
+    assert.equal(seen.model, "@cf/google/gemma-3-12b-it"); assert.equal(seen.opt.messages[0].role, "system");
+  } finally { globalThis.fetch = realFetch; }
+});

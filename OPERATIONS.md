@@ -4,15 +4,11 @@
 1. **Thông báo đẩy:** GitHub repo → Settings → Secrets and variables → Actions → New secret `VAPID_PRIVATE_KEY` (khóa đã gửi riêng). Workflow `remind.yml` chạy mỗi sáng.
 2. **Quy tắc Firestore (có mục góp ý):** Firebase Console → Firestore Database → Rules → dán toàn bộ `firestore.rules` → Publish.
    Góp ý của người dùng xem ở Firestore → `feedback` (ẩn danh, chỉ có mã người dùng).
-3. **AI (tùy chọn, có chi phí theo lượt):**
-   ```
-   cd worker
-   npx wrangler login
-   npx wrangler secret put ANTHROPIC_API_KEY
-   npx wrangler deploy
-   ```
-   Lấy địa chỉ `https://song-ai.<tài-khoản>.workers.dev`, điền vào `SONG_AI_URL` ở `app/ai.js`, tăng `?v=` rồi đẩy lên.
-   Mỗi người tối đa `DAILY_LIMIT` (mặc định 30) câu/ngày. Đặt hạn mức chi tiêu trong trang quản lý API để khỏi bị bất ngờ.
+3. **AI (đang bật, miễn phí):** Cloudflare Worker `song-ai` (tài khoản hoangvanbao0811) dùng Workers AI, mô hình `@cf/google/gemma-3-12b-it`.
+   Miễn phí 10.000 neuron mỗi ngày (khoảng vài trăm câu hỏi ngắn), hết thì Sóng tự quay về trả lời bằng quy tắc tới 7 giờ sáng hôm sau.
+   Cập nhật code: dán `worker/song-ai.js` (bỏ chữ `export` trước các hàm phụ) vào Cloudflare → Workers → song-ai → Edit code → Deploy,
+   hoặc `cd worker && npx wrangler deploy`. Muốn dùng Claude thay Gemma: đổi biến MODEL thành `claude-haiku-5-5` và thêm secret `ANTHROPIC_API_KEY` (tính tiền).
+   Tắt AI: để `SONG_AI_URL` trong `app/ai.js` thành chuỗi rỗng.
 
 ## Kiểm tra
 - Mỗi lần đẩy lên `main`, tab **Actions → Kiểm tra Sóng** chạy toàn bộ bài kiểm tra (khoảng 4 phút). Đỏ thì đừng gửi link cho mọi người.

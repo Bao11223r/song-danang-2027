@@ -58,6 +58,8 @@ class App:
     def new_user(self, alias, onboard=None, ai=None):
         """ai: hàm nhận nội dung gửi lên máy chủ AI giả, trả về câu trả lời (None = AI tắt)."""
         c = self.browser.new_context(viewport={"width": 390, "height": 844})
+        # Máy chủ AI thật không bao giờ được gọi khi kiểm tra
+        c.route("https://*.workers.dev/**", lambda r: r.fulfill(status=503, headers={"access-control-allow-origin": "*"}, body="{}"))
         if ai:
             c.add_init_script("window.__songAIUrl = 'https://song-ai.test.workers.dev'")
             def ai_route(r):
