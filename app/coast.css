@@ -20,7 +20,7 @@ button:active { transform:scale(.97); }
 .tabs { background:#ffffffb5; border-radius:18px; padding:5px; gap:4px; margin:14px 0; flex-shrink:0; box-shadow:var(--lift); }
 .tab { background:none; color:#46627a; font-weight:600; border-radius:14px; min-height:42px; }
 .tab.active { background:#07687a; color:white; box-shadow:0 4px 12px #07557320; }
-.tab:not(.active):hover,.chip:hover { background:#dbf4f3; color:#065768; }
+@media (hover:hover) { .tab:not(.active):hover,.chip:hover { background:#dbf4f3; color:#065768; } }
 .panel.active { animation:pop .26s ease-out; }
 #overview { padding:0 0 25px; scrollbar-width:thin; }
 .board { gap:16px; }

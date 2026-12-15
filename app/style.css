@@ -167,7 +167,7 @@ body {
   cursor: pointer;
   transition: transform 0.1s, background 0.2s;
 }
-.chip:hover { background: var(--sea); color: #fff; transform: translateY(-1px); }
+@media (hover:hover) { .chip:hover { background: var(--sea); color: #fff; transform: translateY(-1px); } }
 
 .composer { display: flex; gap: 8px; }
 .composer input {

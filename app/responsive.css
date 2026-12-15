@@ -202,3 +202,16 @@
   .plan-summary .item-img.thumb { width:60px; height:45px; }
   .plan-summary .slot-cost { grid-column:auto; white-space:nowrap; }
 }
+
+/* Trong app, cả trang không bao giờ cuộn: chỉ vùng nội dung bên dưới cuộn, lời chào và thanh menu đứng yên.
+   (iOS 26 làm mờ phần trang bị cuộn lên dưới thanh trạng thái, nên trang cuộn là lời chào bị che mờ.)
+   Áp dụng cho mọi màn hình: điện thoại iOS/Android, máy tính bảng, máy tính.
+   Safari tính 100vh theo màn hình khi thanh công cụ thu gọn, nên trang cũ cao hơn phần nhìn thấy và cuộn được.
+   Ghim body vào khung nhìn (position:fixed) là cách Safari, Chrome Android và máy tính đều tôn trọng. */
+html:has(body > .app:not([inert])) { height:100%; overflow:hidden; overscroll-behavior:none; }
+body:has(> .app:not([inert])) { position:fixed; inset:0; width:auto; height:auto; min-height:0; overflow:hidden; overscroll-behavior:none; }
+.is-app body:has(> .app:not([inert])) { padding-block:0; }
+body > .app:not([inert]):not([data-chat-keyboard]) { height:100%; max-height:100%; }
+.app > .hero, .app > .tabs { flex-shrink:0; }
+.app > .panel.active { overflow-y:auto; overscroll-behavior-y:contain; -webkit-overflow-scrolling:touch; }
+.app > #chat.active, .app > #menu.active { overflow-y:hidden; }
