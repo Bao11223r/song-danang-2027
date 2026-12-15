@@ -1,0 +1,91 @@
+/* Khung cuộn riêng giúp nút hỏi Sóng luôn ở góc dưới tab Khám phá. */
+#menu { overflow:hidden; }
+.discovery-scroll {
+  flex:1;
+  min-height:0;
+  overflow:auto;
+  overflow-x:hidden;
+  overscroll-behavior-x:none;
+  padding:2px 3px 18px;
+}
+.discovery-hero {
+  display:grid;
+  align-content:end;
+  min-height:clamp(130px,24vw,225px);
+  margin-bottom:12px;
+  padding:clamp(16px,4vw,30px);
+  border-radius:22px;
+  background:linear-gradient(85deg,#042b41f0 3%,#042b4199 46%,#042b411c 100%),
+    #0b425b url("media/places/cruise.jpg") center 57% / cover no-repeat;
+  color:white;
+}
+.discovery-hero h2 { margin:0; font-size:clamp(23px,4.4vw,39px); line-height:1.14; }
+.discovery-hero p { color:#f0faff; max-width:34ch; margin:6px 0 0; font-size:14px; }
+.discovery-tools { display:grid; gap:9px; margin:0 0 12px; }
+.discovery-search { display:grid; gap:4px; color:#13394b; font-size:14px; font-weight:700; }
+.discovery-search input,#discoveryQuestion input {
+  width:100%; min-width:0; box-sizing:border-box; padding:10px 12px;
+  border:1px solid #a8cbd7; border-radius:12px; background:#fff; color:#17394a;
+  font:inherit; font-size:16px; font-weight:400;
+}
+.discovery-collections,.discovery-prompt-list,.discovery-guide-links,.discovery-guide-list,.discovery-card-actions {
+  display:flex; align-items:center; flex-wrap:wrap; gap:6px;
+}
+.discovery-collections button,.discovery-prompt-list button,.discovery-guide-list button,.discovery-guide-links :is(button,a),.discovery-card-actions :is(button,a) {
+  border:1px solid #bfdde3; border-radius:10px; padding:6px 9px; background:#f2faf9; color:#0a5263;
+  font:inherit; font-size:13px; font-weight:700; text-decoration:none; cursor:pointer;
+}
+.discovery-collections button[aria-pressed="true"] { background:#12616c; border-color:#12616c; color:#fff; }
+#menuBody .filters { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin; }
+#menuBody .filter { flex:none; }
+.discovery-results { margin:6px 0 10px; color:#315364; font-size:14px; }
+#menu .menu-grid { grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr)); }
+#menu .menu-card .item-img { height:auto; aspect-ratio:16 / 9; }
+#menu .menu-card .item-img .photo-source {
+  z-index:1; color:white; background:#082936df; text-decoration:none; max-width:calc(100% - 12px);
+}
+#menu .menu-info h4 { margin:0; font-size:17px; line-height:1.25; color:#123747; }
+#menu .menu-info .discovery-area,.discovery-area { color:#17666f; font-size:13px; font-weight:700; }
+.discovery-card-actions { padding:8px 12px 0; }
+.discovery-card-actions button,.discovery-guide-links button { background:#dff4ef; }
+.discovery-visually-hidden {
+  position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; white-space:nowrap;
+}
+.discovery-dock {
+  display:flex; justify-content:flex-end; flex:none;
+  padding:4px 5px 5px;
+}
+#discoveryAsk,#discoveryQuestion button {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:6px 12px;
+  border:0; border-radius:999px; background:#075b69; color:#f7ffff;
+  font:inherit; font-weight:700; cursor:pointer;
+}
+#discoveryAsk { box-shadow:0 3px 12px #0d596b36; }
+#discoveryAsk img { object-fit:contain; }
+#discoveryGuide {
+  width:min(540px,calc(100% - 24px)); max-width:none; box-sizing:border-box;
+  max-height:calc(100dvh - 28px); overflow:auto; padding:0;
+  border:1px solid #c9e5e8; border-radius:20px; color:#183c4c; background:#f7fcfd;
+  box-shadow:0 16px 36px #07364e45;
+}
+#discoveryGuide::backdrop { background:#071c2a75; }
+#discoveryGuide header {
+  display:flex; align-items:center; gap:8px; padding:10px 14px;
+  background:#dff3f1;
+}
+#discoveryGuide header h2 { flex:1; margin:0; font-size:18px; }
+#discoveryGuide [data-guide-close] {
+  padding:0 7px; border:0; border-radius:8px; background:transparent; color:#134556;
+  font:inherit; font-size:27px; line-height:1.2; cursor:pointer;
+}
+.discovery-guide-body { display:grid; gap:10px; padding:12px; }
+#discoveryAnswer { background:white; border:1px solid #d7e8eb; border-radius:13px; padding:10px; }
+#menu #discoveryAnswer h3 { margin:0; color:#103b4e; }
+#discoveryAnswer p { margin:0 0 6px; line-height:1.48; }
+#discoveryAnswer p:last-child { margin-bottom:0; }
+.discovery-guide-links { margin-top:6px; }
+#discoveryQuestion { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px; }
+#discoveryQuestion button { border-radius:10px; padding:6px 14px; }
+@media (max-width:680px) {
+  #discoveryGuide { margin:auto auto max(10px,env(safe-area-inset-bottom)); }
+}

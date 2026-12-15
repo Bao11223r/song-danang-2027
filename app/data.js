@@ -161,6 +161,22 @@ const CAT_LABEL = { place: "📍 Địa điểm nổi tiếng", photo: "📸 Đi
 
 const CATALOG = [
   // ---- Địa điểm ----
+  { id: "danangmuseum", cat: "place", emoji: "🏛️", name: "Bảo tàng Đà Nẵng", price: 50000, unit: "vé phổ thông",
+    desc: "Ghé tòa nhà bên sông Hàn để xem ảnh, hiện vật và những câu chuyện về đời sống thành phố qua các thời kỳ. Hợp để đi chậm cùng nhóm vào một buổi mưa.",
+    area: "Bạch Đằng · Hải Châu", best: "Dành một buổi sáng hoặc chiều, rồi đi bộ ra bờ sông Hàn.", near: ["songhan", "conga"],
+    src: "Cổng du lịch Đà Nẵng", sourceUrl: "https://danangfantasticity.com/en/discovery/the-da-nang-museum" },
+  { id: "finearts", cat: "place", emoji: "🎨", name: "Bảo tàng Mỹ thuật Đà Nẵng", price: 20000, unit: "vé phổ thông",
+    desc: "Xem tranh sơn mài, lụa, điêu khắc và các bộ sưu tập mỹ thuật dân gian miền Trung. Mỗi người trong nhóm có thể chọn một tác phẩm rồi kể vì sao mình thích.",
+    area: "Lê Duẩn · trung tâm", best: "Ghé lúc trời mưa hoặc khi cả nhóm muốn nghỉ một nhịp trong nhà.", near: ["danangmuseum", "conga"],
+    src: "Cổng du lịch Đà Nẵng", sourceUrl: "https://danangfantasticity.com/en/danang-fine-arts-museum" },
+  { id: "hoangsa", cat: "place", emoji: "🗺️", name: "Nhà trưng bày Hoàng Sa", price: 0, unit: "miễn phí",
+    desc: "Xem bản đồ, tư liệu và hiện vật về Hoàng Sa, sau đó dành thời gian đi dọc đường ven biển. Một điểm trong nhà dễ ghép với chuyến đi Sơn Trà.",
+    area: "Hoàng Sa · Sơn Trà", best: "Xếp vào buổi sáng hoặc đầu buổi chiều và kiểm tra giờ mở cửa trước khi đi.", near: ["sontra", "stmarina"],
+    src: "Cổng du lịch Đà Nẵng", sourceUrl: "https://danangfantasticity.com/en/history/the-museum-of-the-paracel-islands" },
+  { id: "suoiluong", cat: "place", emoji: "🌳", name: "Khu sinh thái Suối Lương", price: 80000, unit: "vé tham khảo",
+    desc: "Đổi tiếng xe thành tiếng nước chảy. Điểm dừng ở chân Hải Vân có suối và không gian rợp bóng, phù hợp cho một buổi ngồi chơi cùng bạn bè.",
+    area: "Chân đèo Hải Vân", best: "Chọn ngày khô ráo, ghé ban ngày và hỏi khu sinh thái trước về dịch vụ đang mở.", near: ["haivan", "namo"],
+    src: "Cổng du lịch Đà Nẵng", sourceUrl: "https://danangfantasticity.com/en/cung-kham-pha/khu-sinh-thai-suoi-luong-hai-van-park" },
   { id: "mykhe", cat: "place", emoji: "🏖️", name: "Biển Mỹ Khê", price: 0, unit: "miễn phí",
     desc: "Bãi biển biểu tượng của Đà Nẵng, cát trắng mịn, nước trong xanh. Tắm biển sáng sớm hoặc chiều mát.",
     src: "sunparadiseland.com", wiki: ["en:My Khe Beach", "vi:Bãi biển Mỹ Khê"] },
@@ -380,7 +396,19 @@ const GEAR_LEVEL_LABEL = { none: "đã có đủ", some: "mua ít", lots: "mua n
    [tên file, ghi chú nếu ảnh chụp khu vực gần đó]
    Mục nào không có ở đây sẽ hiện nút xem video TikTok thay ảnh.
    ========================================================= */
+const wikimediaCredit = (file, author, license) => ({
+  url: "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(file.replaceAll(" ", "_")),
+  label: `${author} · ${license} · ảnh thu nhỏ`,
+});
 const MEDIA = {
+  dongdinh: ["media/places/song-wiki-dongdinh.webp", "Nhà rường ở Bảo tàng Đồng Đình",
+    wikimediaCredit("Bảo tàng Đồng Đình, núi Sơn Trà, Đà Nẵng.jpeg", "Linhcandng", "CC BY-SA 3.0")],
+  finearts: ["media/places/song-wiki-finearts.webp", "Bảo tàng Mỹ thuật Đà Nẵng",
+    wikimediaCredit("Bảo tàng Mỹ thuật Đà Nẵng.jpeg", "Linhcandng", "CC BY-SA 3.0")],
+  hoangsa: ["media/places/song-wiki-hoangsa.webp", "Nhà trưng bày Hoàng Sa",
+    wikimediaCredit("Hoang Sa Exhibition House, Da Nang.jpeg", "Linhcandng", "CC BY-SA 3.0")],
+  thuanphuoc: ["media/places/song-wiki-thuanphuoc.webp", "Cầu Thuận Phước",
+    wikimediaCredit("Thuan Phuoc Bridge-2.jpg", "Nick Hewson", "CC BY 2.0")],
   helio: ["Helio Center, Da Nang (49373528603).jpg", "Khu Helio, nơi họp chợ đêm"],
   haivan: ["Hai_Van_Pass_ocean_view.jpg"],
   sontranight: ["media/places/sontranight.jpg", "Đà Nẵng về đêm nhìn từ Sơn Trà"],

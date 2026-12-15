@@ -199,20 +199,41 @@ const nameOf = (key) => {
 };
 const tiktokUrl = (key) => "https://www.tiktok.com/search?q=" + encodeURIComponent(TIKTOK_Q[key] || nameOf(key).replace(/\(.*?\)/g, "") + " Đà Nẵng");
 const fileUrl = (f, w = 640) => /^media\//.test(f) ? f : `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f)}?width=${w}`;
+const TT_RE = /^https:\/\/((www|m|vm|vt)\.)?tiktok\.com\/\S+$/i;
 // Link TikTok review của một mục: link người dùng tự gán > video có sẵn > trang tìm kiếm
-const userTiktok = (key) => (U() && U().tiktok && U().tiktok[key]) || "";
+const userTiktok = (key) => {
+  const link = U()?.tiktok?.[key];
+  return typeof link === "string" && TT_RE.test(link) ? link : "";
+};
 const videoOf = (key) => userTiktok(key) || TIKTOK_VIDEO[key] || "";
 const reviewUrl = (key) => videoOf(key) || tiktokUrl(key);
 // Ảnh bìa video TikTok (oEmbed công khai của TikTok), nhớ trong phiên để khỏi tải lại
+function validTikTokCover(cover) {
+  try {
+    const image = new URL(cover?.src);
+    return image.protocol === "https:" && !image.username && !image.password
+      && /(?:^|\.)(tiktokcdn(?:-us|-eu)?\.com|tiktokv\.com|byteoversea\.com|ibytedtos\.com)$/i.test(image.hostname);
+  } catch { return false; }
+}
 async function fetchTikTokThumb(url) {
-  const k = "tt.thumb." + url;
-  try { const c = sessionStorage.getItem(k); if (c) return c; } catch {}
-  const r = await fetch("https://www.tiktok.com/oembed?url=" + encodeURIComponent(url));
-  if (!r.ok) throw new Error("oembed " + r.status);
-  const j = await r.json();
-  if (!j.thumbnail_url) throw new Error("no thumb");
-  try { sessionStorage.setItem(k, j.thumbnail_url); } catch {}
-  return j.thumbnail_url;
+  const key = "tt.cover." + url;
+  try {
+    const cover = JSON.parse(sessionStorage.getItem(key));
+    if (validTikTokCover(cover)) return cover;
+  } catch {}
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 6000);
+  try {
+    const response = await fetch("https://www.tiktok.com/oembed?url=" + encodeURIComponent(url), {
+      credentials: "omit", signal: controller.signal,
+    });
+    if (!response.ok) throw Error("Không lấy được ảnh bìa TikTok.");
+    const video = await response.json();
+    const cover = {src: video.thumbnail_url, author: String(video.author_name || "").slice(0, 60)};
+    if (!validTikTokCover(cover)) throw Error("TikTok chưa có ảnh bìa hợp lệ.");
+    try { sessionStorage.setItem(key, JSON.stringify(cover)); } catch {}
+    return cover;
+  } finally { clearTimeout(timeout); }
 }
 const photoLookups = new Map();
 function sharedPhotoLookup(key, lookup) {
@@ -272,16 +293,25 @@ function hydrateImages(root) {
     box.dataset.done = sig;
     const current = () => box.isConnected && box.dataset.done === sig;
     const small = box.classList.contains("thumb");
-    const tt = small ? "" : `<a class="tt-btn" href="${reviewUrl(key)}" target="_blank" rel="noopener">🎬 TikTok</a>`;
+    const tt = small ? "" : `<a class="tt-btn" href="${esc(reviewUrl(key))}" target="_blank" rel="noopener">🎬 TikTok</a>`;
     box.innerHTML = `<i class="img-skel"></i>${tt}`;
-    const show = (src, next) => {
+    const show = (src, alt, next, credit) => {
       if (!current()) return;
       const img = new Image();
-      img.alt = nameOf(key);
+      img.alt = alt;
       img.decoding = "async";
       img.onload = () => {
         if (!current()) return;
         box.querySelector(".img-skel")?.replaceWith(img);
+        if (!small && credit) {
+          const note = document.createElement("a");
+          note.className = "img-note photo-source";
+          note.href = credit.url;
+          note.target = "_blank";
+          note.rel = "noopener noreferrer";
+          note.textContent = credit.label;
+          box.append(note);
+        }
       };
       img.onerror = () => { if (current()) next(); };
       img.src = src;
@@ -289,18 +319,23 @@ function hydrateImages(root) {
     const noPhoto = () => {
       if (current()) box.querySelector(".img-skel")?.replaceWith(
         Object.assign(document.createElement("div"), {
-          className:"no-photo", textContent:small ? "📷" : "Chưa có ảnh thật"
+          className:"no-photo", textContent:small ? "📷" : video ? "Ảnh bìa video chưa khả dụng" : "Chưa có ảnh thật"
         })
       );
     };
-    const fromVideo = () => {
+    const fromVideo = (next) => {
       if (!current()) return;
-      if (video) tiktokThumb(video).then(src => show(src, noPhoto)).catch(noPhoto);
-      else noPhoto();
+      if (!video) return next();
+      tiktokThumb(video).then(cover => show(cover.src, "Ảnh bìa video về " + nameOf(key), next, {
+        url: video, label: cover.author ? "TikTok · " + cover.author : "Ảnh bìa TikTok",
+      })).catch(next);
     };
+    const fromMedia = next => media
+      ? show(fileUrl(media[0], small ? 200 : 640), media[1] || nameOf(key), next, media[2])
+      : next();
     const start = () => {
-      if (userTiktok(key) || !media) fromVideo();
-      else show(fileUrl(media[0], small ? 200 : 640), fromVideo);
+      if (userTiktok(key)) fromVideo(() => fromMedia(noPhoto));
+      else fromMedia(() => fromVideo(noPhoto));
     };
     if (photoObserver) {
       pendingPhotos.set(box, start);
@@ -308,11 +343,10 @@ function hydrateImages(root) {
     } else start();
   }
 }
-const TT_RE = /^https:\/\/((www|m|vm|vt)\.)?tiktok\.com\/\S+$/i;
 function reviewRow(key) {
   const own = userTiktok(key);
   return `<div class="review-row" data-review="${key}">
-    <a class="review-link" href="${reviewUrl(key)}" target="_blank" rel="noopener">🎬 ${own ? "Review bạn đã gán" : TIKTOK_VIDEO[key] ? "Xem review TikTok" : "Tìm review trên TikTok"}</a>
+    <a class="review-link" href="${esc(reviewUrl(key))}" target="_blank" rel="noopener">🎬 ${own ? "Review bạn đã gán" : TIKTOK_VIDEO[key] ? "Xem review TikTok" : "Tìm review trên TikTok"}</a>
     <button type="button" class="review-set" data-act="edit">${own ? "✏️ Đổi link" : "🔗 Gán link review"}</button>
     ${own ? `<button type="button" class="review-set" data-act="clear">✖️ Bỏ</button>` : ""}
     <form class="review-form" hidden novalidate><input type="url" inputmode="url" placeholder="Dán link video TikTok, ví dụ https://www.tiktok.com/@ten/video/..." value="${esc(own)}" /><button type="submit">Lưu</button><small></small></form>
@@ -1616,25 +1650,47 @@ $("#profileBody").addEventListener("click", (e) => {
 let menuFilter = "all";
 function renderMenu() {
   const box = $("#menuBody");
-  const cats = { all: "Tất cả", ...CAT_LABEL, stay: "🏨 Khách sạn" };
-  const filters = Object.entries(cats).map(([k, v]) => `<button class="filter ${menuFilter === k ? "on" : ""}" data-filter="${k}">${v}</button>`).join("");
-  const card = (img, emoji, name, desc, price, src) => `<div class="menu-card">
-      <div class="item-img" data-img="${img}"><span>${emoji}</span></div>
-      <div class="menu-info"><b>${name}</b><p>${desc}</p></div>
+  const {active, matches} = Discovery.current();
+  const cats = {all:"Tất cả", place:"📍 Địa điểm", photo:"📸 Chụp ảnh", food:"🍜 Món ăn", drink:"🥥 Đồ uống", stay:"🏨 Khách sạn"};
+  const filters = Object.entries(cats).map(([key, label]) =>
+    `<button type="button" class="filter ${menuFilter === key ? "on" : ""}" aria-pressed="${menuFilter === key}" data-filter="${key}">${label}</button>`).join("");
+  const card = (img, item, price) => `<article id="discovery-${img}" class="menu-card">
+      <div class="item-img" data-img="${img}"><span>${item.emoji}</span></div>
+      <div class="menu-info">
+        <h4>${esc(item.name)}</h4>
+        ${item.area ? `<p class="discovery-area">${esc(item.area)}</p>` : ""}
+        <p>${esc(item.desc)}${item.tip ? `<br><span class="tip">📸 ${esc(item.tip)}</span>` : ""}</p>
+      </div>
       <div class="menu-price">${price}</div>
+      ${item.cat ? `<div class="discovery-card-actions">
+        <button type="button" data-ask-place="${item.id}">Hỏi Sóng<span class="discovery-visually-hidden"> về ${esc(item.name)}</span></button>
+        ${["place","photo"].includes(item.cat) ? `<a href="${esc(Discovery.mapUrl(item))}" target="_blank" rel="noopener noreferrer">Bản đồ ↗</a>` : ""}
+      </div>` : ""}
       ${reviewRow(img)}
-      <small class="src">Nguồn: ${src}</small>
-    </div>`;
-  const sections = Object.keys(CAT_LABEL)
-    .filter((c) => menuFilter === "all" || menuFilter === c)
-    .map((c) => `<h3>${CAT_LABEL[c]}</h3><div class="menu-grid">${CATALOG.filter((i) => i.cat === c)
-      .map((i) => card(i.id, i.emoji, i.name, i.desc + (i.tip ? `<br><span class="tip">📸 ${i.tip}</span>` : ""), i.price ? `${fmt(i.price)} <small>/ ${i.unit}</small>` : "Miễn phí", i.src)).join("")}</div>`);
-  if (menuFilter === "all" || menuFilter === "stay") {
-    sections.push(`<h3>🏨 Khách sạn</h3><div class="menu-grid">${Object.entries(STAY_TIERS)
-      .map(([k, s]) => card("stay_" + k, s.emoji, s.name, s.desc, `${fmt(s.perNight)} <small>/ phòng / đêm</small>`, s.src)).join("")}</div>`);
+      <small class="src">${item.sourceUrl ? `<a href="${esc(item.sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(item.src)} ↗</a>` : `Nguồn: ${esc(item.src || "")}`}</small>
+    </article>`;
+  let count = 0;
+  const sections = [];
+  for (const category of Object.keys(CAT_LABEL)) {
+    if (menuFilter !== "all" && menuFilter !== category) continue;
+    const items = CATALOG.filter(item => item.cat === category && matches(item));
+    if (!items.length) continue;
+    count += items.length;
+    sections.push(`<h3>${CAT_LABEL[category]}</h3><div class="menu-grid">${items.map(item => card(item.id, item,
+      item.price ? `${fmt(item.price)} <small>/ ${esc(item.unit)}</small>` : "Miễn phí")).join("")}</div>`);
   }
-  replaceImageMarkup(box, `<div class="filters">${filters}</div>${sections.join("")}
-    <p class="note">Giá tham khảo từ bài viết, review của người đi trước (tra cứu 12/2026); giá thực tế có thể đổi theo mùa. Ảnh: Wikimedia Commons hoặc ảnh bìa video TikTok review. Bạn gán link review riêng thì ảnh bìa video đó sẽ hiện thay.</p>`);
+  if (menuFilter === "all" || menuFilter === "stay") {
+    const stays = Object.entries(STAY_TIERS).filter(([key, item]) => matches({...item, id:"stay_" + key}));
+    if (stays.length) {
+      count += stays.length;
+      sections.push(`<h3>🏨 Khách sạn</h3><div class="menu-grid">${stays.map(([k, item]) =>
+        card("stay_" + k, item, `${fmt(item.perNight)} <small>/ phòng / đêm</small>`)).join("")}</div>`);
+    }
+  }
+  replaceImageMarkup(box, `<div class="filters" aria-label="Loại trải nghiệm">${filters}</div>
+    ${active ? `<p class="discovery-results" role="status">${count ? `${count} mục phù hợp` : "Chưa thấy mục phù hợp. Thử từ khóa khác hoặc bỏ bộ lọc."}</p>` : ""}
+    ${sections.join("")}
+    ${count ? '<p class="note">Giá trong cẩm nang là giá tham khảo. Bạn có thể xem nguồn trên từng thẻ trước khi đi.</p>' : ""}`, true);
   hydrateImages(box);
 }
 $("#menuBody").addEventListener("click", (e) => {

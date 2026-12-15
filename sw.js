@@ -1,5 +1,5 @@
 /* Giữ đủ giao diện để mở Sóng khi mất mạng, kể cả ngay sau lần truy cập đầu. */
-const CACHE = "song-v33";
+const CACHE = "song-v34";
 importScripts("./app/remind-core.js");
 
 const scope = new URL(self.registration.scope);
@@ -11,7 +11,7 @@ const core = ["manifest.webmanifest", "icons/icon-192.png", "icons/apple-touch-i
   "app/media/fund-sea-dawn.webp?v=2", "app/media/fund-sea-day.webp",
   "app/media/fund-sea-dusk.webp", "app/media/fund-sea-night.webp?v=2", "app/media/song-fund-perch.webp",
   "app/media/song-fund-cheer.webp", "app/media/song-fund-convertible.webp",
-  "app/media/song-fund-office.webp"].map(path => new URL(path, scope).href);
+  "app/media/song-fund-office.webp", "app/media/places/cruise.jpg"].map(path => new URL(path, scope).href);
 
 async function prepareOfflineShell() {
   const pages = await Promise.all([scope, app].map(async url => {

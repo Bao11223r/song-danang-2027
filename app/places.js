@@ -35,7 +35,7 @@ const CustomPlaces = (() => {
         <button type="submit" class="primary">Lưu địa điểm</button>
       </form>
     </dialog>`;
-  menu.prepend(section);
+  menu.querySelector(".discovery-scroll").insertBefore(section, document.getElementById("menuBody"));
   const list = section.querySelector(".custom-places-list");
   const status = section.querySelector("#customPlacesStatus");
   const groupSection = section.querySelector(".custom-places-group");
