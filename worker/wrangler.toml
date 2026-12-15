@@ -1,0 +1,16 @@
+# Triển khai: cd worker && npx wrangler deploy
+# Đặt khóa: npx wrangler secret put ANTHROPIC_API_KEY
+name = "song-ai"
+main = "song-ai.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ALLOWED_ORIGIN = "https://bao11223r.github.io"
+FIREBASE_PROJECT = "song-danang"
+MODEL = "claude-haiku-5-5"
+DAILY_LIMIT = "30"
+
+# Tùy chọn: đếm lượt bền hơn qua KV (npx wrangler kv namespace create RATE rồi dán id vào đây)
+# [[kv_namespaces]]
+# binding = "RATE"
+# id = "..."

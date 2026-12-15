@@ -221,7 +221,12 @@ const Agent = (() => {
     if (/\d/.test(text) && / (gop|dong|nop|chuyen|da chi|da tieu) /.test(t) && !/ (neu|gia su) /.test(t)) return false; // ghi tiền: để luồng góp xử lý
     if (whatIf(text)) return true;
     let items = findItems(text), q = qOf(text);
-    const pron = / (cho do|cho ay|cho nay|o do|mon do|mon nay|mon ay|cai do|cai nay|noi do|noi day|dia diem do|diem do|o day) /.test(t);
+    // "chỗ đó" và "cho đỡ" giống nhau khi bỏ dấu: có gõ dấu thì xét theo dấu
+    const raw = " " + String(text).toLowerCase().replace(/[^\p{L}\p{N} ]+/gu, " ").replace(/\s+/g, " ") + " ";
+    const accented = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/.test(raw);
+    const pron = accented
+      ? / (chỗ đó|chỗ ấy|chỗ này|ở đó|món đó|món này|món ấy|cái đó|cái này|nơi đó|nơi đây|địa điểm đó|điểm đó|ở đây) /.test(raw)
+      : / (cho do|cho ay|cho nay|o do|mon do|mon nay|mon ay|cai do|cai nay|noi do|noi day|dia diem do|diem do|o day) /.test(t);
     const other = /^ (con|the con|vay con) .+ (thi sao|the nao|sao|nhi|thi) $/.test(t) || /^ con [a-z ]+ $/.test(t);
     const shortFollow = q && ["when", "where", "price", "season", "tip"].includes(q) && !/\d/.test(text) &&
       t.trim().split(" ").length <= 7 && / (the|vay|con|the con|thi|ve|gia ve|may gio|o dau|bao nhieu|the nao) /.test(t);

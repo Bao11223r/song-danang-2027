@@ -136,3 +136,21 @@ def test_opening_hours_answer(onboarded):
     r = c.say("bà nà mấy giờ mở")
     assert "8:00" in r and "Nguồn" in r
     assert "21:00" in c.say("cầu rồng phun lửa lúc nào")
+
+
+def test_ai_fallback_only_when_rules_fail(app):
+    app.ai_calls.clear()
+    c = app.new_user("ai1", WORKER, ai=lambda b: "Sóng nghĩ bạn nên mang ô gấp nha!")
+    assert "1.000.000đ" in c.say("bà nà bn tiền")             # quy tắc hiểu: không gọi AI
+    assert not app.ai_calls
+    r = c.say("trên xe khách đêm nhóm mình nên chơi trò gì cho đỡ chán")
+    assert "Sóng nghĩ bạn nên mang ô gấp" in r and "AI" in r
+    call = app.ai_calls[-1]
+    assert call["auth"].startswith("Bearer tok-")              # gửi kèm token đăng nhập
+    assert "income" not in call["body"]["context"]             # không gửi thu nhập
+    assert call["body"]["context"]["name"] == "Hùng"
+
+
+def test_ai_error_falls_back(app):
+    c = app.new_user("ai2", WORKER, ai=lambda b: None)
+    assert "chưa bắt được ý" in c.say("trên xe khách đêm nhóm mình nên chơi trò gì cho đỡ chán")

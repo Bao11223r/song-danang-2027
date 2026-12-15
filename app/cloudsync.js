@@ -135,5 +135,5 @@ const Cloud = (() => {
       return rec && rec.pass === h && d.name === name ? rec : null;
     } catch { return null; }
   }
-  return { signIn, signUp, pull, push, queue, db, legacy, changeAuth, recoveryGet, recoverySet, recoveryDel, resume, onSession: (f) => { onSession = f; }, session: () => s && { uid: s.uid, refreshToken: s.refreshToken }, uid: () => s && s.uid, alias: () => s && s.alias, active: () => !!s, signOut: () => { s = null; }, CloudError };
+  return { idToken: token, signIn, signUp, pull, push, queue, db, legacy, changeAuth, recoveryGet, recoverySet, recoveryDel, resume, onSession: (f) => { onSession = f; }, session: () => s && { uid: s.uid, refreshToken: s.refreshToken }, uid: () => s && s.uid, alias: () => s && s.alias, active: () => !!s, signOut: () => { s = null; }, CloudError };
 })();

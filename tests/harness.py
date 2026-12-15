@@ -53,9 +53,22 @@ class App:
         self.browser = self.pw.chromium.launch()
         self.errors = []
         self.contexts = []
+        self.ai_calls = []
         self.profiles = {}   # hồ sơ đã làm quen bằng chat, dùng lại cho các bài khác cho nhanh
-    def new_user(self, alias, onboard=None):
+    def new_user(self, alias, onboard=None, ai=None):
+        """ai: hàm nhận nội dung gửi lên máy chủ AI giả, trả về câu trả lời (None = AI tắt)."""
         c = self.browser.new_context(viewport={"width": 390, "height": 844})
+        if ai:
+            c.add_init_script("window.__songAIUrl = 'https://song-ai.test.workers.dev'")
+            def ai_route(r):
+                if r.request.method == "OPTIONS":
+                    return r.fulfill(status=204, headers={"access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*"})
+                body = json.loads(r.request.post_data)
+                self.ai_calls.append({"body": body, "auth": r.request.headers.get("authorization")})
+                out = ai(body)
+                if out is None: return r.fulfill(status=502, headers={"access-control-allow-origin": "*"}, body="{}")
+                r.fulfill(status=200, content_type="application/json", headers={"access-control-allow-origin": "*"}, body=json.dumps({"reply": out}))
+            c.route("https://song-ai.test.workers.dev/**", ai_route)
         c.route(re.compile(r"https://(identitytoolkit|securetoken|firestore)\.googleapis\.com/.*"), handler)
         c.route(re.compile(r"https://(fonts|www\.tiktok|.*wikipedia|commons|api\.open-meteo).*"), lambda r: r.fulfill(status=404, body=""))
         c.add_init_script("window.__songFast = true")

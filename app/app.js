@@ -691,6 +691,7 @@ function route(text) {
   if (/còn thiếu|còn lại|còn bao nhiêu|tiến độ|đã góp bao nhiêu|được bao nhiêu rồi/.test(t)) return progress();
   if (/cần bao nhiêu|bao nhiêu tiền/.test(t)) return showPlan();
   if (/nhắc|thông báo/.test(t)) return reminderInfo();
+  if (/thời tiết|mưa|nắng|nhiệt độ|mặc gì|bão/.test(t) && typeof seasonAdvice === "function") return seasonAdvice(t); // có dự báo thật + mùa
   if (/thời tiết|mưa|nắng|nhiệt độ|mặc gì|bão/.test(t)) return bot("Mình chưa xem được dự báo thời tiết thật. Thường thì mùa hè ở Đà Nẵng nắng nóng, ít mưa, hợp tắm biển. Mùa mưa bão rơi vào khoảng tháng 9 đến tháng 12. Gần ngày đi bạn xem dự báo trên điện thoại cho chắc nha ☀️", menuChips());
 
   const looksLikeMoney = /^\s*[\d.,]+\s*(k|tr|triệu|nghìn|ngàn|củ|đ)?\s*\d*\s*$/.test(t);
