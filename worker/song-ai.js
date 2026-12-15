@@ -42,32 +42,52 @@ export async function verifyFirebaseToken(token, project, now = Date.now() / 100
   return ok ? body.sub : null;
 }
 
-async function allow(env, uid) {
+// cost: số lượt trừ cho câu hỏi này (mô hình mạnh hoặc nỗ lực cao trừ nhiều hơn)
+async function allow(env, uid, cost = 1) {
   const limit = +(env.DAILY_LIMIT || 30), day = new Date().toISOString().slice(0, 10), k = `${uid}:${day}`;
   if (env.RATE) {
     const n = +(await env.RATE.get(k)) || 0;
-    if (n >= limit) return false;
-    await env.RATE.put(k, String(n + 1), { expirationTtl: 172800 });
+    if (n + cost > limit) return false;
+    await env.RATE.put(k, String(n + cost), { expirationTtl: 172800 });
     return true;
   }
   const n = memCount.get(k) || 0;
-  if (n >= limit) return false;
-  memCount.set(k, n + 1);
+  if (n + cost > limit) return false;
+  memCount.set(k, n + cost);
   return true;
+}
+
+// Các phiên bản "Bảo" người dùng chọn trên thanh chat, từ nhẹ đến mạnh
+export const TIERS = {
+  "bao-1.1": { label: "Bảo 1.1", model: "@cf/meta/llama-3.1-8b-instruct-fast", cost: 1 },
+  "bao-1.2": { label: "Bảo 1.2", model: "@cf/mistralai/mistral-small-3.1-24b-instruct", cost: 1 },
+  "bao-1.3": { label: "Bảo 1.3", model: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", cost: 1 },
+  "bao-1.4": { label: "Bảo 1.4", model: "@cf/openai/gpt-oss-120b", cost: 2, reasoning: true },
+};
+// Mức nỗ lực: quyết định độ dài câu trả lời, số tin cũ gửi kèm, và số token tối đa
+export const EFFORT = {
+  low: { label: "Thấp", tokens: 200, hist: 2, cost: 0, style: "Trả lời thật ngắn gọn, 1–3 câu, chỉ nói ý chính." },
+  medium: { label: "Vừa", tokens: 400, hist: 6, cost: 0, style: "Trả lời ngắn gọn, thường dưới 120 từ." },
+  high: { label: "Cao", tokens: 900, hist: 10, cost: 1, style: "Được trả lời đầy đủ, chi tiết hơn (tới khoảng 300 từ), giải thích từng bước khi cần." },
+};
+const LABEL = { "@cf/meta/llama-3.1-8b-instruct": "Bảo 1.1", "@cf/google/gemma-3-12b-it": "Bảo 1.2", ...Object.fromEntries(Object.values(TIERS).map((t) => [t.model, t.label])) };
+export function plan(input) {
+  const tier = TIERS[input.model] || null, effort = EFFORT[input.effort] || EFFORT.medium;
+  return { tier, effort, cost: (tier ? tier.cost : 1) + effort.cost };
 }
 
 export const SYSTEM = `Bạn là Sóng, trợ lý góp quỹ cho chuyến đi Đà Nẵng của một nhóm bạn trẻ Việt Nam.
 Sóng do Hoàng Văn Bảo, sinh viên Trường Đại học Công nghệ (ĐHQG Hà Nội), tự code ra; ai hỏi ai làm ra Sóng thì trả lời đúng như vậy.
-Trả lời bằng tiếng Việt, thân thiện, ngắn gọn (thường dưới 120 từ), xưng "Sóng", gọi người dùng là "bạn" hoặc tên của họ.
+Trả lời bằng tiếng Việt, thân thiện, xưng "Sóng", gọi người dùng là "bạn" hoặc tên của họ.
 Chỉ dùng thông tin trong phần "Bối cảnh" khi nói về quỹ, lịch góp, giá; không tự bịa giá, giờ mở cửa hay số liệu.
 Nếu không chắc, nói thẳng là chưa chắc và gợi ý kiểm tra lại. Không tự ghi, xóa hay sửa khoản góp: hướng dẫn người dùng nhắn "góp 200k" hoặc bấm nút trong app.
 Nếu câu hỏi ngoài chuyện chuyến đi (toán, học tập, kiến thức chung…), vẫn trả lời đúng và đủ ý; bài toán thì trình bày các bước ngắn gọn và nêu đáp số rõ ràng. Có thể nhắc nhẹ về chuyến đi ở cuối, không bắt buộc.
 Nếu người dùng có dấu hiệu muốn tự làm hại bản thân, hãy quan tâm và đưa số: đường dây Ngày Mai 096 306 1414, cấp cứu 115.`;
 
-export function buildMessages(input) {
+export function buildMessages(input, histN = 6) {
   const q = String(input.question || "").slice(0, 600);
   const ctx = input.context && typeof input.context === "object" ? JSON.stringify(input.context).slice(0, 1500) : "{}";
-  const hist = Array.isArray(input.history) ? input.history.slice(-6) : [];
+  const hist = Array.isArray(input.history) ? input.history.slice(-histN) : [];
   const messages = [];
   for (const h of hist) {
     const role = h.role === "assistant" ? "assistant" : "user";
@@ -85,19 +105,26 @@ export function buildMessages(input) {
 
 // Các mô hình miễn phí trên Workers AI, theo thứ tự ưu tiên (đều đọc hiểu tiếng Việt)
 const FALLBACK_MODELS = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/mistralai/mistral-small-3.1-24b-instruct", "@cf/meta/llama-3.1-8b-instruct-fast", "@cf/meta/llama-3.1-8b-instruct", "@cf/google/gemma-3-12b-it"];
-let lastModel = "";
 // Gọi mô hình: Workers AI của Cloudflare (miễn phí 10.000 neuron/ngày, cần binding tên AI) hoặc Anthropic (cần ANTHROPIC_API_KEY)
-async function ask(env, messages) {
-  const model = env.MODEL || (env.AI ? FALLBACK_MODELS[0] : "claude-haiku-5-5");
+const textOf = (out) => String(out?.response ?? out?.choices?.[0]?.message?.content
+  ?? (Array.isArray(out?.output) ? out.output.filter((o) => o.type === "message").flatMap((o) => o.content || []).map((c) => c.text || "").join("") : "")
+  ?? "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
+async function ask(env, messages, p = plan({})) {
+  const effort = p.effort, system = SYSTEM + "\n" + effort.style;
+  const model = p.tier?.model || env.MODEL || (env.AI ? FALLBACK_MODELS[0] : "claude-haiku-5-5");
   if (model.startsWith("@cf/")) {
     if (!env.AI) throw new Error("thiếu binding AI");
     // Thử mô hình đã chọn trước; tài khoản không được dùng mô hình đó (lỗi 5018…) thì thử mô hình kế tiếp
     const tried = [];
     for (const m of [model, ...FALLBACK_MODELS.filter((x) => x !== model)]) {
       try {
-        const out = await env.AI.run(m, { messages: [{ role: "system", content: SYSTEM }, ...messages], max_tokens: 400, temperature: 0.5 });
-        const text = String(out?.response ?? out?.choices?.[0]?.message?.content ?? "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
-        if (text) { lastModel = m; return text; }
+        const deep = /gpt-oss|qwq|deepseek-r1/.test(m); // mô hình suy luận: cần thêm token cho phần nghĩ
+        const opt = { messages: [{ role: "system", content: system }, ...messages], max_tokens: effort.tokens * (deep ? 3 : 1), temperature: 0.5 };
+        let out;
+        if (deep) { try { out = await env.AI.run(m, { ...opt, reasoning: { effort: effort === EFFORT.high ? "high" : effort === EFFORT.low ? "low" : "medium" } }); } catch { out = null; } }
+        if (!textOf(out)) out = await env.AI.run(m, opt);
+        const text = textOf(out);
+        if (text) return { text, model: m };
         tried.push(m + ": rỗng");
       } catch (e) { tried.push(m + ": " + String(e.message || e).slice(0, 60)); }
     }
@@ -107,11 +134,11 @@ async function ask(env, messages) {
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
-    body: JSON.stringify({ model, max_tokens: 350, system: SYSTEM, messages }),
+    body: JSON.stringify({ model, max_tokens: effort.tokens, system, messages }),
   });
   if (!r.ok) throw new Error("anthropic " + r.status);
   const data = await r.json();
-  return (data.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n").trim();
+  return { text: (data.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n").trim(), model };
 }
 
 /* ---------- Thông báo tin nhắn nhóm (Web Push, RFC 8291 + VAPID RFC 8292) ---------- */
@@ -223,12 +250,13 @@ export default {
       try { return json(await notifyGroup(env, (req.headers.get("Authorization") || "").replace(/^Bearer /, ""), uid, input), 200, origin); }
       catch (e) { return json({ error: "notify", detail: String(e.message || e).slice(0, 200) }, 400, origin); }
     }
-    if (!(await allow(env, uid))) return json({ error: "limit" }, 429, origin);
+    const p = plan(input);
+    if (!(await allow(env, uid, p.cost))) return json({ error: "limit" }, 429, origin);
     if (!String(input.question || "").trim()) return json({ error: "empty" }, 400, origin);
-    let reply;
-    try { reply = await ask(env, buildMessages(input)); }
+    let reply, lastModel;
+    try { ({ text: reply, model: lastModel } = await ask(env, buildMessages(input, p.effort.hist), p)); }
     catch (e) { return json({ error: "upstream", detail: String(e.message || e).slice(0, 600) }, 502, origin); }
     if (!reply) return json({ error: "empty-reply" }, 502, origin);
-    return json({ reply: reply.slice(0, 1500), model: lastModel || undefined }, 200, origin);
+    return json({ reply: reply.slice(0, 3000), model: lastModel || undefined, tier: LABEL[lastModel] || null, effort: p.effort.label }, 200, origin);
   },
 };

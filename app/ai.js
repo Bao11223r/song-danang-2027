@@ -5,12 +5,38 @@
 const SONG_AI_URL = window.__songAIUrl || "https://song-ai.hoangvanbao0811.workers.dev"; // điền địa chỉ worker vào chuỗi rỗng, ví dụ "https://song-ai.<tên-tài-khoản>.workers.dev" (__songAIUrl chỉ để bộ kiểm tra dùng)
 
 const SongAI = (() => {
+  // Phiên bản "Bảo" và mức nỗ lực người dùng chọn trên thanh chat (lưu trên máy này)
+  const MODELS = [
+    { id: "bao-1.1", label: "Bảo 1.1", desc: "Nhanh nhất, tốn ít lượt nhất. Hợp câu hỏi ngắn, tán gẫu." },
+    { id: "bao-1.2", label: "Bảo 1.2", desc: "Nhẹ và cân bằng. Hợp hỏi nhanh về chuyến đi." },
+    { id: "bao-1.3", label: "Bảo 1.3", desc: "Mặc định. Giỏi tiếng Việt, làm toán, giải thích rõ." },
+    { id: "bao-1.4", label: "Bảo 1.4", desc: "Mạnh nhất, biết suy luận sâu. Chậm hơn, mỗi câu tính 2 lượt." },
+  ];
+  const EFFORTS = [
+    { id: "low", label: "Thấp", desc: "Trả lời 1–3 câu, nhớ ít tin cũ. Tiết kiệm token nhất." },
+    { id: "medium", label: "Vừa", desc: "Ngắn gọn, đủ ý. Mặc định." },
+    { id: "high", label: "Cao", desc: "Chi tiết, giải từng bước. Tốn token gấp đôi, tính thêm 1 lượt." },
+  ];
+  const PREF_KEY = "song.ai.pref";
+  function pref() {
+    let v = {};
+    try { v = JSON.parse(localStorage.getItem(PREF_KEY) || "{}") || {}; } catch {}
+    return { model: MODELS.some((m) => m.id === v.model) ? v.model : "bao-1.3", effort: EFFORTS.some((e) => e.id === v.effort) ? v.effort : "medium" };
+  }
+  function setPref(change) {
+    const v = { ...pref(), ...change };
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(v)); } catch {}
+    document.dispatchEvent(new CustomEvent("song-ai-pref", { detail: v }));
+    return v;
+  }
+  const labelOf = (v = pref()) => `${MODELS.find((m) => m.id === v.model).label} · ${EFFORTS.find((e) => e.id === v.effort).label}`;
+  let lastMeta = null; // mô hình thật sự đã trả lời câu gần nhất
   let off = false; // tắt tạm nếu máy chủ báo hết lượt hoặc lỗi liên tục
   let fails = 0;
   const enabled = () => !!SONG_AI_URL && !off && typeof Cloud !== "undefined" && Cloud.active() && !!Cloud.idToken;
   const plain = (el) => (el.innerText || "").replace(/\s+/g, " ").trim();
   function history() {
-    return [...msgs.querySelectorAll(".msg:not(.is-typing)")].slice(-7, -1)
+    return [...msgs.querySelectorAll(".msg:not(.is-typing)")].slice(-11, -1)
       .map((m) => ({ role: m.classList.contains("user") ? "user" : "assistant", text: plain(m).slice(0, 400) }));
   }
   function context() {
@@ -28,11 +54,12 @@ const SongAI = (() => {
   async function ask(text, hist = history()) {
     if (!enabled()) throw new Error("off");
     const r = await fetch(SONG_AI_URL, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + await Cloud.idToken() },
-      body: JSON.stringify({ question: String(text).slice(0, 600), history: hist, context: context() }) });
+      body: JSON.stringify({ question: String(text).slice(0, 600), history: hist, context: context(), ...pref() }) });
     if (r.status === 429) { off = true; throw new Error("limit"); }
     if (!r.ok) { if (++fails >= 3) off = true; throw new Error("http " + r.status); }
-    const { reply } = await r.json();
+    const { reply, tier, effort } = await r.json();
     if (!reply) throw new Error("empty");
+    lastMeta = { tier, effort };
     fails = 0;
     return reply;
   }
@@ -43,7 +70,8 @@ const SongAI = (() => {
     typing.classList.add("is-typing");
     ask(text).then((reply) => {
       typing.remove();
-      bot(esc(reply).replace(/\n+/g, "<br>") + `<br><span class="hint">✨ Sóng trả lời bằng AI, có thể chưa chính xác. Thấy sai thì nhắn “sai rồi” nha.</span>`, after ? [] : menuChips());
+      const who = lastMeta?.tier ? `${lastMeta.tier}${lastMeta.effort ? " · " + lastMeta.effort : ""}` : "AI";
+      bot(esc(reply).replace(/\n+/g, "<br>") + `<br><span class="hint">✨ Sóng trả lời bằng ${esc(who)}, có thể chưa chính xác. Thấy sai thì nhắn “sai rồi” nha.</span>`, after ? [] : menuChips());
       if (after) setTimeout(after, 600);
     }).catch(() => { typing.remove(); fallback(); });
     return true;
@@ -62,7 +90,7 @@ const SongAI = (() => {
     return / (giai|phuong trinh|bat phuong trinh|dao ham|tich phan|chung minh|la gi|nghia la|tai sao|vi sao|lam sao|the nao|nhu nao|giai thich|cho hoi|hoi chut|cong thuc|dich sang|dich giup|viet giup|ke chuyen|bao nhieu phan tram) /.test(t)
       || /[=^√∫]|\bx\s*\^?2\b/.test(raw);
   }
-  return { answer, ask, enabled, looksLikeQuestion, isSideQuestion };
+  return { answer, ask, enabled, looksLikeQuestion, isSideQuestion, MODELS, EFFORTS, pref, setPref, labelOf };
 })();
 
 // Khi quy tắc không hiểu: hỏi AI trước, AI lỗi thì quay về câu "chưa bắt được ý"

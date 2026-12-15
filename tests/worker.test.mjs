@@ -113,3 +113,42 @@ test("Thông báo nhóm: nội dung mã hoá aes128gcm giải được ở phía
   assert.equal(JSON.parse(plain.subarray(0, -1).toString()).body, "Lan: đi Bà Nà không?");
   assert.equal(body.readUInt32BE(16), 4096);
 });
+
+import { plan, TIERS, EFFORT } from "../worker/song-ai.js";
+
+test("Chọn phiên bản Bảo và mức nỗ lực: đúng mô hình, đúng token, trừ lượt theo mức", async () => {
+  assert.equal(plan({}).cost, 1);
+  assert.equal(plan({ model: "bao-1.4", effort: "high" }).cost, 3);
+  assert.equal(plan({ model: "bao-9", effort: "xx" }).effort, EFFORT.medium);
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({ keys: [jwk] }));
+  try {
+    const seen = [];
+    const env = { ALLOWED_ORIGIN: "https://bao11223r.github.io", MODEL: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", DAILY_LIMIT: "4",
+      AI: { run: async (m, opt) => { seen.push({ m, opt }); return { response: "ok" }; } } };
+    const hist = Array.from({ length: 12 }, (_, i) => ({ role: i % 2 ? "assistant" : "user", text: "t" + i }));
+    const call = async (body, sub = "tier1") => worker.fetch(new Request("https://w.dev/", { method: "POST", headers: { Origin: "https://bao11223r.github.io", Authorization: "Bearer " + await token({ sub }) }, body: JSON.stringify({ question: "hi", history: hist, ...body }) }), env);
+    let j = await (await call({ model: "bao-1.1", effort: "low" })).json();
+    assert.equal(seen[0].m, TIERS["bao-1.1"].model); assert.equal(seen[0].opt.max_tokens, 200);
+    assert.ok(seen[0].opt.messages[0].content.includes("1–3 câu"));
+    assert.ok(seen[0].opt.messages.length <= 4, "nỗ lực thấp chỉ gửi ít tin cũ");
+    assert.equal(j.tier, "Bảo 1.1"); assert.equal(j.effort, "Thấp");
+    j = await (await call({ model: "bao-1.4", effort: "high" })).json();
+    assert.equal(seen[1].m, "@cf/openai/gpt-oss-120b"); assert.equal(seen[1].opt.max_tokens, 2700); assert.equal(seen[1].opt.reasoning.effort, "high");
+    assert.equal(j.tier, "Bảo 1.4");
+    assert.equal((await call({ model: "bao-1.4", effort: "high" })).status, 429); // 1 + 3 = 4, thêm 3 nữa là quá 4 lượt
+  } finally { globalThis.fetch = realFetch; }
+});
+
+test("Bảo 1.4 không nhận tham số suy luận: thử lại không có tham số đó", async () => {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({ keys: [jwk] }));
+  try {
+    const calls = [];
+    const env = { ALLOWED_ORIGIN: "https://bao11223r.github.io",
+      AI: { run: async (m, opt) => { calls.push(opt); if (opt.reasoning) throw new Error("bad param"); return { choices: [{ message: { content: "x = 2" } }] }; } } };
+    const r = await worker.fetch(new Request("https://w.dev/", { method: "POST", headers: { Origin: "https://bao11223r.github.io", Authorization: "Bearer " + await token({ sub: "deep1" }) }, body: JSON.stringify({ question: "q", model: "bao-1.4" }) }), env);
+    const j = await r.json();
+    assert.equal(j.reply, "x = 2"); assert.equal(j.tier, "Bảo 1.4"); assert.equal(calls.length, 2);
+  } finally { globalThis.fetch = realFetch; }
+});
