@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: "37 0 * * *" # 7:37 sáng giờ Việt Nam
   workflow_dispatch:
+    inputs:
+      dry:
+        description: "Chạy thử: kiểm tra khóa và danh sách, không gửi thông báo thật"
+        type: boolean
+        default: true
 permissions:
   contents: read
 jobs:
@@ -16,7 +21,7 @@ jobs:
           node-version: 22
       - run: npm install --no-audit --no-fund
         working-directory: scripts
-      - run: node send-reminders.mjs
+      - run: node send-reminders.mjs ${{ (github.event_name == 'workflow_dispatch' && inputs.dry) && '--dry' || '' }}
         working-directory: scripts
         env:
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
