@@ -155,3 +155,13 @@ def test_ai_fallback_only_when_rules_fail(app):
 def test_ai_error_falls_back(app):
     c = app.new_user("ai2", WORKER, ai=lambda b: None)
     assert "chưa bắt được ý" in c.say("trên xe khách đêm nhóm mình nên chơi trò gì cho đỡ chán")
+
+
+def test_ai_answers_side_question_during_onboarding(app):
+    c = app.new_user("aionb1", ai=lambda b: "x = -1 hoặc x = -2")
+    c.say("Lan")
+    r = c.say("giải phương trình bậc 2 x^2+3x+2=0")
+    assert "x = -1 hoặc x = -2" in r and "Quay lại câu lúc nãy" in r
+    assert c.js("P().age") in (None, 0) or not c.js("P().age")      # con số trong câu hỏi không bị ghi thành tuổi
+    c.say("20")
+    assert c.js("P().age") == 20

@@ -322,6 +322,10 @@ const RETRY = {
 
 function answer(step, text, t) {
   if (editing && /^(__cancel_edit|thôi|thoi|hủy|huỷ|huy|giữ như cũ|không sửa nữa)$/i.test(t.trim())) return cancelEdit();
+  // Đang làm quen mà người dùng hỏi chuyện khác (vd. "giải phương trình bậc 2…"): Sóng trả lời trước rồi hỏi lại đúng câu đang dở,
+  // để con số trong câu hỏi không bị hiểu nhầm thành tuổi hay thu nhập
+  if (!editing && typeof SongAI !== "undefined" && SongAI.enabled() && SongAI.isSideQuestion(text)
+    && SongAI.answer(text, () => ask(step, null, "Sóng chưa trả lời được câu đó lúc này, mình làm tiếp phần làm quen nha 👇"), () => ask(step, null, "Quay lại câu lúc nãy nha 👇"))) return;
   const u = surveyUser(), p = u.profile;
   let retry = null, intro = "";
   const multi = (kind) => {

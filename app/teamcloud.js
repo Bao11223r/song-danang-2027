@@ -496,7 +496,16 @@ const Team = (() => {
       const recentHeat = h + msgs.filter((m) => m.kind === "user" && m.at > since).reduce((a, m) => a + Peace.heat(m.text), 0);
       const calmed = msgs.some((m) => m.at > since && /\[\[calm:/.test(m.text || ""));
       if ((h >= 3 || (h >= 1 && recentHeat >= 4)) && !calmed) { await post(Peace.groupMessage(couple()) + " [[calm:1]]", "bot"); return; }
-      const reply = botReply(text);
+      let reply = botReply(text);
+      // Gọi tên Sóng mà quy tắc không có câu trả lời riêng: hỏi AI (trả lời hiện cho cả nhóm)
+      const toSong = /^\s*@?(sóng|song)\b[\s,:!ơi]*/i.test(text);
+      const question = text.replace(/^\s*@?(sóng|song)\b[\s,:!]*(ơi|oi)?[\s,:!]*/i, "").trim();
+      if (toSong && question.length >= 4 && (!reply || /^Mình nghe nè!/.test(reply)) && typeof SongAI !== "undefined" && SongAI.enabled()) {
+        try {
+          const hist = ((st && st.msgs) || []).slice(-6).map((m) => ({ role: m.kind === "user" ? "user" : "assistant", text: String(m.text || "").replace(/\[\[[^\]]*\]\]/g, "").slice(0, 300) }));
+          reply = (await SongAI.ask(question, hist)).slice(0, 900) + "\n✨ (AI)";
+        } catch { /* AI lỗi: giữ câu trả lời của quy tắc */ }
+      }
       if (reply) await post(reply, "bot");
     } finally { sending = false; await loadNew(); }
   }
