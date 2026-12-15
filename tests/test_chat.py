@@ -112,7 +112,8 @@ def test_feedback(onboarded):
     c.say("mình muốn biết giờ mở cửa cụ thể")
     fb = c.js("U().feedback")
     assert fb and fb[-1]["want"] == "mình muốn biết giờ mở cửa cụ thể"
-    assert "Ý hay" in c.say("nên thêm chế độ tối")
+    r = c.say("nên thêm chế độ tối")
+    assert "Ý hay" in r and "Hoàng Văn Bảo" in r
 
 
 def test_hotel_advice_from_profile(onboarded):

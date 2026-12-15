@@ -6,6 +6,9 @@
 const Feedback = (() => {
   const N = (s) => " " + normalized(String(s || "")).replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim() + " ";
   const plain = (html) => { const d = document.createElement("div"); d.innerHTML = html || ""; return (d.innerText || d.textContent || "").replace(/\s+/g, " ").trim(); };
+  // Người nhận góp ý: hiện trong câu trả lời của Sóng. Thêm chức danh vào DEV_TITLE nếu muốn (vd. ", kỹ sư …").
+  const DEV_NAME = "Hoàng Văn Bảo", DEV_TITLE = "";
+  const DEV = `người phát triển hệ thống <b>${DEV_NAME}</b>${DEV_TITLE}`;
   let waiting = null; // đang chờ người dùng nói thêm về góp ý: { kind, q, a, text }
 
   // Câu hỏi trước đó và câu Sóng vừa trả lời (bỏ qua tin hiện tại của người dùng)
@@ -59,15 +62,15 @@ const Feedback = (() => {
   const REPLY = {
     wrong: (ex) => `Xin lỗi bạn 🙏 Câu vừa rồi Sóng trả lời chưa đúng ý.` +
       (ex.q ? `<br><span class="hint">Bạn hỏi: “${esc(ex.q.slice(0, 80))}”</span>` : "") +
-      `<br>Đúng ra bạn muốn Sóng trả lời thế nào? Bạn nhắn một câu, Sóng ghi lại để học và báo cho người làm app sửa.`,
-    long: () => "Sóng ghi nhận rồi 🙏 Sóng sẽ cố nói ngắn hơn. Góp ý này cũng được gửi cho người làm app để làm gọn câu trả lời.",
+      `<br>Đúng ra bạn muốn Sóng trả lời thế nào? Bạn nhắn một câu, Sóng ghi lại và gửi thông tin về cho ${DEV} để sửa.`,
+    long: () => `Sóng ghi nhận rồi 🙏 Sóng sẽ cố nói ngắn hơn, và gửi góp ý này về cho ${DEV} để làm gọn câu trả lời.`,
     bug: (ex, text) => N(text).trim().split(" ").length <= 5
-      ? "Ôi, xin lỗi bạn 😥 Bạn kể Sóng nghe thêm chút: lỗi ở mục nào, lúc bạn bấm gì thì bị? Sóng gửi cho người làm app sửa ngay."
-      : "Cảm ơn bạn đã báo lỗi 🙏 Sóng đã ghi lại và gửi cho người làm app. Trong lúc chờ, bạn thử tải lại trang xem đỡ chưa nha.",
+      ? `Ôi, xin lỗi bạn 😥 Bạn kể Sóng nghe thêm chút: lỗi ở mục nào, lúc bạn bấm gì thì bị? Sóng sẽ gửi thông tin về cho ${DEV} sửa ngay.`
+      : `Cảm ơn bạn đã báo lỗi 🙏 Sóng sẽ gửi thông tin về cho ${DEV}. Trong lúc chờ, bạn thử tải lại trang xem đỡ chưa nha.`,
     idea: (ex, text) => N(text).trim().split(" ").length <= 4
-      ? "Sóng rất muốn nghe 💙 Bạn muốn góp ý gì nè? Cứ nhắn thẳng, Sóng gửi cho người làm app."
-      : "Ý hay đó! 💡 Sóng đã ghi lại và gửi cho người làm app rồi. Cảm ơn bạn đã giúp Sóng tốt hơn nha.",
-    hard: () => "Cảm ơn bạn đã nói thật 🙏 Bạn thấy khó ở chỗ nào nhất? Nhắn Sóng một câu, Sóng gửi cho người làm app chỉnh lại.",
+      ? `Sóng rất muốn nghe 💙 Bạn muốn góp ý gì nè? Cứ nhắn thẳng, Sóng sẽ gửi về cho ${DEV}.`
+      : `Ý hay đó! 💡 Sóng sẽ gửi thông tin về cho ${DEV}. Cảm ơn bạn đã giúp Sóng tốt hơn nha.`,
+    hard: () => `Cảm ơn bạn đã nói thật 🙏 Bạn thấy khó ở chỗ nào nhất? Nhắn Sóng một câu, Sóng sẽ gửi về cho ${DEV} chỉnh lại.`,
   };
   const ASKS_MORE = (kind, text) => kind === "wrong" || kind === "hard" ||
     (kind === "bug" || kind === "idea") && N(text).trim().split(" ").length <= (kind === "bug" ? 5 : 4);
@@ -102,8 +105,8 @@ const Feedback = (() => {
     else item.text = (item.text ? item.text + " — " : "") + String(text).slice(0, 900);
     store(item);
     bot(item.kind === "wrong"
-      ? "Sóng ghi lại rồi 📝 Cảm ơn bạn chỉ cho Sóng. Người làm app sẽ xem để Sóng trả lời đúng hơn lần sau."
-      : "Sóng đã gửi góp ý của bạn cho người làm app rồi 💌 Cảm ơn bạn nhiều nha!", chips());
+      ? `Sóng ghi lại rồi 📝 Cảm ơn bạn chỉ cho Sóng. Sóng sẽ gửi thông tin về cho ${DEV} để lần sau trả lời đúng hơn.`
+      : `Sóng sẽ gửi góp ý của bạn về cho ${DEV} 💌 Cảm ơn bạn nhiều nha!`, chips());
     return true;
   }
   const active = () => !!waiting;
