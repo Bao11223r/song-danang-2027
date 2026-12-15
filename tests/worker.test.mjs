@@ -152,3 +152,24 @@ test("Bảo 1.4 không nhận tham số suy luận: thử lại không có tham 
     assert.equal(j.reply, "x = 2"); assert.equal(j.tier, "Bảo 1.4"); assert.equal(calls.length, 2);
   } finally { globalThis.fetch = realFetch; }
 });
+
+
+test("Từ chối token thiếu hoặc sai kiểu thời hạn", async () => {
+  for (const over of [{exp:null},{exp:"9999999999"},{iat:null},{sub:123},{sub:"x".repeat(129)}]) {
+    assert.equal(await verifyFirebaseToken(await token(over), "song-danang", undefined, getKey), null);
+  }
+});
+
+test("Từ chối JSON sai kiểu, payload quá lớn; câu hỏi rỗng không trừ quota", async () => {
+  const auth = "Bearer " + await token({sub:"validation-v2"});
+  const original = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({keys:[jwk]}));
+  try {
+    const env = {DAILY_LIMIT:"1", AI:{run:async()=>({response:"OK"})}};
+    const call = body => worker.fetch(new Request("https://w.dev/", {method:"POST",headers:{Origin:"https://bao11223r.github.io",Authorization:auth},body}),env);
+    for (const body of ["null","[]","{}",JSON.stringify({question:42})]) assert.equal((await call(body)).status,400);
+    assert.equal((await call(JSON.stringify({question:"x".repeat(70000)}))).status,413);
+    assert.equal((await call(JSON.stringify({question:"hi",model:"constructor",effort:"__proto__"}))).status,200);
+    assert.equal((await call(JSON.stringify({question:"hi"}))).status,429);
+  } finally {globalThis.fetch=original;}
+});
