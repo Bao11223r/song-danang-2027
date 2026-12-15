@@ -1,5 +1,5 @@
 /* Giữ đủ giao diện để mở Sóng khi mất mạng, kể cả ngay sau lần truy cập đầu. */
-const CACHE = "song-v57";
+const CACHE = "song-v58";
 importScripts("./app/remind-core.js");
 
 const scope = new URL(self.registration.scope);
@@ -117,8 +117,10 @@ self.addEventListener("push", (e) => {
   let n = {};
   try { n = e.data ? e.data.json() : {}; } catch {}
   const title = n.title || "Sóng nhắc góp quỹ 🌊";
+  const group = n.kind === "group";
   e.waitUntil(Promise.all([
-    self.registration.showNotification(title, { body: n.body || "Mở Sóng để xem kỳ góp quỹ của bạn nhé.", tag: n.tag || "song", icon: "./icons/icon-192.png", badge: "./icons/icon-192.png", data: { url: self.registration.scope } }),
-    kv("readwrite", (s) => s.put(RemindCore.ymd(new Date()), "notified")).catch(() => {}),
+    self.registration.showNotification(title, { body: n.body || "Mở Sóng để xem kỳ góp quỹ của bạn nhé.", tag: n.tag || "song", renotify: group, icon: "./icons/icon-192.png", badge: "./icons/icon-192.png", data: { url: self.registration.scope } }),
+    // Chỉ nhắc góp quỹ mới đánh dấu "đã nhắc hôm nay"; tin nhắn nhóm thì không
+    group ? null : kv("readwrite", (s) => s.put(RemindCore.ymd(new Date()), "notified")).catch(() => {}),
   ]));
 });

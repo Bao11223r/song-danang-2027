@@ -78,3 +78,38 @@ test("Tài khoản không được dùng mô hình đầu: tự chuyển sang m�
     assert.equal(r.status, 200); assert.equal(j.reply, "x = 2 hoặc x = 3"); assert.equal(calls.length, 3); assert.equal(j.model, calls[2]);
   } finally { globalThis.fetch = realFetch; }
 });
+
+import { encryptPayload, openBox } from "../worker/song-ai.js";
+import nodeCrypto from "node:crypto";
+
+test("Thông báo nhóm: mở được hộp đăng ký do app khoá (ECIES song-push-box)", async () => {
+  const ecdh = nodeCrypto.createECDH("prime256v1"); ecdh.generateKeys();
+  const pub = ecdh.getPublicKey().toString("base64url"), priv = ecdh.getPrivateKey().toString("base64url").padStart(43, "A");
+  // khoá giống hệt app/push.js
+  const eph = nodeCrypto.createECDH("prime256v1"); eph.generateKeys();
+  const shared = eph.computeSecret(ecdh.getPublicKey());
+  const key = Buffer.from(nodeCrypto.hkdfSync("sha256", shared, Buffer.alloc(0), Buffer.from("song-push-box"), 32));
+  const iv = nodeCrypto.randomBytes(12), c = nodeCrypto.createCipheriv("aes-256-gcm", key, iv);
+  const obj = { sub: { endpoint: "https://push.example/x" }, dates: [], groupOff: false };
+  const ct = Buffer.concat([c.update(JSON.stringify(obj)), c.final(), c.getAuthTag()]);
+  const box = JSON.stringify({ e: eph.getPublicKey().toString("base64"), iv: iv.toString("base64"), d: ct.toString("base64") });
+  assert.deepEqual(await openBox(box, ecdh.getPrivateKey().toString("base64url"), pub), obj);
+});
+
+test("Thông báo nhóm: nội dung mã hoá aes128gcm giải được ở phía trình duyệt (RFC 8291)", async () => {
+  const ua = nodeCrypto.createECDH("prime256v1"); ua.generateKeys();
+  const auth = nodeCrypto.randomBytes(16);
+  const sub = { keys: { p256dh: ua.getPublicKey().toString("base64url"), auth: auth.toString("base64url") } };
+  const body = Buffer.from(await encryptPayload(sub, JSON.stringify({ title: "💬 Nhóm", body: "Lan: đi Bà Nà không?" })));
+  // Giải mã độc lập theo RFC 8291 bằng node:crypto
+  const salt = body.subarray(0, 16), idlen = body[20], asPub = body.subarray(21, 21 + idlen), ct = body.subarray(21 + idlen);
+  const shared = ua.computeSecret(asPub);
+  const ikm = Buffer.from(nodeCrypto.hkdfSync("sha256", shared, auth, Buffer.concat([Buffer.from("WebPush: info\0"), ua.getPublicKey(), asPub]), 32));
+  const cek = Buffer.from(nodeCrypto.hkdfSync("sha256", ikm, salt, Buffer.from("Content-Encoding: aes128gcm\0"), 16));
+  const nonce = Buffer.from(nodeCrypto.hkdfSync("sha256", ikm, salt, Buffer.from("Content-Encoding: nonce\0"), 12));
+  const d = nodeCrypto.createDecipheriv("aes-128-gcm", cek, nonce); d.setAuthTag(ct.subarray(ct.length - 16));
+  const plain = Buffer.concat([d.update(ct.subarray(0, ct.length - 16)), d.final()]);
+  assert.equal(plain[plain.length - 1], 2);
+  assert.equal(JSON.parse(plain.subarray(0, -1).toString()).body, "Lan: đi Bà Nà không?");
+  assert.equal(body.readUInt32BE(16), 4096);
+});

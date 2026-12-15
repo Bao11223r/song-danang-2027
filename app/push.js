@@ -37,9 +37,10 @@ const Push = (() => {
     try {
       const sub = await subscription(create);
       if (!sub) return false;
-      const ds = dates(rec), sig = JSON.stringify([sub.endpoint, ds]);
+      const groupOff = typeof P === "function" && P() && P().groupNotify === false;
+      const ds = dates(rec), sig = JSON.stringify([sub.endpoint, ds, groupOff]);
       if (sig === lastSig) return true;
-      await Cloud.db.set("push/" + Cloud.uid(), { box: await seal({ sub: sub.toJSON(), dates: ds }), at: Date.now() });
+      await Cloud.db.set("push/" + Cloud.uid(), { box: await seal({ sub: sub.toJSON(), dates: ds, groupOff }), at: Date.now() });
       lastSig = sig;
       return true;
     } catch { return false; }

@@ -179,8 +179,9 @@ function renderSettings() {
       <label class="set-toggle"><span>Ghi nhớ đăng nhập<small>Chỉ bật trên thiết bị cá nhân.</small></span><input type="checkbox" id="setRemember" ${remembered ? "checked" : ""}></label>
       <div class="set-actions"><button id="setLogout">🚪 Đăng xuất</button></div>
     </section>
-    <section class="set-card"><h3>🔔 Nhắc góp quỹ</h3>
+    <section class="set-card"><h3>🔔 Thông báo</h3>
       <p>${notify}</p>
+      ${st === "granted" ? `<label class="set-toggle"><span>Tin nhắn nhóm<small>Báo khi có người nhắn trong tab Nhóm, kể cả lúc đã tắt app.</small></span><input type="checkbox" id="setGroupNotify" ${P().groupNotify === false ? "" : "checked"}></label>` : ""}
       <div class="set-actions">${st === "default" ? '<button id="setNotify" class="primary">🔔 Bật thông báo</button>' : ""}${st === "needs-install" && window.SongInstall ? '<button id="setInstall">📲 Cài Sóng lên điện thoại</button>' : ""}</div>
     </section>
     ${!standalone && window.SongInstall && st !== "needs-install" ? `<section class="set-card"><h3>📲 Ứng dụng</h3><p>Mở Sóng nhanh từ màn hình chính.</p><div class="set-actions"><button id="setInstall">Cài Sóng lên điện thoại</button></div></section>` : ""}
@@ -196,6 +197,8 @@ function renderSettings() {
   </div>`;
   if (updateCard) box.querySelector(".settings h2").after(updateCard);
   const on = (id, f) => { const x = document.getElementById(id); if (x) x.onclick = f; };
+  const gn = $("#setGroupNotify");
+  if (gn) gn.onchange = (e) => { P().groupNotify = e.target.checked; saveDb(); if (typeof Reminders !== "undefined") Reminders.update(); };
   $("#setRemember").onchange = (e) => { remembered = e.target.checked; if (remembered) remember(); else forget(); };
   on("setLogout", () => { if (confirm("Đăng xuất khỏi máy này?")) logout(); });
   on("setNotify", async () => { await Reminders.enable(); renderSettings(); refreshPanels("overview"); });

@@ -113,6 +113,99 @@ async function ask(env, messages) {
   return (data.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n").trim();
 }
 
+/* ---------- Thông báo tin nhắn nhóm (Web Push, RFC 8291 + VAPID RFC 8292) ---------- */
+const VAPID_PUBLIC = "BBvK05Qf8PnIpjiH4klQQGqdxpktW7kT2qfZwrDAWnzwXJ_-fdl_iLhiuVHNoNZhV9fRrvmchg-LZ1-ZJdt9O5Q";
+const FS = (project) => `https://firestore.googleapis.com/v1/projects/${project}/databases/(default)/documents/`;
+const enc = new TextEncoder();
+const b64uEnc = (u8) => btoa(String.fromCharCode(...new Uint8Array(u8))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const b64Dec = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const cat = (...parts) => { const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0)); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out; };
+const lastNotify = new Map();
+
+// Khoá VAPID dạng JWK (WebCrypto không nhập được khoá riêng EC dạng raw)
+function vapidJwk(priv, pubKey = VAPID_PUBLIC) {
+  const pub = b64u(pubKey);
+  return { kty: "EC", crv: "P-256", d: priv, x: b64uEnc(pub.slice(1, 33)), y: b64uEnc(pub.slice(33, 65)), ext: true };
+}
+async function hkdf(salt, ikm, info, bytes) {
+  const k = await crypto.subtle.importKey("raw", ikm, "HKDF", false, ["deriveBits"]);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt, info }, k, bytes * 8));
+}
+// Mở hộp đăng ký thông báo mà app đã khoá bằng khoá công khai VAPID (xem app/push.js)
+export async function openBox(box, priv, pubKey) {
+  const { e, iv, d } = JSON.parse(box);
+  const me = await crypto.subtle.importKey("jwk", vapidJwk(priv, pubKey), { name: "ECDH", namedCurve: "P-256" }, false, ["deriveBits"]);
+  const them = await crypto.subtle.importKey("raw", b64Dec(e), { name: "ECDH", namedCurve: "P-256" }, false, []);
+  const shared = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: them }, me, 256));
+  const keyBytes = await hkdf(new Uint8Array(0), shared, enc.encode("song-push-box"), 32);
+  const key = await crypto.subtle.importKey("raw", keyBytes, "AES-GCM", false, ["decrypt"]);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64Dec(iv) }, key, b64Dec(d))));
+}
+// Mã hoá nội dung thông báo theo aes128gcm (RFC 8291)
+export async function encryptPayload(sub, text) {
+  const uaPub = b64u(sub.keys.p256dh), auth = b64u(sub.keys.auth);
+  const as = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+  const asPub = new Uint8Array(await crypto.subtle.exportKey("raw", as.publicKey));
+  const ua = await crypto.subtle.importKey("raw", uaPub, { name: "ECDH", namedCurve: "P-256" }, false, []);
+  const shared = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: ua }, as.privateKey, 256));
+  const ikm = await hkdf(auth, shared, cat(enc.encode("WebPush: info\0"), uaPub, asPub), 32);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const cek = await hkdf(salt, ikm, enc.encode("Content-Encoding: aes128gcm\0"), 16);
+  const nonce = await hkdf(salt, ikm, enc.encode("Content-Encoding: nonce\0"), 12);
+  const key = await crypto.subtle.importKey("raw", cek, "AES-GCM", false, ["encrypt"]);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce }, key, cat(enc.encode(text), new Uint8Array([2]))));
+  return cat(salt, new Uint8Array([0, 0, 16, 0]), new Uint8Array([65]), asPub, ct);
+}
+async function vapidAuth(endpoint, priv) {
+  const head = b64uEnc(enc.encode(JSON.stringify({ typ: "JWT", alg: "ES256" })));
+  const body = b64uEnc(enc.encode(JSON.stringify({ aud: new URL(endpoint).origin, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: "https://bao11223r.github.io/song-danang-2027/" })));
+  const key = await crypto.subtle.importKey("jwk", vapidJwk(priv), { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, enc.encode(head + "." + body));
+  return `vapid t=${head}.${body}.${b64uEnc(sig)}, k=${VAPID_PUBLIC}`;
+}
+async function sendPush(sub, data, priv) {
+  const body = await encryptPayload(sub, JSON.stringify(data));
+  return fetch(sub.endpoint, { method: "POST", body, headers: { "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", TTL: "21600", Urgency: "normal", Topic: String(data.tag || "song").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 32), Authorization: await vapidAuth(sub.endpoint, priv) } });
+}
+const str = (f) => (f && (f.stringValue ?? f.integerValue)) ?? "";
+// Người gửi tin báo: máy chủ tự đọc lại tin (bằng quyền của người gửi) để chắc tin có thật và đúng người gửi,
+// rồi gửi thông báo cho các thành viên khác đã bật thông báo.
+async function notifyGroup(env, token, uid, input) {
+  if (!env.VAPID_PRIVATE_KEY) throw new Error("thiếu VAPID_PRIVATE_KEY");
+  const code = String(input.group || ""), id = String(input.id || "");
+  if (!/^[A-Z0-9]{6}$/.test(code) || !/^[A-Za-z0-9]{10,40}$/.test(id)) throw new Error("bad input");
+  const key = uid + ":" + code;
+  if (Date.now() - (lastNotify.get(key) || 0) < 15000) return { sent: 0, throttled: true };
+  lastNotify.set(key, Date.now());
+  const root = FS(env.FIREBASE_PROJECT || "song-danang"), auth = { Authorization: "Bearer " + token };
+  const [msgR, memR, grpR] = await Promise.all([
+    fetch(root + `groups/${code}/messages/${id}`, { headers: auth }),
+    fetch(root + `groups/${code}/members?pageSize=100`, { headers: auth }),
+    fetch(root + `groups/${code}`, { headers: auth }),
+  ]);
+  if (!msgR.ok || !memR.ok) throw new Error("không đọc được nhóm");
+  const msg = (await msgR.json()).fields || {};
+  if (str(msg.uid) !== uid) throw new Error("không phải tin của bạn");
+  const groupName = grpR.ok ? str(((await grpR.json()).fields || {}).name) : "";
+  const text = String(str(msg.text)).replace(/\[\[[^\]]*\]\]/g, "").trim();
+  const from = str(msg.kind) === "user" ? str(msg.name) : "Sóng";
+  const others = ((await memR.json()).documents || []).map((d) => d.name.split("/").pop()).filter((m) => m !== uid);
+  const data = { title: `💬 ${groupName || "Nhóm"}`, body: `${from}: ${text}`.slice(0, 160), tag: "group-" + code, kind: "group" };
+  let sent = 0;
+  await Promise.all(others.map(async (m) => {
+    try {
+      const r = await fetch(root + "push/" + m);
+      if (!r.ok) return;
+      const box = str(((await r.json()).fields || {}).box);
+      const open = await openBox(box, env.VAPID_PRIVATE_KEY);
+      if (!open.sub || open.groupOff) return;
+      const res = await sendPush(open.sub, data, env.VAPID_PRIVATE_KEY);
+      if (res.ok) sent++;
+    } catch {}
+  }));
+  return { sent };
+}
+
 export default {
   async fetch(req, env) {
     const origin = req.headers.get("Origin") || "";
@@ -123,9 +216,13 @@ export default {
     if (req.method !== "POST") return json({ error: "method" }, 405, origin);
     const uid = await verifyFirebaseToken((req.headers.get("Authorization") || "").replace(/^Bearer /, ""), env.FIREBASE_PROJECT || "song-danang");
     if (!uid) return json({ error: "auth" }, 401, origin);
-    if (!(await allow(env, uid))) return json({ error: "limit" }, 429, origin);
     let input;
     try { input = await req.json(); } catch { return json({ error: "body" }, 400, origin); }
+    if (input.action === "notify-group") {
+      try { return json(await notifyGroup(env, (req.headers.get("Authorization") || "").replace(/^Bearer /, ""), uid, input), 200, origin); }
+      catch (e) { return json({ error: "notify", detail: String(e.message || e).slice(0, 200) }, 400, origin); }
+    }
+    if (!(await allow(env, uid))) return json({ error: "limit" }, 429, origin);
     if (!String(input.question || "").trim()) return json({ error: "empty" }, 400, origin);
     let reply;
     try { reply = await ask(env, buildMessages(input)); }

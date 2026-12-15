@@ -291,6 +291,23 @@ const Team = (() => {
     finally { busy = false; render(); placesChanged(); }
   }
   // Chỉ hỏi tin nhắn mới (không có tin mới thì chỉ tốn 1 lượt đọc)
+  // Có tin nhắn mới của người khác mà mình không đang xem tab Nhóm: hiện thông báo trên máy (cùng tag với thông báo đẩy nên không bị trùng)
+  function noteNewMessages() {
+    const gr = g();
+    if (!gr || !st || !st.msgs || !st.msgs.length) return;
+    const key = "song.gnote." + Cloud.uid() + "." + gr.code;
+    const last = +(localStorage.getItem(key) || 0);
+    const newest = st.msgs[st.msgs.length - 1].at || 0;
+    if (!last) { localStorage.setItem(key, String(newest)); return; }
+    if (newest <= last) return;
+    localStorage.setItem(key, String(newest));
+    const watching = !document.hidden && !!document.querySelector("#admin.active");
+    if (watching || P().groupNotify === false) return;
+    const fresh = st.msgs.filter((m) => m.at > last && m.uid !== Cloud.uid() && m.kind !== "auto");
+    if (!fresh.length) return;
+    const m = fresh[fresh.length - 1], text = String(m.text || "").replace(/\[\[[^\]]*\]\]/g, "").trim();
+    notifyPhone(`💬 ${gr.name || "Nhóm"}`, (fresh.length > 1 ? `(${fresh.length} tin mới) ` : "") + `${m.kind === "user" ? m.name : "Sóng"}: ${text}`.slice(0, 160), "group-" + gr.code);
+  }
   async function loadNew() {
     const gr = g();
     if (!gr || gr.pending || !Cloud.active() || busy || !st || !st.msgs) return load();
@@ -322,10 +339,20 @@ const Team = (() => {
     });
     return memberWrites;
   }
+  // Báo máy chủ gửi thông báo đẩy cho các thành viên khác (máy chủ tự kiểm tra tin có thật và đúng người gửi)
+  async function notifyOthers(code, doc) {
+    try {
+      const id = doc && doc.name && doc.name.split("/").pop();
+      if (!id || typeof SONG_AI_URL === "undefined" || !SONG_AI_URL) return;
+      await fetch(SONG_AI_URL, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + await Cloud.idToken() },
+        body: JSON.stringify({ action: "notify-group", group: code, id }) });
+    } catch {}
+  }
   async function post(text, kind = "user") {
     const gr = g();
     if (!gr || !Cloud.active()) return;
-    await Cloud.db.add(`groups/${gr.code}/messages`, { uid: Cloud.uid(), name: kind === "user" ? (P().name || Cloud.alias()) : "Sóng", text: String(text).slice(0, 800), kind, at: Date.now() });
+    const doc = await Cloud.db.add(`groups/${gr.code}/messages`, { uid: Cloud.uid(), name: kind === "user" ? (P().name || Cloud.alias()) : "Sóng", text: String(text).slice(0, 800), kind, at: Date.now() });
+    if (kind === "user") notifyOthers(gr.code, doc);
   }
 
   async function create(name, size, kind) {
@@ -738,6 +765,7 @@ const Team = (() => {
   /* ---------- giao diện tab Nhóm ---------- */
   const box = () => $("#adminBody");
   function render() {
+    try { noteNewMessages(); } catch {}
     const el = box();
     if (!el || !U()) return;
     // giữ chữ đang gõ, ô đang chọn và mục đang mở khi làm mới

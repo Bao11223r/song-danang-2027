@@ -55,7 +55,7 @@ class App:
         self.contexts = []
         self.ai_calls = []
         self.profiles = {}   # hồ sơ đã làm quen bằng chat, dùng lại cho các bài khác cho nhanh
-    def new_user(self, alias, onboard=None, ai=None):
+    def new_user(self, alias, onboard=None, ai=None, init=None):
         """ai: hàm nhận nội dung gửi lên máy chủ AI giả, trả về câu trả lời (None = AI tắt)."""
         c = self.browser.new_context(viewport={"width": 390, "height": 844})
         # Máy chủ AI thật không bao giờ được gọi khi kiểm tra
@@ -74,6 +74,7 @@ class App:
         c.route(re.compile(r"https://(identitytoolkit|securetoken|firestore)\.googleapis\.com/.*"), handler)
         c.route(re.compile(r"https://(fonts|www\.tiktok|.*wikipedia|commons|api\.open-meteo).*"), lambda r: r.fulfill(status=404, body=""))
         c.add_init_script("window.__songFast = true")
+        if init: c.add_init_script(init)
         self.contexts.append(c)
         pg = c.new_page()
         pg.on("pageerror", lambda e: self.errors.append(str(e)))
