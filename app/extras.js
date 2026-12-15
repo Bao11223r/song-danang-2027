@@ -58,49 +58,104 @@ const Trip = (() => {
 const DNWeather = (() => {
   let data = null, at = 0, fail = false, busy = null;
   const icon = (c) => c === 0 ? "☀️" : c <= 2 ? "🌤️" : c === 3 ? "☁️" : c <= 48 ? "🌫️" : c <= 57 ? "🌦️" : c <= 67 ? "🌧️" : c <= 77 ? "🌨️" : c <= 82 ? "🌦️" : "⛈️";
-  const text = (c) => c === 0 ? "Nắng đẹp" : c <= 2 ? "Nắng nhẹ, ít mây" : c === 3 ? "Nhiều mây" : c <= 48 ? "Sương mù" : c <= 57 ? "Mưa phùn" : c <= 67 ? "Có mưa" : c <= 82 ? "Mưa rào" : "Dông";
-  const wd = (s) => new Date(s + "T00:00:00").toLocaleDateString("vi-VN", { weekday: "short", day: "2-digit", month: "2-digit" });
+  const text = (c) => !Number.isFinite(c) ? "Chưa rõ" : c === 0 ? "Nắng đẹp" : c <= 2 ? "Nắng nhẹ, ít mây" : c === 3 ? "Nhiều mây" : c <= 48 ? "Sương mù" : c <= 57 ? "Mưa phùn" : c <= 67 ? "Có mưa" : c <= 82 ? "Mưa rào" : "Dông";
+  const dayLabel = new Intl.DateTimeFormat("vi-VN", {weekday:"short", timeZone:"UTC"});
+  const dateShort = date => dateLabel(date).slice(0, 5);
+  const temperature = (n, unit = "°") => Number.isFinite(n) ? Math.round(n) + unit : "—";
+  const range = (d, i) => Number.isFinite(d.temperature_2m_min[i]) && Number.isFinite(d.temperature_2m_max[i])
+    ? `${Math.round(d.temperature_2m_min[i])}–${temperature(d.temperature_2m_max[i])}` : "—";
+  const rainChance = (d, i) => Number.isFinite(d.precipitation_probability_max[i]) ? d.precipitation_probability_max[i] + "%" : "—";
+  let openRange = "", showMetrics = false;
   function load() {
     if (data && Date.now() - at < 30 * 60e3) return Promise.resolve(data);
     if (busy) return busy;
     busy = fetch("https://api.open-meteo.com/v1/forecast?latitude=16.0544&longitude=108.2022&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,relative_humidity_2m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max&timezone=Asia%2FBangkok&forecast_days=16")
-      .then((r) => (r.ok ? r.json() : Promise.reject())).then((j) => { data = j; at = Date.now(); fail = false; useForTrip(j); return j; })
+      .then((r) => (r.ok ? r.json() : Promise.reject())).then((j) => { if (!j.current || !j.daily?.time?.length) throw Error("weather"); data = j; at = Date.now(); fail = false; useForTrip(j); return j; })
       .catch(() => { fail = true; return null; }).finally(() => { busy = null; });
     return busy;
   }
-  // Ngày đi đã có trong dự báo: dùng mưa/nắng thật để gợi ý địa điểm, món ăn
-  function tripForecastIndices(daily) {
-    const trip = currentTrip(), first = tripDay(trip.firstDay), last = tripDay(trip.lastDay);
-    return daily.time.flatMap((day, index) => day >= first && day <= last ? [index] : []);
+  // Dự báo gợi ý theo các ngày thực sự ở Đà Nẵng.
+  function tripForecastIndices(daily, trip) {
+    if (!trip.confirmed) return [];
+    const first = tripDay(trip.firstDay), last = tripDay(trip.lastDay);
+    return daily.time.flatMap((day, i) => day >= first && day <= last ? [i] : []);
   }
   function useForTrip(j) {
-    const d = j.daily, idx = tripForecastIndices(d);
+    const d = j.daily, idx = tripForecastIndices(d, currentTrip());
     if (!idx.length) { Season.setForecast(null); return; }
-    const rain = idx.map((i) => d.precipitation_probability_max[i] || 0), hot = idx.some((i) => d.temperature_2m_max[i] >= 33);
-    Season.setForecast({ rainy: rain.some((r) => r >= 60), dry: rain.every((r) => r < 25), hot });
-    try { unrenderedPanels.add("menu"); unrenderedPanels.add("explore"); } catch {}
+    const rain = idx.map(i => d.precipitation_probability_max[i]);
+    const hot = idx.some(i => d.temperature_2m_max[i] >= 33);
+    Season.setForecast({rainy:rain.some(n => n >= 60), dry:rain.every(n => Number.isFinite(n) && n < 25), hot});
+    unrenderedPanels.add("menu");
+    unrenderedPanels.add("explore");
+  }
+  function tripForecast(d) {
+    const trip = currentTrip();
+    if (!trip.confirmed) return '<p class="wx-note">Chọn ngày đi để xem dự báo chuyến đi.</p>';
+    const first = tripDay(trip.firstDay), last = tripDay(trip.lastDay);
+    const indices = tripForecastIndices(d, trip);
+    const dates = first === last ? dateShort(first) : `${dateShort(first)}–${dateShort(last)}`;
+    if (!indices.length) return `<p class="wx-note">Chưa có dự báo cho chuyến đi ${dates}.</p>`;
+    const tripDays = trip.nights + 1;
+    const datesKey = first + "/" + last;
+    return `<details class="wx-trip" data-weather-range="${datesKey}" ${openRange === datesKey ? "open" : ""}>
+      <summary><span><b>Thời tiết trong chuyến đi</b><small>${dates} · Có dự báo ${indices.length}/${tripDays} ngày</small></span><span class="wx-chevron" aria-hidden="true">⌄</span></summary>
+      <ul class="wx-trip-days">${indices.map(i => `<li>
+        <span class="wx-trip-date"><span class="wx-trip-icon" aria-hidden="true">${icon(d.weather_code[i])}</span><span><b>${dateShort(d.time[i])}</b><small>${text(d.weather_code[i])}</small></span></span>
+        <b>${range(d, i)}</b><small>Mưa ${rainChance(d, i)}</small>
+      </li>`).join("")}</ul>
+    </details>`;
   }
   function inner() {
-    if (!data) return fail ? '<p class="hint">Chưa tải được thời tiết. Hãy kiểm tra mạng.</p>' : '<p class="hint">Đang xem thời tiết Đà Nẵng…</p>';
-    const c = data.current, d = data.daily;
-    const tripIdx = tripForecastIndices(d);
-    return `<div class="wx-now"><span class="wx-ic">${icon(c.weather_code)}</span><div><strong>${Math.round(c.temperature_2m)}°C</strong><span>${text(c.weather_code)} · cảm giác ${Math.round(c.apparent_temperature)}°C</span><small>Độ ẩm ${c.relative_humidity_2m}% · gió ${Math.round(c.wind_speed_10m)} km/h · UV hôm nay ${Math.round(d.uv_index_max[0] || 0)}</small></div></div>
-      <div class="wx-days">${[1, 2, 3].map((i) => `<div><span>${wd(d.time[i])}</span><b>${icon(d.weather_code[i])}</b><span>${Math.round(d.temperature_2m_min[i])}–${Math.round(d.temperature_2m_max[i])}°</span><small>💧${d.precipitation_probability_max[i] ?? 0}%</small></div>`).join("")}</div>
-      ${tripIdx.length ? `<p class="wx-trip">🧳 Ngày đi của bạn: ${tripIdx.map((i) => `${wd(d.time[i])} ${icon(d.weather_code[i])} ${Math.round(d.temperature_2m_min[i])}–${Math.round(d.temperature_2m_max[i])}°`).join(" · ")}</p>`
-        : `<p class="hint">Dự báo cho ngày đến Đà Nẵng (${dateLabel(tripDay(currentTrip().firstDay))}) sẽ có khi còn khoảng 2 tuần.</p>`}`;
+    if (!data) return fail
+      ? '<p class="wx-note">Chưa tải được thời tiết. <button class="link-btn" type="button" data-weather-retry>Thử lại</button></p>'
+      : '<p class="wx-note">Đang tải thời tiết…</p>';
+    const c = data.current, d = data.daily, today = vietnamDay.format();
+    const next = d.time.flatMap((date, i) => date > today ? [i] : []).slice(0, 3);
+    const todayIndex = d.time.indexOf(today);
+    return `<div class="wx-now">
+      <div class="wx-current"><span class="wx-ic" aria-hidden="true">${icon(c.weather_code)}</span><strong>${temperature(c.temperature_2m, "°C")}</strong></div>
+      <div class="wx-condition"><span>Hiện tại</span><b>${text(c.weather_code)}</b><small>Cảm giác ${temperature(c.apparent_temperature, "°C")}</small></div>
+    </div>
+    ${next.length ? `<h4 class="wx-subtitle">${next.length} ngày tới</h4><ul class="wx-days">${next.map(i => `<li>
+      <span>${dayLabel.format(new Date(d.time[i] + "T00:00:00Z"))} ${dateShort(d.time[i])}</span>
+      <b class="wx-day-icon" role="img" aria-label="${text(d.weather_code[i])}">${icon(d.weather_code[i])}</b>
+      <b>${range(d, i)}</b><small>Mưa ${rainChance(d, i)}</small>
+    </li>`).join("")}</ul>` : ""}
+    ${tripForecast(d)}
+    <details class="wx-metrics" ${showMetrics ? "open" : ""}>
+      <summary>Độ ẩm, gió và UV</summary>
+      <dl><div><dt>Độ ẩm</dt><dd>${Number.isFinite(c.relative_humidity_2m) ? c.relative_humidity_2m + "%" : "—"}</dd></div>
+        <div><dt>Gió</dt><dd>${Number.isFinite(c.wind_speed_10m) ? Math.round(c.wind_speed_10m) : "—"} km/h</dd></div>
+        <div><dt>UV hôm nay</dt><dd>${Number.isFinite(d.uv_index_max?.[todayIndex]) ? Math.round(d.uv_index_max[todayIndex]) : "—"}</dd></div></dl>
+    </details>`;
+  }
+  function loadCard() {
+    load().then(() => {
+      const content = document.querySelector("#dnWeather");
+      if (content) content.innerHTML = inner();
+    });
   }
   function card() {
     if (data) useForTrip(data);
-    if (!data && !fail) load().then(() => { const el = document.querySelector("#dnWeather"); if (el) el.innerHTML = inner(); });
-    return `<article class="wx-card"><h3>🌤️ Thời tiết Đà Nẵng</h3><div id="dnWeather">${inner()}</div></article>`;
+    if (!fail && (!data || Date.now() - at >= 30 * 60e3)) loadCard();
+    return `<article class="wx-card"><h3>Thời tiết Đà Nẵng</h3><div id="dnWeather">${inner()}</div></article>`;
   }
+  document.addEventListener("toggle", e => {
+    if (!e.target.isConnected || !e.target.closest?.("#dnWeather")) return;
+    if (e.target.dataset.weatherRange) openRange = e.target.open ? e.target.dataset.weatherRange : "";
+    if (e.target.classList.contains("wx-metrics")) showMetrics = e.target.open;
+  }, true);
+  document.addEventListener("click", e => {
+    if (e.target.closest("[data-weather-retry]")) loadCard();
+  });
   return { card, load };
 })();
 
 {
   const qrCard = () => {
     if (!(typeof Team!=="undefined"&&Team) || !Team.mine() || Team.mine().pending || !Team.bank || !VietQR.valid(Team.bank()) || !P().onboarded) return "";
-    const due = dueNow(U());
+    const due = Team.summaryForOverview()?.mine?.due;
     if (!(due >= 1000)) return "";
     return `<article class="qr-card"><small>Góp kỳ này</small><h3>💳 Quét QR để góp ${fmt(due)}</h3>${Team.qrBlock(due, Team.myNote())}<div><button data-go="group">Đã chuyển? Ghi khoản góp</button></div></article>`;
   };

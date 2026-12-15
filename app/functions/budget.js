@@ -156,7 +156,9 @@ function calculateBudget({ TRIP, CARRIERS, PEAK_MONTHS, planeFare, TRAVEL_OPTION
     lines.push({ group: "🚌 Đi lại", label: "Hà Nội ⇄ Đà Nẵng: ✈️ " + (c ? c.name : "máy bay, giá trung bình các hãng") + " (khứ hồi)",
       amount: planeFare(p.carrier, month), note: `Ước tính tháng ${month} (${peak ? "cao điểm" : "mùa thường"}), đã gồm thuế phí. Giá thật xem trên trang hãng khi đặt` });
   } else lines.push({ group: "🚌 Đi lại", label: "Hà Nội ⇄ Đà Nẵng: " + tv.label, amount: tv.amount, note: tv.note });
+  const fare = lines[0];
   FIXED_COSTS.forEach((c) => lines.push({ group: "🚌 Đi lại", label: c.label, amount: c.amount, note: c.note }));
+  const transitTotal = sum(lines);
   const t = TRANSPORT_OPTIONS[p.transport] || TRANSPORT_OPTIONS.share;
   const rental = roundK(t.amount * trip.rentalDays / 3);
   lines.push({ group: "🚌 Đi lại", label: `Thuê xe máy ${trip.rentalDays} ngày: ` + t.label.replace(/^\S+\s/, ""), amount: rental });
@@ -210,7 +212,7 @@ function calculateBudget({ TRIP, CARRIERS, PEAK_MONTHS, planeFare, TRAVEL_OPTION
   const activityTotal = sum(lines.filter(row => row.group === CAT_LABEL.place || row.group === CAT_LABEL.photo));
   const unscheduledTotal = leftovers.reduce((total, {it,n}) => total + it.price * n, 0);
   const subtotal = sum(lines);
-  const contingency = roundK(subtotal * CONTINGENCY_RATE);
+  const contingency = Math.ceil(subtotal * Math.round(CONTINGENCY_RATE * 10000) / 10000000) * 1000;
   const fund = subtotal + contingency;
   const g = GEAR[p.gender] || GEAR.other;
   // Số tiền người dùng tự nhập; tài khoản cũ dùng mức đã chọn trước đây
@@ -220,7 +222,8 @@ function calculateBudget({ TRIP, CARRIERS, PEAK_MONTHS, planeFare, TRAVEL_OPTION
     { id: "gear", label: "👕 Quần áo, đồ đi biển", amount: gearAmt },
     { id: "shop", label: "🎁 Quà, mua sắm", amount: shopAmt },
   ];
-  return {lines, subtotal, contingency, fund, personal, personalTotal:sum(personal), rental,
+  const personalTotal = sum(personal);
+  return {lines, subtotal, contingency, fund, personal, personalTotal, tripTotal:fund + personalTotal, fare, transitTotal, rental,
     trip, days, hotelNights, stayTotal, foodTotal, activityTotal, mealCount, mealReserve, leftovers, unscheduledTotal};
 }
 

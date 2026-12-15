@@ -426,17 +426,49 @@ details.sub summary { cursor: pointer; color: #07687a; font-weight: 700; font-si
 .budget-detail .lineitem small { display: block; color: #6c8592; font-size: 12px; }
 .budget-detail .budget-total { border-top: 2px solid #d8e9ee; margin-top: 6px; padding-top: 8px; font-size: 16px; font-weight: 700; display: flex; justify-content: space-between; }
 /* Thời tiết */
-.wx-now { display: flex; gap: 12px; align-items: center; margin: 6px 0 10px; }
-.wx-ic { font-size: 42px; line-height: 1; }
-.wx-now div { display: grid; gap: 2px; }
-.wx-now strong { font-size: 30px; color: #073954; margin: 0; }
-.wx-now span { font-weight: 600; color: #12324a; }
-.wx-now small { color: #4a6472; }
-.wx-days { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.wx-days div { background: #f0f9fb; border-radius: 12px; padding: 8px; text-align: center; display: grid; gap: 2px; font-size: 13px; color: #12324a; }
-.wx-days b { font-size: 22px; }
-.wx-days small { color: #4a6472; }
-.wx-trip { background: #fff8e6; border-radius: 12px; padding: 8px 10px; margin: 10px 0 0; font-size: 14px; }
+.wx-now {
+  display:flex; align-items:center; flex-wrap:wrap; gap:10px 18px; margin:8px 0 14px;
+  padding:12px 14px; border-radius:16px; background:linear-gradient(120deg,#e8f7fc,#f4fbf8);
+}
+.wx-current { display:flex; align-items:center; gap:8px; color:#073954; white-space:nowrap; }
+.wx-ic { font-size:clamp(28px,6vw,40px); line-height:1; }
+.wx-now strong { color:#073954; font-size:clamp(30px,8vw,44px); line-height:1; font-variant-numeric:tabular-nums; }
+.wx-condition { display:grid; gap:2px; color:#12324a; }
+.wx-condition span, .wx-card small, .wx-note { color:#415e6c; font-size:12px; }
+.wx-condition b { font-size:15px; }
+.wx-subtitle { margin:0 0 7px; font-size:14px; }
+.wx-days, .wx-trip-days { list-style:none; margin:0; padding:0; }
+.wx-days { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+.wx-days li { display:grid; gap:3px; padding:8px 4px; text-align:center; min-width:0; font-size:13px; color:#12324a; background:#eef8fa; border-radius:12px; }
+.wx-day-icon { font-size:22px; line-height:1.2; }
+.wx-trip, .wx-metrics { margin:10px 0 0; border:1px solid #d9e9ec; border-radius:12px; background:#fbfefe; }
+.wx-trip summary { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; min-height:44px; cursor:pointer; list-style:none; }
+.wx-trip summary::-webkit-details-marker { display:none; }
+.wx-trip summary small, .wx-trip-date small { display:block; }
+.wx-chevron { color:#0b626c; font-size:22px; line-height:1; }
+.wx-trip[open] .wx-chevron { transform:rotate(180deg); }
+.wx-trip-days { padding:0 10px 4px; }
+.wx-trip-days li { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:9px; padding:7px 2px; border-top:1px solid #d9e9ec; font-size:13px; }
+.wx-trip-days li > b { font-variant-numeric:tabular-nums; white-space:nowrap; }
+.wx-trip-date { display:flex; gap:5px; align-items:center; }
+.wx-trip-icon { font-size:19px; }
+.wx-metrics summary { padding:9px 12px; min-height:38px; cursor:pointer; color:#154b5b; font-size:13px; }
+.wx-metrics dl { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; margin:0 10px 9px; font-size:12px; }
+.wx-metrics dl div { padding:5px; text-align:center; }
+.wx-metrics dd { margin:3px 0 0; font-weight:700; }
+.wx-note { margin:9px 0 0; }
+
+.trip-budget-totals { display:grid; gap:3px; margin:8px 0; }
+.trip-budget-totals .rowline { align-items:baseline; }
+.trip-budget-totals b { white-space:nowrap; font-variant-numeric:tabular-nums; }
+.trip-budget-total { border-top:1px solid #d4e6ea; padding-top:5px; }
+.fund-sea-estimate:not(:empty) { display:block; margin-top:5px; color:#e0f1f6; line-height:1.35; }
+@media (max-width:350px) {
+  .wx-now { gap:8px 11px; padding:10px; }
+  .wx-days li, .wx-trip-days li { font-size:12px; }
+  .wx-trip-icon { font-size:16px; }
+}
+
 
 /* Gợi ý theo mùa */
 .season-card h4 { margin: 12px 0 4px; font-size: 15px; color: #12324a; }

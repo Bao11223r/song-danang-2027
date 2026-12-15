@@ -144,7 +144,7 @@ function renderTripDates(panel, u) {
     <p>${mode} · ~${durationLabel(trip.transit * 2)} khứ hồi, gồm trung chuyển.</p>
     <p>Ở Đà Nẵng ${trip.nights + 1} ngày, từ <b>${tripClock(trip.arrival)} ${dateLabel(tripDay(trip.arrival)).slice(0,5)}</b> đến <b>${tripClock(trip.leave)} ${dateLabel(tripDay(trip.leave)).slice(0,5)}</b>.</p>
     <p>Thời gian có thể xếp lịch <b>~${durationLabel(available)}</b>.</p>
-    ${plan ? `<p>Chi phí dự kiến <b>${fmt(plan.fund + plan.personalTotal)}</b> <button type="button" data-go="explore">Xem lịch</button></p>` : "<p>Chọn phương tiện với Sóng để tính chi phí.</p>"}`;
+    ${plan ? `${budgetTotalsHtml(plan)}<button type="button" data-go="explore">Xem lịch</button>` : "<p>Chọn phương tiện với Sóng để tính chi phí.</p>"}`;
 }
 
 $("#overview").addEventListener("input", e => {
@@ -178,7 +178,10 @@ $("#overview").addEventListener("submit", e => {
   toggle.setAttribute("aria-expanded", "false");
   toggle.textContent = "Chỉnh ngày";
   Object.assign(u.profile, draft);
-  if (editing) Object.assign(editing.before, draft);
+  if (editing) {
+    Object.assign(editing.before, draft);
+    Object.assign(editing.draft, draft);
+  }
   if (tripDay(trip.start) !== tripDay(previous.start)) delete u.shifts;
   Season.setForecast(null);
   refreshPanels("menu");
@@ -188,7 +191,7 @@ $("#overview").addEventListener("submit", e => {
   if (u.profile.onboarded) {
     calendarCheck.shown = false;
     const plan = computePlan(u);
-    bot(`📅 Sóng đã tính lại chuyến đi từ ${dateLabel(draft.departDate)} đến ${dateLabel(draft.returnDate)}. Quỹ dự kiến <b>${fmt(plan.fund)}</b>. Xem tiền ăn, chỗ ở và vé vui chơi ở tab Kế hoạch nha.`, menuChips());
+    bot(`📅 Sóng đã tính lại chuyến đi từ ${dateLabel(draft.departDate)} đến ${dateLabel(draft.returnDate)}. Xem tiền ăn, chỗ ở và vé vui chơi ở tab Kế hoạch nha.${budgetTotalsHtml(plan)}`, menuChips());
   }
 });
 
@@ -202,19 +205,18 @@ function renderDashboard() {
     return;
   }
   panel.querySelector(".trip-continue")?.remove();
-  const {lines,fund,contingency}=computePlan(u);
-  const ratio=(a,b)=>(Math.min(a/b,1)*100).toLocaleString("vi-VN",{maximumFractionDigits:1})+"%";
+  const plan=computePlan(u), {lines,fund,contingency}=plan;
   const paidNow=paid(u), spent=sum(u.expenses||[]);
   const groups=new Map();
   for (const {group,amount} of lines) groups.set(group,(groups.get(group)||0)+amount);
   groups.set("Quỹ dự phòng",contingency);
   const today=new Date();
-  const next=schedule(u).find(r=>!r.done);
+  const next=schedule(u, plan).find(r=>!r.done);
   const colors=["#007e83","#f5ae42","#5865ba","#e16b61","#72b593","#945487","#8999ae"];
   const options=CATALOG.filter(x=>["food","place","photo"].includes(x.cat));
   const leaders=options.filter(x=>team?.votes[x.id]).sort((a,b)=>team.votes[b.id]-team.votes[a.id]);
   const status=memberStatus(u);
-  const pct=Math.round(Math.min(paidNow/fund,1)*100);
+  const pct=fundPercent(paidNow,fund);
   let board = panel.querySelector(".board");
   if (!board) {
     panel.insertAdjacentHTML("beforeend", `<div class="board">
@@ -234,10 +236,12 @@ function renderDashboard() {
     total:fund,
     contributed:paidNow,
     percent:pct,
-    completion:ratio(paidNow,fund)+" hoàn thành",
+    completion:pct+"% hoàn thành",
     status:status.text,
     hasNextPayment:Boolean(next),
-    calendarText:calendarLabel()
+    calendarText:calendarLabel(),
+    personalTotal:plan.personalTotal,
+    tripTotal:plan.tripTotal
   });
   const otherCards = document.createRange();
   otherCards.selectNodeContents(details);
@@ -246,7 +250,7 @@ function renderDashboard() {
   details.insertAdjacentHTML("beforeend", `
       ${(()=>{const t=(typeof Team!=="undefined"&&Team)&&Team.summaryForOverview();
         return t?`<article><small>Nhóm của bạn</small><h3>👥 ${esc(t.name)}</h3>${t.count===null?"<p>Đang tải nhóm…</p>":`<div class="rowline lineitem"><span>${Team.isCouple&&Team.isCouple()?"💑 Hai bạn cần góp":`Cả nhóm cần góp (${Math.max(t.size||0,t.count)} người)`}</span><b>${fmt(t.need)}</b></div>
-          <div class="rowline lineitem"><span>Trưởng nhóm đã duyệt</span><b>${fmt(t.confirmed)} · ${t.pct}%</b></div>
+          <div class="rowline lineitem"><span>Trưởng nhóm đã duyệt</span><b>${fmt(t.confirmed)}${t.covered < t.confirmed ? ` · ${fmt(t.covered)} tính vào mục tiêu` : ""} · ${t.pct}%</b></div>
           <div class="rowline lineitem"><span>🙋 Phần của bạn</span><b>${fmt(t.mine.fund)}</b></div>
           <div class="rowline lineitem"><span>Bạn còn phải góp</span><b>${fmt(t.mine.left)}</b></div>
           ${t.mine.wait?`<p class="hint">⏳ ${fmt(t.mine.wait)} của bạn đang chờ trưởng nhóm duyệt.</p>`:""}
@@ -257,7 +261,7 @@ function renderDashboard() {
         ${[...groups].map(([k,n],i)=>`<details class="budget-group"><summary><span><i style="background:${colors[i%colors.length]}"></i>${esc(k)}</span><b>${fmt(n)}</b></summary>
           ${k==="Quỹ dự phòng"?`<div class="rowline lineitem"><span>${Math.round(CONTINGENCY_RATE*100)}% phòng khi giá tăng, phát sinh</span><b>${fmt(n)}</b></div>`
             :lines.filter(l=>l.group===k).map(l=>`<div class="rowline lineitem"><span>${esc(l.label)}${l.note?`<small>${esc(l.note)}</small>`:""}</span><b>${fmt(l.amount)}</b></div>`).join("")}</details>`).join("")}
-        <div class="rowline budget-total"><span>Tổng quỹ</span><b>${fmt(fund)}</b></div>
+        ${budgetTotalsHtml(plan)}
         <div><button data-go="explore">✏️ Chỉnh kế hoạch</button><button data-go="budget">Thu gọn</button></div></article>`:""}
       ${tripStarted()?`<article><h3>Chi tiêu chuyến đi</h3>
         <strong>${fmt(spent)}</strong>Đã góp trừ đã chi · ${fmt(paidNow-spent)}

@@ -93,10 +93,11 @@ function calendarPending(u, settings) {
 }
 function calendarCheck() {
   const u = U();
-  if (!u?.calendarLink || !u.profile.onboarded || calendarCheck.shown) return;
+  if (!u?.calendarLink || !u.profile.onboarded) return;
   const { fresh } = calendarPending(u);
-  if (!fresh.length) return;
-  calendarCheck.shown = true;
+  const signature = JSON.stringify([db.session, fresh.map(event => [dateKey(event.date), event.amount])]);
+  if (!fresh.length || calendarCheck.shown === signature) return;
+  calendarCheck.shown = signature;
   bot(`📅 Có <b>${fresh.length}</b> kỳ góp quỹ cần thêm hoặc cập nhật trong Lịch ${appleMobile() ? "iPhone" : "điện thoại"} của bạn. Bấm để Sóng điền thêm nhé.`,
     [{ label: "🔄 Cập nhật Lịch", value: "__ics" }, ...menuChips().slice(0, 2)]);
 }

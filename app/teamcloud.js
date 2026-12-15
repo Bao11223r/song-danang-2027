@@ -4,9 +4,10 @@
 const Team = (() => {
   const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let st = null, timer = null, busy = false, lastPushed = "", sending = false;
+  let memberWrites = Promise.resolve();
   const g = () => (U() && U().group) || null;
   const today = () => new Date().toLocaleDateString("sv-SE");
-  const pct = (a, b) => (b ? Math.min(100, Math.round((a / b) * 100)) : 0);
+  const pct = (a, b) => fundPercent(a, b);
   const initials = (n) => (n || "?").trim().split(/\s+/).slice(-1)[0].slice(0, 1).toUpperCase();
   const isLeader = () => st && st.group && Cloud.uid() === st.group.ownerUid;
   // Tin nhắn trên máy chủ ai trong nhóm cũng ghi được, nên luôn coi là chữ thường:
@@ -40,9 +41,9 @@ const Team = (() => {
   function mySummary() {
     const u = U(), p = P();
     const on = !!p.onboarded;
-    const fund = on ? computePlan(u).fund : 0, pd = paid(u);
-    const rows = on ? schedule(u) : [];
-    const due = on ? dueNow(u) : 0, per = rows.length ? rows[0].amount : 0;
+    const plan = on ? computePlan(u) : null, fund = plan?.fund || 0, pd = paid(u);
+    const rows = on ? schedule(u, plan) : [];
+    const due = amountDue(rows, pd), per = amountNext(rows, pd);
     const next = rows.find((r) => !r.done);
     return { name: p.name || Cloud.alias() || "Thành viên", alias: Cloud.alias() || "", paid: pd, fund, due, per,
       unit: on ? FREQ_OPTIONS[freqOf(u)].unit : "", next: next ? `${next.date.getFullYear()}-${String(next.date.getMonth() + 1).padStart(2, "0")}-${String(next.date.getDate()).padStart(2, "0")}` : "",
@@ -84,8 +85,32 @@ const Team = (() => {
   const refreshOverview = () => { try { if (document.querySelector("#overview.active")) refreshPanels("overview"); else unrenderedPanels.add("overview"); } catch {} };
   const nameOf = (uid) => { const m = st && st.members && st.members.find((x) => x.id === uid); return m ? m.name : "?"; };
   // Xác nhận khoản góp: khoá "uid|ngày"
-  function confirms() { const m = new Map(); for (const x of items("confirm")) m.set(x.target + "|" + x.d.d, x.d.ok); return m; }
-  function confirmedOf(m, cf = confirms()) { return J(m.contribs, []).filter((c) => cf.get(m.id + "|" + c.d) === true).reduce((a, c) => a + c.a, 0); }
+  function confirms() { const m = new Map(); for (const x of items("confirm")) m.set(x.target + "|" + x.d.d, x.d); return m; }
+  function confirmationFor(cf, uid, entry) {
+    const result = cf.get(uid + "|" + entry.d);
+    return result && result.a === entry.a ? result.ok : undefined;
+  }
+  function confirmedOf(m, cf = confirms()) {
+    const recent = J(m.contribs, []);
+    const approved = recent.filter(c => confirmationFor(cf, m.id, c) === true).reduce((a, c) => a + c.a, 0);
+    const earlierPaid = m.paid - recent.reduce((a, c) => a + c.a, 0);
+    if (earlierPaid <= 0 || recent.length < 40) return approved;
+    const first = recent.reduce((date, c) => c.d < date ? c.d : date, recent[0].d);
+    let earlierApproved = 0;
+    for (const [key, decision] of cf) {
+      if (key.startsWith(m.id + "|") && decision.ok && decision.d < first &&
+          Number.isSafeInteger(decision.a) && decision.a > 0) earlierApproved += decision.a;
+    }
+    return approved + Math.min(earlierPaid, earlierApproved);
+  }
+  function refreshMySummary() {
+    if (!st?.members || st.code !== g()?.code || st.uid !== Cloud.uid()) return;
+    const member = st.members.find(entry => entry.id === st.uid);
+    if (member) {
+      const {updatedAt, ...summary} = mySummary();
+      Object.assign(member, summary);
+    }
+  }
   function voteCounts() {
     const c = {}, me = Cloud.uid();
     for (const m of others()) if (m.id !== me) for (const id of J(m.votes, [])) (c[id] = c[id] || []).push(m.name);
@@ -165,17 +190,25 @@ const Team = (() => {
     const ms = others(), on = ms.filter((m) => m.onboarded), cf = confirms();
     const F = on.reduce((a, m) => a + m.fund, 0), avg = on.length ? Math.round(F / on.length / 1000) * 1000 : 0;
     const size = Math.max(st.group.size || 0, ms.length), missing = size - on.length;
-    const confirmed = ms.reduce((a, m) => a + confirmedOf(m, cf), 0);
-    const pending = ms.reduce((a, m) => a + J(m.contribs, []).filter((c) => !cf.has(m.id + "|" + c.d)).reduce((x, c) => x + c.a, 0), 0);
-    return { need: F + avg * missing, avg, size, missing, confirmed, pending, joined: ms.length };
+    let confirmed = 0, covered = 0;
+    for (const m of ms) {
+      const amount = confirmedOf(m, cf);
+      confirmed += amount;
+      if (m.onboarded) covered += Math.min(amount, m.fund);
+    }
+    const pending = ms.reduce((a, m) => a + J(m.contribs, []).filter((c) => confirmationFor(cf, m.id, c) === undefined).reduce((x, c) => x + c.a, 0), 0);
+    return { need: F + avg * missing, avg, size, missing, confirmed, covered, pending, joined: ms.length };
   }
   // Phần của mình: phải góp bao nhiêu, đã được duyệt bao nhiêu, đang chờ duyệt bao nhiêu
   function mine() {
     const u = U(), cf = confirms(), uid = Cloud.uid();
-    const fund = P().onboarded ? computePlan(u).fund : 0;
+    const plan = P().onboarded ? computePlan(u) : null;
+    const fund = plan?.fund || 0;
     let ok = 0, wait = 0, no = 0;
-    for (const c of u.contributions || []) { const v = cf.get(uid + "|" + c.date); if (v === true) ok += c.amount; else if (v === false) no += c.amount; else wait += c.amount; }
-    return { fund, ok, wait, no, left: Math.max(0, fund - ok - wait), due: P().onboarded ? dueNow(u) : 0 };
+    for (const c of u.contributions || []) { const v = confirmationFor(cf, uid, {d:c.date, a:c.amount}); if (v === true) ok += c.amount; else if (v === false) no += c.amount; else wait += c.amount; }
+    const recorded = ok + wait, rows = plan ? schedule(u, plan) : [];
+    return { fund, ok, wait, no, left:Math.max(0, fund - recorded),
+      due:amountDue(rows, recorded), nextAmount:amountNext(rows, recorded) };
   }
   /* Báo khi có khoản mới: trưởng nhóm thấy ai vừa chuyển tiền để duyệt, thành viên thấy khoản của mình đã được duyệt */
   async function notifyPhone(title, body, tag) {
@@ -192,8 +225,8 @@ const Team = (() => {
     const key = "song.seen." + Cloud.uid() + "." + g().code;
     let seen = null; try { seen = JSON.parse(localStorage.getItem(key) || "null"); } catch {}
     const cf = confirms(), now = { pend: [], conf: [] };
-    if (isLeader()) for (const m of others()) for (const c of J(m.contribs, [])) if (!cf.has(m.id + "|" + c.d)) now.pend.push(m.id + "|" + c.d);
-    for (const x of items("confirm")) if (x.target === Cloud.uid()) now.conf.push(x.id + ":" + x.d.ok);
+    if (isLeader()) for (const m of others()) for (const c of J(m.contribs, [])) if (confirmationFor(cf, m.id, c) === undefined) now.pend.push(m.id + "|" + c.d + "|" + c.a);
+    for (const x of items("confirm")) if (x.target === Cloud.uid()) now.conf.push(x.id + ":" + x.d.ok + ":" + x.d.a);
     try { localStorage.setItem(key, JSON.stringify(now)); } catch {}
     if (!seen) return; // lần đầu: chỉ ghi nhận, không báo lại chuyện cũ
     const newPend = now.pend.filter((k) => !seen.pend.includes(k));
@@ -273,15 +306,21 @@ const Team = (() => {
     } catch { st.offline = true; }
     finally { busy = false; render(); }
   }
-  async function pushMe(force) {
-    const gr = g();
-    if (!gr || gr.pending || !Cloud.active()) return;
-    const me = mySummary();
-    const sig = JSON.stringify({ ...me, updatedAt: 0 });
-    if (!force && sig === lastPushed) return;
-    lastPushed = sig;
-    try { await Cloud.db.set(`groups/${gr.code}/members/${Cloud.uid()}`, { ...me, role: gr.leader ? "leader" : "member" }); }
-    catch { lastPushed = ""; }
+  function pushMe(force) {
+    const gr = g(), uid = Cloud.uid();
+    if (!gr || gr.pending || !Cloud.active()) return Promise.resolve(false);
+    memberWrites = memberWrites.then(async () => {
+      if (g()?.code !== gr.code || Cloud.uid() !== uid) return false;
+      const me = mySummary(), path = `groups/${gr.code}/members/${uid}`;
+      const sig = JSON.stringify([path, {...me,updatedAt:0}]);
+      if (!force && sig === lastPushed) return true;
+      try {
+        await Cloud.db.set(path, {...me, role:gr.leader ? "leader" : "member"});
+        lastPushed = sig;
+        return true;
+      } catch { return false; }
+    });
+    return memberWrites;
   }
   async function post(text, kind = "user") {
     const gr = g();
@@ -366,16 +405,18 @@ const Team = (() => {
   /* ---------- Sóng trong nhóm ---------- */
   const others = () => (st && st.members) || [];
   function coupleSummary() {
-    const ms = others(), on = ms.filter((m) => m.onboarded), p = on.reduce((a, m) => a + Math.min(m.paid, m.fund), 0), f = on.reduce((a, m) => a + m.fund, 0);
-    return `💑 <b>Quỹ của hai bạn</b>: <b>${fmt(p)}</b> / ${fmt(f)} (${pct(p, f)}%)<br>` + ms.map((m) => `• ${m.name}: ${m.onboarded ? `${fmt(m.paid)} / ${fmt(m.fund)}` : "chưa lập kế hoạch"}`).join("<br>") + `<br>Còn <b>${daysLeft()}</b> ngày nữa là hai bạn cùng ra biển 🌊💕`;
+    refreshMySummary();
+    const ms = others(), {covered, need} = totals();
+    return `💑 <b>Quỹ của hai bạn</b> đã duyệt <b>${fmt(covered)}</b> / ${fmt(need)} (${pct(covered, need)}%)<br>` + ms.map((m) => `• ${m.name}: ${m.onboarded ? `${fmt(m.paid)} / ${fmt(m.fund)}` : "chưa lập kế hoạch"}`).join("<br>") + `<br>Còn <b>${daysLeft()}</b> ngày nữa là hai bạn cùng ra biển 🌊💕`;
   }
   function summaryText() {
     if (couple()) return coupleSummary();
+    refreshMySummary();
     const ms = others(), on = ms.filter((m) => m.onboarded);
-    const p = on.reduce((a, m) => a + Math.min(m.paid, m.fund), 0), f = on.reduce((a, m) => a + m.fund, 0);
-    const done = on.filter((m) => m.paid >= m.fund).length, late = on.filter((m) => status(m).cls === "late");
+    const {covered, need, pending, missing} = totals();
+    const done = on.filter((m) => confirmedOf(m) >= m.fund).length, late = on.filter((m) => status(m).cls === "late");
     const size = st.group.size;
-    return `📊 <b>Tổng kết nhóm</b>: ${ms.length}${size ? "/" + size : ""} người trong nhóm. Quỹ chung đã góp <b>${fmt(p)}</b> / ${fmt(f)} (${pct(p, f)}%).` +
+    return `📊 <b>Tổng kết nhóm</b>: ${ms.length}${size ? "/" + size : ""} người trong nhóm. Đã duyệt <b>${fmt(covered)}</b> / ${fmt(need)} (${pct(covered, need)}%).${pending ? ` Chờ duyệt ${fmt(pending)}.` : ""}${missing ? ` Mục tiêu có dự trù cho ${missing} người chưa lập kế hoạch.` : ""}` +
       `<br>✅ Đã đủ: ${done} người · ⏳ Đang chậm: ${late.length} người` +
       (late.length ? `<br>Chậm: ${late.map((m) => `${m.name} (thiếu ${fmt(m.due)})`).join(", ")}` : "") +
       (ms.length - on.length ? `<br>Chưa lập kế hoạch: ${ms.filter((m) => !m.onboarded).map((m) => m.name).join(", ")}` : "");
@@ -410,7 +451,7 @@ const Team = (() => {
   // Mốc quỹ chung 25/50/75/100%: trưởng nhóm báo một lần cho cả nhóm
   async function milestones() {
     if (!isLeader()) return;
-    const t = totals(), p = t.need ? (t.confirmed / t.need) * 100 : 0;
+    const t = totals(), p = pct(t.covered, t.need);
     const done = new Set((st.msgs || []).map((m) => (/\[\[ms:(\d+)\]\]/.exec(m.text || "") || [])[1]).filter(Boolean));
     const hit = [100, 75, 50, 25].find((x) => p >= x && !done.has(String(x)));
     if (!hit) return;
@@ -481,10 +522,11 @@ const Team = (() => {
   let lastPaid = null;
   async function onSave() {
     if (!g() || !Cloud.active()) return;
-    const u = U(), now = paid(u);
+    const u = U(), uid = Cloud.uid(), code = g().code, now = paid(u);
     if (lastPaid === null) lastPaid = now;
     const added = now - lastPaid;
-    await pushMe();
+    lastPaid = now;
+    if (!(await pushMe()) || U() !== u || g()?.code !== code || Cloud.uid() !== uid) return;
     if (added > 0 && P().onboarded) {
       const fund = computePlan(u).fund;
       await post(Tone.say((couple() ? "couple" : "friends"), now >= fund ? "paidFull" : "pay", { me: P().name, amt: fmt(added), pct: pct(now, fund), partner: partnerOf(Cloud.uid()) }) + (now >= fund ? "" : couple() ? " <small>(chờ người giữ quỹ xác nhận)</small>" : " <small>(chờ trưởng nhóm duyệt)</small>"), "auto").catch(() => {});
@@ -492,7 +534,6 @@ const Team = (() => {
 
 
     }
-    lastPaid = now;
   }
 
 
@@ -506,8 +547,9 @@ const Team = (() => {
       <div class="qr-info"><b>${fmt(amount)}</b><span>${esc(VietQR.bankName(b.bin))} · ${esc(b.account)}</span><span>${esc(b.holder || "")}</span><small>Nội dung: ${esc(VietQR.plain(note))}</small></div></div>`;
   }
   const myNote = () => `DN27 ${Cloud.alias() || ""} ${new Date().toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" }).replace("/", "")}`;
+  const qrAmount = value => parseAmount(/^\d+$/.test(value.trim()) ? value.trim() + "đ" : value);
   function payHtml(lead) {
-    const b = bank(), me = mySummary(), amt = me.due > 0 ? me.due : me.per || 0;
+    const b = bank(), me = mine(), amt = me.due || me.nextAmount;
     const form = lead ? `<details class="sub" ${VietQR.valid(b) ? "" : "open"}><summary>${VietQR.valid(b) ? "✏️ Sửa tài khoản nhận quỹ" : "➕ Nhập tài khoản nhận quỹ để mọi người quét QR"}</summary>
       <form id="bankForm" class="stack-form">
         <select id="bkBin">${BANKS.map(([k, n]) => `<option value="${k}" ${b && b.bin === k ? "selected" : ""}>${n}</option>`).join("")}</select>
@@ -526,7 +568,7 @@ const Team = (() => {
     const cf = confirms();
     if (lead) {
       const rows = [];
-      for (const m of others()) for (const c of J(m.contribs, []).slice().reverse()) if (!cf.has(m.id + "|" + c.d)) rows.push({ m, c });
+      for (const m of others()) for (const c of J(m.contribs, []).slice().reverse()) if (confirmationFor(cf, m.id, c) === undefined) rows.push({ m, c });
       return `<div class="card team-confirm"><h3>✅ Xác nhận khoản góp <small>${rows.length ? rows.length + " khoản chờ" : "đã đối chiếu hết"}</small></h3>
         <p class="hint">Đối chiếu sao kê trước khi xác nhận khoản góp.</p>
         ${rows.slice(0, 30).map(({ m, c }) => `<div class="cf-row"><span><b>${esc(m.name)}</b> · ${fmt(c.a)} · ${dmy(c.d)}</span>
@@ -535,7 +577,7 @@ const Team = (() => {
     }
     const mine = (U().contributions || []).slice(-12).reverse();
     if (!mine.length) return "";
-    return `<div class="card team-confirm"><h3>🧾 Khoản góp của bạn</h3>${mine.map((c) => { const v = cf.get(Cloud.uid() + "|" + c.date);
+    return `<div class="card team-confirm"><h3>🧾 Khoản góp của bạn</h3>${mine.map((c) => { const v = confirmationFor(cf, Cloud.uid(), {d:c.date, a:c.amount});
       return `<div class="cf-row"><span>${fmt(c.amount)} · ${dmy(c.date)}</span><span class="st ${v === true ? "done" : v === false ? "late" : "wait"}">${v === true ? "✅ Thủ quỹ đã nhận" : v === false ? "❌ Thủ quỹ chưa thấy, hỏi lại nhé" : "⏳ Chờ xác nhận"}</span></div>`; }).join("")}</div>`;
   }
   function votesHtml() {
@@ -627,9 +669,9 @@ const Team = (() => {
       err.textContent = "Đang lưu…";
       try { await Cloud.db.set("groups/" + g().code, { bank: JSON.stringify(b) }, { mask: ["bank"] }); st.group.bank = JSON.stringify(b); await post(`💳 Trưởng nhóm đã cập nhật tài khoản nhận quỹ: <b>${VietQR.bankName(b.bin)} · ${b.account}</b>. Vào tab Nhóm để quét QR góp quỹ nhé.`, "auto"); render(); refreshOverview(); }
       catch (x) { err.textContent = "Chưa lưu được (" + (x.code || x.message) + ")."; } });
-    on("#qrAmt", "input", () => { const a = parseAmount($("#qrAmt").value) || +$("#qrAmt").value.replace(/\D/g, ""); $("#qrOut").innerHTML = a >= 1000 ? qrBlock(a, myNote()) : '<p class="hint">Nhập số tiền để tạo mã.</p>'; });
-    on("#qrDone", "click", () => { const a = parseAmount($("#qrAmt").value) || +$("#qrAmt").value.replace(/\D/g, "");
-      if (!(a >= 1000)) return alert("Nhập số tiền đã chuyển nhé.");
+    on("#qrAmt", "input", () => { const a = qrAmount($("#qrAmt").value); $("#qrOut").innerHTML = a > 0 && a <= 1e9 ? qrBlock(a, myNote()) : '<p class="hint">Nhập số tiền để tạo mã.</p>'; });
+    on("#qrDone", "click", () => { const a = qrAmount($("#qrAmt").value);
+      if (!Number.isSafeInteger(a) || a <= 0 || a > 1e9) return alert("Nhập số tiền đã chuyển nhé.");
       if (!confirm(`Ghi khoản góp ${fmt(a)}?`)) return;
       U().contributions.push({ amount: a, date: new Date().toISOString(), via: "qr" }); saveDb(); refreshAll();
       bot(`💸 Đã ghi <b>${fmt(a)}</b>. Thủ quỹ sẽ đối chiếu và xác nhận nhé.`); });
@@ -735,8 +777,8 @@ const Team = (() => {
     }
     if (!st || (!st.group && !st.error)) { el.innerHTML = `<div class="card"><p>Đang tải nhóm…</p></div>`; return; }
     if (st.error) { el.innerHTML = `<div class="card"><p>${st.error}</p><button id="forgetGroup">Bỏ nhóm này</button></div>`; $("#forgetGroup").onclick = () => { delete U().group; st = null; saveDb(); render(); }; return; }
+    refreshMySummary();
     const ms = [...st.members].sort((a, b) => (b.id === st.group.ownerUid) - (a.id === st.group.ownerUid) || pct(b.paid, b.fund) - pct(a.paid, a.fund));
-    const on = ms.filter((m) => m.onboarded), P1 = on.reduce((a, m) => a + Math.min(m.paid, m.fund), 0), F1 = on.reduce((a, m) => a + m.fund, 0);
     const lead = isLeader();
     const seen = U().groupSeen || 0;
     el.innerHTML = `
@@ -745,8 +787,8 @@ const Team = (() => {
         <div class="code-box"><small>Mã nhóm</small><b>${esc(g().code)}</b><button id="copyCode">${navigator.share ? "Gửi mã" : "Sao chép"}</button></div>
         ${(() => { const t = totals(), me = mine(); return `<div class="team-fund">
           <div class="rowline"><span>${couple() ? "Hai bạn cần góp" : `Cả nhóm cần góp${t.size ? ` (${t.size} người)` : ""}`}</span><b>${fmt(t.need)}</b></div>
-          <div class="bar-wrap"><i style="width:${pct(t.confirmed, t.need)}%"></i></div>
-          <small>✅ ${couple() ? "Đã nhận vào quỹ" : "Trưởng nhóm đã duyệt"} <b>${fmt(t.confirmed)}</b> (${pct(t.confirmed, t.need)}%)${t.pending ? ` · ⏳ chờ duyệt ${fmt(t.pending)}` : ""}${t.missing > 0 ? ` · ${t.missing} người chưa vào nhóm hoặc chưa lập kế hoạch, tạm tính ${fmt(t.avg)}/người` : ""}</small>
+          <div class="bar-wrap"><i style="width:${pct(t.covered, t.need)}%"></i></div>
+          <small>✅ ${couple() ? "Đã nhận vào quỹ" : "Trưởng nhóm đã duyệt"} <b>${fmt(t.confirmed)}</b>${t.covered < t.confirmed ? ` · ${fmt(t.covered)} tính vào mục tiêu` : ""} (${pct(t.covered, t.need)}%)${t.pending ? ` · ⏳ chờ duyệt ${fmt(t.pending)}` : ""}${t.missing > 0 ? ` · ${t.missing} người chưa vào nhóm hoặc chưa lập kế hoạch, tạm tính ${fmt(t.avg)}/người` : ""}</small>
           <div class="my-share"><span>🙋 Phần của bạn</span><b>${fmt(me.fund)}</b><small>Đã duyệt ${fmt(me.ok)}${me.wait ? ` · chờ duyệt ${fmt(me.wait)}` : ""} · còn phải góp <b>${fmt(me.left)}</b>${me.due > 0 ? ` · kỳ này ${fmt(me.due)}` : ""}</small></div>
           ${isLeader() && t.pending ? `<button class="pending-go" id="goPending">🔔 Có khoản chờ duyệt (${fmt(t.pending)}) · Duyệt ngay</button>` : ""}
         </div>`; })()}
@@ -757,7 +799,7 @@ const Team = (() => {
             <i class="avatar">${esc(initials(m.name))}</i>
             <div class="m-main"><b>${esc(m.name)}${m.id === st.group.ownerUid ? ' <span class="crown">👑</span>' : ""}${m.id === Cloud.uid() ? ' <small>(bạn)</small>' : ""}</b>
               <div class="bar-wrap small"><i style="width:${pc}%"></i></div>
-              <small>${m.onboarded ? `${fmt(m.paid)} / ${fmt(m.fund)} · ${pc}%` : "Chưa lập kế hoạch"} · <span class="st ${s.cls}">${s.text}</span></small>
+              <small>${m.onboarded ? `Đã ghi ${fmt(m.paid)} / ${fmt(m.fund)} · ${pc}%` : "Chưa lập kế hoạch"} · <span class="st ${s.cls}">${s.text}</span></small>
               ${items("confirm").some((x) => x.target === m.id) ? `<small class="upd">✔ Thủ quỹ xác nhận ${fmt(confirmedOf(m))}</small>` : ""}
               <small class="upd">Cập nhật ${new Date(m.updatedAt).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })}</small></div>
             ${lead && m.id !== Cloud.uid() ? `<button class="kick" data-kick="${esc(m.id)}" data-name="${esc(m.name)}" title="Mời ra khỏi nhóm">✖</button>` : ""}
@@ -784,7 +826,8 @@ const Team = (() => {
     el.querySelectorAll("[data-kick]").forEach((b) => (b.onclick = () => { if (confirm(`Mời ${b.dataset.name} ra khỏi nhóm?`)) kick(b.dataset.kick, b.dataset.name); }));
     $("#leaveGroup").onclick = () => { if (confirm("Rời khỏi nhóm này?")) leave(); };
     const unread = st.msgs.filter((x) => x.at > (U().groupSeen || 0) && x.uid !== Cloud.uid()).length;
-    const pendN = isLeader() ? others().reduce((a, m) => a + J(m.contribs, []).filter((c) => !confirms().has(m.id + "|" + c.d)).length, 0) : 0;
+    const cf = confirms();
+    const pendN = isLeader() ? others().reduce((a, m) => a + J(m.contribs, []).filter(c => confirmationFor(cf, m.id, c) === undefined).length, 0) : 0;
     if (!document.querySelector("#admin.active")) badge(unread + pendN); else if (pendN) badge(pendN);
   }
   function badge(n) {
@@ -817,17 +860,17 @@ const Team = (() => {
       if (document.hidden) { if (tick % 8 === 0 && !g().pending) load(); return; }
       if (g().pending) { if (tick % 2 === 0) checkApproved(); return; }
       const open = !!document.querySelector("#admin.active");
-      if (open) { if (tick % 4 === 0) load(); else loadNew(); }
-      else if (tick % 8 === 0) loadNew();
+      if (open && tick % 4 !== 0) loadNew();
+      else if (open || tick % 8 === 0) { pushMe(); load(); }
     }, 15000);
   }
   function summaryForOverview() {
     if (!g()) return null;
     if (!st || !st.members) return { name: g().name, count: null };
+    refreshMySummary();
     const on = st.members.filter((m) => m.onboarded);
-    const p = on.reduce((a, m) => a + Math.min(m.paid, m.fund), 0), f = on.reduce((a, m) => a + m.fund, 0);
     const t = totals(), me = mine();
-    return { name: st.group.name, count: st.members.length, size: st.group.size, pct: pct(t.confirmed, t.need), late: on.filter((m) => status(m).cls === "late").length, need: t.need, confirmed: t.confirmed, pending: t.pending, mine: me, leader: isLeader() };
+    return { name: st.group.name, count: st.members.length, size: st.group.size, pct: pct(t.covered, t.need), late: on.filter((m) => status(m).cls === "late").length, need: t.need, confirmed: t.confirmed, covered:t.covered, pending: t.pending, mine: me, leader: isLeader() };
   }
   function tripInfo() {
     if (!st || !st.group) return null;
@@ -858,7 +901,11 @@ const Team = (() => {
 // Mỗi lần lưu hồ sơ: cập nhật tiến độ của mình lên nhóm (và báo nhóm nếu vừa góp tiền)
 {
   const _saveDb = saveDb;
-  saveDb = function () { const r = _saveDb.apply(this, arguments); Promise.resolve(r).then(() => Team.onSave()).catch(() => {}); return r; };
+  saveDb = function () {
+    const user = U(), r = _saveDb.apply(this, arguments);
+    Promise.resolve(r).then(() => { if (user && U() === user && !failed) return Team.onSave(); }).catch(() => {});
+    return r;
+  };
 }
 // Chờ đăng nhập xong và nối được máy chủ thì bật nhóm
 {

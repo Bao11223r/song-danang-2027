@@ -70,7 +70,7 @@ const FundSea = (() => {
   document.addEventListener("visibilitychange", sync);
   motion.addEventListener?.("change", sync);
 
-  function render(host, {total, contributed, percent, completion, status, hasNextPayment, calendarText}) {
+  function render(host, {total, contributed, percent, completion, status, hasNextPayment, calendarText, personalTotal, tripTotal}) {
     if (host !== card) {
       if (card) observer?.unobserve(card);
       if (scene) observer?.unobserve(scene);
@@ -118,7 +118,8 @@ const FundSea = (() => {
         <div class="fund-sea-content">
           <div class="fundcopy">
             <div class="fund-sea-title"><h2>Quỹ đi Đà Nẵng</h2><span class="pill"></span></div>
-            <div class="fund-sea-balance"><strong class="fund-sea-paid"></strong><span class="fund-sea-total"></span></div>
+            <div class="fund-sea-balance" aria-label="Đã góp trên mục tiêu quỹ"><strong class="fund-sea-paid"></strong><span class="fund-sea-total"></span></div>
+            <small class="fund-sea-estimate"></small>
             <progress aria-label="Tiến độ góp quỹ"></progress>
             <b class="fund-sea-completion"></b>
           </div>
@@ -167,6 +168,8 @@ const FundSea = (() => {
     card.querySelector(".pill").textContent = status;
     card.querySelector(".fund-sea-paid").textContent = fmt(contributed);
     card.querySelector(".fund-sea-total").textContent = "/ " + fmt(total);
+    card.querySelector(".fund-sea-estimate").textContent = personalTotal
+      ? `Cả chuyến ${fmt(tripTotal)} · gồm tự chi ${fmt(personalTotal)}` : "";
     progress.max = total;
     progress.value = Math.min(contributed,total);
     card.querySelector(".fund-sea-completion").textContent = completion;
