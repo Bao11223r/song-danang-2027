@@ -6,20 +6,21 @@ function planHtml(u) {
   const pl = computePlan(u);
   const groups = {};
   pl.lines.forEach((l) => (groups[l.group] = groups[l.group] || []).push(l));
-  const rows = Object.entries(groups)
-    .map(([g, ls]) =>
-      `<tr class="grp"><td colspan="2">${g}</td></tr>` +
-      ls.map((l) => `<tr><td>${esc(l.label)}${l.note ? `<br><small>${esc(l.note)}</small>` : ""}</td><td>${l.amount ? fmt(l.amount) : "0đ"}</td></tr>`).join("")
-    )
-    .join("");
-  return `<div class="card">
-    <div class="card-title">💰 Tiền đóng vào quỹ</div>
-    <table>${rows}
-      <tr><td>Dự phòng phát sinh (${Math.round(CONTINGENCY_RATE * 100)}%)</td><td>${fmt(pl.contingency)}</td></tr>
-    </table>
-    <div class="card-title">🎒 Tự chi (không góp vào quỹ)</div>
-    <ul>${pl.personal.map((x) => `<li>${x.label}: ${fmt(x.amount)}</li>`).join("")}</ul>
-    ${pl.personalTotal ? `<p class="hint">Muốn để dành dần khoản này thì mỗi ${FREQ_OPTIONS[freqOf(u)].unit} cất thêm khoảng ${fmt(Math.ceil(pl.personalTotal / Math.max(1, schedule(u).length) / 1000) * 1000)}. Đổi số tiền: gõ “mua quà 500k” hoặc sửa ở tab Kế hoạch.</p>` : ""}
+  const row = (label, amount, note) => `<div class="fb-row"><span class="fb-name">${esc(label)}${note ? `<small>${esc(note)}</small>` : ""}</span><b>${fmt(amount)}</b></div>`;
+  // Mỗi nhóm gập lại chỉ còn tổng tiền; bấm để xem chi tiết. Các mục miễn phí gom thành một dòng.
+  const grp = (title, paid, free, total) => `<details class="fb-grp"><summary><span>${title}</span><b>${fmt(total)}</b></summary>
+      ${paid.join("")}${free.length ? `<div class="fb-free"><span>Miễn phí</span>${free.map((x) => `<i>${esc(x)}</i>`).join("")}</div>` : ""}</details>`;
+  const body = Object.entries(groups).map(([g, ls]) => grp(g,
+    ls.filter((l) => l.amount).map((l) => row(l.label, l.amount, l.note)),
+    ls.filter((l) => !l.amount).map((l) => l.label),
+    ls.reduce((a, l) => a + l.amount, 0))).join("");
+  const personal = pl.personal.length ? grp("🎒 Tự chi (không góp quỹ)", pl.personal.map((x) => row(x.label, x.amount)), [], pl.personalTotal) : "";
+  return `<div class="card fund-break">
+    <div class="card-title">💰 Tiền đóng vào quỹ <small>Bấm từng mục để xem chi tiết</small></div>
+    ${body}
+    <div class="fb-row fb-plain"><span class="fb-name">🛟 Dự phòng phát sinh (${Math.round(CONTINGENCY_RATE * 100)}%)</span><b>${fmt(pl.contingency)}</b></div>
+    ${personal}
+    ${pl.personalTotal ? `<p class="hint">Muốn để dành dần khoản tự chi thì mỗi ${FREQ_OPTIONS[freqOf(u)].unit} cất thêm khoảng ${fmt(Math.ceil(pl.personalTotal / Math.max(1, schedule(u).length) / 1000) * 1000)}. Đổi số tiền: gõ “mua quà 500k” hoặc sửa ở tab Kế hoạch.</p>` : ""}
     ${budgetTotalsHtml(pl)}
   </div>`;
 }
