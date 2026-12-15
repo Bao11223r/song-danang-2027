@@ -774,6 +774,8 @@ function profileSummary(p, asRows) {
     ["Mức chi tiêu", BUDGET_OPTIONS[p.budget] ? BUDGET_OPTIONS[p.budget].label : ""],
     ["Đi lại", tv ? tv.label.replace(" (khứ hồi)", "") + (carrier ? " · " + carrier : "") : ""],
     ["Khách sạn", p.lodging ? `${p.lodging.stars ? p.lodging.stars + " sao" : "Linh hoạt"} · ${esc((HOTEL_DATA.areas[p.lodging.area] || "ở đâu cũng được"))}` : ""],
+    ["Phòng đã chọn", (() => { const sel = p.lodging?.selection, h = sel && HOTEL_DATA.hotels.find((x) => x.id === sel.hotelId), r = h && h.rooms.find((x) => x.id === sel.roomId);
+      return h && r ? `${esc(h.name)} · ${esc(r.name)}` : "Giá dự trù"; })()],
     ["Ở phòng", HotelCatalog.description(pl.lodging)],
     ["Xe máy", TRANSPORT_OPTIONS[p.transport] ? (p.transport === "solo" ? "🏍️ Thuê riêng" : "🛵 Đi chung") : ""],
     ["Xưng hô", p.gender === "male" ? "Nam" : p.gender === "female" ? "Nữ" : "Không nói"],
@@ -804,7 +806,9 @@ function startEdit(key, lodging) {
   if (key === "travel") return ask("travel");
   if (key === "lodging") {
     editing.draft.lodging = lodging || {};
-    return ask(HotelChat.next(editing.draft));
+    // Đã đủ thông tin (vd. vừa chọn phòng từ gợi ý): cập nhật luôn, không hỏi thêm
+    const nx = HotelChat.next(editing.draft);
+    return nx ? ask(nx) : finishEdit();
   }
   for (const [f, v] of Object.entries(g.fields)) {
     if (v === undefined) delete editing.draft[f]; else editing.draft[f] = v;
@@ -1185,7 +1189,9 @@ function chooseLodging(hotel,selection,limit) {
   switchTab("chat");
   const chosen = {stars:hotel.stars || 0, area:hotel.area, services:[], selection, ...(limit ? {limit} : {})};
   if (u.profile.onboarded && editing?.key !== "lodging") {
-    return startEdit("lodging",chosen);
+    // Giữ các câu trả lời về đoàn đã có (nam nữ, số người), chỉ đổi khách sạn
+    const had = u.profile.lodging || {};
+    return startEdit("lodging",{...had, ...chosen, services: had.services || []});
   }
   const p = surveyUser().profile;
   p.lodging = {...(p.lodging || chosen), stars:chosen.stars, area:hotel.area, selection, ...(limit ? {limit} : {})};

@@ -139,10 +139,39 @@ const HotelAdvice = (() => {
     return update;
   }
 
+  // Những gì Sóng đã biết về người dùng: dùng luôn, khỏi hỏi lại
+  function fromProfile() {
+    const p = P(), l = p.lodging || {}, out = {}, basis = [];
+    const team = typeof Team !== "undefined" && Team.summaryForOverview ? Team.summaryForOverview() : null;
+    const couple = typeof Team !== "undefined" && Team.isCouple && Team.isCouple();
+    const sum = (l.groups || []).reduce((a,b)=>a+b,0);
+    const guests = sum || (couple ? 2 : 0) || team?.size || team?.count || 0;
+    if (guests) { out.guests = guests; basis.push(guests + " người"); }
+    else if (p.onboarded && Array.isArray(l.groups) && !l.groups.length) out.unknownParty = true;
+    if (couple) out.style = "pair"; else if (guests === 1) out.style = "solo"; else if (guests >= 2) out.style = "friends";
+    if (l.sharing === "separate" && l.groups?.length === 2) Object.assign(out, {separate:true, groups:[...l.groups]});
+    if (l.limit && l.limit < 16) out.limit = l.limit;
+    const hint = typeof HotelHint !== "undefined" ? HotelHint.suggest(p) : null;
+    if (l.stars && hint && hint.stars < l.stars) { out.stars = hint.stars; basis.push(hint.stars + " sao (vừa túi tiền hiện tại hơn " + l.stars + " sao)"); }
+    else if (l.stars) { out.stars = l.stars; basis.push(l.stars + " sao"); }
+    if (l.area) { out.area = l.area; out.described = true; if (l.area !== "any") basis.push(HOTEL_DATA.areas[l.area]); }
+    if (l.services?.length) { out.services = [...l.services]; basis.push(l.services.map(id=>HOTEL_DATA.services[id]).join(", ").toLowerCase()); }
+    if (p.onboarded || l.area) out.budget = null; // chưa có ngân sách riêng cho phòng: không hỏi, xếp theo giá
+    out.cheap = p.budget === "save" || p.occupation === "student";
+    if (out.cheap) basis.push("ưu tiên tiết kiệm");
+    if (!out.described && typeof HotelHint !== "undefined") {
+      const s = HotelHint.suggest(p);
+      Object.assign(out, {area:s.area, described:true});
+      basis.push(HOTEL_DATA.areas[s.area] + " (hợp sở thích của bạn)");
+    }
+    return {prefs:out, basis};
+  }
+
   function begin(text = "") {
     if (!U()) return;
     const resume = owns() && flow === "hotelAdvice" ? state.resume : flow;
-    state = {user:U(), resume, prefs:{services:[]}, stage:"start", shown:0, offered:new Set()};
+    const known = fromProfile();
+    state = {user:U(), resume, prefs:{services:[], ...known.prefs}, basis:known.basis, stage:"start", shown:0, offered:new Set()};
     switchTab("chat");
     Object.assign(state.prefs,parse(text,"start",state.prefs));
     advance();
@@ -293,9 +322,15 @@ const HotelAdvice = (() => {
       command("pick:"+r.hotel.id+"/"+r.room.id,`Chọn phương án ${index+1}`)
     ] : []);
     state.last = chosen;
-    bot(`${headline}<ol class="hotel-advice-results">${chosen.map(r=>explain(r,p)).join("")}</ol>
+    const basis = state.basis?.length && state.shown === chosen.length
+      ? `<br><span class="hint">💡 Sóng chọn theo những gì bạn đã kể: ${esc(state.basis.join(" · "))}. Muốn khác thì bấm nút bên dưới hoặc nhắn thẳng, ví dụ “view biển”, “dưới 500k một đêm”.</span>` : "";
+    const tweaks = [["tweak:cheap","💸 Rẻ hơn"], ...(p.area !== "beach" ? [["tweak:beach","🌊 Gần biển"]] : []),
+      ...(p.area !== "center" ? [["tweak:center","🏙️ Trung tâm"]] : []),
+      ...(!p.services.includes("pool") ? [["tweak:pool","🏊 Có hồ bơi"]] : []),
+      ...(!p.services.includes("breakfast") ? [["tweak:breakfast","🍳 Có bữa sáng"]] : [])];
+    bot(`${headline}${basis}<ol class="hotel-advice-results">${chosen.map(r=>explain(r,p)).join("")}</ol>
        <span class="hint">${esc(notes.join(" "))}</span>`,
-      [...actions,...options([...(state.shown<ordered.length ? [["more","Xem thêm phòng"]] : []),
+      [...actions,...options(tweaks.slice(0,3)),...options([...(state.shown<ordered.length ? [["more","Xem thêm phòng"]] : []),
         ["browse","Xem danh bạ"],["restart","Tư vấn lại"]])]);
   }
 
@@ -355,6 +390,15 @@ const HotelAdvice = (() => {
       return true;
     }
     const p = state.prefs;
+    if (choice.startsWith("tweak:")) {
+      const k = choice.slice(6);
+      if (k === "cheap") { p.cheap = true; p.stars = 0; state.basis = [...(state.basis || []).filter(x=>!/sao$/.test(x)), "rẻ nhất trước"]; }
+      else if (k === "beach" || k === "center") { p.area = k; p.described = true; state.basis = [...(state.basis || []).filter(x=>!/biển|sông|trung tâm|sân bay|non nước|khu/i.test(x)), HOTEL_DATA.areas[k]]; }
+      else if (k === "pool" || k === "breakfast") { p.services = [...new Set([...p.services, k])]; state.basis = [...(state.basis || []), HOTEL_DATA.services[k].toLowerCase()]; }
+      state.shown = 0;
+      advance();
+      return true;
+    }
     if (Object.hasOwn(styles,choice)) Object.assign(p,{style:choice,guests:styles[choice].guests});
     else if (choice.startsWith("area:") && (Object.hasOwn(areas,choice.slice(5)) || choice==="area:any"))
       Object.assign(p,{area:choice.slice(5),described:true});
@@ -376,5 +420,20 @@ const HotelAdvice = (() => {
   }
 
   function reset() { state = null; }
-  return {route:routeAdvice,start:begin,reset};
+  // Xếp hạng nhanh để gợi ý ngay trong lúc khảo sát (không mở luồng tư vấn)
+  function top(prefs, n = 3) {
+    const p = {services:[], ...prefs};
+    const rows = HOTEL_DATA.hotels.flatMap(h=>h.rooms.map(r=>assess(h,r,p))).filter(r=>r.price.rate!=null);
+    // Hạng sao và khu ở quan trọng hơn tiện ích; người tiết kiệm thì rẻ trước
+    const core = r => (p.stars ? 3*Math.abs(r.hotel.stars-p.stars) : 0) + (HotelChat.matchesArea(p.area,r.hotel.area) ? 0 : 2);
+    const extras = r => p.services.filter(id=>!r.features.includes(id)).length;
+    const each = r => (r.price.groupNight ?? r.price.rate) / Math.max(1, p.guests || r.capacity);
+    // Người tiết kiệm: giá trước, tiện ích chỉ để phân hạng khi giá gần nhau
+    rows.sort((a,b)=>core(a)-core(b) || (p.cheap
+      ? (Math.abs(each(a)-each(b)) > 60000 ? each(a)-each(b) : extras(a)-extras(b) || each(a)-each(b))
+      : extras(a)-extras(b) || b.fit-a.fit || each(a)-each(b)));
+    const seen = new Set(), picked = rows.filter(r=>!seen.has(r.hotel.id) && seen.add(r.hotel.id));
+    return picked.slice(0,n).map(r=>({id:r.hotel.id+"/"+r.room.id, label:`${r.hotel.name} · ${r.room.name} · ${short(r.price.rate)}/đêm${p.guests > 1 ? ` (~${short(Math.ceil(each(r)/1000)*1000)}/người)` : ""}`, html:explain(r,p), exact:!r.mismatch.length}));
+  }
+  return {route:routeAdvice,start:begin,reset,top,fromProfile};
 })();
