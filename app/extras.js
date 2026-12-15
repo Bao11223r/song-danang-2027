@@ -174,15 +174,17 @@ mealIdeas = function () { seasonAdvice("ăn gì"); };
   renderExplore = function () {
     _re.apply(this, arguments);
     const box = $("#exploreBody"), u = U();
+    const wasOpen = box.querySelector(".season-plan")?.open;
     box.querySelector(".season-plan")?.remove();
     if (!u || !P().onboarded) return;
     const issues = Season.planIssues(u), s = Season.now();
-    box.insertAdjacentHTML("afterbegin", `<div class="card season-plan"><div class="card-title">🌦️ Kế hoạch theo mùa · ${Season.monthName()}</div>
+    box.insertAdjacentHTML("afterbegin", `<details class="card season-plan"><summary class="card-title">🌦️ Kế hoạch theo mùa · ${Season.monthName()}${issues.length ? ` <small class="season-warn">· ${issues.length} mục cần xem</small>` : ""}</summary>
       <p>${esc(Season.summary())}</p>
       ${issues.length ? `<p class="season-warn">⚠️ ${issues.length} mục không hợp mùa:</p>${issues.map((x) => `<div class="rowline lineitem"><span>${x.it.emoji} ${esc(x.it.name)}<small>${esc(x.why)}${x.alt ? ` → thay bằng ${x.alt.it.emoji} ${esc(x.alt.it.name)} (${esc(x.alt.why)})` : ""}</small></span></div>`).join("")}
         <button id="seasonFix">🔁 Đổi theo gợi ý hợp mùa</button>` : `<p class="season-ok">✅ Các mục trong kế hoạch đều hợp mùa đi.</p>`}
       ${s.heat === 2 ? '<p class="hint">☀️ Lịch ngoài trời nên đặt sáng sớm hoặc sau 15h30, trưa vào quán, bảo tàng hoặc nghỉ ở khách sạn.</p>' : ""}
-      ${s.rain === 2 ? '<p class="hint">☔ Mỗi ngày nên có một điểm trong nhà dự phòng (Bảo tàng Chăm, tranh 3D, chợ Hàn, chợ Cồn).</p>' : ""}</div>`);
+      ${s.rain === 2 ? '<p class="hint">☔ Mỗi ngày nên có một điểm trong nhà dự phòng (Bảo tàng Chăm, tranh 3D, chợ Hàn, chợ Cồn).</p>' : ""}</details>`);
+    box.querySelector(".season-plan").open = Boolean(wasOpen);
     const btn = box.querySelector("#seasonFix");
     if (btn) btn.onclick = () => {
       const changed = [];

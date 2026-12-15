@@ -92,7 +92,10 @@ function renderTripDates(panel, u) {
     card?.remove();
     panel.querySelector(".board")?.remove();
     panel.insertAdjacentHTML("afterbegin", `<section class="trip-dates" aria-labelledby="tripDatesTitle">
-      <h2 id="tripDatesTitle">📅 Ngày đi và ngày về</h2>
+      <div class="trip-date-heading">
+        <h2 id="tripDatesTitle">📅 Ngày đi và ngày về</h2>
+        <button type="button" data-toggle-trip-dates aria-controls="tripDatesForm" aria-expanded="false">Chỉnh ngày</button>
+      </div>
       <p>Tính từ lúc rời Hà Nội đến lúc về đến Hà Nội.</p>
       <form id="tripDatesForm" novalidate>
         <div class="cost-grid">
@@ -122,6 +125,7 @@ function renderTripDates(panel, u) {
     fields.returnTime.value = u.profile.returnTime || "21:00";
   }
   const trip = currentTrip(u);
+  card.toggleAttribute("data-trip-dates-ready", trip.confirmed);
   const mode = (TRAVEL_OPTIONS[u.profile.travel] || TRAVEL_OPTIONS.plane).label.replace(" (khứ hồi)", "");
   const summary = card.querySelector(".trip-date-summary");
   if (!trip.confirmed) {
@@ -135,10 +139,11 @@ function renderTripDates(panel, u) {
     const slots = tripDaySlots(trip, day);
     available += Math.max(0, slots.to - slots.from);
   }
-  summary.innerHTML = `<p><b>${days} ngày cả chuyến · ${trip.nights + 1} ngày theo lịch ở Đà Nẵng · ${trip.nights} đêm lưu trú</b></p>
+  summary.innerHTML = `<p class="trip-date-range"><b>${dateLabel(tripDay(trip.start))} → ${dateLabel(tripDay(trip.finish))}</b></p>
+    <p><b>${days} ngày cả chuyến · ${trip.nights + 1} ngày theo lịch ở Đà Nẵng · ${trip.nights} đêm lưu trú</b></p>
     <p>${mode} · khoảng ${durationLabel(trip.transit * 2)} cả hai chiều, gồm thời gian trung chuyển dự kiến.</p>
     <p>Ở Đà Nẵng từ <b>${tripClock(trip.arrival)} ${dateLabel(tripDay(trip.arrival))}</b> đến <b>${tripClock(trip.leave)} ${dateLabel(tripDay(trip.leave))}</b>.</p>
-    <p>Khung giờ ban ngày để xếp hoạt động <b>khoảng ${durationLabel(available)}</b>.</p>
+    <p>Khung giờ để xếp hoạt động <b>khoảng ${durationLabel(available)}</b>.</p>
     ${plan ? `<p>Tổng dự kiến <b>${fmt(plan.fund + plan.personalTotal)}</b> <button type="button" data-go="explore">Xem lịch từng ngày</button></p>` : "<p>Trò chuyện với Sóng để chọn phương tiện và tính chi phí của bạn.</p>"}`;
 }
 
@@ -167,6 +172,11 @@ $("#overview").addEventListener("submit", e => {
   }
   error.hidden = true;
   delete form.dataset.dirty;
+  const card = form.closest(".trip-dates");
+  card.removeAttribute("data-trip-dates-editing");
+  const toggle = card.querySelector("[data-toggle-trip-dates]");
+  toggle.setAttribute("aria-expanded", "false");
+  toggle.textContent = "Chỉnh ngày";
   Object.assign(u.profile, draft);
   if (editing) Object.assign(editing.before, draft);
   if (tripDay(trip.start) !== tripDay(previous.start)) delete u.shifts;
@@ -174,6 +184,7 @@ $("#overview").addEventListener("submit", e => {
   refreshPanels("menu");
   saveDb();
   refreshAll();
+  if (toggle.offsetWidth) toggle.focus({preventScroll:true});
   if (u.profile.onboarded) {
     calendarCheck.shown = false;
     bot(`📅 Sóng đã tính lại chuyến đi từ ${dateLabel(draft.departDate)} đến ${dateLabel(draft.returnDate)}. Lịch trong tab Kế hoạch bắt đầu lúc ${tripClock(trip.arrival)} ngày ${dateLabel(tripDay(trip.arrival))} ở Đà Nẵng.`, menuChips());
@@ -262,6 +273,14 @@ function renderDashboard() {
     `);
 }
 $("#overview").addEventListener("click",e=>{
+  const toggle = e.target.closest("[data-toggle-trip-dates]");
+  if (toggle) {
+    const card = toggle.closest(".trip-dates");
+    const open = card.toggleAttribute("data-trip-dates-editing");
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.textContent = open ? "Thu gọn" : "Chỉnh ngày";
+    return;
+  }
   // Bấm vào số tiền quỹ: mở/đóng chi tiết vì sao ra con số đó
   if (e.target.closest(".fund-sea-balance")) { budgetOpen=!budgetOpen; refreshPanels("overview"); if (budgetOpen) setTimeout(()=>$("#overview .budget-detail")?.scrollIntoView({behavior:"smooth",block:"nearest"}),60); return; }
   const action=e.target.dataset.go, u=U();

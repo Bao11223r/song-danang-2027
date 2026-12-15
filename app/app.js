@@ -1412,14 +1412,13 @@ function buildItinerary(u) {
   return {days,leftovers,contingency:plan.contingency,fund:plan.fund,trip};
 }
 
-function itineraryHtml(u) {
-  const {days,leftovers,contingency,fund,trip} = buildItinerary(u);
+function itineraryHtml({days,leftovers,contingency,fund,trip}) {
   const html = days
     .map((d, i) => {
       const date = itineraryDate.format(new Date(trip.firstDay + i * TRIP_DAY));
       const phase = days.length === 1 ? "Đến và về" : i === 0 ? "Đến nơi" : i === days.length - 1 ? "Về nhà" : "Khám phá";
       const total = sum(d, (x) => x.cost);
-      return `<div class="day">
+      return `<div class="day" id="itinerary-day-${i + 1}">
         <div class="day-head"><b>Ngày ${i + 1} · ${phase}</b><span>${date}</span><span class="day-total">${fmt(total)}</span></div>
         ${d.map((x) => `<div class="slot"><div class="slot-time">${x.label || x.time}</div><div class="item-img thumb" ${x.img ? `data-img="${x.img}"` : ""}><span>${x.emoji}</span></div>
           <div class="slot-body"><b>${x.title}</b>${x.detail ? `<p>${x.detail}</p>` : ""}${x.tip ? `<p class="tip">📸 Gợi ý chụp nhóm: ${x.tip}</p>` : ""}</div>
@@ -1454,15 +1453,20 @@ function renderExplore() {
     return;
   }
   const p = P(), pl = computePlan(u);
-  const trip = currentTrip(u);
+  const itinerary = buildItinerary(u), {trip, days} = itinerary;
   if (!box.querySelector(".plan-summary")) {
     replaceImageMarkup(box, `
-      <div class="plan-summary"></div>
-      <details class="plan-options"><summary>✏️ Thêm / bớt hoạt động, đổi chỗ ở</summary>
-        <h3>🏨 Chỗ ở <small>(ở <span class="room-count"></span> người/phòng · <a href="#" id="changeRoom">đổi</a>)</small></h3>
-        <div class="stays"></div>
-        <div class="activity-options"></div>
-      </details>
+      <div class="plan-layout">
+        <div class="plan-summary"></div>
+        <aside class="plan-side" aria-label="Chi phí và chỉnh kế hoạch">
+          <div class="plan-costs"></div>
+          <details class="plan-options"><summary>✏️ Thêm / bớt hoạt động, đổi chỗ ở</summary>
+            <h3>🏨 Chỗ ở <small>(ở <span class="room-count"></span> người/phòng · <a href="#" id="changeRoom">đổi</a>)</small></h3>
+            <div class="stays"></div>
+            <div class="activity-options"></div>
+          </details>
+        </aside>
+      </div>
       <p class="note">Giá là mức tham khảo từ bài review và chia sẻ của người đi trước (tra cứu 12/2026). Ảnh địa điểm: Wikipedia, Wikimedia Commons (giấy phép CC BY-SA) và video review TikTok.</p>`);
     box.querySelector(".activity-options").innerHTML = activityOptions();
     box.querySelector(".stays").innerHTML = stayOptions();
@@ -1483,12 +1487,23 @@ function renderExplore() {
     decrement.disabled = quantity <= 0;
     increment.disabled = quantity >= 9;
   }
+  const activeDay = Number(box.querySelector("#planTripDay")?.value) || 1;
+  const chosenDay = Math.min(activeDay, days.length);
   replaceImageMarkup(box.querySelector(".plan-summary"), `
-    <div class="sticky-total">Tổng cần đóng quỹ: <b>${fmt(pl.fund)}</b> · khoảng <b>${fmt(schedule(u)[0].amount)}</b>/${FREQ_OPTIONS[freqOf(u)].unit}</div>
+    <div class="plan-toolbar">
+      <div class="sticky-total">Quỹ <b>${fmt(pl.fund)}</b> · khoảng <b>${fmt(schedule(u)[0].amount)}</b>/${FREQ_OPTIONS[freqOf(u)].unit}</div>
+      ${days.length > 1 ? `<label>Đến ngày
+        <select id="planTripDay">${days.map((_, i) => `<option value="${i + 1}" ${chosenDay === i + 1 ? "selected" : ""}>Ngày ${i + 1} · ${dateLabel(tripDay(trip.firstDay + i * TRIP_DAY)).slice(0, 5)}</option>`).join("")}</select>
+      </label>` : ""}
+      <button class="plan-cost-jump" type="button" data-plan-costs>Chi phí</button>
+    </div>
     <h3>🗓️ Lịch ở Đà Nẵng của ${esc(p.name)}</h3>
     ${trip.confirmed ? "" : '<p class="hint">Lịch dưới đây là dự kiến. <button type="button" class="link-btn" id="tripDatesInOverview">Điền ngày đi và ngày về trong Tổng quan</button></p>'}
-    ${itineraryHtml(u)}
-    ${costSummaryHtml(u, pl)}`, true);
+    ${itineraryHtml(itinerary)}`, true);
+  const costs = box.querySelector(".plan-costs");
+  const fareOpen = costs.querySelector(".fare-more")?.open;
+  costs.innerHTML = costSummaryHtml(u, pl);
+  costs.querySelector(".fare-more").open = Boolean(fareOpen);
   hydrateImages(box);
 }
 
@@ -1518,9 +1533,19 @@ function activityOptions() {
   }).join("");
 }
 
+$("#exploreBody").addEventListener("change", (e) => {
+  if (e.target.id !== "planTripDay") return;
+  const day = document.getElementById("itinerary-day-" + e.target.value);
+  if (!day) return;
+  const panel = $("#explore");
+  const toolbar = e.target.closest(".plan-toolbar");
+  const offset = day.getBoundingClientRect().top - panel.getBoundingClientRect().top;
+  panel.scrollTop += offset - toolbar.offsetHeight - 8;
+});
 $("#exploreBody").addEventListener("click", (e) => {
   const u = U();
   if (!u) return;
+  if (e.target.closest("[data-plan-costs]")) return $(".plan-side")?.scrollIntoView({block:"start"});
   if (e.target.closest("#editCostsInChat")) {
     switchTab("chat");
     if (editing) return ask(flow || nextStep());
@@ -1530,6 +1555,8 @@ $("#exploreBody").addEventListener("click", (e) => {
   }
   if (e.target.closest("#tripDatesInOverview")) {
     switchTab("overview");
+    const toggle = $("#overview [data-toggle-trip-dates]");
+    if (toggle?.offsetWidth && toggle.getAttribute("aria-expanded") === "false") toggle.click();
     return $("#tripDatesForm [name=departDate]")?.focus();
   }
   const inc = e.target.closest("[data-inc]"), dec = e.target.closest("[data-dec]"), stay = e.target.closest("[data-stay]");
