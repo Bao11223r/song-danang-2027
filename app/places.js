@@ -22,7 +22,7 @@ const CustomPlaces = (() => {
       <form class="place-form" autocomplete="off">
         <label>Tên địa điểm <input name="title" required maxlength="80"></label>
         <label>Mô tả <textarea name="description" rows="3" maxlength="1000"></textarea></label>
-        <label>Giá <input name="price" maxlength="80" placeholder="80.000đ/người hoặc miễn phí"></label>
+        <label>Giá <input name="price" maxlength="80" placeholder="80.000đ/người"></label>
         <label>Link video <input name="video" type="url" inputmode="url" maxlength="500" placeholder="https://…"></label>
         <label>Hiển thị cho
           <select name="scope">
@@ -30,7 +30,7 @@ const CustomPlaces = (() => {
             <option value="group">Nhóm của tôi</option>
           </select>
         </label>
-        <p class="place-scope-note note" hidden>Cần tham gia nhóm và kết nối mạng để chia sẻ.</p>
+        <p class="place-scope-note note" hidden>Vào nhóm và kết nối mạng để chia sẻ.</p>
         <p class="place-form-error" role="alert" hidden></p>
         <button type="submit" class="primary">Lưu địa điểm</button>
       </form>
@@ -78,13 +78,13 @@ const CustomPlaces = (() => {
     const user = U();
     section.hidden = !user;
     const places = privatePlaces(user);
-    list.innerHTML = places.length ? places.map((place) => card(place)).join("") : '<p class="note custom-places-empty">Lưu những nơi bạn muốn ghé khi đi Đà Nẵng.</p>';
+    list.innerHTML = places.length ? places.map((place) => card(place)).join("") : '<p class="note custom-places-empty">Chưa có địa điểm đã lưu.</p>';
     const group = user && Team.placeGroup();
     groupSection.hidden = !group;
     groupSection.querySelector("h3").textContent = group ? `Địa điểm nhóm · ${group.name || "Nhóm của tôi"}` : "";
     groupSection.querySelector(".custom-places-list").innerHTML = group && group.places.length
       ? group.places.sort((a, b) => b.up - a.up).map((item) => card(item.d || {}, item, group)).join("")
-      : '<p class="note custom-places-empty">Chưa có địa điểm nào được chia sẻ cho nhóm.</p>';
+      : '<p class="note custom-places-empty">Nhóm chưa có địa điểm.</p>';
   }
 
   function show(element, message) {

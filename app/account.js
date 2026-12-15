@@ -76,7 +76,7 @@ const Account = (() => {
   }
   function showCode(code, fresh) {
     dialog(`<small>MÃ KHÔI PHỤC</small><h2>🔑 Cất mã này ở nơi an toàn</h2>
-      <p>Quên mật khẩu thì dùng mã này để đặt mật khẩu mới mà không mất dữ liệu. Ai có mã và tên đăng nhập của bạn đều vào được tài khoản, đừng gửi cho người khác.</p>
+      <p>Mã này dùng để đặt lại mật khẩu. Ai có mã và tên đăng nhập đều có thể vào tài khoản. Hãy cất riêng mã.</p>
       <div class="rec-code" id="recCode">${esc(code)}</div>
       <div class="actions"><button type="button" data-a="copy">📋 Sao chép</button><button type="button" data-a="dl">⬇️ Tải tệp</button></div>
       ${fresh ? '<label class="consent"><input type="checkbox" id="recOk"> Tôi đã cất mã (chụp màn hình, ghi ra giấy hoặc lưu tệp)</label>' : ""}
@@ -138,7 +138,7 @@ const Account = (() => {
   }
   function overviewCard() {
     if (!db || db.recovery) return "";
-    return `<article class="notify-card"><small>Bảo mật</small><h3>🔑 Tạo mã khôi phục</h3><p>Phòng khi quên mật khẩu: có mã này thì đặt lại được mật khẩu mà không mất dữ liệu góp quỹ.</p><button data-acct="new">Tạo mã khôi phục</button></article>`;
+    return `<article class="notify-card"><small>Bảo mật</small><h3>🔑 Tạo mã khôi phục</h3><p>Dùng mã để đặt lại mật khẩu và giữ dữ liệu góp quỹ.</p><button data-acct="new">Tạo mã khôi phục</button></article>`;
   }
   function act(kind) {
     if (kind === "pw") return changeDialog();
@@ -158,35 +158,35 @@ function renderSettings() {
   const has = !!db.recovery, cloud = Cloud.active();
   const st = typeof Reminders !== "undefined" ? Reminders.state() : "unsupported";
   const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-  const notify = st === "granted" ? "✅ Đã bật. Sóng báo khi đến kỳ góp, trước kỳ 1 ngày và khi bạn đang chậm góp."
-    : st === "denied" ? "⛔ Điện thoại đang chặn thông báo của Sóng. Vào Cài đặt của điện thoại → Thông báo để cho phép lại."
-    : st === "needs-install" ? "Trên iPhone, cài Sóng lên màn hình chính rồi mở từ biểu tượng để nhận thông báo."
+  const notify = st === "granted" ? "✅ Đã bật nhắc trước kỳ 1 ngày, đến kỳ và khi trễ hạn."
+    : st === "denied" ? "Thông báo đang bị chặn. Bật lại trong Cài đặt của điện thoại."
+    : st === "needs-install" ? "Trên iPhone, mở Sóng từ màn hình chính để bật thông báo."
     : st === "unsupported" ? "Trình duyệt này chưa hỗ trợ thông báo. Dùng “Liên kết lịch” ở Tổng quan để điện thoại tự nhắc."
     : "Chưa bật. Bật để không quên kỳ góp quỹ.";
   box.innerHTML = `<div class="settings">
     <h2>⚙️ Cài đặt</h2>
     <section class="set-card"><h3>👤 Tài khoản</h3>
       <div class="set-row"><span>Tên đăng nhập</span><b>${esc(alias || "")}</b></div>
-      <div class="set-row"><span>Đồng bộ</span><b>${cloud ? "☁️ Đăng nhập máy nào cũng được" : "⚠️ Chỉ lưu trên máy này"}</b></div>
+      <div class="set-row"><span>Đồng bộ</span><b>${cloud ? "☁️ Đã kết nối" : "⚠️ Chỉ lưu trên máy này"}</b></div>
     </section>
     <section class="set-card"><h3>🔐 Bảo mật</h3>
-      <div class="set-row"><span>Mã khôi phục<small>${has ? "Dùng khi quên mật khẩu" : "Chưa có: quên mật khẩu là mất hồ sơ"}</small></span><b class="${has ? "ok" : "warn"}">${has ? "✅ Đã có" : "⚠️ Chưa có"}</b></div>
+      <div class="set-row"><span>Mã khôi phục<small>${has ? "Dùng khi quên mật khẩu" : "Tạo mã để dùng khi quên mật khẩu"}</small></span><b class="${has ? "ok" : "warn"}">${has ? "✅ Đã có" : "⚠️ Chưa có"}</b></div>
       <div class="set-actions">${has ? '<button data-acct="view">👁️ Xem mã</button><button data-acct="new">🔄 Tạo mã mới</button>' : '<button data-acct="new" class="primary">🔑 Tạo mã khôi phục</button>'}</div>
-      <div class="set-row"><span>Mật khẩu<small>Các máy khác đang ghi nhớ sẽ phải đăng nhập lại</small></span></div>
+      <div class="set-row"><span>Mật khẩu<small>Đổi mật khẩu sẽ cần đăng nhập lại trên máy khác</small></span></div>
       <div class="set-actions"><button data-acct="pw">🔒 Đổi mật khẩu</button></div>
     </section>
     <section class="set-card"><h3>📱 Đăng nhập trên máy này</h3>
-      <label class="set-toggle"><span>Ghi nhớ đăng nhập<small>Thoát app hay tải lại trang vẫn vào thẳng. Máy dùng chung thì tắt đi.</small></span><input type="checkbox" id="setRemember" ${remembered ? "checked" : ""}></label>
+      <label class="set-toggle"><span>Ghi nhớ đăng nhập<small>Chỉ bật trên thiết bị cá nhân.</small></span><input type="checkbox" id="setRemember" ${remembered ? "checked" : ""}></label>
       <div class="set-actions"><button id="setLogout">🚪 Đăng xuất</button></div>
     </section>
-    <section class="set-card"><h3>🔔 Thông báo nhắc góp quỹ</h3>
+    <section class="set-card"><h3>🔔 Nhắc góp quỹ</h3>
       <p>${notify}</p>
       <div class="set-actions">${st === "default" ? '<button id="setNotify" class="primary">🔔 Bật thông báo</button>' : ""}${st === "needs-install" && window.SongInstall ? '<button id="setInstall">📲 Cài Sóng lên điện thoại</button>' : ""}</div>
     </section>
-    ${!standalone && window.SongInstall && st !== "needs-install" ? `<section class="set-card"><h3>📲 Ứng dụng</h3><p>Cài Sóng lên màn hình chính để mở nhanh như một app.</p><div class="set-actions"><button id="setInstall">Cài Sóng lên điện thoại</button></div></section>` : ""}
+    ${!standalone && window.SongInstall && st !== "needs-install" ? `<section class="set-card"><h3>📲 Ứng dụng</h3><p>Mở Sóng nhanh từ màn hình chính.</p><div class="set-actions"><button id="setInstall">Cài Sóng lên điện thoại</button></div></section>` : ""}
     <section class="set-card"><h3>💾 Dữ liệu</h3>
-      <div class="set-actions"><button id="setBackup">⬇️ Tải bản sao lưu mã hoá</button><button id="setDelete" class="danger">🗑️ Xoá hồ sơ khỏi máy này</button></div>
-      <small class="hint">Xoá khỏi máy này không xoá tài khoản trên máy chủ: đăng nhập lại là có dữ liệu.</small>
+      <div class="set-actions"><button id="setBackup">⬇️ Tải bản sao lưu</button><button id="setDelete" class="danger">🗑️ Xóa hồ sơ trên máy</button></div>
+      <small class="hint">Hồ sơ đã đồng bộ có thể tải lại khi đăng nhập.</small>
     </section>
   </div>`;
   if (updateCard) box.querySelector(".settings h2").after(updateCard);

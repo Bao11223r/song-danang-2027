@@ -431,16 +431,16 @@ function menuChips() {
     ...(typeof Talk === "undefined" ? [] : [Talk.tripChip()]),
     ...(left === 0 ? [{ label: "📜 Lịch sử góp", value: "__contribution_history" }] : []),
     ...(d > 0 ? [{ label: `💸 Góp ${fmt(d)}`, value: `góp ${d}` }] : []),
-    ...(left > 0 ? [{ label: "✍️ Ghi số tiền khác", value: "__other_amount" }] : []),
+    ...(left > 0 ? [{ label: "✍️ Ghi khoản góp", value: "__other_amount" }] : []),
     { label: "📊 Tiến độ", value: "còn thiếu bao nhiêu" },
-    { label: "💬 Đã góp tháng này?", value: "Tháng này mình đã góp bao nhiêu?" },
+    { label: "💬 Đã góp tháng này", value: "Tháng này mình đã góp bao nhiêu?" },
     { label: "🧾 Chi phí", value: "chi phí" },
     { label: "📅 Lịch góp", value: "lịch đóng" },
     ...(left > 0 ? [{ label: "📈 Dự báo", value: "dự báo tiến độ" }] : []),
-    ...(left > 0 ? [{ label: "🔁 Điều chỉnh kỳ đóng", value: "Tháng này đóng ít, tháng sau bù được không?" }] : []),
+    ...(left > 0 ? [{ label: "🔁 Dời kỳ góp", value: "Tháng này đóng ít, tháng sau bù được không?" }] : []),
     { label: "✏️ Sửa thông tin", value: "__edit" },
     { label: "💬 Tâm sự", value: "__talk" },
-    { label: "❓ Sóng làm được gì", value: "__help" },
+    { label: "❓ Cách dùng Sóng", value: "__help" },
   ];
 }
 
@@ -469,7 +469,15 @@ function handle(raw, label) {
 const STEPS = ["name", "age", "occupation", "sources", "income", "freq", "payday", "gender", "styles", "budget", "travel", "carrier", "room", "transport", "bana", "gear", "shopping", "months"];
 
 function helpText() {
-  return "Sóng giúp được mấy việc này nè:<br>• <b>Ghi tiền góp</b>: gõ “góp 200k”<br>• <b>Xem tiến độ</b>: “còn thiếu bao nhiêu?” hoặc “tháng này mình đã góp bao nhiêu?”<br>• <b>Có kịp đủ quỹ không</b>: “liệu mình có kịp không?”<br>• <b>Chi phí chuyến đi</b>: “chi phí”<br>• <b>Lịch góp</b>, <b>thời khóa biểu</b>, <b>điểm check-in</b><br>• <b>Hỏi giá</b>: “mì Quảng bao nhiêu?”, “Bà Nà bao nhiêu?”<br>• <b>Tháng này góp thiếu</b>: “tháng này chỉ góp được 300k”<br>• <b>Nhắc lịch</b>: “liên kết lịch”<br>• <b>Tâm sự, tán gẫu</b>: “mình buồn quá”, “kể chuyện cười”, “kể chuyện Đà Nẵng”, “làm thơ đi”<br>• <b>Sửa thông tin đã khai</b>: “sửa thông tin”, “đổi phương tiện”, “góp trong 3 tháng”, hoặc “làm lại từ đầu”";
+  return `<b>Nhắn Sóng để…</b><ul>
+    <li><b>Ghi tiền góp</b> · “Góp 200k”</li>
+    <li><b>Xem quỹ</b> · “Còn thiếu bao nhiêu?” hoặc “Lịch sử góp”</li>
+    <li><b>Chia kỳ góp</b> · “Lịch góp”, “Tháng sau bù được không?” hoặc “Dự báo tiến độ”</li>
+    <li><b>Đặt nhắc lịch</b> · “Liên kết lịch”</li>
+    <li><b>Lên lịch chơi</b> · “Hình dung chuyến đi” hoặc “Lịch trình”</li>
+    <li><b>Xem chi phí</b> · “Chi phí” hoặc “Mì Quảng bao nhiêu?”</li>
+    <li><b>Sửa thông tin</b> · “Đổi phương tiện” hoặc “Góp trong 3 tháng”</li>
+  </ul>Muốn tán gẫu? Thử “tâm sự” hoặc “kể chuyện cười” nha.`;
 }
 const greetRe = /^(hi|hello|chào|chao|xin chào|alo|hế lô|hey|yo)(?=$|[\s!.,?])/;
 // Hỏi giá một món, địa điểm có trong cẩm nang
@@ -573,9 +581,9 @@ function route(text) {
   }
   if (priceLookup(text)) return;
   if (/check.?in|chụp ảnh|sống ảo/.test(t)) { menuFilter = "photo"; refreshPanels("menu"); switchTab("menu"); return bot("Mình mở mục <b>📸 Điểm check-in</b> rồi nè. Mỗi điểm có gợi ý góc chụp ảnh nhóm.", menuChips()); }
-  if (/thời khóa biểu|lịch trình|lịch chơi|lịch đi chơi|chỉnh kế hoạch|sửa kế hoạch/.test(t)) { switchTab("explore"); return bot("Mình mở tab <b>Kế hoạch</b> rồi nè 🗓️ Ở đó có lịch từng ngày: mấy giờ, đi đâu, làm gì, tốn bao nhiêu. Bạn thêm bớt mục ngay trong tab đó.", menuChips()); }
+  if (/thời khóa biểu|lịch trình|lịch chơi|lịch đi chơi|chỉnh kế hoạch|sửa kế hoạch/.test(t)) { switchTab("explore"); return bot("Mình đã mở <b>Kế hoạch</b>. Bạn xem lịch từng ngày hoặc chỉnh hoạt động ở đó nha.", menuChips()); }
   if (/ăn gì|món gì|đặc sản|món ăn|uống gì|chơi gì|đi đâu|địa điểm|nên đi|hợp mùa|thời tiết/.test(t) && typeof seasonAdvice === "function") return seasonAdvice(t);
-  if (/menu|cẩm nang|món ăn|ăn gì|đặc sản|địa điểm|chơi gì|đi đâu|quán/.test(t)) { switchTab("menu"); return bot("Mình mở <b>Menu Đà Nẵng</b> rồi nè 📖 Có ảnh và giá từng món, từng địa điểm, từng khách sạn.", menuChips()); }
+  if (/menu|cẩm nang|món ăn|ăn gì|đặc sản|địa điểm|chơi gì|đi đâu|quán/.test(t)) { switchTab("menu"); return bot("Mình mở <b>Khám phá</b> rồi nè. Bạn xem ảnh và giá tham khảo ở đó nha.", menuChips()); }
   if (/lịch đóng|lịch góp|chia lịch|kỳ tới|kỳ sau|hạn góp|hạn đóng|mỗi tuần góp|mỗi tháng góp|mỗi ngày góp/.test(t)) return showSchedule();
   if (/đổi sở thích|đổi phong cách|đổi kiểu chơi/.test(t)) return startEdit("styles");
   if (/khảo sát|làm lại|trả lời lại|bắt đầu lại|từ đầu/.test(t)) return confirmRedo();
@@ -1106,18 +1114,18 @@ function scheduleHtml(u, compact) {
   const body = list
     .map(({ r, i }) => {
       const status = r.done
-        ? '<span class="tag ok">✅ Đã đóng</span>'
+        ? '<span class="tag ok">✅ Đã góp</span>'
         : i === firstOpen
-          ? `<button class="mark" data-mark="${i}">Đánh dấu đã đóng</button>`
+          ? `<button class="mark" data-mark="${i}">Ghi đã góp</button>`
           : r.past ? '<span class="tag warn">Trễ hạn</span>' : '<span class="tag">Chưa tới</span>';
       return `<tr class="${r.current ? "now" : ""}"><td>${rowLabel(u, r)}${r.current ? ` · <b>${periodWord(u)}</b>` : ""}<br><small>Luỹ kế ${fmt(r.cum)}</small></td><td>${fmt(r.amount)}<br>${status}</td></tr>`;
     })
     .join("");
   const f = FREQ_OPTIONS[freqOf(u)];
-  return `<div class="card"><div class="card-title">📅 Lịch đóng quỹ ${f.label.toLowerCase().replace(/^\S+\s/, "")} · ${rows.length} kỳ, khoảng ${fmt(rows[0].amount)}/${f.unit}</div>
+  return `<div class="card"><div class="card-title">📅 Lịch góp quỹ · ${rows.length} kỳ · ~${fmt(rows[0].amount)}/${f.unit}</div>
     <table>${body}</table>
-    ${compact && rows.length > list.length ? `<small class="hint">…và ${rows.length - list.length} kỳ nữa. Xem đủ ở tab Hồ sơ.</small>` : ""}
-    <div class="actions"><button data-dl="csv">⬇️ Tải lịch (Excel)</button><button data-dl="ics">${calendarLabel()}</button></div></div>`;
+    ${compact && rows.length > list.length ? `<small class="hint">Còn ${rows.length - list.length} kỳ. Xem trong Hồ sơ.</small>` : ""}
+    <div class="actions"><button data-dl="csv">⬇️ Tải lịch Excel</button><button data-dl="ics">${calendarLabel()}</button></div></div>`;
 }
 function affordText(u) {
   const p = u.profile;
@@ -1260,7 +1268,7 @@ function reminderInfo() {
   const u = U();
   bot(
     `⏰ Mỗi lần bạn mở app, Sóng sẽ nhắc nếu ${periodWord(u)} chưa đóng đủ. Muốn chắc ăn hơn thì:<br>• <b>Liên kết Lịch ${appleMobile() ? "iPhone" : "điện thoại"}</b>: bạn cho phép một lần, Sóng tự điền mỗi kỳ góp quỹ thành sự kiện có chuông báo trong app Lịch.<br>• <b>Tải lịch (Excel)</b> để lưu danh sách các kỳ đóng.<br>• <b>Bật thông báo</b> trong ⚙️ Cài đặt (nút góc trên).`,
-    [{ label: calendarLabel(), value: "__ics" }, { label: "⬇️ Tải lịch (Excel)", value: "__csv" }, { label: "⚙️ Bật thông báo trong Cài đặt", value: "__settings" }, ...menuChips().slice(0, 2)]
+    [{ label: calendarLabel(), value: "__ics" }, { label: "⬇️ Tải lịch Excel", value: "__csv" }, { label: "⚙️ Bật thông báo trong Cài đặt", value: "__settings" }, ...menuChips().slice(0, 2)]
   );
 }
 async function downloadFile(name, content, type) {
@@ -1427,7 +1435,7 @@ function itineraryHtml({days,leftovers,contingency,fund,trip}) {
     })
     .join("");
   const left = leftovers.length
-    ? `<div class="day leftovers"><div class="day-head"><b>🗂️ Chưa xếp vào lịch</b><span>Các mục này vẫn tính trong quỹ. Bạn có thể đổi chỗ hoặc bỏ bớt.</span></div>
+    ? `<div class="day leftovers"><div class="day-head"><b>🗂️ Chưa xếp vào lịch</b><span>Các mục này vẫn tính trong quỹ.</span></div>
        ${leftovers.map(({ it, n }) => `<div class="slot"><div class="slot-time">–</div><div class="item-img thumb" data-img="${it.id}"><span>${it.emoji}</span></div><div class="slot-body"><b>${it.name}${n > 1 ? " × " + n : ""}</b></div><div class="slot-cost">${it.price ? fmt(it.price * n) : "—"}</div></div>`).join("")}</div>`
     : "";
   return `${html}${left}<p class="note">Cộng thêm dự phòng ${Math.round(CONTINGENCY_RATE * 100)}% (${fmt(contingency)}) → tổng quỹ <b>${fmt(fund)}</b>. Cầu Rồng chỉ phun lửa tối thứ Sáu, thứ Bảy, Chủ nhật.</p>`;
@@ -1442,14 +1450,14 @@ function costSummaryHtml(u, pl) {
     <div class="card-title">🚌 Đi lại và 🎒 tự chi</div>
     <p class="cost-now">${esc(mode.label)} <b>${fmt(travel.amount)}</b> · Tự chi <b>${fmt(pl.personalTotal)}</b> · Tổng cả chuyến <b>${fmt(pl.fund + pl.personalTotal)}</b></p>
     <button type="button" id="editCostsInChat">💬 Nhờ Sóng chỉnh</button>
-    <details class="fare-more"><summary>Xem giá các hãng / nhà xe và nguồn</summary><div class="bubble-like">${travelInfo(p.travel, null, p.carrier)}</div></details>
+    <details class="fare-more"><summary>Giá vé và nguồn</summary><div class="bubble-like">${travelInfo(p.travel, null, p.carrier)}</div></details>
   </section>`;
 }
 function renderExplore() {
   const u = U();
   const box = $("#exploreBody");
   if (!u || !P().onboarded) {
-    replaceImageMarkup(box, '<p class="empty">Trò chuyện với Sóng vài câu để Sóng lập kế hoạch riêng cho bạn trước nha 💬</p>');
+    replaceImageMarkup(box, '<p class="empty">Nhắn Sóng để lập kế hoạch 💬</p>');
     return;
   }
   const p = P(), pl = computePlan(u);
@@ -1460,14 +1468,14 @@ function renderExplore() {
         <div class="plan-summary"></div>
         <aside class="plan-side" aria-label="Chi phí và chỉnh kế hoạch">
           <div class="plan-costs"></div>
-          <details class="plan-options"><summary>✏️ Thêm / bớt hoạt động, đổi chỗ ở</summary>
+          <details class="plan-options"><summary>✏️ Sửa hoạt động và chỗ ở</summary>
             <h3>🏨 Chỗ ở <small>(ở <span class="room-count"></span> người/phòng · <a href="#" id="changeRoom">đổi</a>)</small></h3>
             <div class="stays"></div>
             <div class="activity-options"></div>
           </details>
         </aside>
       </div>
-      <p class="note">Giá là mức tham khảo từ bài review và chia sẻ của người đi trước (tra cứu 12/2026). Ảnh địa điểm: Wikipedia, Wikimedia Commons (giấy phép CC BY-SA) và video review TikTok.</p>`);
+      <p class="note">Giá tham khảo tháng 12/2026. Nguồn ảnh xem trên từng thẻ nếu có.</p>`);
     box.querySelector(".activity-options").innerHTML = activityOptions();
     box.querySelector(".stays").innerHTML = stayOptions();
   }
@@ -1492,13 +1500,13 @@ function renderExplore() {
   replaceImageMarkup(box.querySelector(".plan-summary"), `
     <div class="plan-toolbar">
       <div class="sticky-total">Quỹ <b>${fmt(pl.fund)}</b> · khoảng <b>${fmt(schedule(u)[0].amount)}</b>/${FREQ_OPTIONS[freqOf(u)].unit}</div>
-      ${days.length > 1 ? `<label>Đến ngày
+      ${days.length > 1 ? `<label>Chọn ngày
         <select id="planTripDay">${days.map((_, i) => `<option value="${i + 1}" ${chosenDay === i + 1 ? "selected" : ""}>Ngày ${i + 1} · ${dateLabel(tripDay(trip.firstDay + i * TRIP_DAY)).slice(0, 5)}</option>`).join("")}</select>
       </label>` : ""}
       <button class="plan-cost-jump" type="button" data-plan-costs>Chi phí</button>
     </div>
     <h3>🗓️ Lịch ở Đà Nẵng của ${esc(p.name)}</h3>
-    ${trip.confirmed ? "" : '<p class="hint">Lịch dưới đây là dự kiến. <button type="button" class="link-btn" id="tripDatesInOverview">Điền ngày đi và ngày về trong Tổng quan</button></p>'}
+    ${trip.confirmed ? "" : '<p class="hint">Lịch dự kiến. <button type="button" class="link-btn" id="tripDatesInOverview">Chọn ngày trong Tổng quan</button></p>'}
     ${itineraryHtml(itinerary)}`, true);
   const costs = box.querySelector(".plan-costs");
   const fareOpen = costs.querySelector(".fare-more")?.open;
@@ -1598,7 +1606,7 @@ function renderProfile() {
         ${fact("Phong cách", p.styles.map((s) => STYLE_OPTIONS[s]).join("<br>"))}${fact("Chi tiêu", BUDGET_OPTIONS[p.budget].label)}
         ${fact("Ở phòng", p.room + " người")}${fact("Đi Đà Nẵng bằng", (TRAVEL_OPTIONS[p.travel] || TRAVEL_OPTIONS.plane).label.replace(" (khứ hồi)", "") + (p.travel === "plane" ? " · " + ((CARRIERS.plane.find((c) => c.id === p.carrier) || {}).name || "chưa chọn hãng") : ""))}${fact("Xe máy", (TRANSPORT_OPTIONS[p.transport] || TRANSPORT_OPTIONS.share).label)}
       </div>
-      <div class="actions"><button data-act="redo">📝 Làm lại khảo sát</button><button data-act="export">📤 Gửi tiến độ cho trưởng nhóm</button></div>
+      <div class="actions"><button data-act="redo">📝 Làm lại khảo sát</button><button data-act="export">📤 Xuất tiến độ</button></div>
     </div>
     <div class="profile-card">${planHtml(u)}</div>
     <div class="profile-card">${scheduleHtml(u)}</div>`;
@@ -1658,9 +1666,9 @@ function renderMenu() {
     }
   }
   replaceImageMarkup(box, `<div class="filters" aria-label="Loại trải nghiệm">${filters}</div>
-    ${active ? `<p class="discovery-results" role="status">${count ? `${count} mục phù hợp` : "Chưa thấy mục phù hợp. Thử từ khóa khác hoặc bỏ bộ lọc."}</p>` : ""}
+    ${active ? `<p class="discovery-results" role="status">${count ? `${count} mục phù hợp` : "Chưa tìm thấy. Thử từ khác hoặc bỏ lọc."}</p>` : ""}
     ${sections.join("")}
-    ${count ? '<p class="note">Giá trong cẩm nang là giá tham khảo. Bạn có thể xem nguồn trên từng thẻ trước khi đi.</p>' : ""}`, true);
+    ${count ? '<p class="note">Giá tham khảo. Xem nguồn trên từng thẻ.</p>' : ""}`, true);
   hydrateImages(box);
 }
 $("#menuBody").addEventListener("click", (e) => {

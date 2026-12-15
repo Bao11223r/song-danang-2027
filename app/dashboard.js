@@ -96,20 +96,20 @@ function renderTripDates(panel, u) {
         <h2 id="tripDatesTitle">📅 Ngày đi và ngày về</h2>
         <button type="button" data-toggle-trip-dates aria-controls="tripDatesForm" aria-expanded="false">Chỉnh ngày</button>
       </div>
-      <p>Tính từ lúc rời Hà Nội đến lúc về đến Hà Nội.</p>
+      <p>Ngày về là ngày về đến Hà Nội.</p>
       <form id="tripDatesForm" novalidate>
         <div class="cost-grid">
           <label>Ngày đi<input type="date" name="departDate" required></label>
           <label>Ngày về<input type="date" name="returnDate" required></label>
         </div>
-        <details class="trip-date-times"><summary>Giờ đi và giờ về dự kiến</summary>
+        <details class="trip-date-times"><summary>Giờ đi và về dự kiến</summary>
           <div class="cost-grid">
             <label>Giờ rời Hà Nội<input type="time" name="departTime" required></label>
             <label>Giờ về đến Hà Nội<input type="time" name="returnTime" required></label>
           </div>
         </details>
         <p class="trip-date-error" role="alert" hidden></p>
-        <button type="submit">Lưu ngày và tính lịch</button>
+        <button type="submit">Lưu và tính lịch</button>
       </form>
       <div class="trip-date-summary" aria-live="polite"></div>
     </section>`);
@@ -129,7 +129,7 @@ function renderTripDates(panel, u) {
   const mode = (TRAVEL_OPTIONS[u.profile.travel] || TRAVEL_OPTIONS.plane).label.replace(" (khứ hồi)", "");
   const summary = card.querySelector(".trip-date-summary");
   if (!trip.confirmed) {
-    summary.innerHTML = "<p>Điền đủ hai ngày để Sóng tính thời gian ở Đà Nẵng và điều chỉnh chi phí theo chuyến của bạn.</p>";
+    summary.innerHTML = "<p>Chọn cả hai ngày để tính lịch và chi phí.</p>";
     return;
   }
   const days = (tripDayStart(trip.finish) - tripDayStart(trip.start)) / TRIP_DAY + 1;
@@ -140,11 +140,11 @@ function renderTripDates(panel, u) {
     available += Math.max(0, slots.to - slots.from);
   }
   summary.innerHTML = `<p class="trip-date-range"><b>${dateLabel(tripDay(trip.start))} → ${dateLabel(tripDay(trip.finish))}</b></p>
-    <p><b>${days} ngày cả chuyến · ${trip.nights + 1} ngày theo lịch ở Đà Nẵng · ${trip.nights} đêm lưu trú</b></p>
-    <p>${mode} · khoảng ${durationLabel(trip.transit * 2)} cả hai chiều, gồm thời gian trung chuyển dự kiến.</p>
-    <p>Ở Đà Nẵng từ <b>${tripClock(trip.arrival)} ${dateLabel(tripDay(trip.arrival))}</b> đến <b>${tripClock(trip.leave)} ${dateLabel(tripDay(trip.leave))}</b>.</p>
-    <p>Khung giờ để xếp hoạt động <b>khoảng ${durationLabel(available)}</b>.</p>
-    ${plan ? `<p>Tổng dự kiến <b>${fmt(plan.fund + plan.personalTotal)}</b> <button type="button" data-go="explore">Xem lịch từng ngày</button></p>` : "<p>Trò chuyện với Sóng để chọn phương tiện và tính chi phí của bạn.</p>"}`;
+    <p><b>${days} ngày cả chuyến · ${trip.nights} đêm lưu trú</b></p>
+    <p>${mode} · ~${durationLabel(trip.transit * 2)} khứ hồi, gồm trung chuyển.</p>
+    <p>Ở Đà Nẵng ${trip.nights + 1} ngày, từ <b>${tripClock(trip.arrival)} ${dateLabel(tripDay(trip.arrival)).slice(0,5)}</b> đến <b>${tripClock(trip.leave)} ${dateLabel(tripDay(trip.leave)).slice(0,5)}</b>.</p>
+    <p>Thời gian có thể xếp lịch <b>~${durationLabel(available)}</b>.</p>
+    ${plan ? `<p>Chi phí dự kiến <b>${fmt(plan.fund + plan.personalTotal)}</b> <button type="button" data-go="explore">Xem lịch</button></p>` : "<p>Chọn phương tiện với Sóng để tính chi phí.</p>"}`;
 }
 
 $("#overview").addEventListener("input", e => {
@@ -197,7 +197,7 @@ function renderDashboard() {
   renderTripDates(panel, u);
   if (!u?.profile.onboarded) {
     panel.querySelector(".board")?.remove();
-    if (!panel.querySelector(".trip-continue")) panel.insertAdjacentHTML("beforeend", '<button class="trip-continue" data-go="chat">Trò chuyện với Sóng để lập kế hoạch</button>');
+    if (!panel.querySelector(".trip-continue")) panel.insertAdjacentHTML("beforeend", '<button class="trip-continue" data-go="chat">Lập kế hoạch với Sóng</button>');
     return;
   }
   panel.querySelector(".trip-continue")?.remove();
@@ -250,8 +250,8 @@ function renderDashboard() {
           <div class="rowline lineitem"><span>Bạn còn phải góp</span><b>${fmt(t.mine.left)}</b></div>
           ${t.mine.wait?`<p class="hint">⏳ ${fmt(t.mine.wait)} của bạn đang chờ trưởng nhóm duyệt.</p>`:""}
           ${t.leader&&t.pending?`<p class="season-warn">🔔 ${fmt(t.pending)} đang chờ bạn duyệt.</p>`:""}`}<div><button data-go="group">${t.leader&&t.pending?"Duyệt khoản góp":"Mở nhóm"}</button></div></article>`
-        :'<article><small>Đi cùng bạn bè</small><h3>Vào nhóm của bạn</h3><p>Nhập mã nhóm trưởng nhóm gửi để cùng theo dõi tiến độ, hoặc tạo nhóm nếu bạn là trưởng nhóm.</p><button data-go="group">Vào hoặc tạo nhóm</button></article>';})()}
-      ${budgetOpen?`<article class="wide budget-detail"><h3>💡 Vì sao quỹ là ${fmt(fund)}?</h3>
+        :'<article><h3>Đi cùng bạn bè</h3><p>Nhập mã để theo dõi quỹ cùng nhóm.</p><button data-go="group">Vào hoặc tạo nhóm</button></article>';})()}
+      ${budgetOpen?`<article class="wide budget-detail"><h3>💡 Chi tiết quỹ ${fmt(fund)}</h3>
         <div class="parts">${[...groups].map(([,n],i)=>`<i style="flex:${n};background:${colors[i%colors.length]}"></i>`).join("")}</div>
         ${[...groups].map(([k,n],i)=>`<details class="budget-group"><summary><span><i style="background:${colors[i%colors.length]}"></i>${esc(k)}</span><b>${fmt(n)}</b></summary>
           ${k==="Quỹ dự phòng"?`<div class="rowline lineitem"><span>${Math.round(CONTINGENCY_RATE*100)}% phòng khi giá tăng, phát sinh</span><b>${fmt(n)}</b></div>`

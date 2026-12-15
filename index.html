@@ -76,13 +76,12 @@
     <section id="menu" class="panel" aria-label="Khám phá">
       <div class="discovery-scroll">
         <header class="discovery-hero">
-          <h2>Đà Nẵng, đi đâu nhỉ?</h2>
-          <p>Chọn một trải nghiệm hợp với cả nhóm.</p>
+          <h2>Khám phá Đà Nẵng</h2>
         </header>
         <div class="discovery-tools">
           <label class="discovery-search">
-            <span>Tìm trong cẩm nang</span>
-            <input id="discoveryQuery" type="search" autocomplete="off" placeholder="Ví dụ Sơn Trà, bảo tàng, dừa tươi">
+            <span>Tìm địa điểm hoặc món ăn</span>
+            <input id="discoveryQuery" type="search" autocomplete="off" placeholder="Sơn Trà, mì Quảng, dừa tươi…">
           </label>
           <div class="discovery-collections" aria-label="Khám phá theo sở thích"></div>
         </div>
@@ -94,14 +93,14 @@
       <dialog id="discoveryGuide" aria-labelledby="discoveryGuideTitle">
         <header>
           <img src="media/song-mini.webp" width="38" height="38" alt="">
-          <h2 id="discoveryGuideTitle">Hỏi Sóng về địa điểm</h2>
+          <h2 id="discoveryGuideTitle">Hỏi Sóng về điểm đến</h2>
           <button type="button" data-guide-close aria-label="Đóng">×</button>
         </header>
         <div class="discovery-guide-body">
           <div id="discoveryAnswer" aria-live="polite" aria-atomic="true"></div>
           <div class="discovery-prompt-list" aria-label="Câu hỏi gợi ý"></div>
           <form id="discoveryQuestion">
-            <input type="text" aria-label="Câu hỏi về địa điểm" maxlength="180" placeholder="Ví dụ Đi đâu khi trời mưa?" required>
+            <input type="text" aria-label="Câu hỏi về địa điểm" maxlength="180" placeholder="Đi đâu khi trời mưa?" required>
             <button type="submit">Hỏi</button>
           </form>
         </div>
@@ -166,7 +165,7 @@
       </div>
       <div class="welcome">
         <h2 id="authTitle">Chào bạn, mình là Sóng! 👋</h2>
-        <p id="authLead">Mình cùng để dành từng chút cho chuyến đi Đà Nẵng nhé.</p>
+        <p id="authLead">Cùng góp quỹ đi Đà Nẵng nhé!</p>
         <div class="auth-tabs" role="tablist">
           <i class="tab-pill" aria-hidden="true"></i>
           <button type="button" class="auth-tab" data-mode="open" role="tab">Đăng nhập</button>
@@ -179,11 +178,11 @@
           <div class="field">
             <input id="alias" placeholder=" " required autocomplete="username" maxlength="32" autocapitalize="off" spellcheck="false">
             <label for="alias">Tên đăng nhập</label>
-            <small class="hint" id="aliasHint">Ví dụ: bao2027. Gõ có dấu cũng được, Sóng tự sửa.</small>
+            <small class="hint" id="aliasHint">Ví dụ bao2027. Sóng tự bỏ dấu.</small>
           </div>
           <div class="field" data-only="reset" hidden>
             <input id="recoveryCode" placeholder=" " autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30">
-            <label for="recoveryCode">Mã khôi phục (VD: ABCD-EFGH-JKLM-NPQR-STUV)</label>
+            <label for="recoveryCode">Mã khôi phục (20 ký tự)</label>
           </div>
           <div class="field pw">
             <input type="password" id="password" placeholder=" " minlength="8" required>
@@ -198,41 +197,40 @@
           </div>
           <div class="field" data-only="create">
             <input id="groupCodeIn" placeholder=" " maxlength="8" autocomplete="off" autocapitalize="characters">
-            <label for="groupCodeIn">Mã nhóm (nếu trưởng nhóm đã gửi)</label>
+            <label for="groupCodeIn">Mã nhóm (nếu có)</label>
           </div>
           <label class="leader" data-only="create">
             <input id="createTeam" type="checkbox">
             <span class="switch" aria-hidden="true"></span>
-            <span><b>👑 Tôi là trưởng nhóm</b><small>Tạo nhóm và xem tiến độ góp quỹ của mọi người</small></span>
+            <span><b>👑 Tôi là trưởng nhóm</b><small>Tạo nhóm và theo dõi quỹ</small></span>
           </label>
           <label class="leader remember">
             <input id="rememberMe" type="checkbox" checked>
             <span class="switch" aria-hidden="true"></span>
-            <span><b>Ghi nhớ đăng nhập trên máy này</b><small>Thoát app hay tải lại trang vẫn vào thẳng. Máy dùng chung thì tắt đi.</small></span>
+            <span><b>Ghi nhớ đăng nhập</b><small>Chỉ bật trên thiết bị cá nhân.</small></span>
           </label>
           <label class="drop" data-only="restore" hidden>
             <input id="backupFile" type="file" accept=".json">
             <b>📂 Chọn tệp sao lưu</b>
-            <small id="backupName">Tệp .json bạn đã tải ở ⚙️ Cài đặt → Sao lưu</small>
+            <small id="backupName">Tệp .json từ Cài đặt → Sao lưu</small>
           </label>
           <div id="authError" role="alert" class="auth-error"></div>
           <button id="openProfile" type="submit"><span class="label">Đăng nhập</span><i class="spinner" aria-hidden="true"></i></button>
         </form>
         <p class="swap" id="swapLine"></p>
         <details class="auth-help">
-          <summary>🔒 Tài khoản được lưu ở đâu?</summary>
-          <p>Tài khoản được mã hóa ngay trên máy rồi mới đồng bộ lên máy chủ của nhóm, nên bạn đăng nhập được trên mọi điện thoại, máy tính bằng tên và mật khẩu của mình. Máy chủ không biết mật khẩu và không đọc được dữ liệu. Sóng không thể cấp lại mật khẩu, hãy nhớ kỹ nhé.</p>
+          <summary>🔒 Hồ sơ lưu ở đâu?</summary>
+          <p>Sóng mã hóa hồ sơ trên thiết bị trước khi đồng bộ. Bạn có thể đăng nhập trên máy khác bằng cùng tài khoản. Hãy cất mã khôi phục để dùng khi quên mật khẩu.</p>
         </details>
-        <p class="auth-links"><span title="Nhập tên và mật khẩu cũ vào ô Đăng nhập ở trên, Sóng sẽ tự chuyển tài khoản sang bản mới">Tài khoản bản cũ: đăng nhập ngay ở trên</span> · <a href="../demo/">Dùng thử không cần tài khoản</a></p>
+        <p class="auth-links"><span title="Nhập tên và mật khẩu cũ vào ô Đăng nhập ở trên, Sóng sẽ tự chuyển tài khoản sang bản mới">Tài khoản cũ dùng ô Đăng nhập</span> · <a href="../demo/">Dùng thử</a></p>
         <p class="auth-credit">Phát triển bởi <b>Hoàng Văn Bảo</b> · Trường Đại học Công nghệ – ĐHQGHN</p>
       </div>
     </div>
   </div>
   <dialog id="sizeDialog" aria-labelledby="sizeTitle">
     <form id="sizeForm">
-      <small>SÓNG HỎI TRƯỞNG NHÓM</small>
-      <h2 id="sizeTitle">Nhóm mình có bao nhiêu người đi Đà Nẵng?</h2>
-      <p>Tính cả bạn trong tổng số người đi nhé. Bạn có thể đổi số này trong mục Nhóm.</p>
+      <h2 id="sizeTitle">Nhóm có bao nhiêu người đi?</h2>
+      <p>Tính cả bạn. Có thể đổi trong mục Nhóm.</p>
       <label for="sizeInput">Tổng số người đi</label>
       <input type="text" inputmode="numeric" id="sizeInput" placeholder="Nhập số người" required autofocus />
       <div id="sizeError" role="status"></div>
@@ -250,13 +248,13 @@
       <li>Quay lại Sóng và xác nhận đã nhập.</li>
     </ol>
     <label class="when">Giờ nhắc <input type="time" id="remindTime" required /></label>
-    <label><input type="checkbox" id="earlyAlarm" /> Nhắc thêm trước 3 ngày nếu còn kịp</label>
+    <label><input type="checkbox" id="earlyAlarm" /> Nhắc sớm 3 ngày nếu còn kịp</label>
     <label><input type="checkbox" id="includeAmount" /> Hiện số tiền trong tên sự kiện</label>
     <p id="calendarPreview" aria-live="polite"></p>
-    <label class="consent"><input type="checkbox" id="calendarConsent" /> <span>Tôi muốn xuất các kỳ góp dưới dạng tệp lịch .ics</span></label>
+    <label class="consent"><input type="checkbox" id="calendarConsent" /> <span>Tôi đồng ý xuất tệp lịch .ics</span></label>
     <button id="saveCalendar">Mở hoặc tải tệp .ics</button>
     <button id="confirmCalendarImport" hidden>Tôi đã thêm vào Lịch</button>
-    <p>Nếu đổi lịch, hãy xóa sự kiện cũ tương ứng trước khi nhập lại để tránh nhắc trùng.</p>
+    <p>Đổi lịch? Xóa sự kiện cũ trước khi nhập lại.</p>
     <button id="shareCalendar" class="ghost" hidden>Chia sẻ sang app Lịch</button>
     <p id="calendarHelp"></p>
     <div id="calendarNote" role="status"></div>
@@ -274,21 +272,21 @@
   <script src="remind-core.js?v=1"></script>
   <script src="push.js?v=1"></script>
   <script src="reminders.js?v=2"></script>
-  <script src="app.js?v=46"></script>
-  <script src="places.js?v=3"></script>
-  <script src="discovery.js?v=1"></script>
+  <script src="app.js?v=47"></script>
+  <script src="places.js?v=4"></script>
+  <script src="discovery.js?v=2"></script>
   <script src="responsive.js?v=1"></script>
-  <script src="account.js?v=3"></script>
+  <script src="account.js?v=4"></script>
   <script src="fund-sea.js?v=8"></script>
-  <script src="dashboard.js?v=30"></script>
+  <script src="dashboard.js?v=31"></script>
   <script src="vendor/qrcode.js?v=1"></script>
   <script src="qr.js?v=1"></script>
   <script src="tone.js?v=1"></script>
   <script src="peace.js?v=1"></script>
-  <script src="teamcloud.js?v=14"></script>
-  <script src="extras.js?v=10"></script>
+  <script src="teamcloud.js?v=15"></script>
+  <script src="extras.js?v=11"></script>
   <script src="talk.js?v=3"></script>
-  <script src="auth.js?v=5"></script>
+  <script src="auth.js?v=6"></script>
   <script src="fx3d.js?v=4"></script>
   <script src="pwa.js?v=6"></script>
   <script src="mascot.js"></script>

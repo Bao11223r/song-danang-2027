@@ -81,7 +81,7 @@ const DNWeather = (() => {
     try { unrenderedPanels.add("menu"); unrenderedPanels.add("explore"); } catch {}
   }
   function inner() {
-    if (!data) return fail ? '<p class="hint">Chưa tải được thời tiết, kiểm tra mạng rồi mở lại Tổng quan nhé.</p>' : '<p class="hint">Đang xem thời tiết Đà Nẵng…</p>';
+    if (!data) return fail ? '<p class="hint">Chưa tải được thời tiết. Hãy kiểm tra mạng.</p>' : '<p class="hint">Đang xem thời tiết Đà Nẵng…</p>';
     const c = data.current, d = data.daily;
     const tripIdx = tripForecastIndices(d);
     return `<div class="wx-now"><span class="wx-ic">${icon(c.weather_code)}</span><div><strong>${Math.round(c.temperature_2m)}°C</strong><span>${text(c.weather_code)} · cảm giác ${Math.round(c.apparent_temperature)}°C</span><small>Độ ẩm ${c.relative_humidity_2m}% · gió ${Math.round(c.wind_speed_10m)} km/h · UV hôm nay ${Math.round(d.uv_index_max[0] || 0)}</small></div></div>
@@ -92,7 +92,7 @@ const DNWeather = (() => {
   function card() {
     if (data) useForTrip(data);
     if (!data && !fail) load().then(() => { const el = document.querySelector("#dnWeather"); if (el) el.innerHTML = inner(); });
-    return `<article class="wx-card"><small>Đà Nẵng hôm nay</small><h3>🌤️ Thời tiết Đà Nẵng</h3><div id="dnWeather">${inner()}</div></article>`;
+    return `<article class="wx-card"><h3>🌤️ Thời tiết Đà Nẵng</h3><div id="dnWeather">${inner()}</div></article>`;
   }
   return { card, load };
 })();
@@ -178,12 +178,12 @@ mealIdeas = function () { seasonAdvice("ăn gì"); };
     box.querySelector(".season-plan")?.remove();
     if (!u || !P().onboarded) return;
     const issues = Season.planIssues(u), s = Season.now();
-    box.insertAdjacentHTML("afterbegin", `<details class="card season-plan"><summary class="card-title">🌦️ Kế hoạch theo mùa · ${Season.monthName()}${issues.length ? ` <small class="season-warn">· ${issues.length} mục cần xem</small>` : ""}</summary>
+    box.insertAdjacentHTML("afterbegin", `<details class="card season-plan"><summary class="card-title">🌦️ Gợi ý theo mùa · ${Season.monthName()}${issues.length ? ` <small class="season-warn">· ${issues.length} mục cần xem</small>` : ""}</summary>
       <p>${esc(Season.summary())}</p>
       ${issues.length ? `<p class="season-warn">⚠️ ${issues.length} mục không hợp mùa:</p>${issues.map((x) => `<div class="rowline lineitem"><span>${x.it.emoji} ${esc(x.it.name)}<small>${esc(x.why)}${x.alt ? ` → thay bằng ${x.alt.it.emoji} ${esc(x.alt.it.name)} (${esc(x.alt.why)})` : ""}</small></span></div>`).join("")}
-        <button id="seasonFix">🔁 Đổi theo gợi ý hợp mùa</button>` : `<p class="season-ok">✅ Các mục trong kế hoạch đều hợp mùa đi.</p>`}
-      ${s.heat === 2 ? '<p class="hint">☀️ Lịch ngoài trời nên đặt sáng sớm hoặc sau 15h30, trưa vào quán, bảo tàng hoặc nghỉ ở khách sạn.</p>' : ""}
-      ${s.rain === 2 ? '<p class="hint">☔ Mỗi ngày nên có một điểm trong nhà dự phòng (Bảo tàng Chăm, tranh 3D, chợ Hàn, chợ Cồn).</p>' : ""}</details>`);
+        <button id="seasonFix">🔁 Dùng gợi ý</button>` : `<p class="season-ok">✅ Kế hoạch hợp mùa.</p>`}
+      ${s.heat === 2 ? '<p class="hint">☀️ Đi ngoài trời sáng sớm hoặc sau 15h30. Chừa giờ nghỉ trưa.</p>' : ""}
+      ${s.rain === 2 ? '<p class="hint">☔ Dự phòng lúc mưa với bảo tàng hoặc chợ trong nhà.</p>' : ""}</details>`);
     box.querySelector(".season-plan").open = Boolean(wasOpen);
     const btn = box.querySelector("#seasonFix");
     if (btn) btn.onclick = () => {

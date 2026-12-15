@@ -10,10 +10,10 @@ const Discovery = (() => {
   const answer = $("#discoveryAnswer");
   const prompts = guide.querySelector(".discovery-prompt-list");
   const collections = {
-    coast: {label:"🌊 Biển & thiên nhiên", lead:"Thử đổi gió ở bãi biển, bán đảo hoặc một điểm có suối nha.", ids:["mykhe","sontra","namo","suoiluong","haivan","tiensa","phamvandong"], pattern:/bien|thien nhien|son tra|hai van|bo bien|mep nuoc/},
-    culture: {label:"🏛️ Văn hóa & trong nhà", lead:"Ngày mưa mình có thể ghé bảo tàng hoặc xem tranh. Sóng gợi ý mấy chỗ có thể đi cùng nhóm.", ids:["danangmuseum","finearts","dongdinh","cham","hoangsa","art3d","chohan"], pattern:/trong nha|troi mua|mua|bao tang|van hoa|nghe thuat/},
-    night: {label:"🌃 Đi chơi tối", lead:"Khi thành phố lên đèn, mình có thể dạo sông Hàn, đi du thuyền hoặc ghé chợ đêm.", ids:["dragon","cruise","helio","chodemst","songhan","loveb","rooftop"], pattern:/buoi toi|di toi|ve dem|di dem|cho dem|hoang hon|len den/},
-    free: {label:"⭐ Miễn phí", lead:"Mấy điểm này không thu vé vào theo cẩm nang. Chi phí đi lại hoặc dịch vụ tại chỗ có thể tính riêng.", ids:["mykhe","dragon","hoangsa","apec","sontra","conga","namo","loveb","songhan","phamvandong"], pattern:/mien phi|khong mat phi|khong ton tien|it ton/},
+    coast: {label:"🌊 Biển & thiên nhiên", lead:"Bãi biển, bán đảo và suối cho nhóm thích thiên nhiên.", ids:["mykhe","sontra","namo","suoiluong","haivan","tiensa","phamvandong"], pattern:/bien|thien nhien|son tra|hai van|bo bien|mep nuoc/},
+    culture: {label:"🏛️ Văn hóa & trong nhà", lead:"Trời mưa, thử ghé bảo tàng hoặc xem tranh nha.", ids:["danangmuseum","finearts","dongdinh","cham","hoangsa","art3d","chohan"], pattern:/trong nha|troi mua|mua|bao tang|van hoa|nghe thuat/},
+    night: {label:"🌃 Đi chơi tối", lead:"Dạo sông Hàn, đi du thuyền hoặc ghé chợ đêm.", ids:["dragon","cruise","helio","chodemst","songhan","loveb","rooftop"], pattern:/buoi toi|di toi|ve dem|di dem|cho dem|hoang hon|len den/},
+    free: {label:"⭐ Miễn phí", lead:"Miễn vé vào. Chi phí đi lại và dịch vụ tính riêng.", ids:["mykhe","dragon","hoangsa","apec","sontra","conga","namo","loveb","songhan","phamvandong"], pattern:/mien phi|khong mat phi|khong ton tien|it ton/},
   };
   const aliases = {
     danangmuseum:["bảo tàng thành phố","bảo tàng lịch sử","31 trần phú","42 bạch đằng"],
@@ -26,8 +26,8 @@ const Discovery = (() => {
     nuocdua:["nước dừa","dừa lạnh"], phamvandong:["phạm văn đồng"],
   };
   const tips = {
-    mykhe:{best:"Đi sáng sớm nếu muốn đón bình minh, hoặc đợi chiều dịu nắng để dạo bãi cát.", near:["phamvandong","nuocdua"]},
-    dragon:{best:"Ghé lúc trời chạng vạng để thấy cầu và hai bờ sông lên đèn. Nếu muốn xem phun lửa, kiểm tra lịch của thành phố trước khi đi.", near:["loveb","cruise"]},
+    mykhe:{best:"Đón bình minh lúc sáng sớm hoặc dạo biển khi chiều mát.", near:["phamvandong","nuocdua"]},
+    dragon:{best:"Ghé lúc chạng vạng để ngắm cầu lên đèn. Xem lịch phun lửa trước khi đi.", near:["loveb","cruise"]},
     dongdinh:{best:"Đi ban ngày và dành thời gian cho cả khu nhà rường lẫn lối đi dưới tán cây.", near:["sontra","stmarina"]},
     namo:{best:"Chọn lúc trời sáng và kiểm tra thủy triều trước khi xuống bãi đá.", near:["haivan","goica"]},
     apec:{best:"Một điểm dừng ngắn vào chiều muộn, tiện ghép với các điểm ven sông trung tâm.", near:["cham","dragon"]},
@@ -92,7 +92,7 @@ const Discovery = (() => {
       : intent === "when" ? `<p>${esc(details.best || (item.cat === "food" || item.cat === "drink"
         ? "Chọn theo giờ ăn hoặc giờ nghỉ của nhóm. Kiểm tra giờ mở cửa nếu bạn đã nhắm một quán cụ thể."
         : "Chọn lúc cả nhóm có thời gian thong thả. Kiểm tra giờ mở cửa và điều kiện tại chỗ trước khi đi."))}</p>`
-      : intent === "pair" ? `<p>${nearby.length ? "Mình thử ghép cùng các điểm này để đi chung một buổi nhé." : "Nếu nhóm chưa chốt lịch, mình xem thêm các điểm cùng phong cách ở cẩm nang nha."}</p>`
+      : intent === "pair" ? `<p>${nearby.length ? "Các điểm dễ ghép cùng buổi." : "Xem thêm điểm cùng chủ đề trong Khám phá."}</p>`
       : `<p>${esc(item.desc)}</p>${details.best ? `<p>${esc(details.best)}</p>` : ""}`;
     answer.innerHTML = `<h3>${item.emoji} ${esc(item.name)}</h3>${place}${lead}
       ${intent === "pair" && nearby.length ? `<div class="discovery-guide-list">${nearby.map(other => `<button type="button" data-guide-place="${other.id}">${esc(other.name)}</button>`).join("")}</div>` : ""}
@@ -109,7 +109,7 @@ const Discovery = (() => {
     if (item) placeAnswer(item);
     else {
       selected = null;
-      answer.innerHTML = "<p>Bạn muốn đi ngắm biển, tìm chỗ trú mưa hay hẹn cả nhóm đi chơi tối? Sóng có thể giúp chọn điểm trong cẩm nang.</p>";
+      answer.innerHTML = "<p>Hỏi Sóng về giờ đi, giá vé hoặc các điểm gần nhau.</p>";
       chips(generalPrompts);
     }
     if (!guide.open) guide.showModal();
@@ -142,7 +142,7 @@ const Discovery = (() => {
     }
     selected = null;
     suggestions(CATALOG.filter(item => item.cat === "place" && item.area).slice(0, 4),
-      "Sóng chưa nhận ra tên điểm đó. Thử gõ tên ngắn như “Mỹ Khê”, “Đồng Đình”, hoặc chọn một điểm dưới đây nha.");
+      "Sóng chưa tìm thấy điểm này. Thử “Mỹ Khê”, “Đồng Đình” hoặc chọn bên dưới.");
   }
 
   function locate(id) {
