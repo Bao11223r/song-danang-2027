@@ -39,17 +39,118 @@ function tripDaySlots(window, day) {
   return {from, to, fits, meals: tripMeals.filter(([minute]) => fits(minute, 45))};
 }
 
+const VISIT_SLOTS = {
+  sunrise: ["muinghe", "phamvandong", "namo"],
+  sontra: ["sontra", "baibut", "banco", "obama", "tiensa", "stmarina", "dongdinh", "ghenhbang"],
+  morning: ["marble", "nguhanhvillage", "cham", "conga", "chohan", "haivan"],
+  afternoon: ["thantai", "mikazuki", "hoaphuthanh", "art3d", "chocon"],
+  evening: ["dragon", "loveb", "cruise", "tranthily", "songhan", "thuanphuoc", "apec", "sontranight", "chodemst", "helio", "rooftop"],
+};
+const MEAL_CHOICES = {
+  breakfast: ["banhmi", "miquang", "bunmam", "bunchaca", "banhcanh"],
+  lunch: ["miquang", "bunchaca", "comga", "banhtrang", "bunmam", "banhmi", "banhcanh", "goica"],
+  dinner: ["haisan", "bethui", "goica", "banhxeo", "banhtrang", "comga", "bunchaca", "oc"],
+  snack: ["chelien", "xoaxoa", "kembo", "cafe", "marinacafe", "nuocdua", "banhbeo"],
+};
+// Dùng giá tham khảo theo thứ nếu danh mục có đủ hai mức giá.
+function tripVisitPrice(item, day) {
+  const weekday = day === null ? 0 : new Date(day).getUTCDay();
+  return weekday >= 1 && weekday <= 5 && item.weekdayPrice != null ? item.weekdayPrice : item.price;
+}
+
+function scheduleTripVisits(trip, catalog, plan) {
+  const quantities = {...plan};
+  const items = new Map(catalog.map(item => [item.id, item]));
+  const take = ids => {
+    const id = ids.find(id => quantities[id] > 0 && items.has(id));
+    if (!id) return null;
+    quantities[id]--;
+    return items.get(id);
+  };
+  const mainFood = catalog.filter(item => item.cat === "food").map(item => item.id);
+  const fullDay = ["bana","thantai","hoaphuthanh","haivan"];
+  const long = new Set([...fullDay, "mikazuki"]);
+  const general = catalog.filter(item => ["place","photo"].includes(item.cat) &&
+    !long.has(item.id) && !VISIT_SLOTS.sunrise.includes(item.id) &&
+    !VISIT_SLOTS.evening.includes(item.id) && item.id !== "mykhe").map(item => item.id);
+  const days = [];
+  for (let day = trip.firstDay; day <= trip.lastDay; day += TRIP_DAY) {
+    const {fits, meals} = tripDaySlots(trip, day);
+    const visits = [];
+    const put = (minute, length, item, label = "", meal = "") => {
+      if (item || meal) visits.push({minute,length,item,label,meal,
+        price:item ? tripVisitPrice(item, trip.confirmed ? day : null) : (trip.confirmed ? MEAL_ESTIMATES[meal] : 0)});
+    };
+    const activity = (minute, length, ids) => {
+      if (fits(minute, length)) put(minute, length, take(ids));
+    };
+    const full = fits(8 * 60, 8 * 60 + 30) && take(fullDay);
+    const waterPark = !full && fits(9 * 60, 7 * 60 + 30) && take(["mikazuki"]);
+    if (full) put(8 * 60, 8 * 60 + 30, full);
+    else if (waterPark) put(9 * 60, 7 * 60 + 30, waterPark);
+    else {
+      activity(6 * 60, 60, [...VISIT_SLOTS.sunrise, "mykhe"]);
+      activity(8 * 60 + 30, 90, [...VISIT_SLOTS.sontra, ...VISIT_SLOTS.morning, ...general]);
+      activity(10 * 60 + 15, 75, [...VISIT_SLOTS.morning, ...general]);
+      const shortWaterPark = fits(14 * 60, 180) && take(["mikazuki"]);
+      if (shortWaterPark) put(14 * 60, 180, shortWaterPark);
+      else {
+        activity(14 * 60, 95, [...VISIT_SLOTS.afternoon.filter(id => !long.has(id)), ...general]);
+        activity(16 * 60, 90, ["mykhe", ...VISIT_SLOTS.sontra, ...general]);
+      }
+    }
+    for (const [minute, kind, label] of meals) {
+      const choice = take([...MEAL_CHOICES[kind], ...mainFood]);
+      const lunchOnSite = (full || waterPark) && kind === "lunch";
+      put(minute, 45, choice, lunchOnSite ? "Ăn trưa trong khu tham quan" : label, kind);
+    }
+    activity(20 * 60, 90, ["dragon", "loveb", "songhan", ...VISIT_SLOTS.evening]);
+    activity(21 * 60 + 35, 20, MEAL_CHOICES.snack);
+    days.push({day, visits});
+  }
+  const leftovers = [...items.values()].filter(item => quantities[item.id] > 0)
+    .map(item => ({it:item, n:quantities[item.id]}));
+  return {days, leftovers};
+}
+
+// Các mức này dùng để dự trù ngân sách, không phải bảng giá của khách sạn hoặc nhà hàng.
+const MEAL_ESTIMATES = {breakfast:30000, lunch:45000, dinner:60000};
+const STAY_SUMMER_MONTHS = [6, 7, 8];
+const STAY_WEEKEND_NIGHTS = [5, 6];
+const STAY_SUMMER_PERCENT = 15;
+const STAY_WEEKEND_PERCENT = 15;
+
+function estimateHotelNights(trip, nightlyBase, roomSize) {
+  const occupants = Math.max(1, Number(roomSize) || 1);
+  let roomTotal = 0;
+  let lastShare = 0;
+  const nights = [];
+  for (let day = trip.firstDay; day < trip.lastDay; day += TRIP_DAY) {
+    const date = new Date(day);
+    const summer = trip.confirmed && STAY_SUMMER_MONTHS.includes(date.getUTCMonth() + 1);
+    const weekend = trip.confirmed && STAY_WEEKEND_NIGHTS.includes(date.getUTCDay());
+    const multiplier = 100 + (summer ? STAY_SUMMER_PERCENT : 0) + (weekend ? STAY_WEEKEND_PERCENT : 0);
+    const room = Math.round(nightlyBase * multiplier / 100);
+    roomTotal += room;
+    // Tách phần đã làm tròn của từng đêm để cộng đúng bằng tổng tiền phòng.
+    const share = Math.ceil(roomTotal / occupants / 1000) * 1000;
+    nights.push({day, room, cost:share - lastShare});
+    lastShare = share;
+  }
+  return nights;
+}
+
 // The browser and Firebase use the same integer VND calculation.
 function calculateBudget({ TRIP, CARRIERS, PEAK_MONTHS, planeFare, TRAVEL_OPTIONS, FIXED_COSTS, TRANSPORT_OPTIONS, STAY_TIERS, CATALOG, CAT_LABEL, CONTINGENCY_RATE, GEAR, GEAR_LEVEL_LABEL, SHOPPING_BUDGET }, u) {
   const roundK = n => Math.ceil(n / 1000) * 1000;
   const fmt = n => Math.round(n).toLocaleString("vi-VN") + "đ";
   const sum = rows => rows.reduce((total, row) => total + row.amount, 0);
   const p = u.profile;
-  const window = tripWindow({TRIP, TRAVEL_OPTIONS}, p);
+  const trip = tripWindow({TRIP, TRAVEL_OPTIONS}, p);
   const lines = [];
   const tv = TRAVEL_OPTIONS[p.travel] || TRAVEL_OPTIONS.plane;
   if (tv.mode === "plane" && planeFare) {
-    const month = new Date(window.start).getUTCMonth() + 1;
+    const month = new Date(trip.start).getUTCMonth() + 1;
     const c = (CARRIERS.plane || []).find((x) => x.id === p.carrier);
     const peak = (PEAK_MONTHS || []).includes(month);
     lines.push({ group: "🚌 Đi lại", label: "Hà Nội ⇄ Đà Nẵng: ✈️ " + (c ? c.name : "máy bay, giá trung bình các hãng") + " (khứ hồi)",
@@ -57,36 +158,57 @@ function calculateBudget({ TRIP, CARRIERS, PEAK_MONTHS, planeFare, TRAVEL_OPTION
   } else lines.push({ group: "🚌 Đi lại", label: "Hà Nội ⇄ Đà Nẵng: " + tv.label, amount: tv.amount, note: tv.note });
   FIXED_COSTS.forEach((c) => lines.push({ group: "🚌 Đi lại", label: c.label, amount: c.amount, note: c.note }));
   const t = TRANSPORT_OPTIONS[p.transport] || TRANSPORT_OPTIONS.share;
-  const rental = roundK(t.amount * window.rentalDays / 3);
-  lines.push({ group: "🚌 Đi lại", label: `Thuê xe máy ${window.rentalDays} ngày: ` + t.label.replace(/^\S+\s/, ""), amount: rental });
-  const st = STAY_TIERS[p.stay];
+  const rental = roundK(t.amount * trip.rentalDays / 3);
+  lines.push({ group: "🚌 Đi lại", label: `Thuê xe máy ${trip.rentalDays} ngày: ` + t.label.replace(/^\S+\s/, ""), amount: rental });
+  const stay = STAY_TIERS[p.stay] || STAY_TIERS.budget;
+  const occupants = Math.max(1, Number(p.room) || 1);
+  const hotelNights = estimateHotelNights(trip, stay.perNight, occupants);
+  const stayTotal = hotelNights.reduce((total, night) => total + night.cost, 0);
+  const roomRates = hotelNights.map(night => night.room);
+  const lowRoom = roomRates.length ? Math.min(...roomRates) : 0;
+  const highRoom = roomRates.length ? Math.max(...roomRates) : 0;
+  const roomRange = lowRoom === highRoom ? fmt(lowRoom) : fmt(lowRoom) + "–" + fmt(highRoom);
   lines.push({
     group: "🏨 Chỗ ở",
-    label: `${st.name} · ${window.nights} đêm · ${p.room} người/phòng`,
-    amount: roundK((st.perNight * window.nights) / p.room),
-    note: `~${fmt(st.perNight)}/phòng/đêm`,
+    label: `${stay.name} · ${trip.nights} đêm · ${occupants} người/phòng`,
+    amount: stayTotal,
+    note: trip.nights ? `Ước tính ${roomRange}/phòng/đêm` : "Đi về trong ngày",
   });
-  for (const it of CATALOG) {
-    const q = u.plan[it.id] || 0;
-    if (!q) continue;
+
+  const {days, leftovers} = scheduleTripVisits(trip, CATALOG, u.plan);
+  const budgetItems = new Map();
+  function addItem(item, price, count) {
+    const key = item.id + ":" + price;
+    const entry = budgetItems.get(key) || {item, price, count:0};
+    entry.count += count;
+    budgetItems.set(key, entry);
+  }
+  let mealCount = 0;
+  let unselectedMeals = 0;
+  let mealReserve = 0;
+  for (const {visits} of days) for (const visit of visits) {
+    if (visit.item) addItem(visit.item, visit.price, 1);
+    if (visit.meal) mealCount++;
+    if (!visit.item && visit.price) {
+      unselectedMeals++;
+      mealReserve += visit.price;
+    }
+  }
+  // Khi chưa có ngày, giữ dự toán cho toàn bộ lựa chọn cũ.
+  if (!trip.confirmed) for (const {it, n} of leftovers) addItem(it, it.price, n);
+  for (const {item,price,count} of budgetItems.values()) {
     lines.push({
-      group: CAT_LABEL[it.cat],
-      label: `${it.emoji} ${it.name}${q > 1 ? ` × ${q}` : ""}`,
-      amount: it.price * q,
-      note: it.price ? `${fmt(it.price)}/${it.unit}` : it.unit,
+      group: CAT_LABEL[item.cat],
+      label: `${item.emoji} ${item.name}${count > 1 ? ` × ${count}` : ""}`,
+      amount: price * count,
+      note: price ? `${fmt(price)}/${item.unit}${trip.confirmed && item.weekdayPrice != null ? (price === item.weekdayPrice ? " · ngày thường" : " · cuối tuần") : ""}` : item.unit,
     });
   }
-  const mealRate = 40000;
-  let mealReserve = 0;
-  if (window.confirmed) {
-    let mealCount = 0;
-    for (let day = window.firstDay; day <= window.lastDay; day += TRIP_DAY) mealCount += tripDaySlots(window, day).meals.length;
-    const selectedMeals = CATALOG.reduce((total, it) => total + (it.cat === "food" ? (u.plan[it.id] || 0) : 0), 0);
-    const unselectedMeals = Math.max(0, mealCount - selectedMeals);
-    mealReserve = unselectedMeals * mealRate;
-    if (mealReserve) lines.push({group:CAT_LABEL.food, label:"Bữa ăn chưa chọn món", amount:mealReserve,
-      note:`${unselectedMeals} bữa × ${fmt(mealRate)} dự trù`});
-  }
+  if (mealReserve) lines.push({group:CAT_LABEL.food, label:"Bữa ăn chưa chọn món", amount:mealReserve,
+    note:`${unselectedMeals} bữa dự trù theo sáng, trưa và tối`});
+  const foodTotal = sum(lines.filter(row => row.group === CAT_LABEL.food || row.group === CAT_LABEL.drink));
+  const activityTotal = sum(lines.filter(row => row.group === CAT_LABEL.place || row.group === CAT_LABEL.photo));
+  const unscheduledTotal = leftovers.reduce((total, {it,n}) => total + it.price * n, 0);
   const subtotal = sum(lines);
   const contingency = roundK(subtotal * CONTINGENCY_RATE);
   const fund = subtotal + contingency;
@@ -98,7 +220,8 @@ function calculateBudget({ TRIP, CARRIERS, PEAK_MONTHS, planeFare, TRAVEL_OPTION
     { id: "gear", label: "👕 Quần áo, đồ đi biển", amount: gearAmt },
     { id: "shop", label: "🎁 Quà, mua sắm", amount: shopAmt },
   ];
-  return { lines, subtotal, contingency, fund, personal, personalTotal: sum(personal), rental, mealReserve, mealRate };
+  return {lines, subtotal, contingency, fund, personal, personalTotal:sum(personal), rental,
+    trip, days, hotelNights, stayTotal, foodTotal, activityTotal, mealCount, mealReserve, leftovers, unscheduledTotal};
 }
 
 if (typeof module !== "undefined") module.exports = calculateBudget;

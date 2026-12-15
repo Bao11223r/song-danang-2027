@@ -20,7 +20,7 @@ const Discovery = (() => {
     finearts:["bảo tàng mỹ thuật","bảo tàng tranh", "mỹ thuật"],
     hoangsa:["bảo tàng hoàng sa","nhà trưng bày hoàng sa","hoàng sa"],
     suoiluong:["suối lương","khu sinh thái suối lương"],
-    mykhe:["mỹ khê"], dragon:["cầu rồng"], cruise:["du thuyền"], conga:["con gà"],
+    mykhe:["mỹ khê"], mikazuki:["mikazuki", "công viên nước mikazuki"], dragon:["cầu rồng"], cruise:["du thuyền"], conga:["con gà"],
     cham:["bảo tàng chăm","điêu khắc chăm"], dongdinh:["đồng đình"], stmarina:["marina","santorini"],
     apec:["apec","cánh diều"], namo:["nam ô"], haivan:["đèo hải vân","hải vân quan"],
     nuocdua:["nước dừa","dừa lạnh"], phamvandong:["phạm văn đồng"],
@@ -87,7 +87,7 @@ const Discovery = (() => {
     const details = tips[item.id] || item;
     const nearby = (details.near || []).map(find).filter(Boolean);
     const place = item.area ? `<p class="discovery-area">${esc(item.area)}</p>` : "";
-    const price = item.price ? `${fmt(item.price)} / ${esc(item.unit)} (tham khảo)` : "Miễn phí";
+    const price = item.price ? `${catalogPrice(item)} / ${esc(item.unit)} (tham khảo)` : "Miễn phí";
     const lead = intent === "price" ? `<p><strong>${price}</strong>${item.price ? " · Kiểm tra giá trước ngày đi nha." : ""}</p>`
       : intent === "when" ? `<p>${esc(details.best || (item.cat === "food" || item.cat === "drink"
         ? "Chọn theo giờ ăn hoặc giờ nghỉ của nhóm. Kiểm tra giờ mở cửa nếu bạn đã nhắm một quán cụ thể."

@@ -211,7 +211,7 @@ const CATALOG = [
   { id: "dongdinh", cat: "place", emoji: "🌿", name: "Bảo tàng Đồng Đình (Sơn Trà)", price: 35000, unit: "vé",
     desc: "Bảo tàng nhỏ giữa rừng Sơn Trà, kiến trúc nhà rường, nhiều góc chụp ảnh đẹp.",
     src: "danangfantasticity.com", wiki: ["vi:Bảo tàng Đồng Đình"] },
-  { id: "mikazuki", cat: "place", emoji: "🌊", name: "Công viên nước Mikazuki 365", price: 456000, unit: "vé cuối tuần",
+  { id: "mikazuki", cat: "place", emoji: "🌊", name: "Công viên nước Mikazuki 365", price: 456000, weekdayPrice: 428000, unit: "vé người lớn",
     desc: "Công viên nước trong nhà kiểu Nhật, có onsen. Vé người lớn 428k ngày thường, 456k thứ 7 và Chủ nhật.",
     src: "mia.vn (bảng giá 2026)", wiki: ["en:Mikazuki Water Park 365"] },
 

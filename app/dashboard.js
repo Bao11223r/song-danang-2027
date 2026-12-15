@@ -187,7 +187,8 @@ $("#overview").addEventListener("submit", e => {
   if (toggle.offsetWidth) toggle.focus({preventScroll:true});
   if (u.profile.onboarded) {
     calendarCheck.shown = false;
-    bot(`📅 Sóng đã tính lại chuyến đi từ ${dateLabel(draft.departDate)} đến ${dateLabel(draft.returnDate)}. Lịch trong tab Kế hoạch bắt đầu lúc ${tripClock(trip.arrival)} ngày ${dateLabel(tripDay(trip.arrival))} ở Đà Nẵng.`, menuChips());
+    const plan = computePlan(u);
+    bot(`📅 Sóng đã tính lại chuyến đi từ ${dateLabel(draft.departDate)} đến ${dateLabel(draft.returnDate)}. Quỹ dự kiến <b>${fmt(plan.fund)}</b>. Xem tiền ăn, chỗ ở và vé vui chơi ở tab Kế hoạch nha.`, menuChips());
   }
 });
 

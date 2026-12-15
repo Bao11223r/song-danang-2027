@@ -9,6 +9,7 @@ const currencyFormat = new Intl.NumberFormat("vi-VN");
 const itineraryDate = new Intl.DateTimeFormat("vi-VN", {weekday:"long", day:"numeric", month:"numeric", timeZone:"UTC"});
 const vietnamDay = new Intl.DateTimeFormat("sv-SE", {timeZone:"Asia/Ho_Chi_Minh"});
 const fmt = n => currencyFormat.format(Math.round(n)) + "đ";
+const catalogPrice = item => item.weekdayPrice != null ? fmt(item.weekdayPrice) + "–" + fmt(item.price) : fmt(item.price);
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const up1 = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -486,10 +487,11 @@ function priceLookup(text) {
   if (!/bao nhieu|\bgia\b|may tien|het bao|ton bao|\bve\b/.test(t)) return false;
   const short = (name) => normalized(name.split(/\s[–(&\-:]|\s\(/)[0]).replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
   const hit = CATALOG.find((it) => { const k = short(it.name); return k.length >= 4 && t.includes(" " + k + " "); })
+    || CATALOG.find((it) => it.weekdayPrice != null && t.includes(" " + it.id + " "))
     || CATALOG.find((it) => { const k = short(it.name).split(" ").slice(0, 2).join(" "); return k.length >= 5 && t.includes(" " + k + " "); });
   if (!hit) return false;
   const q = U().plan[hit.id] || 0;
-  bot(`${hit.emoji} <b>${esc(hit.name)}</b>: ${hit.price ? `khoảng <b>${fmt(hit.price)}</b>/${esc(hit.unit)}` : "miễn phí"}.` +
+  bot(`${hit.emoji} <b>${esc(hit.name)}</b>: ${hit.price ? `khoảng <b>${catalogPrice(hit)}</b>/${esc(hit.unit)}` : "miễn phí"}.` +
     (hit.desc ? `<br><span class="hint">${esc(hit.desc)}</span>` : "") +
     `<br>${q ? `Đã có trong kế hoạch của bạn${q > 1 ? ` (× ${q})` : ""}.` : "Chưa có trong kế hoạch của bạn, thêm ở tab <b>Kế hoạch</b> nếu muốn."}`, menuChips());
   return true;
@@ -1327,100 +1329,50 @@ function maybeNotify() {
   if (U() && P().onboarded) Reminders.check();
 }
 
-/* ---------------- Thời khóa biểu 3 ngày ---------------- */
-const SLOT = {
-  sunrise: ["muinghe", "phamvandong", "namo"],
-  sontra: ["sontra", "baibut", "banco", "obama", "tiensa", "stmarina", "dongdinh", "ghenhbang"],
-  morning: ["marble", "nguhanhvillage", "cham", "conga", "chohan", "haivan"],
-  afternoon: ["thantai", "mikazuki", "hoaphuthanh", "art3d", "chocon"],
-  evening: ["dragon", "loveb", "cruise", "tranthily", "songhan", "thuanphuoc", "apec", "sontranight", "chodemst", "helio", "rooftop"],
-  fullday: ["bana"],
-};
-const MEALS = {
-  breakfast: ["banhmi", "miquang", "bunmam", "bunchaca", "banhcanh"],
-  lunch: ["miquang", "bunchaca", "comga", "banhtrang", "bunmam", "banhmi", "banhcanh", "goica"],
-  dinner: ["haisan", "bethui", "goica", "banhxeo", "banhtrang", "comga", "bunchaca", "oc"],
-  snack: ["chelien", "xoaxoa", "kembo", "cafe", "marinacafe", "nuocdua", "banhbeo"],
-};
-function buildItinerary(u) {
-  const trip = currentTrip(u);
-  const plan = computePlan(u);
+/* ---------------- Lịch trình theo ngày ---------------- */
+function buildItinerary(u, plan = computePlan(u)) {
+  const {trip, hotelNights, leftovers, unscheduledTotal, contingency, fund} = plan;
   const profile = u.profile;
-  const stay = STAY_TIERS[profile.stay];
-  const quantities = {...u.plan};
-  const items = new Map(CATALOG.map(item => [item.id, item]));
-  const has = id => quantities[id] > 0 && items.has(id);
-  const take = ids => {
-    const id = ids.find(has);
-    if (!id) return null;
-    quantities[id]--;
-    return items.get(id);
-  };
-  const mainFood = CATALOG.filter(item => item.cat === "food").map(item => item.id);
-  const longActivities = ["bana","thantai","mikazuki","hoaphuthanh","haivan"];
-  const general = CATALOG.filter(item => ["place","photo"].includes(item.cat)
-    && ![...longActivities,...SLOT.sunrise,...SLOT.evening,"mykhe"].includes(item.id)).map(item => item.id);
-  const days = [];
-  let mealReserve = plan.mealReserve;
+  const stay = STAY_TIERS[profile.stay] || STAY_TIERS.budget;
   const travel = plan.lines.find(line => line.label.startsWith("Hà Nội ⇄ Đà Nẵng"));
   const transfer = FIXED_COSTS.find(line => line.id === "transfer");
   const travelIcon = {plane:"✈️",bus:"🚌",train:"🚆"}[trip.mode];
   const travelImage = trip.mode === "plane" ? "airport" : trip.mode === "bus" ? "bus" : null;
   const returnDetail = trip.confirmed
-    ? `Bao gồm thời gian ra điểm đón và lên phương tiện. Dự kiến về đến Hà Nội ${tripClock(trip.finish)} ngày ${dateLabel(tripDay(trip.finish))}.`
+    ? `Dự kiến về đến Hà Nội ${tripClock(trip.finish)} ngày ${dateLabel(tripDay(trip.finish))}.`
     : "Chừa thời gian ra điểm đón và làm thủ tục trước chặng về.";
 
-  for (let day = trip.firstDay; day <= trip.lastDay; day += TRIP_DAY) {
+  const days = plan.days.map(({day, visits}, index) => {
     const first = day === trip.firstDay, last = day === trip.lastDay;
     const rows = [];
-    const {fits, meals} = tripDaySlots(trip, day);
-    const at = minute => day + minute * TRIP_MINUTE;
     const add = (ms, emoji, title, detail, cost = 0, img, tip, length) => {
       const time = tripClock(ms);
       const label = length ? time + "–" + tripClock(ms + length * TRIP_MINUTE) : time;
       rows.push({ms,time,label,emoji,title,detail,cost,img,tip});
     };
-    const put = (minute, length, item, label) => {
-      if (item) add(at(minute), item.emoji, label ? `${label} · ${item.name}` : item.name, item.desc, item.price, item.id, item.tip, length);
-    };
-    const activity = (minute, length, ids) => {
-      if (fits(minute,length)) put(minute,length,take(ids));
-    };
     if (first) {
-      add(trip.arrival, travelIcon, "Đến Đà Nẵng", "Mốc đến sau chặng từ Hà Nội và thời gian dự trù cho trung chuyển. Vé đi lại được tính khứ hồi.", travel.amount + transfer.amount, travelImage);
-      if (trip.nights) add(trip.arrival, "🏨", "Gửi đồ / nhận phòng", `${stay.name} · ${trip.nights} đêm, ${profile.room} người/phòng. Kiểm tra giờ nhận phòng.`, roundK(stay.perNight * trip.nights / profile.room), "stay_" + profile.stay);
+      add(trip.arrival, travelIcon, "Đến Đà Nẵng", "Đã tính vé khứ hồi và trung chuyển.", travel.amount + transfer.amount, travelImage);
       add(trip.arrival, "🛵", "Nhận xe di chuyển trong thành phố", `Dự kiến thuê ${trip.rentalDays} ngày.`, plan.rental, "bike");
     }
-
-    const full = fits(8*60, 8*60+30) && take(longActivities);
-    if (full) put(8*60,8*60+30,full);
-    else {
-      activity(6*60,60,[...SLOT.sunrise,"mykhe"]);
-      activity(8*60+30,90,[...SLOT.sontra,...SLOT.morning,...general]);
-      activity(10*60+15,75,[...SLOT.morning,...general]);
-      activity(14*60,95,[...SLOT.afternoon.filter(id => !longActivities.includes(id)),...general]);
-      activity(16*60,90,["mykhe",...SLOT.sontra,...general]);
+    const night = hotelNights[index];
+    if (night) {
+      const ms = first ? trip.arrival : day + 22 * 60 * TRIP_MINUTE;
+      add(ms, "🏨", first ? "Gửi đồ / nhận phòng" : "Đêm lưu trú",
+        `${stay.name} · ${fmt(night.room)}/phòng · ${profile.room || 1} người`, night.cost, "stay_" + (profile.stay || "budget"));
+      if (!first) rows.at(-1).label = "Đêm";
     }
-    for (const [minute, kind, label] of meals) {
-      const choice = take([...MEALS[kind],...mainFood]);
-      if (choice) put(minute,45,choice,full && kind === "lunch" ? "Ăn trưa trong khu tham quan" : label);
-      else {
-        const allowance = Math.min(plan.mealRate, mealReserve);
-        mealReserve -= allowance;
-        add(at(minute), "🍽️", label, allowance ? "Tự chọn quanh khu đang chơi. Đã tính suất dự trù." : "Tự chọn quanh khu đang chơi.", allowance, null, null, 45);
-      }
+    for (const {minute, length, item, label, price} of visits) {
+      const ms = day + minute * TRIP_MINUTE;
+      if (item) add(ms, item.emoji, label ? `${label} · ${item.name}` : item.name, item.desc, price, item.id, item.tip, length);
+      else add(ms, "🍽️", label, price ? "Đã tính suất dự trù." : "Tự chọn quanh khu đang chơi.", price, null, null, length);
     }
-    activity(20*60,90,["dragon","loveb","songhan",...SLOT.evening]);
-    activity(21*60+35,20,MEALS.snack);
     if (last) add(trip.leave, travelIcon, "Bắt đầu chặng về từ Đà Nẵng", returnDetail, 0, travelImage);
-    rows.sort((a,b) => a.ms - b.ms);
-    days.push(rows);
-  }
-  const leftovers = Object.entries(quantities).filter(([id,n]) => n > 0 && items.has(id)).map(([id,n]) => ({it:items.get(id),n}));
-  return {days,leftovers,contingency:plan.contingency,fund:plan.fund,trip};
+    return rows.sort((a,b) => a.ms - b.ms);
+  });
+  return {days,leftovers,unscheduledTotal,contingency,fund,trip};
 }
 
-function itineraryHtml({days,leftovers,contingency,fund,trip}) {
+function itineraryHtml({days,leftovers,unscheduledTotal,contingency,fund,trip}) {
   const html = days
     .map((d, i) => {
       const date = itineraryDate.format(new Date(trip.firstDay + i * TRIP_DAY));
@@ -1435,7 +1387,7 @@ function itineraryHtml({days,leftovers,contingency,fund,trip}) {
     })
     .join("");
   const left = leftovers.length
-    ? `<div class="day leftovers"><div class="day-head"><b>🗂️ Chưa xếp vào lịch</b><span>Các mục này vẫn tính trong quỹ.</span></div>
+    ? `<div class="day leftovers"><div class="day-head"><b>🗂️ Chưa xếp vào lịch</b><span>${trip.confirmed ? unscheduledTotal ? "Dự trù ngoài quỹ " + fmt(unscheduledTotal) : "Chưa tính vào quỹ" : "Đã tính dự trù vào quỹ."}</span></div>
        ${leftovers.map(({ it, n }) => `<div class="slot"><div class="slot-time">–</div><div class="item-img thumb" data-img="${it.id}"><span>${it.emoji}</span></div><div class="slot-body"><b>${it.name}${n > 1 ? " × " + n : ""}</b></div><div class="slot-cost">${it.price ? fmt(it.price * n) : "—"}</div></div>`).join("")}</div>`
     : "";
   return `${html}${left}<p class="note">Cộng thêm dự phòng ${Math.round(CONTINGENCY_RATE * 100)}% (${fmt(contingency)}) → tổng quỹ <b>${fmt(fund)}</b>. Cầu Rồng chỉ phun lửa tối thứ Sáu, thứ Bảy, Chủ nhật.</p>`;
@@ -1448,7 +1400,9 @@ function costSummaryHtml(u, pl) {
   const travel = pl.lines.find(line => line.label.startsWith("Hà Nội ⇄ Đà Nẵng"));
   return `<section class="card cost-edit">
     <div class="card-title">🚌 Đi lại và 🎒 tự chi</div>
-    <p class="cost-now">${esc(mode.label)} <b>${fmt(travel.amount)}</b> · Tự chi <b>${fmt(pl.personalTotal)}</b> · Tổng cả chuyến <b>${fmt(pl.fund + pl.personalTotal)}</b></p>
+    <p class="cost-now">${esc(mode.label)} <b>${fmt(travel.amount)}</b> · Tự chi <b>${fmt(pl.personalTotal)}</b> · Tổng dự kiến <b>${fmt(pl.fund + pl.personalTotal)}</b></p>
+    ${pl.trip.confirmed ? `<p class="hint">Ăn uống <b>${fmt(pl.foodTotal)}</b> · Chỗ ở <b>${fmt(pl.stayTotal)}</b> · Vui chơi <b>${fmt(pl.activityTotal)}</b></p>
+    <p class="hint">${pl.mealCount} bữa theo giờ ở Đà Nẵng. ${pl.trip.nights ? `Giá phòng dự trù thêm ${STAY_SUMMER_PERCENT}% tháng 6–8 và ${STAY_WEEKEND_PERCENT}% đêm thứ Sáu, thứ Bảy. ` : ""}Giá có thể đổi khi đặt.</p>` : ""}
     <button type="button" id="editCostsInChat">💬 Nhờ Sóng chỉnh</button>
     <details class="fare-more"><summary>Giá vé và nguồn</summary><div class="bubble-like">${travelInfo(p.travel, null, p.carrier)}</div></details>
   </section>`;
@@ -1461,7 +1415,7 @@ function renderExplore() {
     return;
   }
   const p = P(), pl = computePlan(u);
-  const itinerary = buildItinerary(u), {trip, days} = itinerary;
+  const itinerary = buildItinerary(u, pl), {trip, days} = itinerary;
   if (!box.querySelector(".plan-summary")) {
     replaceImageMarkup(box, `
       <div class="plan-layout">
@@ -1484,7 +1438,8 @@ function renderExplore() {
     const key = stay.dataset.stay;
     const tier = STAY_TIERS[key];
     stay.classList.toggle("on", key === p.stay);
-    stay.querySelector(".price").textContent = `~${fmt(tier.perNight)}/phòng/đêm → ${fmt(roundK(tier.perNight * trip.nights / p.room))}/người`;
+    const cost = key === p.stay ? pl.stayTotal : sum(estimateHotelNights(trip, tier.perNight, p.room), night => night.cost);
+    stay.querySelector(".price").textContent = `${fmt(cost)}/người · ${trip.nights} đêm`;
   }
   for (const item of box.querySelectorAll(".activity-options .item")) {
     const stepper = item.querySelector(".stepper");
@@ -1531,7 +1486,7 @@ function activityOptions() {
         <div class="item-body">
           <b>${item.name}</b><p>${item.desc}</p>
           <div class="item-foot">
-            <span class="price">${item.price ? fmt(item.price) + " / " + item.unit : "Miễn phí"}</span>
+            <span class="price">${item.price ? catalogPrice(item) + " / " + item.unit : "Miễn phí"}</span>
             <span class="stepper"><button data-dec="${item.id}" aria-label="Bớt ${esc(item.name)}">−</button><span>0</span><button data-inc="${item.id}" aria-label="Thêm ${esc(item.name)}">+</button></span>
           </div>
           <small class="src">Nguồn giá: ${item.src}</small>
@@ -1655,7 +1610,7 @@ function renderMenu() {
     if (!items.length) continue;
     count += items.length;
     sections.push(`<h3>${CAT_LABEL[category]}</h3><div class="menu-grid">${items.map(item => card(item.id, item,
-      item.price ? `${fmt(item.price)} <small>/ ${esc(item.unit)}</small>` : "Miễn phí")).join("")}</div>`);
+      item.price ? `${catalogPrice(item)} <small>/ ${esc(item.unit)}</small>` : "Miễn phí")).join("")}</div>`);
   }
   if (menuFilter === "all" || menuFilter === "stay") {
     const stays = Object.entries(STAY_TIERS).filter(([key, item]) => matches({...item, id:"stay_" + key}));
