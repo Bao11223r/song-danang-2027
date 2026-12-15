@@ -4,7 +4,10 @@
 .app > .panel { min-width:0; min-height:0; }
 .app > .panel:not(#chat):not(#menu) { overscroll-behavior-y:contain; }
 #chat { gap:6px; }
-.app:has(> #chat.active) > .hero :is(.progress, #progressLabel, #cloudStatus) { display:none; }
+/* Không lặp thông tin của Tổng quan ở đầu trang: đếm ngược và tiến độ quỹ đã có trong Tổng quan;
+   dòng đồng bộ chỉ hiện ở Tổng quan, trừ khi đang báo lỗi */
+.app > .hero :is(.progress, #progressLabel, #countdown):not(#x) { display:none; }
+.app:not(:has(> #overview.active)) > .hero #cloudStatus:not([data-warn]) { display:none; }
 #chat .messages {
   min-height:0; border:1px solid var(--layout-line); overscroll-behavior-y:contain;
   touch-action:pan-y pinch-zoom;

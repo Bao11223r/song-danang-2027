@@ -31,7 +31,8 @@ let pending = 0, failed = false;
 let writes = Promise.resolve();
 const U = () => db.users[db.session] || null;
 const P = () => U().profile;
-function cloudStatus(text) { $("#cloudStatus").textContent = text; }
+// Trạng thái đồng bộ chỉ hiện ở Tổng quan; báo lỗi (⚠️, chưa lưu) thì hiện ở mọi trang
+function cloudStatus(text) { const el = $("#cloudStatus"); el.textContent = text; el.toggleAttribute("data-warn", /⚠️|Chưa lưu/.test(text)); }
 
 function autoPlan(p) {
   const has = (s) => p.styles.includes(s);
