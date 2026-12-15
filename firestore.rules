@@ -1,0 +1,72 @@
+// Quy tắc bảo mật Firestore của Sóng (project song-danang).
+// Sửa ở đây rồi dán toàn bộ vào Firebase Console → Firestore Database → Rules → Publish.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function grp(code) {
+      return get(/databases/$(database)/documents/groups/$(code)).data;
+    }
+    function member(code) {
+      return exists(/databases/$(database)/documents/groups/$(code)/members/$(request.auth.uid));
+    }
+    function owner(code) {
+      return grp(code).ownerUid == request.auth.uid;
+    }
+    match /vaults/{uid} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid && request.resource.data.keys().hasOnly(['alias','blob','updatedAt']) && request.resource.data.blob is string && request.resource.data.blob.size() < 900000;
+    }
+    match /recovery/{key} {
+      allow get: if key.matches('^[a-z0-9._-]{3,32}_[a-f0-9]{64}$');
+      allow create: if signedIn() && key.matches('^[a-z0-9._-]{3,32}_[a-f0-9]{64}$') && request.resource.data.uid == request.auth.uid && request.resource.data.keys().hasOnly(['uid','alias','box','at']) && request.resource.data.box is string && request.resource.data.box.size() < 2000;
+      allow update: if signedIn() && resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid && request.resource.data.keys().hasOnly(['uid','alias','box','at']) && request.resource.data.box is string && request.resource.data.box.size() < 2000;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+    match /push/{uid} {
+      allow read: if true;
+      allow create, update: if signedIn() && request.auth.uid == uid && request.resource.data.keys().hasOnly(['box','at']) && request.resource.data.box is string && request.resource.data.box.size() < 4000;
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+    match /groups/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid && code.matches('^[A-Z0-9]{6}$') && request.resource.data.name is string && request.resource.data.name.size() <= 40;
+      allow update: if signedIn() && member(code) && (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastDigest']) || (owner(code) && request.resource.data.ownerUid == resource.data.ownerUid));
+      match /members/{uid} {
+        allow read: if signedIn() && member(code);
+        allow create: if signedIn() && request.auth.uid == uid && request.resource.data.name is string && request.resource.data.name.size() <= 60 && request.resource.data.paid is int && request.resource.data.fund is int && (grp(code).get('approval', false) != true || owner(code) || exists(/databases/$(database)/documents/groups/$(code)/approved/$(uid)));
+        allow update: if signedIn() && request.auth.uid == uid && request.resource.data.name is string && request.resource.data.name.size() <= 60 && request.resource.data.paid is int && request.resource.data.fund is int;
+        allow delete: if signedIn() && (request.auth.uid == uid || owner(code));
+      }
+      match /messages/{id} {
+        allow read: if signedIn() && member(code);
+        allow create: if signedIn() && member(code) && request.resource.data.uid == request.auth.uid && request.resource.data.kind in ['user','auto','bot'] && request.resource.data.text is string && request.resource.data.text.size() <= 1000;
+        allow delete: if signedIn() && owner(code);
+      }
+      match /items/{id} {
+        allow read: if signedIn() && member(code);
+        allow create: if signedIn() && member(code) && request.resource.data.by == request.auth.uid && request.resource.data.kind in ['confirm','expense','task','link'] && (request.resource.data.kind != 'confirm' || owner(code)) && request.resource.data.data is string && request.resource.data.data.size() < 4000 && request.resource.data.keys().hasOnly(['kind','by','byName','target','data','up','del']);
+        allow update: if signedIn() && member(code) && request.resource.data.by == resource.data.by && request.resource.data.kind == resource.data.kind && (resource.data.by == request.auth.uid || owner(code) || (resource.data.kind == 'task' && resource.data.target == request.auth.uid)) && (resource.data.kind != 'confirm' || owner(code)) && request.resource.data.data is string && request.resource.data.data.size() < 4000 && request.resource.data.keys().hasOnly(['kind','by','byName','target','data','up','del']);
+        allow delete: if signedIn() && owner(code);
+      }
+      match /requests/{uid} {
+        allow read: if signedIn() && (request.auth.uid == uid || owner(code));
+        allow create, update: if signedIn() && request.auth.uid == uid && request.resource.data.keys().hasOnly(['name','alias','at']) && request.resource.data.name is string && request.resource.data.name.size() <= 60;
+        allow delete: if signedIn() && (request.auth.uid == uid || owner(code));
+      }
+      match /approved/{uid} {
+        allow get: if signedIn() && (request.auth.uid == uid || owner(code));
+        allow create, update, delete: if signedIn() && owner(code);
+      }
+    }
+    match /legacy/{key} {
+      allow get: if key.matches('^[a-z0-9._-]{3,32}_[a-f0-9]{64}$');
+    }
+    match /feedback/{id} {
+      allow create: if signedIn() && request.resource.data.by == request.auth.uid && request.resource.data.keys().hasOnly(['kind','text','q','a','want','at','v','by']) && request.resource.data.text is string && request.resource.data.text.size() <= 1000 && request.resource.data.q.size() <= 300 && request.resource.data.a.size() <= 600 && request.resource.data.want.size() <= 600;
+      allow read, update, delete: if false;
+    }
+  }
+}
