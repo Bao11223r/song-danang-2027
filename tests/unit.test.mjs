@@ -1,0 +1,40 @@
+// Kiểm tra các hàm tính toán thuần (không cần trình duyệt): node --test tests/
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+
+const root = new URL("../app/", import.meta.url);
+function load(files, extra = "") {
+  const ctx = vm.createContext({ Intl, Date, Math, TextEncoder, console });
+  const src = files.map((f) => readFileSync(new URL(f, root), "utf8")).join("\n;\n") + "\n" + extra;
+  vm.runInContext(src, ctx);
+  return ctx;
+}
+const normalized = 'const normalized = t => t.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/đ/g,"d").trim();';
+
+test("VietQR: CRC16 đúng chuẩn và mã có đủ trường", () => {
+  const c = load(["qr.js"], "globalThis.Q = VietQR;");
+  assert.equal(c.Q.crc16("123456789"), "29B1");
+  const p = c.Q.payload({ bin: "970436", account: "0123456789", amount: 500000, note: "SONG" });
+  assert.match(p, /^000201/);
+  assert.equal(c.Q.crc16(p.slice(0, -4)), p.slice(-4));
+});
+
+test("Nhắc góp: đúng hôm đến kỳ, ngày mai, và chậm thì 3 ngày nhắc một lần", () => {
+  const c = load(["remind-core.js"], "globalThis.R = RemindCore;");
+  const rec = { name: "Lan", paid: 0, rows: [{ d: "2027-01-10", cum: 500000 }, { d: "2027-02-10", cum: 1000000 }] };
+  assert.match(c.R.pick(rec, null, new Date(2027, 0, 9)).title, /Ngày mai/);
+  assert.match(c.R.pick(rec, null, new Date(2027, 0, 10)).title, /Hôm nay/);
+  assert.match(c.R.pick(rec, "2027-01-10", new Date(2027, 0, 14)).title, /chậm/);
+  assert.equal(c.R.pick(rec, "2027-01-13", new Date(2027, 0, 14)), null);
+  assert.equal(c.R.pick({ ...rec, paid: 500000 }, null, new Date(2027, 0, 12)), null);
+});
+
+test("Đọc số tiền kiểu nói: 1tr5, 500k, 12 triệu", () => {
+  const c = load(["numbers.js"], normalized.replace("const normalized", "globalThis.normalized") );
+  const v = (s) => { const r = c.readNumberReply(s, true); return r && (r.low ?? r.high); };
+  assert.equal(v("500k"), 500000);
+  assert.equal(v("12 triệu"), 12000000);
+  assert.equal(v("1tr5"), 1500000);
+});

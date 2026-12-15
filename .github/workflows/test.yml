@@ -1,0 +1,27 @@
+# Mỗi lần đẩy code: chạy kiểm tra tính toán (Node) và các kịch bản trò chuyện với Sóng (trình duyệt thật, máy chủ giả).
+name: Kiểm tra Sóng
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Kiểm tra tính toán
+        run: node --test tests/unit.test.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Cài trình duyệt thử
+        run: |
+          pip install pytest playwright
+          python -m playwright install --with-deps chromium
+      - name: Kịch bản trò chuyện
+        run: python -m pytest tests -q -p no:cacheprovider

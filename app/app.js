@@ -483,7 +483,7 @@ function handle(raw, label) {
   // Sóng "đang gõ…" một chút cho tự nhiên rồi mới trả lời
   const typing = addMsg('<span class="typing" aria-label="Sóng đang trả lời"><i></i><i></i><i></i></span>', "bot");
   typing.classList.add("is-typing");
-  setTimeout(() => { typing.remove(); reply(text); }, Math.min(900, 320 + text.length * 12));
+  setTimeout(() => { typing.remove(); reply(text); }, window.__songFast ? 0 : Math.min(900, 320 + text.length * 12)); // bộ kiểm tra tắt độ trễ
 }
 let pendingTail = null, trainHint = false;
 // Câu gộp hai ý: "góp 200k rồi, mà Bà Nà mấy giờ mở" → ghi khoản góp trước, trả lời phần còn lại ngay sau
@@ -575,8 +575,10 @@ function route(text) {
     const reply = readNumberReply(text, true);
     if (reply?.kind === "private") return bot("Mình để bạn tự theo dõi khoản này nha. Khi muốn ghi, chỉ cần nhắn Sóng.", menuChips());
     if (reply?.kind === "exact" && reply.low > 0) return confirmPay(reply.low);
-    // Không có con số nào: người dùng đã nói sang chuyện khác, thả luồng hỏi số tiền ra
-    if (/\d/.test(text) || reply) {
+    // Không có con số nào: người dùng đã nói sang chuyện khác, thả luồng hỏi số tiền ra.
+    // Chỉ coi là số khi mọi từ đều là chữ số đếm ("tám trăm nghìn"), tránh "tạm biệt" thành 8.
+    const numberWords = /^(khong|mot|hai|ba|bon|tu|nam|lam|sau|bay|tam|chin|muoi|muoi|tram|nghin|ngan|trieu|cu|k|tr|le|linh|ruoi|roi|da|gop|dong|minh)$/;
+    if (/\d/.test(text) || (reply && normalized(text).split(/\s+/).every((w) => numberWords.test(w)))) {
       flow = "amount";
       return bot("Bạn đã góp chính xác bao nhiêu? Mình cần số đó để ghi vào quỹ.", [{ label: "Thôi, để sau", value: "__no" }]);
     }

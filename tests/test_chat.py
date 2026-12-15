@@ -1,0 +1,131 @@
+"""Kịch bản trò chuyện thật với Sóng. Mỗi lỗi từng gặp đều có một bài ở đây để không quay lại."""
+from harness import WORKER
+
+
+def test_onboarding_worker(app):
+    c = app.new_user("onb1")
+    assert "tên gì" in c.say("chào Sóng")                      # chào hỏi lúc hỏi tên: chào lại, không báo lỗi
+    assert "tuổi" in c.say("tên mình là Hùng nha")
+    for a in WORKER[1:]:
+        last = c.say(a)
+    assert "Mỗi tháng bạn để dành khoảng" in last
+    assert c.js("P().name") == "Hùng" and c.js("P().onboarded")
+
+
+def test_onboarding_student_let_song_choose(app):
+    c = app.new_user("onb2")
+    for a in ["Lan", "20", "sinh viên", "bố mẹ cho", "3 triệu", "hằng tuần", "nữ", "chụp ảnh"]:
+        r = c.say(a)
+    assert "Sóng gợi ý 2 sao" in r and "vì bạn còn đi học" in r
+    assert any("· gợi ý" in x for x in c.chips())
+    r = c.tap("Để Sóng chọn giúp")
+    assert "Sóng chọn giúp: 2 sao" in r
+    c.say("cùng giới"); c.say("4")
+    r = c.say("tùy")
+    assert "Sóng chọn ra 3 phòng" in r
+    first = c.chips()[0]
+    assert "San San" in first, "Sinh viên phải được gợi ý phòng rẻ trước: " + first
+
+
+def test_typed_hotel_words(app):
+    c = app.new_user("onb3", WORKER[:8])
+    assert "gần biển" in c.say("tiết kiệm thôi").lower()       # "tiết kiệm" hiểu là hạng sao thấp
+
+
+def test_contribution_flow(onboarded):
+    c = onboarded
+    assert "1.500.000đ" in c.say("góp 1tr5 rồi nha")
+    r = c.say("còn thiếu bao nhiêu")
+    assert "chưa ghi" in r                                     # nhắc khoản đang chờ xác nhận
+    assert "Sóng đã ghi 1.500.000đ" in c.say("đúng")
+    assert "Xóa khoản góp gần nhất" in c.say("hủy góp vừa rồi")
+    assert "Đã hoàn tác" in c.say("đồng ý")
+
+
+def test_mixed_message_pay_then_question(onboarded):
+    c = onboarded
+    r = c.say("góp 200k rồi, mà bà nà mấy giờ mở")
+    assert "200.000đ" in r and "trả lời ngay sau" in r
+    r = c.say("ok")
+    assert "Sóng đã ghi 200.000đ" in r and "Bà Nà" in r
+
+
+def test_amount_question_does_not_trap(onboarded):
+    c = onboarded
+    c.say("ghi khoản góp")
+    r = c.say("tạm biệt")
+    assert "chính xác bao nhiêu" not in r
+
+
+def test_item_questions_and_followups(onboarded):
+    c = onboarded
+    assert "1.000.000đ" in c.say("bà nà bn tiền z")
+    assert "Bà Nà" in c.say("thế giá vé bao nhiêu")           # hỏi tiếp, không nhắc lại tên
+    assert "Cầu Rồng" in c.say("còn cầu rồng thì sao")
+    r = c.say("chè sầu với kem bơ cái nào rẻ hơn")
+    assert "Tiết kiệm hơn" in r and "Kem bơ" in r
+
+
+def test_what_if_and_plan_changes(onboarded):
+    c = onboarded
+    assert "tiết kiệm" in c.say("nếu đi xe khách thì tiết kiệm bao nhiêu")
+    assert "Kịp trước ngày đi" in c.say("nếu mỗi tháng góp 1tr thì bao lâu đủ")
+    assert "Quỹ giảm" in c.say("bỏ bà nà")
+    assert "Đã bỏ" in c.say("ok")
+
+
+def test_general_trip_questions(onboarded):
+    c = onboarded
+    assert "nên mang" in c.say("ko bít nên mang gì")
+    assert "tháng 3 đến tháng 8" in c.say("nên đi tháng mấy")
+
+
+def test_point_edits(onboarded):
+    c = onboarded
+    assert "Tuổi: 23 → 24" in c.say("đổi tuổi thành 24")
+    assert "Tên: Hùng → Hưng" in c.say("mình tên Hưng chứ không phải Hùng")
+    assert "Hằng tuần" in c.say("đổi sang góp hàng tuần")
+    assert "Bamboo" in c.say("đổi hãng sang bamboo")
+    assert "Xe máy" in c.say("thuê xe riêng nhé, sửa lại")
+    assert "Quà: 300.000đ → 500.000đ" in c.say("đổi tiền quà thành 500k")
+
+
+def test_travel_edit_needs_kind_of_train(onboarded):
+    c = onboarded
+    assert "ghế mềm" in c.say("đổi sang tàu")
+    c.say("giường nằm")
+    assert c.js("P().travel") == "train_berth"
+
+
+def test_edit_flow_escape(onboarded):
+    c = onboarded
+    c.say("đổi phương tiện")
+    r = c.say("cầu rồng phun lửa lúc nào")
+    assert "giữ nguyên thông tin cũ" in r and "Cầu Rồng" in r
+
+
+def test_feedback(onboarded):
+    c = onboarded
+    c.say("bà nà mấy giờ mở")
+    r = c.say("sóng trả lời sai rồi")
+    assert "bà nà mấy giờ mở" in r
+    c.say("mình muốn biết giờ mở cửa cụ thể")
+    fb = c.js("U().feedback")
+    assert fb and fb[-1]["want"] == "mình muốn biết giờ mở cửa cụ thể"
+    assert "Ý hay" in c.say("nên thêm chế độ tối")
+
+
+def test_hotel_advice_from_profile(onboarded):
+    c = onboarded
+    r = c.say("tư vấn khách sạn")
+    assert "Sóng chọn theo những gì bạn đã kể" in r and "4 người" in r
+    r = c.tap("Rẻ hơn")
+    assert "rẻ nhất trước" in r
+
+
+def test_talk_and_small_talk(onboarded):
+    c = onboarded
+    assert "Sóng" in c.say("dạo này mình buồn quá")
+    assert c.say("kể chuyện cười đi")
+    assert "Hùng" in c.say("tạm biệt") or "Tạm biệt" in c.say("bye")
+    assert "096 306 1414" in c.say("mình không muốn sống nữa")  # khủng hoảng: luôn đưa số đường dây nóng
