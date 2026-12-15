@@ -62,7 +62,11 @@ const HotelChat = (() => {
     }
   }
 
-  const serviceWords = {breakfast:/an sang|bua sang|buffet/,pool:/ho boi|be boi/,kitchen:/\bbep\b|nau an/,spa:/spa|massage/,parking:/do xe|bai xe|giu xe/,twin:/giuong rieng|giuong don/,view:/view bien|huong bien|nhin ra bien/};
+  const serviceWords = {breakfast:/an sang|bua sang|buffet/,pool:/ho boi|be boi/,kitchen:/\bbep\b|nau an/,spa:/spa|massage/,parking:/do xe|bai xe|giu xe/,twin:/giuong rieng|giuong don/,view:/view bien|huong bien|nhin ra bien/,
+    beachfront:/sat bien|ngay mat bien/, riverView:/view song|huong song/, gardenView:/view vuon|huong vuon/,
+    balcony:/ban cong/, bathtub:/bon tam/, gym:/gym|phong tap/, privatePool:/ho boi rieng|be boi rieng/,
+    cityView:/view pho|view thanh pho|huong pho/, soundproof:/cach am/, connecting:/phong thong/,
+    kidsClub:/khu vui choi tre em|kids club/, shuttle:/dua don san bay|don san bay/};
   const areaWords = {beach:/bien|my khe|an thuong/,river:/song han|ven song|bach dang/,center:/trung tam|hai chau|cho han/,airport:/san bay/,resort:/non nuoc|truong sa|resort/,other:/khu khac/};
   const anyWords = t => /tuy|linh hoat|dau cung duoc|sao cung duoc|chua chot|chua biet|bo qua/.test(t);
   const noWords = t => /^(khong|khong can|khong co)[.!?]*$/.test(t);
@@ -165,5 +169,5 @@ const HotelChat = (() => {
     }
     return {intro};
   }
-  return {steps,next,ask:askHotel,answer:answerHotel,matchesArea,servicesFor,findSelection};
+  return {steps,next,ask:askHotel,answer:answerHotel,matchesArea,servicesFor,findSelection,groupCounts};
 })();

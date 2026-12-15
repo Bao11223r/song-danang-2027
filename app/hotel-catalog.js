@@ -28,7 +28,7 @@ const HotelCatalog = (() => {
           id: `directory-${group}-${index}`, name, address, area:areaOf(address), stars,status,source, rooms:[],services:[],
         })))
         .filter(h => !HOTEL_DATA.hotels.some(item =>
-          normalized(item.name).replace(/ da nang$/, "") === normalized(h.name).replace(/ da nang$/, "") ||
+          normalized(item.directoryName || item.name).replace(/ da nang$/, "") === normalized(h.name).replace(/ da nang$/, "") ||
           normalized(h.name).includes(normalized(item.name.split(" ").slice(0,2).join(" "))) &&
           normalized(h.address).includes(normalized(item.address.split(",")[0]))));
       if (menuFilter === "stay") refreshPanels("menu");
@@ -77,15 +77,7 @@ const HotelCatalog = (() => {
       entries.map(([value,name])=>`<option value="${value}" ${String(filters[key]) === String(value) ? "selected" : ""}>${name}</option>`).join("")}</select></label>`;
   }
 
-  function card(h) {
-    const classification = h.equivalent || h.status === "equivalent" ? `Tương đương ${h.stars} sao`
-      : h.status === "archive" ? `${h.stars} sao · danh bạ cũ` : `${h.stars} sao`;
-    const max = Math.max(0,...h.rooms.map(r=>r.capacity));
-    const serviceList = [...new Set(h.shownRooms.flatMap(r=>HotelChat.servicesFor(h,r)))];
-    const rooms = h.shownRooms.map(r => `<li><div><strong>${esc(r.name)}</strong><small>Tối đa ${r.capacity} người${r.capacityNote ? " · " + esc(r.capacityNote) : ""}</small></div>
-      <span>${r.rate ? `<strong>${money(r.rate)}</strong><small>${r.estimated ? "Ước tính" : "Tham khảo"}</small>` : "Hỏi giá"}</span>
-      <button type="button" ${r.rate ? `data-hotel-room="${h.id}/${r.id}"` : `data-hotel-quote="${h.id}" data-room="${r.id}"`} aria-label="${r.rate ? "Chọn" : "Nhập báo giá"} ${esc(r.name)} tại ${esc(h.name)}">${r.rate ? "Chọn phòng" : "Nhập giá"}</button></li>`).join("");
-    const map = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(h.name + " " + h.address + " Đà Nẵng");
+  function bookingLink(h) {
     const booking = new URL("https://www.booking.com/searchresults.vi.html");
     booking.searchParams.set("ss",h.name + ", Đà Nẵng");
     const trip = currentTrip();
@@ -93,6 +85,18 @@ const HotelCatalog = (() => {
       booking.searchParams.set("checkin",tripDay(trip.firstDay));
       booking.searchParams.set("checkout",tripDay(trip.lastDay));
     }
+    return booking.href;
+  }
+
+  function card(h) {
+    const classification = h.equivalent || h.status === "equivalent" ? `Tương đương ${h.stars} sao`
+      : h.status === "archive" ? `${h.stars} sao · danh bạ cũ` : h.stars ? `${h.stars} sao` : "Chưa xác minh hạng";
+    const max = Math.max(0,...h.rooms.map(r=>r.capacity));
+    const serviceList = [...new Set(h.shownRooms.flatMap(r=>HotelChat.servicesFor(h,r)))];
+    const rooms = h.shownRooms.map(r => `<li><div><strong>${esc(r.name)}</strong><small>Tối đa ${r.capacity} người${r.capacityNote ? " · " + esc(r.capacityNote) : ""}</small></div>
+      <span>${r.rate ? `<strong>${money(r.rate)}</strong><small>${r.estimated ? "Ước tính" : "Tham khảo"}</small>` : "Hỏi giá"}</span>
+      <button type="button" ${r.rate ? `data-hotel-room="${h.id}/${r.id}"` : `data-hotel-quote="${h.id}" data-room="${r.id}"`} aria-label="${r.rate ? "Chọn" : "Nhập báo giá"} ${esc(r.name)} tại ${esc(h.name)}">${r.rate ? "Chọn phòng" : "Nhập giá"}</button></li>`).join("");
+    const map = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(h.name + " " + h.address + " Đà Nẵng");
     return `<article class="hotel-card">
       <header><span>${classification}</span><p>${Number.isFinite(h.from) ? "Từ " + money(h.from) : "Chưa có giá"}</p></header>
       <h4>${esc(h.name)}</h4><p class="hotel-address">${esc(h.address)}</p>
@@ -102,7 +106,8 @@ const HotelCatalog = (() => {
       ${rooms ? `<ul class="hotel-rooms">${rooms}</ul>` : ""}
       ${h.rateNote ? `<p class="hotel-source-note">${esc(h.rateNote)}</p>` : ""}
       <footer><button type="button" data-hotel-quote="${h.id}">Nhập báo giá</button>
-        ${links(booking.href,"Tra giá theo ngày")}${links(map,"Bản đồ")}${links(h.source,h.rooms.length ? "Thông tin phòng" : "Danh bạ")}
+        ${links(bookingLink(h),"Tra giá theo ngày")}${links(map,"Bản đồ")}${links(h.source,h.rooms.length ? "Thông tin phòng" : "Danh bạ")}
+        ${h.amenitiesSource ? links(h.amenitiesSource,"Tiện ích") : ""}
         ${h.priceSource && h.priceSource !== h.source ? links(h.priceSource,"Nguồn giá") : ""}</footer>
     </article>`;
   }
@@ -117,7 +122,8 @@ const HotelCatalog = (() => {
       `<label><input type="checkbox" data-hotel-service="${key}" ${filters.services?.includes(key) ? "checked" : ""}>${label}</label>`).join("");
     replaceImageMarkup(box,`<div class="filters" aria-label="Loại trải nghiệm">${nav}</div>
       <section class="hotel-catalog" aria-label="Khách sạn Đà Nẵng">
-        <h3>Khách sạn Đà Nẵng</h3>
+        <header class="hotel-catalog-head"><h3>Khách sạn Đà Nẵng</h3>
+          <button type="button" data-hotel-advice>Hỏi Sóng chọn phòng</button></header>
         <p class="hotel-source-note">Khoảng giá dự trù cho một phòng hoặc căn mỗi đêm.</p>
         <div class="hotel-tiers">${tiers}</div>
         <div class="hotel-filters">
@@ -174,8 +180,9 @@ const HotelCatalog = (() => {
   });
 
   box.addEventListener("click", event => {
-    const button = event.target.closest("[data-hotel-tier],[data-hotel-more],[data-hotel-room],[data-hotel-quote],[data-hotel-retry]");
+    const button = event.target.closest("[data-hotel-tier],[data-hotel-more],[data-hotel-room],[data-hotel-quote],[data-hotel-retry],[data-hotel-advice]");
     if (!button) return;
+    if (button.hasAttribute("data-hotel-advice")) return HotelAdvice.start();
     const {hotelTier,hotelRoom,hotelQuote} = button.dataset;
     if (hotelTier) {
       filters.stars = String(filters.stars) === hotelTier ? "" : hotelTier;
@@ -223,5 +230,5 @@ const HotelCatalog = (() => {
       <div><button type="button" data-edit-lodging>Sửa với Sóng</button><button type="button" data-browse-lodging>Tìm khách sạn</button></div></div>`;
   }
 
-  return {render,open,summary,description,resetPage:()=>{limit=perPage;}};
+  return {render,open,summary,description,bookingLink,resetPage:()=>{limit=perPage;}};
 })();

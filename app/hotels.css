@@ -63,3 +63,16 @@
 .hotel-quote form { display: grid; gap: 10px; }
 .hotel-quote h3, .hotel-quote p { margin: 0; }
 .hotel-quote form > div { justify-content: flex-end; }
+
+.hotel-catalog-head {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+}
+.hotel-catalog [data-hotel-advice] {
+  min-height: 44px; padding: 8px 12px; border: 0; border-radius: 12px;
+  font: inherit; font-weight: 700; color: #fff; background: #07687a; cursor: pointer;
+}
+.hotel-advice-results { list-style: decimal; margin: 10px 0; padding-inline-start: 22px; }
+.hotel-advice-results li { padding: 7px 0; }
+.hotel-advice-results li + li { border-top: 1px solid #bcdbde; }
+.hotel-advice-results small { line-height: 1.35; color: #375c70; }
+.hotel-advice-results a { margin-inline-end: 10px; display: inline-flex; align-items: center; min-height: 38px; color: #075765; }

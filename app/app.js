@@ -461,6 +461,7 @@ function menuChips() {
     ...(left > 0 ? [{ label: "📈 Dự báo", value: "dự báo tiến độ" }] : []),
     ...(left > 0 ? [{ label: "🔁 Dời kỳ góp", value: "Tháng này đóng ít, tháng sau bù được không?" }] : []),
     { label: "✏️ Sửa thông tin", value: "__edit" },
+    { label: "🏨 Tư vấn khách sạn", value: "__advice:start" },
     { label: "💬 Tâm sự", value: "__talk" },
     { label: "❓ Cách dùng Sóng", value: "__help" },
   ];
@@ -513,7 +514,7 @@ function helpText() {
     <li><b>Chia kỳ góp</b> · “Lịch góp”, “Tháng sau bù được không?” hoặc “Dự báo tiến độ”</li>
     <li><b>Đặt nhắc lịch</b> · “Liên kết lịch”</li>
     <li><b>Lên lịch chơi</b> · “Hình dung chuyến đi” hoặc “Lịch trình”</li>
-    <li><b>Tìm chỗ ở</b> · “Khách sạn gần biển” hoặc “Đổi khách sạn”</li>
+    <li><b>Tìm chỗ ở</b> · “Tư vấn khách sạn cho nhóm bạn” hoặc “Đổi khách sạn”</li>
     <li><b>Xem chi phí</b> · “Chi phí” hoặc “Mì Quảng bao nhiêu?”</li>
     <li><b>Sửa thông tin</b> · “Đổi phương tiện” hoặc “Góp trong 3 tháng”</li>
   </ul>Muốn tán gẫu? Thử “tâm sự” hoặc “kể chuyện cười” nha.`;
@@ -537,6 +538,7 @@ function priceLookup(text) {
 function route(text) {
   const t = text.toLowerCase();
   if (typeof Talk !== "undefined" && Talk.crisis(text)) return;
+  if (flow !== "confirmPay" && HotelAdvice.route(text)) return;
   if (flow && STEPS.includes(flow)) return answer(flow, text, t);
   // Đang chờ xác nhận khoản góp mà người dùng hỏi sang chuyện khác: trả lời trước, rồi nhắc lại khoản đang chờ
   if (flow === "confirmPay" && !/^(__yes|__no|đúng|đúng rồi|ok|oke|có|yes|ừ|uh|ừm|chuẩn|đồng ý|xác nhận|ghi đi|ghi lại|huỷ|hủy|không|ko|thôi|sai)/.test(t) && !/\d/.test(t)) {
@@ -585,6 +587,7 @@ function route(text) {
     if (/^(__yes|đúng|đúng rồi|ok|oke|có|yes|ừ|uh|ừm|chuẩn|đồng ý|xác nhận|ghi đi|ghi lại)[.!]*$/.test(t)) { doPay(); return after(); }
     if (/^(__no|huỷ|hủy|không|ko|thôi|sai)/.test(t)) { bot("Ok, mình chưa ghi gì cả. Muốn ghi số khác thì gõ “góp 200k” nha.", menuChips()); return after(); }
   }
+  if (HotelAdvice.route(text)) return;
   if (!P().onboarded) return ask(nextStep());
   if (/(hủy|huỷ|xóa|xoá|bỏ) (khoản |lần )?(góp|đóng)( vừa rồi| lúc nãy| mới ghi| gần nhất| vừa ghi)?|góp sai|ghi sai/.test(t)) { flow = null; return undoLast(); }
 
@@ -1152,16 +1155,16 @@ msgs.addEventListener("click", (e) => {
   pick = btn.classList.contains("on") ? [...pick, id] : pick.filter((x) => x !== id);
 });
 
-function chooseLodging(hotel,selection) {
+function chooseLodging(hotel,selection,limit) {
   const u = U();
   if (!u) return;
   switchTab("chat");
-  const chosen = {stars:hotel.stars, area:hotel.area, services:[], selection};
+  const chosen = {stars:hotel.stars || 0, area:hotel.area, services:[], selection, ...(limit ? {limit} : {})};
   if (u.profile.onboarded && editing?.key !== "lodging") {
     return startEdit("lodging",chosen);
   }
   const p = surveyUser().profile;
-  p.lodging = {...(p.lodging || chosen), stars:hotel.stars, area:hotel.area, selection};
+  p.lodging = {...(p.lodging || chosen), stars:chosen.stars, area:hotel.area, selection, ...(limit ? {limit} : {})};
   p.budget ||= hotel.stars >= 4 ? "comfy" : hotel.stars === 3 ? "normal" : "save";
   const next = nextStep();
   const intro = `Mình lấy phòng ở <b>${esc(hotel.name)}</b> để tính dự toán nha.`;
@@ -1846,6 +1849,8 @@ function enterApp() {
   unrenderedPanels.add("menu");
   $(".app").inert=false;
   msgs.innerHTML = "";
+  HotelAdvice.reset();
+  if (flow === "hotelAdvice") flow = null;
   if (typeof Talk !== "undefined") Talk.reset();
   switchTab("chat");
   const p = P();

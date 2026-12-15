@@ -1,0 +1,380 @@
+const HotelAdvice = (() => {
+  const styles = {
+    pair: {label:"Cặp đôi", pattern:/\b(cap doi|hai dua|minh va nguoi yeu|ban trai|ban gai|nguoi yeu|vo chong|trang mat)\b/, guests:2},
+    friends: {label:"Nhóm bạn", pattern:/\b(ban be|nhom ban|hoi ban|hoi tui|hoi chung minh|di voi ban|team|ban than)\b/},
+    family: {label:"Gia đình", pattern:/\b(gia dinh|tre em|con nho|em be|bo me|ong ba|di voi con)\b/},
+    solo: {label:"Đi một mình", pattern:/\b(mot minh|di rieng minh|solo)\b/, guests:1},
+  };
+  const areas = {
+    resort:/\b(non nuoc|truong sa|ven bien phia nam|khu nghi duong)\b/,
+    airport:/\b(gan san bay|khu san bay)\b/,
+    river:/\b(ven song|gan song|song han|bach dang|cau rong)\b/,
+    center:/\b(trung tam|hai chau|cho han)\b/,
+    beach:/\b(gan bien|sat bien|my khe|an thuong|ven bien|bien my an)\b/,
+  };
+  const amenities = {
+    breakfast:/\b(an sang|bua sang|buffet sang|bao sang)\b/g, pool:/\b(ho boi|be boi)\b(?! rieng)/g,
+    privatePool:/\b(ho boi|be boi) rieng\b/g, kitchen:/\b(bep|nau an|tu nau)\b/g,
+    spa:/\b(spa|massage)\b/g, parking:/\b(do xe|bai xe|giu xe)\b/g,
+    twin:/\b(giuong rieng|giuong don|twin|moi nguoi mot giuong)\b/g,
+    view:/\b((?:view|huong|nhin ra|ngam) bien)\b/g, beachfront:/\b(sat bien|ngay mat bien|doi dien bien)\b/g,
+    riverView:/\b((?:view|huong|nhin ra|ngam) song)\b/g, gardenView:/\b((?:view|huong|nhin ra) vuon)\b/g,
+    cityView:/\b(?:view|huong|nhin ra) (?:pho|thanh pho)\b/g,
+    balcony:/\bban cong\b/g, bathtub:/\bbon tam\b/g, gym:/\b(gym|phong tap)\b/g,
+    soundproof:/\bcach am\b/g, connecting:/\b(phong thong nhau|phong thong)\b/g,
+    kidsClub:/\b(kids club|khu (?:vui choi|choi) (?:cho )?(?:tre em|tre nho|cac be|be))\b/g,
+    shuttle:/\b(dua don san bay|don san bay|xe dua don)\b/g,
+  };
+  const types = {
+    apartment:{label:"Căn hộ",pattern:/\b(can ho|apartment)\b/},
+    villa:{label:"Villa",pattern:/\b(villa|biet thu)\b/},
+    room:{label:"Phòng khách sạn",pattern:/\bchi (?:can |muon )?phong khach san\b/},
+  };
+  const scopes = {roomNight:["phòng/đêm",false,false],groupNight:["đoàn/đêm",true,false],
+    groupTotal:["đoàn/cả kỳ",true,true],personTotal:["người/cả kỳ",true,true],personNight:["người/đêm",true,false],
+    roomTotal:["phòng/cả kỳ",false,true]};
+  const hotelTopic = /\b(khach san|cho o|phong nghi|phong o|phong khach san|phong nao|can ho|resort|villa|homestay)\b/;
+  const adviceTopic = /\b(tu van|goi y|de xuat|phu hop|chon (?:giup|minh)|nen (?:o|chon|dat)|o (?:dau|loai nao)|hop voi|nao hop)\b/;
+  const flexible = /^(?:linh hoat|chua (?:biet|chot|ro)|tuy ban|dau cung duoc|bo qua|khong can)[.!?]*$/;
+  const budgetWords = /\b(ngan sach|toi da|khong qua|tam gia|tien phong|chi phi|gia|re hon|duoi)\b/;
+  const recheck = /^(?:(?:co |chon |goi y )?(?:re hon|gan hon|tiet kiem hon|view bien|view song|o trung tam|them lua chon)(?:\b.*)?|(?:con )?cho nao khac|xem them)[.!?]*$/;
+  const number = "(?:\\d+(?:[.,]\\d+)*|mot|hai|ba|bon|tu|nam|sau|bay|tam|chin|muoi)";
+  const digits = n => +n || ({mot:1,hai:2,ba:3,bon:4,tu:4,nam:5,sau:6,bay:7,tam:8,chin:9,muoi:10})[n];
+  const people = new RegExp("\\b(" + number + ")(?:\\s*(?:–|—|-|den)\\s*(" + number + "))?\\s+(?:nguoi|khach|thanh vien|dua)\\b","i");
+  const nights = new RegExp("\\b(" + number + ")\\s*(?:dem\\b|d\\b)");
+  const unit = "(?:trieu|tr|cu|m|nghin|ngan|k|dong|vnd|d)(?![a-z])";
+  const amount = new RegExp("(?:\\d+(?:[.,]\\d+)*\\s*(?:" + unit + ")?\\s*(?:den|toi(?! da\\b)|[-~–—])\\s*)?\\d+(?:[.,]\\d+)*\\s*" + unit + "(?:\\s*ruoi|\\d{1,3}(?![\\d.,]))?","i");
+  const startChips = [["pair","Cặp đôi"],["friends","Nhóm bạn"],["family","Gia đình"],["solo","Một mình"]];
+  let state;
+
+  const command = (value,label) => ({label,value:"__advice:" + value});
+  const options = pairs => pairs.map(([value,label])=>command(value,label));
+  const stop = () => command("cancel","Dừng tư vấn");
+  const owns = () => state?.user === U();
+  const inProgress = () => owns() && state.stage !== "results";
+  const futureNights = prefs => prefs.nights ?? (currentTrip().confirmed ? currentTrip().nights : 0);
+
+  function inferScope(t, prefs) {
+    const night = /(?:\/\s*dem|moi dem|mot dem|hang dem|1 dem|tung dem|qua dem)/.test(t);
+    const entire = /\b(?:ca ky|ca chuyen|ca dot|toan ky|tong tien|tong ngan sach)\b/.test(t) || !night && nights.test(t);
+    const perPerson = /(?:\/\s*nguoi|(?:moi|mot|tren dau) nguoi|tinh dau nguoi)/.test(t);
+    const room = /(?:\/\s*phong|moi phong|mot phong|tung phong)/.test(t);
+    const group = /\b(?:ca (?:doan|nhom|nha|hoi)|cho (?:doan|nhom)|tong)\b/.test(t);
+    if (perPerson) return night ? "personNight" : entire ? "personTotal" : "";
+    if (room) return night ? "roomNight" : entire ? "roomTotal" : "";
+    if (group || (prefs.guests === 1 || prefs.guests === 2) && !prefs.separate)
+      return night ? "groupNight" : entire ? "groupTotal" : "";
+    return "";
+  }
+
+  function parse(text, step, prefs) {
+    const t = normalized(text).replace(/₫/g,"d");
+    const update = {};
+    const style = Object.entries(styles).find(([,v])=>v.pattern.test(t));
+    if (style) {
+      update.style = style[0];
+      if (style[1].guests) update.guests = style[1].guests;
+    }
+    const roomLimit = t.match(/\b(\d{1,2}) (?:nguoi|khach)\s*(?:\/\s*phong|moi phong|mot phong)\b/);
+    if (roomLimit && +roomLimit[1]>=1 && +roomLimit[1]<=16) update.limit = +roomLimit[1];
+    if (/\bmoi nguoi (?:mot|1) phong\b/.test(t)) update.limit = 1;
+    const count = t.replace(roomLimit?.[0] || "","").match(people);
+    if (count && digits(count[2] || count[1]) <= 300) update.guests = digits(count[2] || count[1]);
+    const adults = t.match(/\b(\d{1,3}) (?:nguoi lon|nguoi truong thanh)\b/);
+    const children = t.match(/\b(\d{1,3}) (?:tre em|tre nho|be)\b/);
+    if (adults && children && +adults[1] + +children[1] <= 300) update.guests = +adults[1] + +children[1];
+    if (!count && step === "guests" && /^\d{1,3}$/.test(t) && +t > 0 && +t <= 300) update.guests = +t;
+    const duration = t.match(nights);
+    if (duration && digits(duration[1]) > 0 && digits(duration[1]) <= 60 && (step === "duration" || !/(?:\/|moi|mot|1)\s*dem\b/.test(t)))
+      update.nights = digits(duration[1]);
+    if (step === "duration" && /^\d{1,2}$/.test(t) && +t > 0 && +t <= 60) update.nights = +t;
+    if (/\b(o chung|khong tach|khong chia phong)\b/.test(t)) Object.assign(update,{separate:false,groups:null});
+    else if (/\b(tach (?:phong|nam|nam nu)|chia (?:rieng|nam)|nam rieng|nu rieng)\b/.test(t)) update.separate = true;
+    const split = HotelChat.groupCounts(t);
+    if (split) {
+      update.guests = split.reduce((a,b)=>a+b,0);
+      if (update.separate ?? prefs.separate) update.groups = split;
+    }
+    const stars = t.match(/\b([1-5])\s*sao\b/);
+    if (stars) update.stars = +stars[1];
+    if (/\b(?:khong quan trong|khong can chon) (?:hang|sao)\b/.test(t)) update.stars = 0;
+    const area = Object.keys(areas).find(id=>areas[id].test(t));
+    if (area) update.area = area;
+    if (/\b(?:o dau cung duoc|khu nao cung duoc|khong can gan bien)\b/.test(t)) update.area = "any";
+    const type = Object.entries(types).find(([,v])=>v.pattern.test(t));
+    if (type) update.type = type[0];
+    if (/\b(?:loai nao cung duoc|khong can (?:villa|can ho))\b/.test(t)) update.type = null;
+    const requests = Object.entries(amenities).flatMap(([id,re])=>[...t.matchAll(re)].map(match=>{
+      const prefix = t.slice(0,match.index).split(/[,.;]|\b(?:nhung|con|muon|uu tien|bat buoc)\b/).at(-1);
+      return {id,remove:/\b(?:khong can|khong thich|bo)\b/.test(prefix) || id==="twin" && /\b(?:khong|chang) (?:doi hoi |yeu cau )?$/.test(prefix)};
+    }));
+    if (requests.length) {
+      const wanted = new Set(prefs.services);
+      for (const hit of requests) {
+        if (hit.remove) wanted.delete(hit.id); else wanted.add(hit.id);
+      }
+      update.services = [...wanted];
+    }
+    if (/\b(?:khong can|bo qua) tien ich\b/.test(t)) update.services = [];
+    if (/\b(yen tinh|nghi duong|thu gian|nghi ngoi)\b/.test(t)) update.calm = true;
+    if (/\b(tiet kiem|re hon|gia re|it ton)\b/.test(t)) update.cheap = true;
+    if (area || type || requests.length || update.calm || stars || step === "prefs" && flexible.test(t)) update.described = true;
+
+    const explicit = t.match(amount);
+    const bare = (step === "budget" || step === "scope" || budgetWords.test(t)) &&
+      t.replace(people,"").replace(nights,"").replace(/\b[1-5]\s*sao\b/,"");
+    const raw = explicit?.[0] || bare;
+    if (step === "budget" && (keepsNumberPrivate(t) || flexible.test(t) || /\bkhong gioi han\b/.test(t))) update.budget = null;
+    else if (raw && /\d/.test(raw)) {
+      const money = readNumberReply(raw,true,n=>n < 100 ? 1e6 : 1e3);
+      const max = money?.high ?? money?.low;
+      if (max >= 10000 && max <= 1e9)
+        update.budget = {max,low:money.kind==="range" ? money.low : null,
+          scope:inferScope(t,{...prefs,...update}) || (step === "results" ? prefs.budget?.scope : "") || ""};
+    }
+    if (!update.budget && prefs.budget && step === "scope") {
+      const scope = inferScope(t,prefs);
+      if (scope) update.budget = {...prefs.budget,scope};
+    }
+    return update;
+  }
+
+  function begin(text = "") {
+    if (!U()) return;
+    const resume = owns() && flow === "hotelAdvice" ? state.resume : flow;
+    state = {user:U(), resume, prefs:{services:[]}, stage:"start", shown:0, offered:new Set()};
+    switchTab("chat");
+    Object.assign(state.prefs,parse(text,"start",state.prefs));
+    advance();
+  }
+
+  function question(stage, message, choices = []) {
+    state.stage = stage;
+    flow = "hotelAdvice";
+    bot(message,[...choices,stop()]);
+  }
+
+  function advance() {
+    const p = state.prefs;
+    if (p.style === undefined && !p.guests)
+      return question("party","Bạn đi với ai và khoảng bao nhiêu người? Nếu đã có mức tiền hoặc kiểu chỗ ở thích, bạn cứ kể luôn nhé.",
+        options([...startChips,["partyLater","Chưa chốt đoàn"]]));
+    if (p.separate && !p.groups)
+      return question("split","Đoàn có bao nhiêu nam và bao nhiêu nữ để mình tính phòng tách riêng?",
+        options([["together","Tạm tính ở chung"],["partyLater","Chưa chốt đoàn"]]));
+    if (!p.guests && !p.unknownParty)
+      return question("guests","Nhóm mình có khoảng bao nhiêu người? Mình cần số đó để tính giá cho cả đoàn.",
+        options([["partyLater","Chưa chốt số người"]]));
+    if (p.budget === undefined)
+      return question("budget","Bạn muốn dành khoảng bao nhiêu cho chỗ ở? Có thể nói theo phòng, theo người hoặc cho cả đoàn.",
+        options([["budgetLater","Chưa đặt ngân sách"],["save","Ưu tiên tiết kiệm"]]));
+    if (p.budget && !p.budget.scope)
+      return question("scope",`Mức ${esc(fmt(p.budget.max))} bạn tính cho mỗi phòng một đêm hay cho cả chuyến?`,
+        options([["roomNight","Mỗi phòng/đêm"],["groupNight","Cả đoàn/đêm"],["groupTotal","Cả đoàn/cả kỳ"],
+          ["personTotal","Mỗi người/cả kỳ"],["personNight","Mỗi người/đêm"]]));
+    if (p.budget && scopes[p.budget.scope][2] && !futureNights(p) && p.nights !== 0)
+      return question("duration","Bạn dự kiến ngủ lại Đà Nẵng mấy đêm để mình so với mức tiền cả kỳ?",
+        options([["nightsLater","Chưa chốt số đêm"]]));
+    if (!p.described)
+      return question("prefs","Bạn thích gần biển, ven sông, giữa trung tâm hay muốn nghỉ yên tĩnh? Có tiện ích nào bạn muốn ưu tiên?",
+        options([["area:beach","Gần biển"],["area:river","Ven sông Hàn"],["area:center","Trung tâm"],
+          ["area:resort","Khu nghỉ dưỡng"],["area:airport","Gần sân bay"],["area:any","Linh hoạt"]]));
+    state.shown = 0;
+    state.offered.clear();
+    show();
+  }
+
+  function roomLimitFor(room,features,prefs) {
+    const beds = prefs.services.includes("twin") && features.includes("twin") ? room.beds || 2 : room.capacity;
+    return Math.min(prefs.limit || room.capacity,room.capacity,beds);
+  }
+
+  function priceOf(room,p,roomCount,guests) {
+    const trip = currentTrip();
+    const duration = futureNights(p);
+    if (!room.rate) return {rate:null,groupNight:null,total:null,each:null};
+    const useDates = trip.confirmed && duration === trip.nights && duration > 0;
+    const calendar = useDates ? estimateHotelNights(trip,room.rate,guests,roomCount) : [];
+    const rate = calendar.length ? Math.max(...calendar.map(date=>date.room)) : room.rate;
+    const total = calendar.length ? calendar.reduce((sum,date)=>sum+date.groupCost,0) : duration ? rate * roomCount * duration : null;
+    return {rate,groupNight:rate*roomCount,total,each:total == null ? null : Math.ceil(total/guests/1000)*1000};
+  }
+
+  function assess(hotel,room,p) {
+    const features = HotelChat.servicesFor(hotel,room);
+    const capacity = roomLimitFor(room,features,p);
+    const guests = p.guests || 1;
+    const layout = lodgingRooms(p.groups || [guests],capacity);
+    const rooms = layout.reduce((a,b)=>a+b.count,0);
+    const price = priceOf(room,p,rooms,guests);
+    const mismatch = p.services.filter(id=>!features.includes(id));
+    if (!HotelChat.matchesArea(p.area,hotel.area)) mismatch.push("khu vực ưu tiên");
+    if (p.stars && hotel.stars !== p.stars) mismatch.push(p.stars+" sao");
+    if (p.type && (room.type || "room") !== p.type) mismatch.push(types[p.type].label);
+    const budget = p.budget;
+    const comparable = budget ? ({
+      roomNight:price.rate,groupNight:p.guests ? price.groupNight : null,groupTotal:p.guests ? price.total : null,
+      personNight:price.groupNight != null && p.guests ? Math.ceil(price.groupNight/guests/1000)*1000 : null,
+      personTotal:p.guests ? price.each : null,roomTotal:price.total == null ? null : price.total/rooms,
+    })[budget.scope] : null;
+    const over = comparable != null && budget ? Math.max(0,comparable-budget.max) : 0;
+    const styleFit = p.style === "pair" && capacity===2 && room.beds===1 ? 3
+      : ["friends","family"].includes(p.style) && p.guests >= 3 && rooms===1 ? 3
+      : p.style === "solo" && (room.type || "room") === "room" ? 2 : 0;
+    const calm = p.calm && (features.includes("soundproof") || hotel.area === "resort") ? 2 : 0;
+    const range = budget?.low && comparable >= budget.low ? 1 : 0;
+    return {hotel,room,guests,capacity,rooms,price,mismatch,over,comparable,features,
+      fit:(p.cheap ? 0 : styleFit + calm) + range};
+  }
+
+  function sortOptions(rows) {
+    const compare = (a,b) => a.mismatch.length-b.mismatch.length ||
+      Number(a.over>0)-Number(b.over>0) || a.over-b.over ||
+      Number(a.price.rate===null)-Number(b.price.rate===null) ||
+      b.fit-a.fit || (a.price.groupNight ?? Infinity)-(b.price.groupNight ?? Infinity) || a.rooms-b.rooms;
+    const ranked = rows.sort(compare), first=[], rest=[], seen=new Set();
+    for (const row of ranked) {
+      (seen.has(row.hotel.id) ? rest : first).push(row);
+      seen.add(row.hotel.id);
+    }
+    return [...first,...rest];
+  }
+
+  function explain(row,p) {
+    const {hotel,room,capacity,rooms,features,price,over,comparable,mismatch} = row;
+    const reasons = [HOTEL_DATA.areas[hotel.area]];
+    const wanted = p.services.filter(id=>features.includes(id));
+    const highlights = wanted.length ? wanted : features.filter(id=>["view","riverView","balcony","pool","privatePool","kitchen","twin","breakfast","soundproof"].includes(id)).slice(0,3);
+    if (p.style==="pair" && room.beds===1 && capacity===2) reasons.push("Giường đôi");
+    if (p.style==="family" && room.type==="apartment") reasons.push("Có phòng ngủ riêng");
+    if (p.style==="friends" && room.beds>1) reasons.push(room.beds+" giường mỗi phòng/căn");
+    if (p.calm && hotel.area==="resort") reasons.push("Khu nghỉ dưỡng ven biển phía nam");
+    if (p.calm && hotel.area!=="resort" && !features.includes("soundproof")) reasons.push("Cần hỏi về độ yên tĩnh");
+    reasons.push(...highlights.map(id=>HOTEL_DATA.services[id]));
+    const base = price.rate == null ? "Cần hỏi giá cho ngày đi"
+      : `<b>${fmt(price.rate)}</b>/phòng hoặc căn/đêm`;
+    const cost = price.groupNight == null || !p.guests || rooms===1 && price.total==null ? "" :
+      ` · ${price.total != null
+        ? `<b>${fmt(price.total)}</b>/đoàn cho ${futureNights(p)} đêm · ${fmt(price.each)}/người (chia đều)`
+        : `${fmt(price.groupNight)}/đoàn/đêm`}`;
+    const budget = over ? ` · Vượt ${fmt(over)}/${scopes[p.budget.scope][0]}`
+      : p.budget && comparable!=null ? " · Trong mức dự trù" : "";
+    return `<li><strong>${esc(hotel.name)}</strong><br>
+      ${esc(room.name)} · ${p.guests ? rooms+" phòng/căn · " : ""}tối đa ${capacity} người/phòng hoặc căn${capacity < room.capacity ? " theo cách xếp của bạn" : ""}<br>
+      <span>${base}${cost}</span><br><small>${esc(reasons.join(" · "))}</small>
+      ${budget ? `<br><small>${esc(budget.slice(3))}</small>` : ""}
+      ${mismatch.length ? `<br><small>Cần linh hoạt về ${esc(mismatch.map(x=>HOTEL_DATA.services[x] || x).join(", ").toLowerCase())}.</small>` : ""}
+      <br><a href="${esc(room.source || hotel.source)}" target="_blank" rel="noopener noreferrer">Thông tin phòng ↗</a>
+      <a href="${esc(HotelCatalog.bookingLink(hotel))}" target="_blank" rel="noopener noreferrer">Tra giá theo ngày ↗</a></li>`;
+  }
+
+  function show() {
+    const p = state.prefs;
+    state.stage = "results";
+    flow = null;
+    const rows = HOTEL_DATA.hotels.flatMap(h=>h.rooms.map(r=>assess(h,r,p)));
+    const matches = rows.filter(r=>!r.mismatch.length && !r.over && r.price.rate!=null && (!p.budget || r.comparable!=null));
+    const unpriced = rows.filter(r=>!r.mismatch.length && (r.price.rate==null || p.budget && r.comparable==null));
+    const near = rows.filter(r=>!matches.includes(r) && !unpriced.includes(r));
+    const ordered = [...sortOptions(matches),...sortOptions(unpriced),...sortOptions(near)];
+    const chosen = ordered.slice(state.shown,state.shown+3);
+    state.shown += chosen.length;
+    const audience = p.style ? " cho " + styles[p.style].label.toLowerCase() : "";
+    const headline = state.shown > chosen.length ? "Mình gửi thêm vài lựa chọn nhé."
+      : matches.length ? `Mình lọc được các phòng này${audience}.`
+      : "Mình chưa có phòng vừa khớp yêu cầu vừa xác nhận được theo mức dự trù. Bạn xem các phương án gần nhất nhé.";
+    const notes = ["Giá dùng để dự trù, tùy ngày và điều kiện đặt phòng."];
+    if (currentTrip().confirmed && futureNights(p) === currentTrip().nights && futureNights(p)>0)
+      notes.push("Mức mỗi đêm dùng đêm cao nhất trong lịch đi.");
+    if (p.budget && chosen.some(r=>r.comparable==null)) notes.push("Mục chưa đủ giá, số đêm hoặc số khách cần kiểm tra thêm.");
+    if (!p.guests) notes.push("Đoàn chưa chốt số người, mình tạm so một phòng.");
+    for (const r of chosen) state.offered.add(r.hotel.id+"/"+r.room.id);
+    const actions = chosen.flatMap((r,index)=>r.price.rate!=null ? [
+      command("pick:"+r.hotel.id+"/"+r.room.id,`Chọn phương án ${index+1}`)
+    ] : []);
+    state.last = chosen;
+    bot(`${headline}<ol class="hotel-advice-results">${chosen.map(r=>explain(r,p)).join("")}</ol>
+       <span class="hint">${esc(notes.join(" "))}</span>`,
+      [...actions,...options([...(state.shown<ordered.length ? [["more","Xem thêm phòng"]] : []),
+        ["browse","Xem danh bạ"],["restart","Tư vấn lại"]])]);
+  }
+
+  function routeAdvice(text) {
+    const t = normalized(text);
+    let choice = t.startsWith("__advice:") ? t.slice(9) : "";
+    const ordinal = t.match(/^chon (?:(?:phuong an|phong) )?([1-3]|dau tien|thu hai|thu ba)[.!?]*$/);
+    if (ordinal && owns() && state.stage==="results") {
+      const index = Number(ordinal[1]) || {"dau tien":1,"thu hai":2,"thu ba":3}[ordinal[1]];
+      const row = state.last?.[index-1];
+      if (row?.price.rate!=null) choice = "pick:"+row.hotel.id+"/"+row.room.id;
+      else {
+        bot("Phòng này cần báo giá trước khi đưa vào dự toán. Bạn mở Thông tin phòng hoặc Tra giá theo ngày ngay trên thẻ nhé.");
+        return true;
+      }
+    }
+    if (choice==="start" || choice==="restart") { begin(); return true; }
+    const active = inProgress() && flow === "hotelAdvice";
+    if (active && !choice && /^(?:minh |toi )?(?:da )?(?:gop|dong|nop|chuyen) (?:them )?\d/.test(t)) {
+      flow = null;
+      return false;
+    }
+    const follow = owns() && state.stage === "results" && !flow && (choice || recheck.test(t) ||
+      /^(?:doi sang|uu tien|khong can|them|bo|tang len|giam con|ngan sach|them ngan sach|moi nguoi|moi phong)\b/.test(t) &&
+      (hotelTopic.test(t)||budgetWords.test(t)||Object.keys(parse(text,"results",state.prefs)).length>0));
+    if (!active && !follow) {
+      if (choice) return true;
+      if (hotelTopic.test(t) && (adviceTopic.test(t) ||
+          /\b(tim|chon|can|nao re|nao dep)\b/.test(t) && Object.keys(parse(text,"start",{services:[]})).length)) {
+        begin(text);
+        return true;
+      }
+      return false;
+    }
+    if (choice==="cancel" || active && /^(?:thoi|huy|dung tu van)[.!?]*$/.test(t)) {
+      const resume = state.resume;
+      state = null;
+      flow = resume;
+      if (resume && STEPS.includes(resume)) ask(resume);
+      else bot("Khi nào muốn xem tiếp, cứ nhắn mình nhé.",menuChips());
+      return true;
+    }
+    if (follow && (choice==="more" || /^(?:xem them|(?:con )?cho nao khac)[.!?]*$/.test(t))) { show(); return true; }
+    if (choice==="browse") {
+      HotelCatalog.open(state.prefs);
+      return true;
+    }
+    if (choice.startsWith("pick:") && state.offered.has(choice.slice(5))) {
+      const selection = HotelChat.findSelection(choice.slice(5));
+      if (selection) {
+        const hotel = HOTEL_DATA.hotels.find(h=>h.id===selection.hotelId);
+        const room = hotel.rooms.find(r=>r.id===selection.roomId);
+        const limit = roomLimitFor(room,HotelChat.servicesFor(hotel,room),state.prefs);
+        state = null;
+        chooseLodging(hotel,selection,limit);
+      }
+      return true;
+    }
+    const p = state.prefs;
+    if (Object.hasOwn(styles,choice)) Object.assign(p,{style:choice,guests:styles[choice].guests});
+    else if (choice.startsWith("area:") && (Object.hasOwn(areas,choice.slice(5)) || choice==="area:any"))
+      Object.assign(p,{area:choice.slice(5),described:true});
+    else if (choice==="partyLater") Object.assign(p,{style:p.style || null,unknownParty:true,guests:null,separate:false,groups:null});
+    else if (choice==="together") Object.assign(p,{separate:false,groups:null});
+    else if (choice==="budgetLater" || choice==="save") Object.assign(p,{budget:null,cheap:choice==="save"});
+    else if (Object.hasOwn(scopes,choice) && p.budget) p.budget.scope = choice;
+    else if (choice==="nightsLater") p.nights = 0;
+    else {
+      const changes = parse(text,state.stage,p);
+      if (!Object.keys(changes).length && state.stage==="guests" && (keepsNumberPrivate(t)||flexible.test(t))) p.unknownParty = true;
+      else if (!Object.keys(changes).length && state.stage==="party" && (keepsNumberPrivate(t)||flexible.test(t)))
+        Object.assign(p,{style:null,unknownParty:true});
+      else if (!Object.keys(changes).length && state.stage==="duration" && flexible.test(t)) p.nights = 0;
+      else Object.assign(p,changes);
+    }
+    advance();
+    return true;
+  }
+
+  function reset() { state = null; }
+  return {route:routeAdvice,start:begin,reset};
+})();
