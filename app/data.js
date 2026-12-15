@@ -490,5 +490,5 @@ const TIKTOK_Q = {
   stay_high: "khách sạn view biển Đà Nẵng",
 };
 
-const budgetData = { TRIP, CARRIERS, PEAK_MONTHS, planeFare, TRAVEL_OPTIONS, FIXED_COSTS, TRANSPORT_OPTIONS, STAY_TIERS, CATALOG, CAT_LABEL, CONTINGENCY_RATE, GEAR, GEAR_LEVEL_LABEL, SHOPPING_BUDGET };
+const budgetData = { hotelData: typeof HOTEL_DATA === "undefined" ? null : HOTEL_DATA, TRIP, CARRIERS, PEAK_MONTHS, planeFare, TRAVEL_OPTIONS, FIXED_COSTS, TRANSPORT_OPTIONS, STAY_TIERS, CATALOG, CAT_LABEL, CONTINGENCY_RATE, GEAR, GEAR_LEVEL_LABEL, SHOPPING_BUDGET };
 if (typeof module !== "undefined") module.exports = budgetData;

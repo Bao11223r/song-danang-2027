@@ -120,28 +120,65 @@ const STAY_WEEKEND_NIGHTS = [5, 6];
 const STAY_SUMMER_PERCENT = 15;
 const STAY_WEEKEND_PERCENT = 15;
 
-function estimateHotelNights(trip, nightlyBase, roomSize) {
+function estimateHotelNights(trip, nightlyBase, roomSize, roomCount = 1, fixedRate = false) {
   const occupants = Math.max(1, Number(roomSize) || 1);
   let roomTotal = 0;
   let lastShare = 0;
   const nights = [];
   for (let day = trip.firstDay; day < trip.lastDay; day += TRIP_DAY) {
     const date = new Date(day);
-    const summer = trip.confirmed && STAY_SUMMER_MONTHS.includes(date.getUTCMonth() + 1);
-    const weekend = trip.confirmed && STAY_WEEKEND_NIGHTS.includes(date.getUTCDay());
+    const summer = !fixedRate && trip.confirmed && STAY_SUMMER_MONTHS.includes(date.getUTCMonth() + 1);
+    const weekend = !fixedRate && trip.confirmed && STAY_WEEKEND_NIGHTS.includes(date.getUTCDay());
     const multiplier = 100 + (summer ? STAY_SUMMER_PERCENT : 0) + (weekend ? STAY_WEEKEND_PERCENT : 0);
     const room = Math.round(nightlyBase * multiplier / 100);
-    roomTotal += room;
+    roomTotal += room * roomCount;
     // Tách phần đã làm tròn của từng đêm để cộng đúng bằng tổng tiền phòng.
     const share = Math.ceil(roomTotal / occupants / 1000) * 1000;
-    nights.push({day, room, cost:share - lastShare});
+    nights.push({day, room, cost:share - lastShare, groupCost:room * roomCount});
     lastShare = share;
   }
   return nights;
 }
 
+// Các nhóm được chia độc lập khi chọn tách phòng. Luôn tính tiền theo số phòng thực tế.
+function lodgingRooms(groups, capacity) {
+  return groups.map(size => {
+    const count = Math.ceil(size / capacity);
+    const lower = Math.floor(size / count), larger = size % count;
+    return {size, count, lower, larger};
+  });
+}
+
+function lodgingEstimate(profile, legacyTiers, hotelData) {
+  const previous = legacyTiers[profile.stay] || legacyTiers.budget;
+  const previousShare = Math.max(1, Number(profile.room) || 1);
+  const prefs = profile.lodging;
+  if (!prefs || !hotelData || !Object.hasOwn(prefs, "selection")) {
+    return {name:previous.name, rate:previous.perNight, guests:previousShare, rooms:1,
+      capacity:previousShare, allocations:[], legacy:true};
+  }
+  const hotel = hotelData.hotels.find(h => h.id === prefs.selection?.hotelId);
+  const room = hotel?.rooms.find(r => r.id === prefs.selection?.roomId);
+  const quote = prefs.selection?.quote;
+  const roomQuote = quote && Number.isSafeInteger(quote.rate) && quote.rate > 0 && Number.isSafeInteger(quote.capacity) && quote.capacity > 0 ? quote : null;
+  const tier = hotelData.tiers[prefs.stars || 3] || hotelData.tiers[3];
+  const rate = roomQuote?.rate || room?.rate || tier.rate;
+  const capacity = Math.max(1, Math.min(roomQuote?.capacity || room?.capacity || 2, prefs.limit || 2));
+  const groups = (prefs.groups || []).filter(n => Number.isSafeInteger(n) && n > 0);
+  const allocations = lodgingRooms(groups, capacity);
+  return {
+    name:roomQuote?.name || hotel?.name || ("Phòng dự trù " + (prefs.stars || 3) + " sao"),
+    roomName:roomQuote?.roomName || room?.name || "Phòng tiêu chuẩn",
+    rate, capacity, maxCapacity:roomQuote?.capacity || room?.capacity || 2,
+    guests:groups.reduce((a,b) => a + b, 0) || 1,
+    rooms:allocations.reduce((a,b) => a + b.count, 0) || 1,
+    allocations, pending:groups.length === 0, separate:prefs.sharing === "separate",
+    fixedRate:Boolean(roomQuote), benchmark:!room?.rate && !roomQuote, hotelId:hotel?.id,
+  };
+}
+
 // The browser and Firebase use the same integer VND calculation.
-function calculateBudget({ TRIP, CARRIERS, PEAK_MONTHS, planeFare, TRAVEL_OPTIONS, FIXED_COSTS, TRANSPORT_OPTIONS, STAY_TIERS, CATALOG, CAT_LABEL, CONTINGENCY_RATE, GEAR, GEAR_LEVEL_LABEL, SHOPPING_BUDGET }, u) {
+function calculateBudget({ hotelData, TRIP, CARRIERS, PEAK_MONTHS, planeFare, TRAVEL_OPTIONS, FIXED_COSTS, TRANSPORT_OPTIONS, STAY_TIERS, CATALOG, CAT_LABEL, CONTINGENCY_RATE, GEAR, GEAR_LEVEL_LABEL, SHOPPING_BUDGET }, u) {
   const roundK = n => Math.ceil(n / 1000) * 1000;
   const fmt = n => Math.round(n).toLocaleString("vi-VN") + "đ";
   const sum = rows => rows.reduce((total, row) => total + row.amount, 0);
@@ -162,19 +199,21 @@ function calculateBudget({ TRIP, CARRIERS, PEAK_MONTHS, planeFare, TRAVEL_OPTION
   const t = TRANSPORT_OPTIONS[p.transport] || TRANSPORT_OPTIONS.share;
   const rental = roundK(t.amount * trip.rentalDays / 3);
   lines.push({ group: "🚌 Đi lại", label: `Thuê xe máy ${trip.rentalDays} ngày: ` + t.label.replace(/^\S+\s/, ""), amount: rental });
-  const stay = STAY_TIERS[p.stay] || STAY_TIERS.budget;
-  const occupants = Math.max(1, Number(p.room) || 1);
-  const hotelNights = estimateHotelNights(trip, stay.perNight, occupants);
+  const lodging = lodgingEstimate(p, STAY_TIERS, hotelData);
+  const hotelNights = estimateHotelNights(trip, lodging.rate, lodging.guests, lodging.rooms, lodging.fixedRate);
   const stayTotal = hotelNights.reduce((total, night) => total + night.cost, 0);
+  const stayGroupTotal = hotelNights.reduce((total, night) => total + night.groupCost, 0);
   const roomRates = hotelNights.map(night => night.room);
   const lowRoom = roomRates.length ? Math.min(...roomRates) : 0;
   const highRoom = roomRates.length ? Math.max(...roomRates) : 0;
   const roomRange = lowRoom === highRoom ? fmt(lowRoom) : fmt(lowRoom) + "–" + fmt(highRoom);
+  const stayShare = lodging.legacy ? lodging.guests + " người/phòng"
+    : lodging.pending ? "Chờ số người để chia" : lodging.rooms + " phòng · " + lodging.guests + " khách";
   lines.push({
     group: "🏨 Chỗ ở",
-    label: `${stay.name} · ${trip.nights} đêm · ${occupants} người/phòng`,
+    label: lodging.name + " · " + trip.nights + " đêm · " + stayShare,
     amount: stayTotal,
-    note: trip.nights ? `Ước tính ${roomRange}/phòng/đêm` : "Đi về trong ngày",
+    note: trip.nights ? (lodging.fixedRate ? "Giá đã nhập " : "Ước tính ") + roomRange + "/phòng/đêm" : "Đi về trong ngày",
   });
 
   const {days, leftovers} = scheduleTripVisits(trip, CATALOG, u.plan);
@@ -224,7 +263,7 @@ function calculateBudget({ TRIP, CARRIERS, PEAK_MONTHS, planeFare, TRAVEL_OPTION
   ];
   const personalTotal = sum(personal);
   return {lines, subtotal, contingency, fund, personal, personalTotal, tripTotal:fund + personalTotal, fare, transitTotal, rental,
-    trip, days, hotelNights, stayTotal, foodTotal, activityTotal, mealCount, mealReserve, leftovers, unscheduledTotal};
+    trip, days, hotelNights, lodging, stayTotal, stayGroupTotal, foodTotal, activityTotal, mealCount, mealReserve, leftovers, unscheduledTotal};
 }
 
 if (typeof module !== "undefined") module.exports = calculateBudget;

@@ -1,11 +1,11 @@
 /* Giữ đủ giao diện để mở Sóng khi mất mạng, kể cả ngay sau lần truy cập đầu. */
-const CACHE = "song-v43";
+const CACHE = "song-v44";
 importScripts("./app/remind-core.js");
 
 const scope = new URL(self.registration.scope);
 const app = new URL("app/", scope);
 const core = ["manifest.webmanifest", "icons/icon-192.png", "icons/apple-touch-icon.png",
-  "app/media/da-nang-beach-poster.jpg", "app/media/login-coconut-palm.webp",
+  "app/hotel-directory.js?v=1", "app/media/da-nang-beach-poster.jpg", "app/media/login-coconut-palm.webp",
   "app/media/login-golden-sand.webp", "app/media/song-lounge-wink.webp",
   "app/media/song-lounge.webp", "app/media/song-mini.webp",
   "app/media/fund-sea-dawn.webp?v=2", "app/media/fund-sea-day.webp",

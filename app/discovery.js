@@ -174,7 +174,8 @@ const Discovery = (() => {
   query.addEventListener("input", () => {
     clearTimeout(queryTimer);
     queryTimer = setTimeout(() => {
-      menuFilter = "all";
+      if (menuFilter === "stay") HotelCatalog.resetPage();
+      else menuFilter = "all";
       collection = "";
       refreshPanels("menu");
     }, 120);
