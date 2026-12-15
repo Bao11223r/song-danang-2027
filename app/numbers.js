@@ -1,17 +1,17 @@
 const SPOKEN_DIGITS = {khong:0,mot:1,hai:2,ba:3,bon:4,tu:4,nam:5,lam:5,sau:6,bay:7,tam:8,chin:9};
 
 function numericText(input) {
-  return normalized(input.replace(/\btôi\b/gi, "mình").replace(/₫/g, "đ")).replace(/[–—−]/g, "-");
+  return normalized(input.replace(/\btôi\b/gi, "mình").replace(/₫/g, "đ")).replace(/[–—−]/g, "-").replace(/\bcua toi\b/g, "cua minh").replace(/\s+/g, " ");
 }
 function keepsNumberPrivate(text) {
-  return /^(?:__skip_number|bo qua|de sau|noi sau|khong biet|chua biet|tuy ban|tuy song)[.!?]*$/.test(text)
+  return /^(?:__skip_number|bo qua|thoi|de sau|noi sau|khong biet|chua biet|tuy ban|tuy song)[.!?]*$/.test(text)
     || /(?:khong|chua) (?:muon |tien |can )?(?:noi|chia se|tiet lo|tra loi|cung cap|cong khai)|(?:xin |cho minh )?bo qua(?: cau nay)?$|de rieng tu|giu rieng/.test(text);
 }
 
 function numberToken(text, money) {
   if (!/\d/.test(text)) {
     if (/\b(?:noi|de|hom|ngay|tuan|thang) sau\b/.test(text)) return null;
-    text = text.replace(/\b((?:hai|ba|bon|nam|sau|bay|tam|chin) muoi|muoi)(?: (mot|hai|ba|bon|tu|nam|lam|sau|bay|tam|chin))?\b|\b(khong|mot|hai|ba|bon|tu|nam|sau|bay|tam|chin)\b/, (_, tens, ones, single) =>
+    text = text.replace(/\b((?:mot|hai|ba|bon|nam|sau|bay|tam|chin) (?:muoi|chuc)|muoi)(?: (mot|hai|ba|bon|tu|nam|lam|sau|bay|tam|chin))?\b|\b(khong|mot|hai|ba|bon|tu|nam|sau|bay|tam|chin)\b/, (_, tens, ones, single) =>
       String(single ? SPOKEN_DIGITS[single] : (tens === "muoi" ? 10 : SPOKEN_DIGITS[tens.split(" ")[0]] * 10) + (SPOKEN_DIGITS[ones] ?? 0)));
   }
   const pattern = money
@@ -27,16 +27,16 @@ function numberToken(text, money) {
   return {number, unit, fraction, grouped};
 }
 
-function readNumberReply(input, money = false) {
-  const clean = numericText(input);
-  const text = money ? clean.replace(/\b(?:moi|mot|1) thang\b/g, "").trim() : clean;
+function readNumberReply(input, money = false, bareUnit = () => 1000) {
+  const clean = numericText(input).replace(/^~\s*(?=\d)/, "khoang ");
+  const text = money ? clean.replace(/\b(?:moi|mot|1|hang) thang\b/g, "").trim() : clean;
   if (keepsNumberPrivate(text) || (!/\d/.test(text) && /\b(?:chua biet|chua ro|chua chot|khong chac)\b/.test(text))) return {kind:"private"};
   if (money && /^(?:khong|khong mua|khong chi|khong can|du do roi)[.!?]*$/.test(text)) return {kind:"exact",low:0,high:0};
   if (/^(?:-\s*\d|am\s+)|\b(?:la|nhap|gop|dong|chi|thanh toan)\s*-\s*\d/.test(text)) return null;
   const value = (part, inherited = 0) => {
     if (!part) return NaN;
     if (!money) return part.number;
-    const multiplier = part.unit || (part.grouped || part.number >= 10000 ? 1 : inherited || 1000);
+    const multiplier = part.unit || (part.grouped || part.number >= 10000 ? 1 : inherited || bareUnit(part.number));
     const fraction = part.fraction === "ruoi" ? 500000 : part.fraction ? Number(part.fraction.padEnd(3,"0")) * 1000 : 0;
     return Math.round(part.number * multiplier + fraction);
   };
@@ -53,38 +53,63 @@ function readNumberReply(input, money = false) {
   if (!Number.isSafeInteger(n)) return null;
   if (/\b(?:it nhat|toi thieu|tro len|khong duoi)\b/.test(text)) return {kind:"min",low:n};
   if (/\btren duoi\b/.test(text)) return {kind:"approx",low:n,high:n};
-  if (/\b(?:toi da|khong qua|duoi|tro xuong|do lai)\b/.test(text)) return {kind:"max",high:n};
-  if (/\b(?:tren|tu (?=\d))\b/.test(text)) return {kind:"min",low:n};
-  return {kind:/\b(?:khoang|tam|uoc chung|uoc luong|chung)\b/.test(text) ? "approx" : "exact",low:n,high:n};
+  if (/\b(?:toi da|khong qua|duoi|chua toi|tro xuong|do lai)\b/.test(text)) return {kind:"max",high:n};
+  if (/\b(?:tren|hon|tu (?=\d))\b/.test(text)) return {kind:"min",low:n};
+  return {kind:/\b(?:khoang|tam|uoc chung|uoc luong|xap xi|chung)\b/.test(text) ? "approx" : "exact",low:n,high:n};
 }
 
 const NUMBER_FIELDS = {
-  age: {field:"age",min:10,max:80,example:"22 hoặc 21–23",fallback:null},
-  income: {field:"income",min:100000,max:1e9,example:"5–7 triệu",fallback:null,money:true},
-  payday: {field:"payday",min:1,max:28,example:"ngày 10 hoặc 10–12",fallback:null,useHigh:true},
-  room: {field:"room",min:1,max:4,example:"2 hoặc 2–3 người",fallback:2},
-  months: {field:"months",min:1,example:"3 hoặc 3–5 tháng",fallback:null,useHigh:true},
-  gear: {field:"gearAmt",min:0,max:100000000,example:"300–500k",fallback:0,money:true,useHigh:true},
-  shopping: {field:"shopAmt",min:0,max:100000000,example:"200–350k",fallback:0,money:true,useHigh:true},
+  age: {field:"age",min:10,max:80,fallback:null},
+  income: {field:"income",min:0,max:1e9,fallback:null,money:true},
+  payday: {field:"payday",min:1,max:31,fallback:null,useHigh:true},
+  room: {field:"room",min:1,max:4,fallback:2},
+  months: {field:"months",min:1,fallback:null,useHigh:true},
+  gear: {field:"gearAmt",min:0,max:100000000,fallback:0,money:true,useHigh:true},
+  shopping: {field:"shopAmt",min:0,max:100000000,fallback:0,money:true,useHigh:true},
 };
+
+function incomeReply(input, occupation) {
+  // Trong câu hỏi thu nhập, số ngắn diễn tả triệu đồng. Khoản góp vẫn dùng quy ước riêng.
+  const shortIncome = amount => amount < (occupation === "student" ? 100 : 1000) ? 1e6 : 1e3;
+  return readNumberReply(input, true, shortIncome);
+}
 
 function surveyNumber(step, input, u) {
   const config = NUMBER_FIELDS[step];
   const text = numericText(input);
   const min = config.min, max = step === "months" ? maxMonths(u) : config.max;
-  const reply = step === "room" && /\b(?:o rieng|phong rieng|mot minh)\b/.test(text)
-    ? {kind:"exact",low:1,high:1}
-    : step === "months" && /\b(?:toi da|den luc di|het han|lau nhat)\b/.test(text) && !/\d/.test(text)
-      ? {kind:"exact",low:max,high:max}
-      : readNumberReply(input, config.money);
-  const error = config.money
-    ? "Bạn cho mình một số tiền có đơn vị, ví dụ " + config.example + ". Có thể chọn Bỏ qua."
-    : "Bạn nhập trong khoảng " + min + "–" + max + ", hoặc chọn Bỏ qua nha.";
-  if (!reply) return {error};
+  const exact = n => ({kind:"exact",low:n,high:n});
+  let reply;
+  if (keepsNumberPrivate(text)) reply = {kind:"private"};
+  else if (step === "income") {
+    reply = /^(?:(?:minh|em) )?(?:hien |hien tai )?(?:chua|khong) co (?:thu nhap|luong|tien tieu)[.!?]*$/.test(text)
+      ? exact(0) : incomeReply(input, u.profile.occupation);
+  } else if (step === "payday" && !/\d/.test(text)) {
+    const periods = [["dau thang",1],["giua thang",15],["cuoi thang",31]];
+    const period = periods.find(([name]) => text.includes(name));
+    if (period) reply = {kind:"approx",low:period[1],high:period[1]};
+  } else if (step === "room" && !/\bkhong\b/.test(text) && /\b(?:o rieng|phong rieng|mot minh)\b/.test(text)) {
+    reply = exact(1);
+  } else if (step === "months" && !/\d/.test(text) && /\b(?:toi da|den luc di|truoc chuyen di|het han|lau nhat|cang som cang tot)\b/.test(text)) {
+    reply = exact(text.includes("cang som") ? 1 : max);
+  } else if (config.money && /\b(?:khong (?:can |dinh )?mua|khoi mua|da co du|co het roi|xai do cu|dung do cu)\b/.test(text)) {
+    reply = exact(0);
+  }
+  reply ??= readNumberReply(input, config.money);
+  const errors = {
+    age:"Bạn nói lại tuổi giúp mình nha. Mình hỏi để chuẩn bị dự toán.",
+    income:"Mình chưa rõ bạn muốn lấy mức thu nhập nào để tính. Bạn nói thêm giúp mình nha?",
+    payday:"Mình chưa rõ ngày nhận tiền của bạn. Bạn thường nhận vào lúc nào trong tháng?",
+    room:"Mình đang tính cho phòng từ một đến bốn người. Bạn định ở chung mấy người một phòng?",
+    months:"Từ giờ đến chuyến đi mình có thể chia tối đa " + max + " tháng. Bạn muốn góp trong bao lâu?",
+    gear:"Bạn muốn để riêng bao nhiêu cho đồ đi biển?",
+    shopping:"Bạn muốn dành bao nhiêu tiền mua quà?",
+  };
+  if (!reply) return {error:errors[step]};
 
   const {kind, low, high} = reply;
   const lower = Math.max(min, low ?? min), upper = Math.min(max, high ?? max);
-  if (kind !== "private" && (lower > upper || (step === "income" && high === 0))) return {error};
+  if (kind !== "private" && lower > upper) return {error:errors[step]};
   let applied = kind === "private" ? config.fallback : config.useHigh ? (high == null ? lower : upper) : lower;
   if (step === "age" && (kind === "range" || kind === "min" || kind === "max")) applied = null;
   if (step === "income" && kind === "max") applied = null;
@@ -110,19 +135,26 @@ function numberDescription(profile, field, format = String) {
   return "Khoảng " + format(answer.low);
 }
 
+function spokenMoney(amount) {
+  return amount >= 1000000 && amount % 10000 === 0
+    ? (amount / 1000000).toLocaleString("vi-VN") + " triệu" : fmt(amount);
+}
+
 function numericDecisionText(step, result, u) {
   const {reply, applied} = result;
   const {kind} = reply;
-  if (kind === "exact") return "";
+  if (kind === "exact" && step !== "income") return "";
   switch (step) {
     case "age":
       return kind === "private" ? "Mình bỏ qua tuổi và dùng giá vé phổ thông để dự trù nha." : "Mình ghi theo khoảng tuổi bạn nói và lấy giá vé phổ thông để dự trù.";
     case "income":
-      if (kind === "private") return "Bạn có thể giữ riêng thu nhập. Mình sẽ chia lịch theo mục tiêu quỹ và thời gian bạn chọn.";
-      if (kind === "max") return "Mình sẽ dùng mức trần này để báo nếu tiền góp dự kiến quá cao.";
-      return "Mình tạm lấy " + fmt(applied) + " mỗi tháng để tính mức góp vừa sức.";
+      if (kind === "private") return "Được, mình bỏ qua phần thu nhập và vẫn chia lịch góp cho bạn.";
+      if (kind === "max") return "Mình sẽ lưu ý mức tối đa bạn vừa nói khi chia lịch góp.";
+      if (applied === 0) return "Mình hiểu hiện bạn chưa có thu nhập. Mình sẽ chia lịch theo thời gian bạn chọn.";
+      return "Mình tính theo " + spokenMoney(applied) + " mỗi tháng" + (kind === "range" ? " cho dễ dự trù nhé." : " nhé.");
     case "payday":
-      return "Mình dùng ngày " + (applied || TRIP.reminderDay) + " làm mốc góp mỗi tháng.";
+      return applied === 31 ? "Mình đặt lịch góp vào ngày cuối mỗi tháng."
+        : "Mình lấy ngày " + (applied || TRIP.reminderDay) + " làm mốc góp nhé.";
     case "room":
       return "Mình tạm chia tiền phòng cho " + applied + " người.";
     case "months":

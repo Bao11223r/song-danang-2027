@@ -115,7 +115,13 @@ const daysLeft = () => Math.max(0, (tripTimestamp(departureDate()) - tripTimesta
 function monthlyDates(u, cap) {
   const p = u.profile, start = new Date(u.createdAt), dep = new Date(departureDate(u) + "T00:00:00"), pd = p.payday || TRIP.reminderDay;
   const dates = [new Date(start.getFullYear(), start.getMonth(), start.getDate())];
-  for (let d = new Date(start.getFullYear(), start.getMonth() + 1, pd); d < dep && (!cap || dates.length < cap); d = new Date(d.getFullYear(), d.getMonth() + 1, pd)) dates.push(d);
+  const year = start.getFullYear();
+  for (let month = start.getMonth() + 1; !cap || dates.length < cap; month++) {
+    const lastDay = new Date(year, month + 1, 0).getDate();
+    const date = new Date(year, month, Math.min(pd, lastDay));
+    if (!(date < dep)) break;
+    dates.push(date);
+  }
   return dates;
 }
 const maxMonths = (u) => monthlyDates(u).length;
@@ -530,7 +536,7 @@ function route(text) {
     if (reply?.kind === "private") return bot("Mình để bạn tự theo dõi khoản này nha. Khi muốn ghi, chỉ cần nhắn Sóng.", menuChips());
     if (reply?.kind === "exact" && reply.low > 0) return confirmPay(reply.low);
     flow = "amount";
-    return bot("Để ghi vào quỹ, Sóng cần số tiền bạn đã góp chính xác. Bạn có thể nhập 500k hoặc bỏ qua.", [{ label: "Thôi, để sau", value: "__no" }]);
+    return bot("Bạn đã góp chính xác bao nhiêu? Mình cần số đó để ghi vào quỹ.", [{ label: "Thôi, để sau", value: "__no" }]);
   }
   if (flow === "pickAmount") {
     flow = null;
@@ -559,20 +565,27 @@ function route(text) {
   if (/^(sua|doi|chinh) (tien |chi phi )?(quan ao|do di bien)\s*$/.test(normalized(text))) return startEdit("gear");
   if (/^(sua|doi|chinh) (tien |chi phi )?(mua )?(qua|mua sam)\s*$/.test(normalized(text))) return startEdit("shop");
   const phrasing = normalized(text);
-  const incomeTopic = /thu nhap|luong|tien (?:tieu|tro cap) moi thang/.test(phrasing);
-  if (incomeTopic && !/\b(?:bao nhieu|may tien|tang|giam)\b/.test(phrasing)
-      && (/\d/.test(phrasing) || keepsNumberPrivate(phrasing))) return proposeNumberEdit("income", text);
+  const incomeTopic = /\b(?:thu nhap|luong|tien (?:tieu|tro cap) moi thang)\b/.test(phrasing)
+    && !/\b(?:so|chat|khoi|trong|dung|dinh) luong\b/.test(phrasing);
+  const paymentTopic = /\b(?:gop|dong|nop|chuyen|da chi|da tieu)\b/.test(phrasing);
+  if (incomeTopic && !paymentTopic && !/\b(?:bao nhieu|may tien)\b/.test(phrasing)) {
+    const updatedIncome = /\b(?:tang len|giam con|giam xuong)\s+(.+)/.exec(phrasing);
+    if (updatedIncome) return proposeNumberEdit("income", updatedIncome[1]);
+    if (!/\b(?:tang|giam)\b/.test(phrasing)
+        && (/\d/.test(phrasing) || keepsNumberPrivate(phrasing) || incomeReply(text, P().occupation)))
+      return proposeNumberEdit("income", text);
+  }
   {
-    const direct = [["travel", /(?:đổi|sửa|chỉnh) (phương tiện|hãng bay|sang (máy bay|xe khách|tàu|limo))/], ["income", /đổi thu nhập|thu nhập (mới|thay đổi)|tăng lương|giảm lương/], ["freq", /đổi (nhịp|kiểu) góp|góp theo (ngày|tuần|tháng) (thay|đi)/], ["room", /đổi (số người|phòng)/], ["bana", /(không|bỏ|thêm|có) đi bà nà/], ["budget", /đổi (mức chi|khách sạn|mức chi tiêu)/], ["months", /(?:đổi|sửa|chỉnh|rút ngắn|kéo dài) (thời gian góp|hạn góp)|góp (xong )?sớm|đóng (xong )?sớm|số tháng góp|góp trong bao (lâu|nhiêu tháng)/]];
+    const direct = [["travel", /(?:đổi|sửa|chỉnh) (phương tiện|hãng bay|sang (máy bay|xe khách|tàu|limo))/], ["income", /(?:đổi|sửa|chỉnh|cập nhật) (?:mức )?(?:thu nhập|lương)|thu nhập (mới|thay đổi)|tăng lương|giảm lương/], ["freq", /đổi (nhịp|kiểu) góp|góp theo (ngày|tuần|tháng) (thay|đi)/], ["room", /đổi (số người|phòng)/], ["bana", /(không|bỏ|thêm|có) đi bà nà/], ["budget", /đổi (mức chi|khách sạn|mức chi tiêu)/], ["months", /(?:đổi|sửa|chỉnh|rút ngắn|kéo dài) (thời gian góp|hạn góp)|góp (xong )?sớm|đóng (xong )?sớm|số tháng góp|góp trong bao (lâu|nhiêu tháng)/]];
     const mm = t.match(/(?:góp|đóng)(?: xong| đủ)? trong (.+tháng(?:[.!? ]|$).*)/);
-    if (mm && /\d/.test(mm[1])) return proposeNumberEdit("months", mm[1]);
+    if (mm && readNumberReply(mm[1])) return proposeNumberEdit("months", mm[1]);
     const hit = direct.find(([, re]) => re.test(t));
-    if (hit) return startEdit(hit[0] === "income" ? "work" : hit[0]);
+    if (hit) return startEdit(hit[0]);
   }
   if (typeof Talk !== "undefined" && Talk.early(text)) return;
   if (understand(text)) return;
   if (t === "__help" || /giúp gì|làm được gì|hướng dẫn|^help$|trợ giúp/.test(t)) return bot(helpText(), menuChips());
-  if (t === "__other_amount") { flow = "amount"; return bot("Bạn vừa góp bao nhiêu? Gõ kiểu <b>500k</b>, <b>1tr2</b> hoặc <b>800.000</b> nha.", [{ label: "Thôi, để sau", value: "__no" }]); }
+  if (t === "__other_amount") { flow = "amount"; return bot("Bạn vừa góp bao nhiêu?", [{ label: "Thôi, để sau", value: "__no" }]); }
   if (t === "__ics" || /liên kết lịch|lịch iphone|app lịch|thêm vào lịch|đặt lịch|lịch điện thoại/.test(t)) return downloadIcs();
   if (t === "__csv" || /tải lịch|excel|tải về/.test(t)) return downloadCsv();
   if (t === "__notify" || t === "__settings") return switchTab("settings");
@@ -617,7 +630,7 @@ function route(text) {
   if (/(?:^|góp |đóng |nộp |chuyển )-\s*\d/.test(t)) return bot("Số tiền góp cần là số dương nha. Ghi nhầm khoản trước thì gõ “hoàn tác”.", menuChips());
   const amt = amountReply?.low || 0;
   if (amt > 0 && (payWord || looksLikeMoney)) {
-    const hasUnit = /\d\s*(k|tr|triệu|nghìn|ngàn|củ|đ|vnd|vnđ)|\d{4,}|\d{1,3}([.,]\d{3})+/.test(t);
+    const hasUnit = /\d\s*(k|tr|triệu|nghìn|ngàn|củ|đ|₫|vnd|vnđ)|\d{4,}|\d{1,3}([.,]\d{3})+/.test(t);
     if (!hasUnit && amt < 50000) {
       const raw = amt / 1000;
       flow = "pickAmount";
@@ -625,7 +638,7 @@ function route(text) {
     }
     return confirmPay(amt);
   }
-  if (payWord) { flow = "amount"; return bot("Bạn đã góp chính xác bao nhiêu? Nhắn số tiền như 500k, hoặc để sau nha.", [{ label: "Thôi, để sau", value: "__no" }]); }
+  if (payWord) { flow = "amount"; return bot("Bạn đã góp bao nhiêu?", [{ label: "Thôi, để sau", value: "__no" }]); }
   if (greetRe.test(t)) return greet();
   if (/cảm ơn|cám ơn|thanks|thank|tks/.test(t)) return bot("Không có gì nha! Cần gì cứ nhắn Sóng 💙", menuChips());
   if (/^(ok|oke|okay|ừ|uh|ờ|vâng|dạ|được|hihi|haha)\W*$/.test(t)) return bot("Okie! Cần gì thì nhắn mình nha 😊", menuChips());
@@ -638,7 +651,8 @@ function route(text) {
 const EDIT_GROUPS = {
   name: { label: "👤 Tên gọi", fields: { name: null } },
   age: { label: "🎂 Tuổi", fields: { age: null } },
-  work: { label: "💼 Công việc, thu nhập", fields: { occupation: null, sources: null, income: null, payday: null } },
+  work: { label: "💼 Công việc", fields: { occupation: null, sources: null, income: null, payday: null } },
+  income: { label: "💰 Thu nhập mỗi tháng", fields: { income: null } },
   freq: { label: "📆 Nhịp góp quỹ", fields: { freq: null, payday: null } },
   months: { label: "⏳ Góp trong bao nhiêu tháng", fields: { months: undefined } },
   styles: { label: "🎒 Kiểu chơi", fields: { styles: null }, replan: true },
@@ -663,9 +677,12 @@ function proposeNumberEdit(step, input) {
   const summary = result.reply.kind === "private" ? "Bỏ qua " + name + " trong dự toán nha?"
     : `Dùng ${numberDescription({[result.field]:result.applied,[result.field + "Answer"]:result.reply.kind === "exact" ? null : result.reply},result.field, NUMBER_FIELDS[step].money ? fmt : n => n + " tháng")} cho ${name} nha?`;
   const explanation = numericDecisionText(step, result, u);
-  return propose(summary + (explanation ? " " + explanation : ""), () => {
+  return propose(step === "income" && result.reply.kind === "exact"
+    ? "Mình cập nhật thu nhập thành " + spokenMoney(result.applied) + " mỗi tháng nhé?"
+    : summary + (explanation ? " " + explanation : ""), () => {
     applySurveyNumber(u.profile, result);
     if (step === "months") delete u.shifts;
+    if (step === "income") return commitAction("Mình cập nhật thu nhập rồi." + affordText(u));
     commitAction(`Đã cập nhật.${budgetTotalsHtml(computePlan(u))}`);
   });
 }
@@ -702,7 +719,6 @@ function startEdit(key) {
     if (v === undefined) delete editing.draft[f]; else editing.draft[f] = v;
     delete editing.draft[f + "Answer"];
   }
-  bot(`Okie, mình hỏi lại phần <b>${g.label.replace(/^\S+\s/, "")}</b> nha. Đổi ý thì gõ “thôi” để giữ như cũ.`);
   ask(nextStep());
 }
 function cancelEdit() {
@@ -711,7 +727,7 @@ function cancelEdit() {
   refreshAll();
   bot("Ok, mình giữ nguyên thông tin cũ nha 👍", menuChips());
 }
-function finishEdit() {
+function finishEdit(intro = "") {
   const u = U(), ed = editing;
   if (ed.key === "travel" && currentTrip(u).confirmed && !tripWindow(budgetData, ed.draft).confirmed)
     return ask("travel", "Ngày và giờ hiện tại chưa đủ cho phương tiện đã chọn.");
@@ -728,8 +744,9 @@ function finishEdit() {
   if (plan.fund !== before.fund || ["work","freq","months"].includes(ed.key)) delete u.shifts;
   if (ed.key === "travel") Season.setForecast(null);
   saveDb(); refreshAll();
+  if (ed.key === "income") return bot((intro || "Mình cập nhật thu nhập rồi.") + affordText(u), menuChips());
   const per = schedule(u, plan)[0].amount, unit = FREQ_OPTIONS[freqOf(u)].unit;
-  bot(`Đã cập nhật ✅${budgetTotalsHtml(plan)}` +
+  bot(`${intro ? intro + "<br>" : ""}Đã cập nhật ✅${budgetTotalsHtml(plan)}` +
     `<br>Mức góp theo lịch khoảng <b>${fmt(per)}</b>/${unit}.` +
     (ed.replan ? `<br><span class="hint">Sóng đã chọn lại hoạt động theo thông tin mới. Thêm bớt ở tab Kế hoạch nếu muốn.</span>` : "") +
     affordText(u), [{ label: "✏️ Sửa mục khác", value: "__edit" }, { label: "🧾 Xem chi phí", value: "chi phí" }, ...menuChips().slice(0, 3)]);
@@ -788,96 +805,85 @@ function fareAnswer(text) {
   bot(travelInfo(kind, m, P().carrier) + `<br><span class="hint">⚠️ Sóng không tự lên mạng tra giá theo thời gian thực được. Số trên lấy từ trang hãng, trang bán vé và báo chí (tra cứu 12/2026); bấm vào tên hãng để xem giá chính xác ngày bạn đi.</span>`, menuChips());
 }
 
-// Thứ tự câu hỏi thật sự áp dụng cho người này (bỏ câu không liên quan)
-function surveySteps(p) {
-  return STEPS.filter((x) => !(x === "sources" && p.occupation === "worker") && !(x === "payday" && p.freq && p.freq !== "month") && !(x === "carrier" && p.travel && p.travel !== "plane"));
-}
-function stepTag(step) {
-  if (editing) return "";
-  const list = surveySteps(P());
-  const i = list.indexOf(step);
-  return i < 0 ? "" : `<span class="hint">Câu ${i + 1}/${list.length}</span><br>`;
-}
-function ask(step, retry) {
+function ask(step, retry, intro = "") {
   flow = step;
   const p = surveyUser().profile;
-  const n = p.name ? esc(p.name) : "";
-  const q = (html, chips) => bot((retry ? `<span class="hint">${retry}</span><br>` : "") + stepTag(step) + html, chips);
+  const q = (html, chips) => bot(retry || (intro ? `${intro}<br>${html}` : html), chips);
   const number = html => q(html, [{label:"Bỏ qua",value:"__skip_number"}]);
   switch (step) {
     case "name":
-      return q("Trước tiên, mình nên gọi bạn là gì? 😊<br><span class=\"hint\">Gõ tên hoặc biệt danh, ví dụ: Bảo.</span>");
+      return q("Mình gọi bạn là gì cho thân nhỉ?");
     case "age":
-      return number("Bạn bao nhiêu tuổi? Nhắn tuổi hoặc khoảng tuổi, ví dụ 21–23.");
+      return number("Bạn bao nhiêu tuổi rồi?");
     case "occupation":
-      return q("Bạn đang đi học hay đã đi làm?<br><span class=\"hint\">Sóng dựa vào đây để chia lịch góp vừa sức.</span>", [
+      return q("Bạn còn đi học hay đang đi làm?", [
         { label: OCCUPATION.student.label, value: "__student" },
         { label: OCCUPATION.worker.label, value: "__worker" },
       ]);
     case "sources":
-      pick = [];
+      if (!retry) pick = [];
       return q(
-        "Tiền tiêu hằng tháng của bạn đến từ đâu? Chọn một hoặc nhiều, rồi bấm <b>Xong</b>." +
+        "Tiền tiêu mỗi tháng của bạn thường đến từ đâu?" +
           `<div class="pick">${Object.entries(STUDENT_SOURCES).map(([k, v]) => `<button class="toggle" data-id="${k}">${v}</button>`).join("")}</div>`,
         [{ label: "Xong ✅", value: "__done" }]
       );
     case "income":
-      return number((p.occupation === "student" ? "Mỗi tháng bạn thường có khoảng bao nhiêu tiền để tiêu?" : "Thu nhập mỗi tháng của bạn khoảng bao nhiêu?")
-        + " Bạn có thể nhắn 5–7 triệu. Nếu muốn giữ riêng, mình vẫn chia được lịch góp.");
+      return number(p.occupation === "student"
+        ? "Mỗi tháng bạn thường có bao nhiêu tiền để chi tiêu?"
+        : "Bạn kiếm được khoảng bao nhiêu một tháng?");
     case "freq": {
       const rec = p.occupation === "student" ? "week" : "month";
       return q(
-        "Bạn muốn góp quỹ theo nhịp nào?<br><span class=\"hint\">Chia nhỏ thì mỗi lần góp ít hơn.</span>",
+        "Bạn muốn góp mỗi ngày, mỗi tuần hay mỗi tháng?",
         Object.entries(FREQ_OPTIONS).map(([k, v]) => ({ label: v.label + (k === rec ? " · gợi ý" : ""), value: "__" + k }))
       );
     }
     case "payday":
-      return number("Bạn thường nhận tiền ngày nào? Nhắn ngày 10 hoặc khoảng 10–12. Nếu bỏ qua, mình lấy ngày 1 làm mốc góp.");
+      return number(p.occupation === "worker" ? "Bạn thường nhận lương khi nào trong tháng?" : "Bạn thường nhận tiền khi nào trong tháng?");
     case "gender":
-      return q("Để gợi ý đồ đi biển cần chuẩn bị, bạn chọn giúp mình:", [
+      return q("Bạn muốn chia sẻ giới tính để mình xưng hô cho hợp không?", [
         { label: "🙋‍♂️ Nam", value: "__male" },
         { label: "🙋‍♀️ Nữ", value: "__female" },
         { label: "🌈 Không muốn nói", value: "__other" },
       ]);
     case "styles":
-      pick = [];
+      if (!retry) pick = [];
       return q(
-        "Ở Đà Nẵng bạn thích chơi kiểu nào? Chọn một hoặc nhiều, rồi bấm <b>Xong</b>." +
+        "Đến Đà Nẵng bạn thích làm gì nhất?" +
           `<div class="pick">${Object.entries(STYLE_OPTIONS).map(([k, v]) => `<button class="toggle" data-id="${k}">${v}</button>`).join("")}</div>`,
         [{ label: "Xong ✅", value: "__done" }]
       );
     case "budget": {
       const rec = p.occupation === "student" ? "save" : p.income >= 15000000 ? "comfy" : "normal";
-      const st = (k) => fmt(STAY_TIERS[BUDGET_OPTIONS[k].stay].perNight);
-      return q(`Bạn muốn chi tiêu ở mức nào?<br><span class="hint">Mức này quyết định khách sạn: tiết kiệm ~${st("save")}, vừa phải ~${st("normal")}, thoải mái ~${st("comfy")} mỗi phòng/đêm.</span>`,
+      return q("Bạn muốn ở chỗ đơn giản cho tiết kiệm, vừa phải hay thoải mái một chút?",
         Object.entries(BUDGET_OPTIONS).map(([k, v]) => ({ label: v.label + (k === rec ? " · gợi ý" : ""), value: "__" + k })));
     }
     case "travel": {
       const rec = p.occupation === "student" || p.budget === "save" ? "bus" : "plane";
       const m = tripMonth();
-      return q(`Bạn muốn đi từ Hà Nội vào Đà Nẵng bằng gì?<br><span class="hint">Giá khứ hồi dự trù cho tháng ${m} (${PEAK_MONTHS.includes(m) ? "cao điểm" : "mùa thường"}), đã tra cứu 12/2026.</span>`,
+      return q("Từ Hà Nội vào Đà Nẵng, bạn muốn đi bằng gì?",
         Object.entries(TRAVEL_OPTIONS).map(([k, v]) => ({ label: v.label.replace(" (khứ hồi)", "") + " ~" + short(k === "plane" ? planeFare(null, m) : v.amount) + (k === rec ? " · gợi ý" : ""), value: "__" + k })));
     }
     case "months": {
-      const u = surveyUser(), max = maxMonths(u);
-      return number(`Bạn muốn góp đủ ${fmt(fundPreview(u))} trong bao nhiêu tháng? ${max >= 3 ? "Nhắn một mốc hoặc khoảng thời gian bạn thấy thoải mái. " : ""}Bạn có tối đa ${max} tháng.`);
+      const target = fmt(fundPreview(surveyUser()));
+      return number(`Quỹ dự kiến là ${target}. Bạn muốn góp đủ trong bao lâu?`);
     }
     case "carrier": {
       const m = tripMonth();
-      return q(`Bạn muốn bay hãng nào?<br><span class="hint">Giá khứ hồi dự trù tháng ${m}, đã gồm thuế phí. Chưa chắc thì chọn “Chưa biết”, Sóng lấy giá trung bình.</span>`,
+      return q("Bạn đã nhắm hãng bay nào chưa?",
         [...CARRIERS.plane.map((c) => ({ label: `${c.name} ~${short(planeFare(c.id, m))}`, value: "__" + c.id })), { label: "🤷 Chưa biết", value: "__any" }]);
     }
     case "room":
-      return number("Bạn định ở phòng riêng hay ở chung mấy người? Nhắn 2 người hoặc khoảng 2–3 người cũng được.");
+      return number("Bạn tính ở mấy người một phòng, kể cả bạn?");
     case "transport":
-      return q("Ở Đà Nẵng cả nhóm sẽ thuê xe máy để đi lại 🛵 Bạn chọn cách nào?", opts(TRANSPORT_OPTIONS));
+      return q("Ở Đà Nẵng, bạn muốn thuê xe máy riêng hay đi chung xe?", opts(TRANSPORT_OPTIONS));
     case "bana":
-      return q("Bạn có muốn đi Bà Nà Hills (Cầu Vàng) không?<br><span class=\"hint\">Vé cáp treo khoảng 1 triệu và mất gần trọn một ngày.</span>",
+      return q("Bạn có muốn dành một ngày đi Bà Nà Hills không?",
         [{ label: "🚠 Có, muốn đi", value: "__yes" }, { label: "🙅 Không, để tiết kiệm", value: "__no" }]);
     case "gear":
-      return number("Bạn muốn dành bao nhiêu cho quần áo và đồ đi biển? Thử nhắn 300–500k. Nếu đã có đủ, nhắn 0đ.");
+      return number("Bạn định dành bao nhiêu cho đồ đi biển?");
     case "shopping":
-      return number("Bạn muốn dành bao nhiêu tiền mua quà? Nhắn một số hoặc khoảng như 200–350k. Khoản này là tiền tự chi.");
+      return number("Bạn tính dành bao nhiêu tiền mua quà mang về?");
     default:
       return finishSurvey();
   }
@@ -885,12 +891,12 @@ function ask(step, retry) {
 
 // Hiểu câu trả lời gõ tay cho các câu hỏi có lựa chọn
 const CHOICE_WORDS = {
-  occupation: [["worker", /di lam|lam viec|nhan vien|cong ty|worker/], ["student", /sinh vien|\bsv\b|hoc sinh|dang hoc|di hoc|student/]],
-  freq: [["day", /ngay/], ["week", /tuan/], ["month", /thang/]],
-  gender: [["other", /khong muon|bi mat|khac|other/], ["female", /\bnu\b|con gai|female/], ["male", /\bnam\b|con trai|male/]],
+  occupation: [["student", /sinh vien|\bsv\b|hoc sinh|dang hoc|di hoc|con (?:di )?hoc|chua di lam|student/], ["worker", /di lam|lam viec|lam (?:full.?time|hanh chinh)|nhan vien|cong ty|ky su|worker/]],
+  freq: [["month", /(?:moi|hang|theo|cuoi|dau) thang|^thang\b/], ["week", /(?:moi|hang|theo|cuoi|dau) tuan|^tuan\b/], ["day", /(?:moi|hang|theo) ngay|^ngay\b/]],
+  gender: [["other", /^khong[.!?]*$|khong muon|khong tien|bi mat|khac|other|bo qua/], ["female", /\bnu\b|con gai|female/], ["male", /\bnam\b|con trai|male/]],
   budget: [["save", /tiet kiem|\bre\b|it tien|save/], ["comfy", /thoai mai|sang|xin|comfy/], ["normal", /vua|binh thuong|trung binh|normal/]],
   travel: [["limo", /limo|cabin/], ["plane", /may bay|\bbay\b|plane/], ["train_berth", /tau.*(giuong|nam|khoang)|giuong mem|khoang 4/], ["train_seat", /tau|ghe mem/], ["bus", /xe khach|giuong nam|\bxe\b|bus/]],
-  carrier: [["vna", /vietnam airlines|vna|quoc gia/], ["vj", /vietjet|vj/], ["vu", /vietravel/], ["qh", /bamboo/], ["any", /chua biet|khong biet|sao cung duoc|any/]],
+  carrier: [["vna", /vietnam airlines|\bvna\b|quoc gia/], ["vj", /vietjet|\bvj\b/], ["vu", /vietravel|\bvu\b/], ["qh", /bamboo|\bqh\b/], ["any", /chua (?:biet|chon|chot)|khong biet|sao cung duoc|any|hang nao cung duoc/]],
   transport: [["solo", /rieng|mot minh|1 minh|solo/], ["share", /chung|cho nhau|share|2 nguoi/]],
   gear: [["lots", /nhieu|lots/], ["some", /\bit\b|mot chut|vai mon|some/], ["none", /du|co roi|khong can|none/]],
   yesno: [["no", /^(__no|khong|ko|k|thoi|no|bo qua)\b|khong (di|can|mua)/], ["yes", /^(__yes|co|yes|ok|di|muon|dong y|phai)\b/]],
@@ -900,7 +906,7 @@ const MULTI_WORDS = {
   styles: { chill: /chill|nghi|thu gian/, explore: /kham pha|di nhieu/, photo: /chup|song ao|anh/, food: /\ban\b|am thuc|an uong/, party: /quay|dem|bar|party/ },
 };
 function chooseWord(kind, text) {
-  const t = normalized(text).replace(/^__/, "__");
+  const t = normalized(text);
   if (t.startsWith("__") && kind !== "yesno") return t.slice(2);
   for (const [key, re] of CHOICE_WORDS[kind]) if (re.test(t)) return key;
   return null;
@@ -908,13 +914,13 @@ function chooseWord(kind, text) {
 const RETRY = {
   name: "Mình chưa thấy tên của bạn.",
   pick: "Bạn chạm vào các lựa chọn ở trên rồi bấm Xong nha.",
-  choice: "Mình chưa hiểu lựa chọn này. Bạn bấm một nút bên dưới nha.",
+  choice: "Mình chưa rõ ý bạn. Bạn nói thêm một chút nha.",
 };
 
 function answer(step, text, t) {
   if (editing && /^(__cancel_edit|thôi|thoi|hủy|huỷ|huy|giữ như cũ|không sửa nữa)$/i.test(t.trim())) return cancelEdit();
   const u = surveyUser(), p = u.profile;
-  let retry = null;
+  let retry = null, intro = "";
   const multi = (kind) => {
     const nt = normalized(text);
     const typed = Object.entries(MULTI_WORDS[kind]).filter(([, re]) => re.test(nt)).map(([k]) => k);
@@ -922,20 +928,18 @@ function answer(step, text, t) {
     msgs.querySelectorAll(".pick").forEach((x) => x.classList.add("done"));
     return [...new Set([...pick, ...typed])];
   };
-  if (!NUMBER_FIELDS[step] && /\?\s*$/.test(text) && !t.startsWith("__")) {
-    bot("Câu hỏi hay đó! Cho mình hỏi nốt vài câu để lập kế hoạch, xong rồi bạn hỏi lại nhé 😊");
-    return ask(step);
-  }
   if (NUMBER_FIELDS[step]) {
+    if (step === "income" && !keepsNumberPrivate(normalized(text)) && /\b(?:de lam gi|sao (?:lai )?hoi|co can (?:noi|khai))\b/.test(normalized(text))) {
+      return ask(step, "Mình dùng thu nhập để xem mức góp có vừa sức bạn không. Nếu muốn giữ riêng, mình chuyển sang phần chọn lịch góp nhé.");
+    }
     const result = surveyNumber(step, text, u);
     if (result.error) return ask(step, result.error);
     applySurveyNumber(p, result);
-    const explanation = numericDecisionText(step, result, u);
-    if (explanation) bot(explanation);
+    intro = numericDecisionText(step, result, u);
   } else switch (step) {
     case "name": {
       const name = cap(text.replace(/^(mình|tôi|tớ|em|anh|chị|tao)?\s*(tên là|tên|là|gọi là)\s*/i, "").replace(/[.!?]+$/, "").trim().slice(0, 30));
-      if (!name || /\d{3,}/.test(name)) retry = RETRY.name; else p.name = name;
+      if (!name || /\d{3,}/.test(name) || /\?\s*$/.test(text)) retry = RETRY.name; else p.name = name;
       break;
     }
     case "occupation": {
@@ -943,7 +947,14 @@ function answer(step, text, t) {
       if (!OCCUPATION[v]) retry = RETRY.choice;
       else {
         p.occupation = v;
-        bot(v === "student" ? "Okie, mình sẽ chia lịch góp kiểu sinh viên, mỗi lần một ít 🎓" : "Okie, mình sẽ bám theo ngày nhận lương của bạn 💼");
+        const income = /\b(?:thu nhap|luong)\b.*$/.exec(normalized(text));
+        if (v === "worker" && income && incomeReply(income[0], v)) {
+          const result = surveyNumber("income", income[0], u);
+          if (!result.error) {
+            applySurveyNumber(p, result);
+            intro = numericDecisionText("income", result, u);
+          }
+        }
       }
       break;
     }
@@ -978,7 +989,11 @@ function answer(step, text, t) {
       else if (p.returnDate && !tripWindow(budgetData, {...p, travel:v}).confirmed) {
         return ask(step, "Ngày và giờ đã chọn chưa đủ cho cả hai chặng bằng phương tiện này. Bạn có thể đổi ngày hoặc giờ ở Tổng quan, rồi quay lại đây chọn phương tiện.");
       }
-      else { p.travel = v; delete p.carrier; if (v !== "plane") bot(travelInfo(v)); }
+      else {
+        p.travel = v;
+        delete p.carrier;
+        if (v !== "plane") intro = "Mình tính khoảng " + fmt(TRAVEL_OPTIONS[v].amount) + " tiền vé khứ hồi nhé.";
+      }
       break;
     }
     case "carrier": {
@@ -987,8 +1002,8 @@ function answer(step, text, t) {
       else {
         p.carrier = v === "any" ? null : v;
         const c = CARRIERS.plane.find((x) => x.id === p.carrier), m = tripMonth();
-        bot(c ? `Chốt ${c.name}, dự trù <b>~${fmt(planeFare(c.id, m))}</b> khứ hồi tháng ${m} ✈️<br><span class="hint">${esc(c.type)}. Đặt vé hoặc xem giá đúng ngày: <a href="${c.url}" target="_blank" rel="noopener">${c.name}</a></span>`
-          : `Okie, Sóng tạm tính giá trung bình các hãng: <b>~${fmt(planeFare(null, m))}</b> khứ hồi tháng ${m}. Khi chọn được hãng, nhắn Sóng “đổi hãng bay” nha.`);
+        intro = c ? `Mình dự trù vé khứ hồi ${c.name} khoảng <b>${fmt(planeFare(c.id, m))}</b>.`
+          : `Chưa chọn hãng cũng được. Mình tạm dự trù <b>${fmt(planeFare(null, m))}</b> cho vé khứ hồi.`;
       }
       break;
     }
@@ -1008,10 +1023,10 @@ function answer(step, text, t) {
   const nxt = nextStep();
   if (nxt) {
     if (!editing) { saveDb(); refreshHeader(); }
-    return ask(nxt);
+    return ask(nxt, "", intro);
   }
-  if (editing) return finishEdit();
-  finishSurvey();
+  if (editing) return finishEdit(intro);
+  finishSurvey(intro);
 }
 
 msgs.addEventListener("click", (e) => {
@@ -1022,7 +1037,7 @@ msgs.addEventListener("click", (e) => {
   pick = btn.classList.contains("on") ? [...pick, id] : pick.filter((x) => x !== id);
 });
 
-function finishSurvey() {
+function finishSurvey(intro = "") {
   const u = U();
   flow = null;
   u.plan = autoPlan(u.profile);
@@ -1034,13 +1049,11 @@ function finishSurvey() {
   const u2 = U();
   const f = FREQ_OPTIONS[freqOf(u2)];
   const rows = schedule(u2);
-  bot(`Xong rồi ${esc(P().name)}! 🎉 Đây là chi phí dự kiến của bạn, tính theo các câu trả lời vừa rồi:`);
+  bot(`${intro ? intro + "<br>" : ""}Mình lên dự toán cho chuyến đi rồi, ${esc(P().name)}! 🌊`);
   bot(planSummaryHtml(u2));
-  bot(`📅 Bạn góp khoảng <b>${fmt(rows[0].amount)}</b> mỗi ${f.unit} (${rows.length} kỳ), xong trước <b>${rows[rows.length - 1].date.toLocaleDateString("vi-VN")}</b>.${affordText(u2)}` +
-    `<br>🗓️ Lịch chơi từng giờ nằm ở tab <b>Kế hoạch</b>, bạn thêm bớt mục ở đó thì chi phí tự tính lại.` +
-    `<br>Mỗi lần góp xong, nhắn mình “góp 200k” để mình ghi lại nha.` +
-    (Team.mine() ? "" : `<br>👥 Có mã nhóm thì gõ “vào nhóm ABC123” (thay bằng mã trưởng nhóm gửi) để cùng theo dõi với cả nhóm.`), menuChips());
-  if (typeof Talk !== "undefined") greet();
+  bot(`Mỗi ${f.unit} bạn để dành khoảng <b>${fmt(rows[0].amount)}</b>. Kỳ cuối vào <b>${rows.at(-1).date.toLocaleDateString("vi-VN")}</b>.${affordText(u2)}` +
+    `<br>Muốn xem mình đi đâu từng ngày thì mở <b>Kế hoạch</b> nhé.`, menuChips());
+  setTimeout(calendarCheck, 1800);
 }
 
 function redoSurvey() {

@@ -91,14 +91,11 @@ function understand(text) {
   } else if (/du bao|kip (khong|ko)|co du tien|bao lau nua|toc do tiet kiem/.test(t)) {
     if (remaining(u) === 0) contributionHistory();
     else bot(forecast(u),menuChips());
-  } else if (/thang sau.*bu|bu.*thang (sau|toi)|doi.*thang sau|thang nay.*(chi|toi da)|chi.*thang nay/.test(t) || flow==="shift") {
-    flow=null;
-    if (!/\d/.test(t)) {
-      flow="shift"; bot("Tháng này bạn còn góp được bao nhiêu nữa? Phần thiếu mình dời sang kỳ sau. Gõ 0 nếu muốn dời hết."); return true;
-    }
+  } else if (/thang sau.*bu|bu.*thang (sau|toi)|doi.*thang sau|thang nay.*(?:chi|toi da).*(?:gop|dong|de danh)|(?:chi|toi da).*(?:gop|dong).*thang nay/.test(t) || flow==="shift") {
+    flow = null;
     if (money === null) {
       flow = "shift";
-      bot("Bạn cho Sóng số tiền cụ thể để chia lại kỳ góp nha. Nếu chưa biết, giữ lịch hiện tại cũng được.",
+      bot(amount ? "Bạn chốt được góp bao nhiêu trong kỳ này chưa?" : "Kỳ này bạn có thể góp thêm bao nhiêu?",
         [{label:"Giữ lịch",value:"__cancel_shift"}]);
       return true;
     }
