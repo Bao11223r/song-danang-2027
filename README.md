@@ -42,3 +42,9 @@ danangfantasticity.com (bảng giá vé tham quan 2026), sunparadiseland.com (B�
 - Bắt buộc thuê xe máy: đi chung 2 người 1 xe (~230k) hoặc đi riêng (~450k).
 - Ảnh thật từ Wikimedia Commons cho từng địa điểm/món ăn. Mục nào chưa có ảnh riêng thì hiện thẻ TikTok để bấm vào xem video. Mỗi ảnh đều có nút 🎬 TikTok.
 - Mở `xem-menu.html` để vào thẳng tab Menu.
+
+
+## Tài liệu
+- [ARCHITECTURE.md](ARCHITECTURE.md): cấu trúc code, đường đi của câu nhắn, quy ước khi sửa
+- [OPERATIONS.md](OPERATIONS.md): việc cần làm một lần, kiểm tra, cập nhật dữ liệu, khi đông người dùng
+- [tests/README.md](tests/README.md): bộ kiểm tra tự động

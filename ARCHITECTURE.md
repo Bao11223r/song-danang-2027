@@ -1,0 +1,33 @@
+# Kiến trúc Sóng
+
+Trang tĩnh (GitHub Pages), JavaScript thuần, không build. Firebase Auth + Firestore gọi bằng REST, không SDK.
+
+## Thứ tự tải (app/index.html)
+Các file là script thường, **dùng chung biến toàn cục**, nên thứ tự `<script>` quan trọng:
+
+| Nhóm | File | Việc |
+|---|---|---|
+| Nền | `store.js` `cloudsync.js` `vault.js` | Lưu trữ trên máy (IndexedDB), đồng bộ mã hóa lên Firestore, mở khóa hồ sơ |
+| Dữ liệu | `data.js` `hotel-data.js` `hours.js` `season.js` | Danh mục địa điểm, món, giá; khách sạn; giờ mở cửa + ngày tra (`DATA_CHECKED`); mùa |
+| Hiểu câu | `assistant.js` `numbers.js` `hotel-chat.js` `hotel-advice.js` | Chuẩn hóa chữ, đọc số tiền, hỏi khách sạn, tư vấn phòng |
+| Lõi app | `app-core.js` → `app-media.js` → `app-chat.js` → `app-survey.js` → `app-plan.js` → `app-tabs.js` → `app.js` | Tách từ app.js cũ theo đúng thứ tự. `app-chat.js` có `route()` – nơi mọi câu nhắn đi qua |
+| Mở rộng | `hotel-hint.js` `account.js` `dashboard.js` `teamcloud.js` `extras.js` `talk.js` `ai.js` `feedback.js` `agent.js` | Bọc thêm hàm của lõi (ví dụ `greet = function(){…}`) |
+
+## Đường đi của một câu nhắn
+`handle()` → `reply()` (tách câu gộp "góp… mà…") → `route()`:
+khủng hoảng (`Talk.crisis`) → câu khảo sát → góp ý / sửa nhanh (`Feedback`, `QuickEdit`) → tư vấn khách sạn →
+tiền góp → `Talk.early` → `understand()` → `Agent.handle` (địa điểm, món, tính thử) → các quy tắc khác →
+`Talk.fallback` (nếu bật AI: `SongAI` hỏi máy chủ AI trước).
+
+Quy tắc luôn xử lý tiền (ghi, xóa khoản góp). AI chỉ trả lời câu quy tắc không hiểu, không đụng vào sổ quỹ.
+
+## Quy ước khi sửa
+- Hằng/biến cấp cao (`const Team = …`) không nằm trên `window`: kiểm tra bằng `typeof Team !== "undefined"`.
+- Muốn mở rộng một hàm của lõi: bọc lại trong file mới (xem `hotel-hint.js`), file đó phải tải **sau** `app.js`.
+- Sửa `app/index.html` xong: tăng `?v=` của file đã sửa, tăng `CACHE` trong `sw.js`, chạy `python3 scripts/sync-index.py`.
+- Sửa Sóng trả lời sai: thêm một bài vào `tests/test_chat.py` (xem `tests/README.md`).
+
+## Bảo mật
+- Hồ sơ mã hóa trên máy (PBKDF2 600k + AES-GCM) trước khi lên Firestore; máy chủ không đọc được.
+- Quy tắc Firestore nằm ở `firestore.rules` (bản trong repo là bản chuẩn; dán vào Console khi đổi).
+- Khóa API AI chỉ nằm ở Cloudflare Worker (`worker/`), không bao giờ ở trang.
