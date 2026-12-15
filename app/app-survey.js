@@ -321,7 +321,18 @@ const RETRY = {
   choice: "Mình chưa rõ ý bạn. Bạn nói thêm một chút nha.",
 };
 
+// Đang làm quen mà Sóng không hiểu câu trả lời: nhờ AI gỡ thắc mắc của người dùng trước,
+// rồi hỏi họ sẵn sàng làm tiếp chưa (không bắt khảo sát xong mới được hỏi)
+function aiDetour(step, text, retry) {
+  if (editing || String(text).startsWith("__") || text.trim().split(/\s+/).length < 3) return false;
+  if (typeof SongAI === "undefined" || !SongAI.enabled()) return false;
+  return SongAI.answer(text, () => ask(step, retry), () =>
+    bot("Mình làm tiếp phần làm quen nha 🌊 Bạn sẵn sàng trả lời tiếp chưa?",
+      [{ label: "✅ Sẵn sàng, hỏi tiếp", value: "__resume" }, { label: "💬 Mình hỏi thêm chút", value: "__askmore" }]));
+}
 function answer(step, text, t) {
+  if (text === "__resume") return ask(step);
+  if (text === "__askmore") return bot("Bạn cứ hỏi nha, Sóng trả lời xong mình quay lại phần làm quen 💙");
   if (editing && /^(__cancel_edit|thôi|thoi|hủy|huỷ|huy|giữ như cũ|không sửa nữa)$/i.test(t.trim())) return cancelEdit();
   // Đang làm quen mà người dùng hỏi chuyện khác (vd. "giải phương trình bậc 2…"): Sóng trả lời trước rồi hỏi lại đúng câu đang dở,
   // để con số trong câu hỏi không bị hiểu nhầm thành tuổi hay thu nhập
@@ -339,14 +350,14 @@ function answer(step, text, t) {
   if (HotelChat.steps.includes(step)) {
     const result = HotelChat.answer(step,text,p);
     if (result.browse) return HotelCatalog.open(p.lodging);
-    if (result.error) return editing && !String(text).startsWith("__") && text.trim().split(/\s+/).length >= 3 ? leaveEdit(text) : ask(step,result.error);
+    if (result.error) return editing && !String(text).startsWith("__") && text.trim().split(/\s+/).length >= 3 ? leaveEdit(text) : aiDetour(step, text, result.error) || ask(step,result.error);
     intro = result.intro || "";
   } else if (NUMBER_FIELDS[step]) {
     if (step === "income" && !keepsNumberPrivate(normalized(text)) && /\b(?:de lam gi|sao (?:lai )?hoi|co can (?:noi|khai))\b/.test(normalized(text))) {
       return ask(step, "Mình dùng thu nhập để xem mức góp có vừa sức bạn không. Nếu muốn giữ riêng, mình chuyển sang phần chọn lịch góp nhé.");
     }
     const result = surveyNumber(step, text, u);
-    if (result.error) return ask(step, result.error);
+    if (result.error) return aiDetour(step, text, result.error) || ask(step, result.error);
     applySurveyNumber(p, result);
     intro = numericDecisionText(step, result, u);
   } else switch (step) {
@@ -447,7 +458,7 @@ function answer(step, text, t) {
 
   }
   if (retry && editing && !String(text).startsWith("__") && text.trim().split(/\s+/).length >= 3) return leaveEdit(text);
-  if (retry) return ask(step, retry);
+  if (retry) return aiDetour(step, text, retry) || ask(step, retry);
   const nxt = nextStep();
   if (nxt) {
     if (!editing) { saveDb(); refreshHeader(); }

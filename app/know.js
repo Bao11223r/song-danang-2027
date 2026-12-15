@@ -136,7 +136,7 @@ const SongKnow = (() => {
     items.sort((a, b) => (plan[b.id] ? 1 : 0) - (plan[a.id] ? 1 : 0) || (a.price || 0) - (b.price || 0));
     const shown = items.slice(0, 6);
     const head = `${cat ? CAT_WORD[cat[0]][0].toUpperCase() + CAT_WORD[cat[0]].slice(1) : "Gợi ý"}${f.length ? " " + f.map((x) => x[0]).join(", ") : ""} trong cẩm nang của Sóng (${items.length} chỗ):`;
-    bot(`${head}<ul class="know-list">${shown.map((it) => `<li>${it.emoji} <b>${esc(it.name)}</b> · ${it.price ? catalogPrice(it) : "miễn phí"}<br><small>${esc(it.area || "")}${plan[it.id] ? " · ✅ trong kế hoạch" : ""}</small></li>`).join("")}</ul>` +
+    bot(`${head}<ul class="know-list rows">${shown.map((it) => `<li><span class="kl-ico">${it.emoji}</span><span class="kl-main"><b>${esc(it.name)}</b><small>${esc(it.area || "")}${plan[it.id] ? `${it.area ? " · " : ""}✅ trong kế hoạch` : ""}</small></span><span class="kl-price">${it.price ? short(it.price) : "Miễn phí"}</span></li>`).join("")}</ul>` +
       (items.length > shown.length ? `<span class="hint">Còn ${items.length - shown.length} chỗ nữa trong tab Khám phá.</span>` : "") +
       `<span class="hint">Nhắn tên một chỗ (ví dụ “${esc(shown[0].name.split(/\s[–(&]/)[0])}”) để xem giá, giờ mở cửa và bản đồ.</span>`,
       [...shown.slice(0, 3).map((it) => ({ label: it.emoji + " " + it.name.split(/\s[–(&]/)[0], value: it.name.split(/\s[–(&]/)[0] })), ...menuChips().slice(0, 2)]);

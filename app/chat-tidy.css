@@ -1,0 +1,47 @@
+/* Chữ trong khung chat: gọn, thoáng, ít rối mắt.
+   Một cỡ chữ chính, chữ phụ nhỏ và nhạt hơn, khoảng cách đều, thẻ (khách sạn, địa điểm) có viền nhẹ. */
+#chat .bubble { line-height:1.5; }
+#chat .bubble b, #chat .bubble strong { font-weight:700; color:#0f3340; }
+#chat .bubble .hint { display:block; margin-top:8px; font-size:13px; line-height:1.45; color:#5f7c86; }
+#chat .bubble .hint.fine { font-size:12px; color:#7b949b; }
+#chat .bubble small { font-size:12.5px; color:#6b8790; }
+#chat .bubble ul, #chat .bubble ol { margin:6px 0 2px; padding-left:20px; }
+#chat .bubble li { margin:4px 0; }
+#chat .bubble li::marker { color:#7fa9b1; }
+#chat .bubble br + br { display:none; }
+#chat .bubble hr.know-sep { border:0; border-top:1px solid #d5e9eb; margin:10px 0; }
+#chat .bubble table { font-size:14px; }
+#chat .bubble ul.changed { padding-left:18px; }
+
+/* Danh sách thẻ khách sạn */
+#chat .bubble .hotel-advice-results { list-style:none; padding:0; margin:10px 0 4px; display:grid; gap:8px; counter-reset:ha; }
+#chat .bubble .hotel-advice-results > li { margin:0; padding:10px 12px; border:1px solid #d3e8ea; border-radius:14px; background:#fff; line-height:1.45; }
+#chat .bubble .hotel-advice-results > li + li { border-top:1px solid #d3e8ea; }
+.ha-card .ha-top { display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
+.ha-card .ha-name { font-size:15px; min-width:0; }
+.ha-card .ha-name small { color:#c58a14; font-weight:700; font-size:12px; }
+.ha-card .ha-price { flex:none; font-weight:800; color:#07687a; font-size:15px; white-space:nowrap; }
+.ha-card .ha-price small { font-weight:500; color:#6b8790; font-size:11.5px; }
+.ha-card .ha-price.ask { font-weight:600; font-size:13px; color:#8a6d1f; }
+.ha-card .ha-room { margin-top:2px; font-size:13.5px; color:#355561; }
+.ha-card .ha-total { margin-top:2px; font-size:13px; color:#355561; }
+.ha-card .ha-total b { color:#0f3340; }
+.ha-card .ha-tags { display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; }
+.ha-card .ha-tags i { font-style:normal; font-size:12px; padding:2px 8px; border-radius:999px; background:#eef7f8; color:#2f5d68; }
+.ha-card .ha-warn { margin-top:6px; font-size:12.5px; color:#a0521a; }
+.ha-card .ha-ok { margin-top:6px; font-size:12.5px; color:#2e7d4f; }
+.ha-card .ha-links { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+#chat .bubble .ha-card .ha-links a { display:inline-flex; align-items:center; min-height:32px; padding:0 10px; border-radius:9px; background:#eaf6f7; color:#07687a; font-size:13px; font-weight:600; text-decoration:none; margin:0; }
+/* Thẻ liên hệ khách sạn và danh sách cẩm nang */
+#chat .bubble .hotel-advice-results > li:not(.ha-card) a { font-size:13px; font-weight:600; color:#07687a; margin-right:10px; }
+#chat .bubble .know-list li small { display:block; }
+@media (max-width:600px) {
+  #chat .bubble .hint { font-size:12.5px; }
+  .ha-card .ha-name, .ha-card .ha-price { font-size:14.5px; }
+}
+#chat .bubble .know-list.rows { list-style:none; padding:0; margin:8px 0 2px; display:grid; gap:2px; }
+#chat .bubble .know-list.rows li { display:grid; grid-template-columns:24px minmax(0,1fr) auto; align-items:start; gap:6px; margin:0; padding:6px 0; border-bottom:1px solid #dcecee; }
+#chat .bubble .know-list.rows li:last-child { border-bottom:0; }
+.know-list.rows .kl-main b { display:block; font-size:14.5px; line-height:1.35; }
+.know-list.rows .kl-main small { display:block; }
+.know-list.rows .kl-price { font-size:13.5px; font-weight:700; color:#07687a; white-space:nowrap; padding-top:1px; }

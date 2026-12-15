@@ -10,13 +10,13 @@ def test_hotel_questions_use_app_data(onboarded, app):
     assert "6" in r
 
     r = c.say("Bạn có biết khách sạn nào không hãy cho tôi vài cái tên")
-    assert "voọc" not in r and "Thông tin phòng" in r, r
+    assert "voọc" not in r and "Thông tin ↗" in r, r
 
     r = c.say("Bạn có thông tin liên hệ nào của khách sạn không?")
     assert "📍" in r and "Bản đồ" in r, r
 
     r = c.say("Ở mục khám phá rất nhiều khách sạn bạn nêu ra hãy giới thiệu cho tôi vài tên khách sạn 3 sao được không ?")
-    assert "gần biển, trung tâm hay khu nào" not in r and "Thông tin phòng" in r, r
+    assert "gần biển, trung tâm hay khu nào" not in r and "Thông tin ↗" in r, r
     assert "My Khe Hotel" in r or "3 sao" in r
 
     r = c.say("Khách sạn nào phù hợp với nhóm tôi ?")

@@ -273,30 +273,30 @@ const HotelAdvice = (() => {
 
   function explain(row,p) {
     const {hotel,room,capacity,rooms,features,price,over,comparable,mismatch} = row;
-    const reasons = [HOTEL_DATA.areas[hotel.area]];
+    const tags = [HOTEL_DATA.areas[hotel.area]];
     const wanted = p.services.filter(id=>features.includes(id));
     const highlights = wanted.length ? wanted : features.filter(id=>["view","riverView","balcony","pool","privatePool","kitchen","twin","breakfast","soundproof"].includes(id)).slice(0,3);
-    if (p.style==="pair" && room.beds===1 && capacity===2) reasons.push("Giường đôi");
-    if (p.style==="family" && room.type==="apartment") reasons.push("Có phòng ngủ riêng");
-    if (p.style==="friends" && room.beds>1) reasons.push(room.beds+" giường mỗi phòng/căn");
-    if (p.calm && hotel.area==="resort") reasons.push("Khu nghỉ dưỡng ven biển phía nam");
-    if (p.calm && hotel.area!=="resort" && !features.includes("soundproof")) reasons.push("Cần hỏi về độ yên tĩnh");
-    reasons.push(...highlights.map(id=>HOTEL_DATA.services[id]));
-    const base = price.rate == null ? "Cần hỏi giá cho ngày đi"
-      : `<b>${fmt(price.rate)}</b>/phòng hoặc căn/đêm`;
-    const cost = price.groupNight == null || !p.guests || rooms===1 && price.total==null ? "" :
-      ` · ${price.total != null
-        ? `<b>${fmt(price.total)}</b>/đoàn cho ${futureNights(p)} đêm · ${fmt(price.each)}/người (chia đều)`
-        : `${fmt(price.groupNight)}/đoàn/đêm`}`;
-    const budget = over ? ` · Vượt ${fmt(over)}/${scopes[p.budget.scope][0]}`
-      : p.budget && comparable!=null ? " · Trong mức dự trù" : "";
-    return `<li><strong>${esc(hotel.name)}</strong><br>
-      ${esc(room.name)} · ${p.guests ? rooms+" phòng/căn · " : ""}tối đa ${capacity} người/phòng hoặc căn${capacity < room.capacity ? " theo cách xếp của bạn" : ""}<br>
-      <span>${base}${cost}</span><br><small>${esc(reasons.join(" · "))}</small>
-      ${budget ? `<br><small>${esc(budget.slice(3))}</small>` : ""}
-      ${mismatch.length ? `<br><small>Cần linh hoạt về ${esc(mismatch.map(x=>HOTEL_DATA.services[x] || x).join(", ").toLowerCase())}.</small>` : ""}
-      <br><a href="${esc(room.source || hotel.source)}" target="_blank" rel="noopener noreferrer">Thông tin phòng ↗</a>
-      <a href="${esc(HotelCatalog.bookingLink(hotel))}" target="_blank" rel="noopener noreferrer">Tra giá theo ngày ↗</a></li>`;
+    if (p.style==="pair" && room.beds===1 && capacity===2) tags.push("Giường đôi");
+    if (p.style==="family" && room.type==="apartment") tags.push("Phòng ngủ riêng");
+    if (p.style==="friends" && room.beds>1) tags.push(room.beds+" giường/phòng");
+    if (p.calm && hotel.area==="resort") tags.push("Yên tĩnh");
+    tags.push(...highlights.map(id=>HOTEL_DATA.services[id]));
+    const rate = price.rate == null ? `<span class="ha-price ask">Hỏi giá</span>` : `<span class="ha-price">${short(price.rate)}<small>/phòng/đêm</small></span>`;
+    const roomLine = [esc(room.name), `${capacity} người/phòng`, p.guests ? `cần ${rooms} phòng` : ""].filter(Boolean).join(" · ");
+    const total = price.groupNight == null || !p.guests || rooms===1 && price.total==null ? "" :
+      price.total != null ? `Cả đoàn ${futureNights(p)} đêm: <b>${fmt(price.total)}</b> · ${short(price.each)}/người`
+        : `Cả đoàn: <b>${fmt(price.groupNight)}</b>/đêm`;
+    const warn = [];
+    if (over) warn.push(`Vượt ${short(over)}/${scopes[p.budget.scope][0]}`);
+    if (mismatch.length) warn.push("Không có " + mismatch.map(x=>HOTEL_DATA.services[x] || x).join(", ").toLowerCase());
+    const ok = !over && p.budget && comparable!=null ? `<div class="ha-ok">Trong mức dự trù</div>` : "";
+    return `<li class="ha-card">
+      <div class="ha-top"><b class="ha-name">${esc(hotel.name)}${hotel.stars ? `<small> ${hotel.stars}★</small>` : ""}</b>${rate}</div>
+      <div class="ha-room">${roomLine}</div>
+      ${total ? `<div class="ha-total">${total}</div>` : ""}
+      <div class="ha-tags">${tags.filter(Boolean).slice(0,4).map(x=>`<i>${esc(x)}</i>`).join("")}</div>
+      ${warn.length ? `<div class="ha-warn">${esc(warn.join(" · "))}</div>` : ok}
+      <div class="ha-links"><a href="${esc(room.source || hotel.source)}" target="_blank" rel="noopener noreferrer">Thông tin ↗</a><a href="${esc(HotelCatalog.bookingLink(hotel))}" target="_blank" rel="noopener noreferrer">Tra giá theo ngày ↗</a></div></li>`;
   }
 
   function show() {
@@ -326,13 +326,13 @@ const HotelAdvice = (() => {
     ] : []);
     state.last = chosen;
     const basis = state.basis?.length && state.shown === chosen.length
-      ? `<br><span class="hint">💡 Sóng chọn theo những gì bạn đã kể: ${esc(state.basis.join(" · "))}. Muốn khác thì bấm nút bên dưới hoặc nhắn thẳng, ví dụ “view biển”, “dưới 500k một đêm”.</span>` : "";
+      ? `<span class="hint">💡 Theo hồ sơ của bạn: ${esc(state.basis.join(" · "))}</span>` : "";
     const tweaks = [["tweak:cheap","💸 Rẻ hơn"], ...(p.area !== "beach" ? [["tweak:beach","🌊 Gần biển"]] : []),
       ...(p.area !== "center" ? [["tweak:center","🏙️ Trung tâm"]] : []),
       ...(!p.services.includes("pool") ? [["tweak:pool","🏊 Có hồ bơi"]] : []),
       ...(!p.services.includes("breakfast") ? [["tweak:breakfast","🍳 Có bữa sáng"]] : [])];
     bot(`${headline}${basis}<ol class="hotel-advice-results">${chosen.map(r=>explain(r,p)).join("")}</ol>
-       <span class="hint">${esc(notes.join(" "))}</span>`,
+       <span class="hint fine">${esc(notes.join(" "))} Muốn khác thì bấm nút dưới hoặc nhắn, ví dụ “view biển”, “dưới 500k một đêm”.</span>`,
       [...actions,...options(tweaks.slice(0,3)),...options([...(state.shown<ordered.length ? [["more","Xem thêm phòng"]] : []),
         ["browse","Xem danh bạ"],["restart","Tư vấn lại"]])]);
   }

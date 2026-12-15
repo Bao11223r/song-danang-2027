@@ -119,7 +119,7 @@ def test_feedback(onboarded):
 def test_hotel_advice_from_profile(onboarded):
     c = onboarded
     r = c.say("tư vấn khách sạn")
-    assert "Sóng chọn theo những gì bạn đã kể" in r and "4 người" in r
+    assert "Theo hồ sơ của bạn" in r and "4 người" in r
     r = c.tap("Rẻ hơn")
     assert "rẻ nhất trước" in r
 
@@ -175,3 +175,22 @@ def test_who_made_song(onboarded):
     assert "Đúng rồi" in r and "căng" not in r                   # "Hoàng" từng bị hiểu nhầm là "hoảng"
     assert "Hoàng Văn Bảo" in c.say("Sóng do ai làm vậy")
     assert "thả lỏng" in c.say("mình đang hoảng quá") or "lo" in c.say("mình đang lo lắng")
+
+
+def test_onboarding_unclear_answer_goes_to_ai_then_resumes(app):
+    app.ai_calls.clear()
+    c = app.new_user("detour1", ai=lambda b: "Đà Nẵng tháng 6 nắng nóng, nhớ mang kem chống nắng nha!")
+    assert "tuổi" in c.say("Lan")
+    r = c.say("ủa mà tháng sáu đi Đà Nẵng có nóng lắm không bạn")
+    assert "kem chống nắng" in r and app.ai_calls                         # trả lời thắc mắc trước
+    assert any("Sẵn sàng" in x for x in c.chips())
+    assert "tuổi" in c.tap("Sẵn sàng")                                     # rồi quay lại đúng câu đang dở
+    assert c.js("P().name") == "Lan" and not c.js("P().age")
+
+
+def test_talk_mode_uses_ai_for_real_requests(app):
+    app.ai_calls.clear()
+    c = app.new_user("talkai", WORKER, ai=lambda b: "Ngày xưa có một con sóng nhỏ yêu bờ cát…")
+    c.say("tâm sự")
+    r = c.say("Tôi muốn được bạn kể câu chuyện tình yêu sâu sắc")
+    assert "con sóng nhỏ" in r and app.ai_calls

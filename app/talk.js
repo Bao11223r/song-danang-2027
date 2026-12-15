@@ -320,14 +320,21 @@ const Talk = (() => {
       bot(`Sóng vẫn đang nghe bạn đây 💙 ${pick(FOLLOW.any)} Nếu thấy mình không an toàn, hãy gọi <b>115</b> hoặc <b>096 306 1414</b> ngay, hoặc nhờ người ở gần ở cạnh bạn. ${pick(["Bạn đang ở một mình à?", "Có ai bạn tin để gọi ngay bây giờ không?"])}`, [{ label: "📞 Gọi 115", value: "__call115" }]);
       return true;
     }
-    if (/\?|sao|lam sao|the nao|nen lam gi|phai lam gi|giup/.test(t)) {
-      const f = FEEL.find((x) => x.k === ctx.topic);
-      const prompt = f && feelingPrompt(f);
-      bot(`${pick(FOLLOW.idea)}${prompt ? "<br>💡 " + prompt.tip : ""}<br>${pick(FOLLOW.ask)}`, talkChips(prompt?.chips || []));
+    const canned = () => {
+      if (/\?|sao|lam sao|the nao|nen lam gi|phai lam gi|giup/.test(t)) {
+        const f = FEEL.find((x) => x.k === ctx.topic);
+        const prompt = f && feelingPrompt(f);
+        bot(`${pick(FOLLOW.idea)}${prompt ? "<br>💡 " + prompt.tip : ""}<br>${pick(FOLLOW.ask)}`, talkChips(prompt?.chips || []));
+        return true;
+      }
+      bot(`${pick(FOLLOW.any)} ${pick(FOLLOW.ask)}`, talkChips());
       return true;
-    }
-    bot(`${pick(FOLLOW.any)} ${pick(FOLLOW.ask)}`, talkChips());
-    return true;
+    };
+    // Câu soạn sẵn chỉ hợp khi người dùng đang kể cảm xúc ngắn. Nhờ kể chuyện, an ủi, hỏi chuyện khác…
+    // thì để AI trả lời thật (có lịch sử trò chuyện), AI lỗi mới dùng câu soạn sẵn.
+    const feeling = FEEL.some((x) => x.re.test(t));
+    if (!feeling && t.trim().split(" ").length >= 2 && typeof SongAI !== "undefined" && SongAI.enabled()) return SongAI.answer(text, canned);
+    return canned();
   }
 
   /* ---------- tán gẫu ---------- */
