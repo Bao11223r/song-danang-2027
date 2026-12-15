@@ -95,6 +95,7 @@ const Agent = (() => {
       { label: "📍 Ở đâu?", value: "chỗ đó ở đâu" }, { label: "🕐 Đi lúc nào?", value: "chỗ đó đi lúc nào đẹp" }, { label: "🌦️ Hợp mùa không?", value: "chỗ đó có nên đi không" },
     ];
   }
+  const age = () => typeof DataAge !== "undefined" ? `<br><span class="hint">${esc(DataAge.note())}</span>` : "";
   function answerItem(it, q) {
     const u = U(), qty = u.plan[it.id] || 0, kind = ["food", "drink"].includes(it.cat) ? "món" : "chỗ";
     const head = `${it.emoji} <b>${esc(it.name)}</b>`;
@@ -102,9 +103,13 @@ const Agent = (() => {
     const extra = [it.area && "📍 Khu vực: " + esc(it.area), it.best && "🕐 Đẹp nhất: " + esc(it.best), it.near && "🧭 Gần: " + esc(it.near), it.tip && "💡 " + esc(it.tip)].filter(Boolean);
     const planLine = qty ? `✔️ Đã có trong kế hoạch của bạn${qty > 1 ? ` (× ${qty})` : ""}.` : "Chưa có trong kế hoạch của bạn.";
     switch (q) {
-      case "price": return `${head}: ${priceText(it)}.${desc ? `<br><span class="hint">${desc}</span>` : ""}<br>${planLine}`;
+      case "price": return `${head}: ${priceText(it)}.${desc ? `<br><span class="hint">${desc}</span>` : ""}<br>${planLine}${age()}`;
       case "where": return `${head}${it.area ? `<br>📍 ${esc(it.area)}` : ""}${it.near ? `<br>🧭 Gần ${esc(it.near)}` : ""}<br>${desc || "Sóng chưa có địa chỉ chi tiết cho " + kind + " này."}<br><span class="hint">Mở Khám phá, bấm vào ${kind} này để xem ảnh và chỉ đường.</span>`;
-      case "when": return `${head}${it.best ? `<br>🕐 Đẹp nhất: <b>${esc(it.best)}</b>` : ""}<br>${desc}${!it.best && !/\d+[:h]\d*/.test(desc) ? "<br><span class=\"hint\">Giờ mở cửa có thể thay đổi, bạn kiểm tra lại trước khi đi nha.</span>" : ""}<br>${seasonLine(it)}`;
+      case "when": {
+        const h = typeof HOURS !== "undefined" && HOURS[it.id];
+        if (h) return `${head}<br>🕐 ${esc(h.text)}${it.best ? `<br>✨ Đẹp nhất: <b>${esc(it.best)}</b>` : ""}<br><span class="hint">Nguồn: ${esc(h.src)}. ${esc(DataAge.note())}</span>`;
+        return `${head}${it.best ? `<br>🕐 Đẹp nhất: <b>${esc(it.best)}</b>` : ""}<br>${desc}${!it.best && !/\d+[:h]\d*/.test(desc) ? "<br><span class=\"hint\">Sóng chưa có giờ mở cửa chính thức của chỗ này, bạn kiểm tra trên Google Maps trước khi đi nha.</span>" : ""}`;
+      }
       case "season": return `${head}<br>${seasonLine(it)}${typeof Season !== "undefined" && !["food", "drink"].includes(it.cat) ? "<br>" + esc(Season.summary()) : ""}`;
       case "tip": return `${head}<br>${it.tip ? "💡 " + esc(it.tip) : desc}${it.best ? `<br>🕐 Đẹp nhất: ${esc(it.best)}` : ""}`;
       default: return `${head}: ${priceText(it)}.<br>${desc}${extra.length ? "<br>" + extra.join("<br>") : ""}<br>${seasonLine(it)}<br>${planLine}`;

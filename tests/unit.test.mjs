@@ -50,3 +50,14 @@ test("Mọi script trong app/index.html đều tồn tại", () => {
   const app = readFileSync(new URL("../app/index.html", import.meta.url), "utf8");
   for (const [, src] of app.matchAll(/<script src="([^"?]+)/g)) readFileSync(new URL(src, root));
 });
+
+test("Cảnh báo dữ liệu cũ sau 120 ngày", () => {
+  const c = load(["hours.js"], "globalThis.A = DataAge; globalThis.H = HOURS;");
+  assert.ok(Object.keys(c.H).length >= 10);
+  const real = Date.now;
+  try {
+    c.Date.now = () => new Date("2027-01-10").getTime(); assert.equal(c.A.stale(), false);
+    c.Date.now = () => new Date("2027-06-10").getTime(); assert.equal(c.A.stale(), true);
+    assert.match(c.A.note(), /có thể đã đổi/);
+  } finally { c.Date.now = real; }
+});

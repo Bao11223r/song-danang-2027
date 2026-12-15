@@ -129,3 +129,10 @@ def test_talk_and_small_talk(onboarded):
     assert c.say("kể chuyện cười đi")
     assert "Hùng" in c.say("tạm biệt") or "Tạm biệt" in c.say("bye")
     assert "096 306 1414" in c.say("mình không muốn sống nữa")  # khủng hoảng: luôn đưa số đường dây nóng
+
+
+def test_opening_hours_answer(onboarded):
+    c = onboarded
+    r = c.say("bà nà mấy giờ mở")
+    assert "8:00" in r and "Nguồn" in r
+    assert "21:00" in c.say("cầu rồng phun lửa lúc nào")

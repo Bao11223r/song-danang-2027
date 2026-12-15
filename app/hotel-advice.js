@@ -313,6 +313,7 @@ const HotelAdvice = (() => {
       : matches.length ? `Mình lọc được các phòng này${audience}.`
       : "Mình chưa có phòng vừa khớp yêu cầu vừa xác nhận được theo mức dự trù. Bạn xem các phương án gần nhất nhé.";
     const notes = ["Giá dùng để dự trù, tùy ngày và điều kiện đặt phòng."];
+    if (typeof DataAge !== "undefined" && DataAge.stale()) notes.push(DataAge.note());
     if (currentTrip().confirmed && futureNights(p) === currentTrip().nights && futureNights(p)>0)
       notes.push("Mức mỗi đêm dùng đêm cao nhất trong lịch đi.");
     if (p.budget && chosen.some(r=>r.comparable==null)) notes.push("Mục chưa đủ giá, số đêm hoặc số khách cần kiểm tra thêm.");
