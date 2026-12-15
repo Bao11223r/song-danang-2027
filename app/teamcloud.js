@@ -580,7 +580,7 @@ const Team = (() => {
     const b = bank();
     if (!VietQR.valid(b)) return "";
     return `<div class="qr-box">${VietQR.svg(VietQR.payload({ bin: b.bin, account: b.account, amount, note }))}
-      <div class="qr-info"><b>${fmt(amount)}</b><span>${esc(VietQR.bankName(b.bin))} · ${esc(b.account)}</span><span>${esc(b.holder || "")}</span><small>Nội dung: ${esc(VietQR.plain(note))}</small></div></div>`;
+      <div class="qr-info"><b>${fmt(amount)}</b><span>${esc(VietQR.bankName(b.bin))} · ${esc(b.account)}</span><span>${esc(b.holder || "")}</span><small>Nội dung: ${esc(VietQR.plain(note))}</small></div></div>${typeof BankLink !== "undefined" ? BankLink.html(b, amount, note) : ""}`;
   }
   const myNote = () => `DN27 ${Cloud.alias() || ""} ${new Date().toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" }).replace("/", "")}`;
   const qrAmount = value => parseAmount(/^\d+$/.test(value.trim()) ? value.trim() + "đ" : value);
@@ -594,7 +594,7 @@ const Team = (() => {
         <button>Lưu tài khoản</button><p class="team-err" id="bankErr"></p></form></details>` : "";
     if (!VietQR.valid(b)) return `<div class="card team-pay"><h3>💳 Chuyển khoản quỹ</h3><p class="hint">${lead ? "Nhập tài khoản nhận quỹ của nhóm, Sóng sẽ tạo mã QR có sẵn số tiền cho từng người." : "Trưởng nhóm chưa nhập tài khoản nhận quỹ."}</p>${form}</div>`;
     return `<div class="card team-pay"><h3>💳 Chuyển khoản quỹ</h3>
-      <p class="hint">Quét QR trong ứng dụng ngân hàng. Kiểm tra số tiền trước khi chuyển.</p>
+      <p class="hint">Quét QR, hoặc chọn app ngân hàng của bạn để mở thẳng màn chuyển tiền. Kiểm tra số tiền trước khi chuyển.</p>
       <div class="qr-amount"><label>Số tiền <input id="qrAmt" inputmode="numeric" value="${amt || ""}" placeholder="VD: 500000"></label></div>
       <div id="qrOut">${amt ? qrBlock(amt, myNote()) : '<p class="hint">Nhập số tiền để tạo mã.</p>'}</div>
       <button id="qrDone" class="primary">✅ Tôi đã chuyển xong, ghi khoản góp</button>

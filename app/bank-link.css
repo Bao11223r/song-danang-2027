@@ -1,0 +1,6 @@
+.bank-open { display:grid; gap:8px; margin-top:10px; padding:12px; border-radius:14px; background:#f1faf9; border:1px solid #cfe9e6; }
+.bank-open label { display:grid; gap:4px; font-size:13px; font-weight:600; color:#285763; }
+.bank-open select { min-height:42px; padding:6px 10px; border-radius:10px; border:1px solid #b4d4db; background:#fff; font:inherit; font-size:16px; color:#163e50; }
+.bank-open .bank-go { display:flex; align-items:center; justify-content:center; min-height:46px; border-radius:12px; background:#07687a; color:#fff; font-weight:700; text-decoration:none; }
+.bank-open .bank-go.off { background:#b9d6db; color:#f4fbfc; cursor:not-allowed; }
+.bank-open small { line-height:1.4; }

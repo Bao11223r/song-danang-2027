@@ -31,6 +31,7 @@
   <link rel="stylesheet" href="responsive.css?v=4" />
   <link rel="stylesheet" href="model-pick.css?v=1" />
   <link rel="stylesheet" href="fund-break.css?v=1" />
+  <link rel="stylesheet" href="bank-link.css?v=1" />
 </head>
 <body>
   <div class="app">
@@ -258,7 +259,8 @@
     <label><input type="checkbox" id="earlyAlarm" /> Nhắc sớm 3 ngày nếu còn kịp</label>
     <label><input type="checkbox" id="includeAmount" /> Hiện số tiền trong tên sự kiện</label>
     <p id="calendarPreview" aria-live="polite"></p>
-    <label class="consent"><input type="checkbox" id="calendarConsent" /> <span>Tôi đồng ý xuất tệp lịch .ics</span></label>
+    <label class="consent"><input type="checkbox" id="calendarConsent" /> <span>Tôi đồng ý thêm lịch nhắc góp quỹ vào ứng dụng Lịch</span></label>
+    <button id="googleCalendar" hidden>➕ Thêm vào Google Lịch</button>
     <button id="saveCalendar">Mở hoặc tải tệp .ics</button>
     <button id="confirmCalendarImport" hidden>Tôi đã thêm vào Lịch</button>
     <p>Đổi lịch? Xóa sự kiện cũ trước khi nhập lại.</p>
@@ -267,7 +269,8 @@
     <div id="calendarNote" role="status"></div>
     <button id="unlinkCalendar" class="link-btn" hidden>Xóa trạng thái xác nhận</button>
   </dialog>
-  <script src="calendar.js?v=4"></script>
+  <script src="calendar.js?v=6"></script>
+  <script src="bank-link.js?v=1"></script>
   <script src="hotel-data.js?v=2"></script>
   <script src="data.js?v=21"></script>
   <script src="season.js?v=3"></script>
@@ -281,12 +284,13 @@
   <script src="remind-core.js?v=1"></script>
   <script src="push.js?v=2"></script>
   <script src="reminders.js?v=2"></script>
-  <script src="hotel-chat.js?v=5"></script>
+  <script src="hotel-chat.js?v=7"></script>
   <script src="hotel-catalog.js?v=2"></script>
-  <script src="hotel-advice.js?v=6"></script>
+  <script src="hotel-advice.js?v=7"></script>
+  <script src="hotel-ask.js?v=1"></script>
   <script src="app-core.js?v=2"></script>
   <script src="app-media.js?v=1"></script>
-  <script src="app-chat.js?v=1"></script>
+  <script src="app-chat.js?v=2"></script>
   <script src="app-survey.js?v=3"></script>
   <script src="app-plan.js?v=2"></script>
   <script src="app-tabs.js?v=1"></script>
@@ -302,10 +306,10 @@
   <script src="qr.js?v=1"></script>
   <script src="tone.js?v=1"></script>
   <script src="peace.js?v=1"></script>
-  <script src="teamcloud.js?v=19"></script>
+  <script src="teamcloud.js?v=20"></script>
   <script src="extras.js?v=12"></script>
   <script src="talk.js?v=8"></script>
-  <script src="ai.js?v=7"></script>
+  <script src="ai.js?v=8"></script>
   <script src="model-pick.js?v=1"></script>
   <script src="hours.js?v=1"></script>
   <script src="agent.js?v=6"></script>

@@ -137,6 +137,7 @@ function route(text) {
   const t = text.toLowerCase();
   if (typeof Talk !== "undefined" && Talk.crisis(text)) return;
   if (flow !== "confirmPay" && HotelAdvice.route(text)) return;
+  if (flow !== "confirmPay" && typeof HotelAsk !== "undefined" && HotelAsk.handle(text)) return;
   if (flow && STEPS.includes(flow)) return answer(flow, text, t);
   if (typeof Feedback !== "undefined" && P().onboarded) {
     if (Feedback.active()) return Feedback.follow(text);

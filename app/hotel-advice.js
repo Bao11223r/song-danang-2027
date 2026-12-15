@@ -1,7 +1,7 @@
 const HotelAdvice = (() => {
   const styles = {
     pair: {label:"Cặp đôi", pattern:/\b(cap doi|hai dua|minh va nguoi yeu|ban trai|ban gai|nguoi yeu|vo chong|trang mat)\b/, guests:2},
-    friends: {label:"Nhóm bạn", pattern:/\b(ban be|nhom ban|hoi ban|hoi tui|hoi chung minh|di voi ban|team|ban than)\b/},
+    friends: {label:"Nhóm bạn", pattern:/\b(ban be|nhom ban|hoi ban|hoi tui|hoi chung minh|di voi ban|team|ban than|nhom (?:toi|minh|tui|chung toi|chung minh|em|anh)|ca nhom|doan (?:toi|minh|chung toi)|ca doan|chung toi|bon toi|bon minh|tui toi|tui minh)\b/},
     family: {label:"Gia đình", pattern:/\b(gia dinh|tre em|con nho|em be|bo me|ong ba|di voi con)\b/},
     solo: {label:"Đi một mình", pattern:/\b(mot minh|di rieng minh|solo)\b/, guests:1},
   };
@@ -143,8 +143,8 @@ const HotelAdvice = (() => {
   function fromProfile() {
     const p = P(), l = p.lodging || {}, out = {}, basis = [];
     const team = typeof Team !== "undefined" && Team.summaryForOverview ? Team.summaryForOverview() : null;
-    const couple = typeof Team !== "undefined" && Team.isCouple && Team.isCouple();
     const sum = (l.groups || []).reduce((a,b)=>a+b,0);
+    const couple = typeof Team !== "undefined" && Team.isCouple && Team.isCouple() && (!sum || sum === 2);
     const guests = sum || (couple ? 2 : 0) || team?.size || team?.count || 0;
     if (guests) { out.guests = guests; basis.push(guests + " người"); }
     else if (p.onboarded && Array.isArray(l.groups) && !l.groups.length) out.unknownParty = true;
@@ -173,7 +173,9 @@ const HotelAdvice = (() => {
     const known = fromProfile();
     state = {user:U(), resume, prefs:{services:[], ...known.prefs}, basis:known.basis, stage:"start", shown:0, offered:new Set()};
     switchTab("chat");
-    Object.assign(state.prefs,parse(text,"start",state.prefs));
+    const said = parse(text,"start",state.prefs);
+    if (said.style === "friends" && !said.guests && state.prefs.guests <= 2) { delete state.prefs.guests; state.basis = state.basis.filter((x)=>!/ người$/.test(x)); }
+    Object.assign(state.prefs,said);
     advance();
   }
 
@@ -436,5 +438,6 @@ const HotelAdvice = (() => {
     const seen = new Set(), picked = rows.filter(r=>!seen.has(r.hotel.id) && seen.add(r.hotel.id));
     return picked.slice(0,n).map(r=>({id:r.hotel.id+"/"+r.room.id, label:`${r.hotel.name} · ${r.room.name} · ${short(r.price.rate)}/đêm${p.guests > 1 ? ` (~${short(Math.ceil(each(r)/1000)*1000)}/người)` : ""}`, html:explain(r,p), exact:!r.mismatch.length}));
   }
-  return {route:routeAdvice,start:begin,reset,top,fromProfile};
+  const shown = () => (owns() && state?.last ? state.last.map((r)=>r.hotel) : []);
+  return {route:routeAdvice,start:begin,reset,top,fromProfile,shown};
 })();

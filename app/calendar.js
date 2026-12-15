@@ -1,6 +1,6 @@
 const appleMobile = () => /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
   (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-const calendarLabel = () => U()?.calendarLink ? "📅 Cập nhật Lịch" : appleMobile() ? "📅 Liên kết Lịch iPhone" : "📅 Liên kết lịch điện thoại";
+const calendarLabel = () => U()?.calendarLink ? "📅 Cập nhật Lịch" : appleMobile() ? "📅 Liên kết Lịch iPhone" : /Android/i.test(navigator.userAgent) ? "📅 Liên kết Google Lịch" : "📅 Liên kết lịch điện thoại";
 const APP_URL = "https://bao11223r.github.io/song-danang-2027/";
 const twoDigits = n => String(n).padStart(2,"0");
 function dateKey(d) {
@@ -70,6 +70,31 @@ function openCalendarFile(content, filename) {
   }
   downloadFile(filename, content, "text/calendar;charset=utf-8");
 }
+// Google Lịch không nhận tệp .ics trên Android: tạo liên kết sự kiện. Các kỳ đều nhau gộp thành một sự kiện lặp lại;
+// kỳ lệch nhịp (vd. kỳ đầu là hôm nay) thành sự kiện riêng. Trả về danh sách liên kết, mỗi liên kết bấm một lần.
+function googleCalendarLinks(items, settings, freq) {
+  const every = { day: "DAILY", week: "WEEKLY", month: "MONTHLY" }[freq] || "MONTHLY";
+  const step = { DAILY: [1, 1], WEEKLY: [7, 7], MONTHLY: [28, 31] }[every];
+  const gap = (a, b) => Math.round((b.date - a.date) / 86400000);
+  const sameDay = (a, b) => every !== "MONTHLY" || a.date.getDate() === b.date.getDate();
+  const runs = [];
+  for (const it of items) {
+    const run = runs.at(-1), last = run?.at(-1);
+    if (last && gap(last, it) >= step[0] && gap(last, it) <= step[1] && sameDay(last, it) && it.date.getHours() === last.date.getHours()) run.push(it);
+    else runs.push([it]);
+  }
+  const local = (d) => dateKey(d) + "T" + twoDigits(d.getHours()) + twoDigits(d.getMinutes()) + "00";
+  return runs.slice(0, 8).map((run) => {
+    const first = run[0].date, end = new Date(first.getTime() + 15 * 60000);
+    const avg = Math.round(run.reduce((a, x) => a + x.amount, 0) / run.length / 1000) * 1000;
+    const title = "Sóng · Góp quỹ Đà Nẵng" + (settings.money ? " · " + (run.length > 1 ? "~" : "") + fmt(avg) : "");
+    const list = run.slice(0, 24).map((x) => "• " + x.date.toLocaleDateString("vi-VN") + (settings.money ? ": " + fmt(x.amount) : "")).join("\n");
+    const q = new URLSearchParams({ action: "TEMPLATE", text: title, dates: local(first) + "/" + local(end), ctz: "Asia/Ho_Chi_Minh",
+      details: "Đến kỳ góp quỹ đi Đà Nẵng. Nếu đã đóng đủ kỳ này thì bỏ qua nhé.\n" + list + "\nMở Sóng: " + APP_URL });
+    if (run.length > 1) q.set("recur", "RRULE:FREQ=" + every + ";COUNT=" + run.length);
+    return { href: "https://calendar.google.com/calendar/render?" + q.toString(), first, count: run.length };
+  });
+}
 function calendarEntry(event, settings) {
   return {
     date: dateKey(event.date),
@@ -105,6 +130,7 @@ function downloadIcs() {
   const u=U();
   if (!u?.profile.onboarded) return;
   const dialog=$("#calendarDialog"), time=$("#remindTime"), early=$("#earlyAlarm"), money=$("#includeAmount"), consent=$("#calendarConsent");
+  const google=$("#googleCalendar");
   const share=$("#shareCalendar"), save=$("#saveCalendar"), note=$("#calendarNote"), status=$("#calendarStatus"), unlink=$("#unlinkCalendar");
   const filename="Song-Da-Nang-2027.ics", type="text/calendar";
   const iphone=appleMobile();
@@ -118,11 +144,12 @@ function downloadIcs() {
     exported = null;
     confirmImport.hidden = true;
     const ev = events();
+    const left = remaining(u) > 0;
     $("#calendarPreview").textContent = !time.value ? "Chọn giờ bạn muốn được nhắc." :
-      !ev.length ? "Không có kỳ cần xuất với các lựa chọn này." :
+      !ev.length ? (!left ? "🎉 Bạn đã góp đủ quỹ, không còn kỳ nào cần nhắc." : u.calendarLink ? "Lịch đã có đủ các kỳ, không cần thêm gì." : "Không có kỳ cần xuất với các lựa chọn này.") :
       ev.length + " sự kiện cần thêm hoặc cập nhật · gần nhất " +
         ev[0].date.toLocaleDateString("vi-VN") + " lúc " + time.value;
-    save.disabled = share.disabled = !ev.length || !consent.checked;
+    save.disabled = share.disabled = google.disabled = !ev.length || !consent.checked;
     note.textContent = "";
   };
   time.value = link?.time || "20:00";
@@ -137,7 +164,9 @@ function downloadIcs() {
   unlink.hidden = !link;
   $("#calendarHelp").textContent = iphone
     ? "Mở tệp .ics, chọn Thêm tất cả trong Lịch rồi quay lại Sóng để xác nhận. Nếu iPhone chỉ tải tệp, hãy thử mở tệp từ Mail."
-    : "Mở tệp .ics trong ứng dụng Lịch, rồi quay lại Sóng để xác nhận đã nhập.";
+    : "Android: bấm Thêm vào Google Lịch, app Lịch Google sẽ mở sẵn sự kiện lặp lại, bấm Lưu. Máy dùng lịch khác (Samsung…) thì mở tệp .ics. Xong quay lại Sóng để xác nhận.";
+  google.hidden = iphone;
+  save.classList.toggle("ghost", !iphone && /Android/i.test(navigator.userAgent));
   share.hidden = !iphone || !navigator.share || !navigator.canShare?.({files:[new File(["BEGIN:VCALENDAR"],filename,{type})]});
   for (const field of [time,early,money,consent]) field.oninput = preview;
   const make = () => {
@@ -157,6 +186,18 @@ function downloadIcs() {
     if (!made) return;
     openCalendarFile(made.content,filename);
     showConfirmation(made);
+  };
+  google.onclick = () => {
+    const made = make();
+    if (!made) return;
+    const links = googleCalendarLinks(events(), made.selection, freqOf(u));
+    window.open(links[0].href, "_blank", "noopener");
+    showConfirmation(made);
+    if (links.length > 1) {
+      note.innerHTML = "Đã mở phần 1/" + links.length + ". Lưu xong, bấm tiếp từng phần bên dưới:<br>" + links.slice(1).map((l, i) =>
+        `<a class="gcal-more" href="${esc(l.href)}" target="_blank" rel="noopener">➕ Phần ${i + 2}: từ ${l.first.toLocaleDateString("vi-VN")} (${l.count} kỳ)</a>`).join("<br>") +
+        "<br>Xong hết thì bấm Tôi đã thêm vào Lịch.";
+    }
   };
   share.onclick = async () => {
     const made = make();

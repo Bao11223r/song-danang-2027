@@ -111,7 +111,7 @@ const HotelChat = (() => {
         const picker = msgs.querySelector(".hotel-chat-services:not(.done)");
         const marked = [...(picker?.querySelectorAll(".on") || [])].map(el=>el.dataset.id);
         const typed = Object.keys(serviceWords).filter(k => serviceWords[k].test(t));
-        const skipped = choice === "none" || anyWords(t) || noWords(t);
+        const skipped = choice === "none" || anyWords(t) || noWords(t) || /^khong can\b|khong can tien ich|khong yeu cau|khong doi hoi|gi cung duoc/.test(t);
         if (!typed.length && choice !== "done" && !skipped)
           return error("Bạn chọn tiện ích ở trên hoặc nhắn mình tên tiện ích bạn muốn nhé.");
         p.services = skipped ? [] : [...new Set([...marked,...typed])];
@@ -146,7 +146,9 @@ const HotelChat = (() => {
         else return error("Bạn chốt được tổng cộng bao nhiêu người đi chưa?");
         break;
       case "hotelLimit": {
-        const cap = count?.kind === "max" ? count.high : exact;
+        // "6 nam 1 phòng và 6 nữ 1 phòng", "mỗi phòng 6 người", "6 người/phòng"
+        const perRoom = [...t.matchAll(/(\d{1,2})\s*(?:nguoi|nam|nu|ban|dua)?\s*(?:o\s*)?(?:chung\s*)?(?:1|mot)\s*phong/g), ...t.matchAll(/moi phong\s*(\d{1,2})/g), ...t.matchAll(/(\d{1,2})\s*(?:nguoi|khach)\s*(?:\/\s*|moi\s*|mot\s*)phong/g)].map((m)=>+m[1]);
+        const cap = perRoom.length ? Math.max(...perRoom) : count?.kind === "max" ? count.high : exact;
         if (choice === "any" || anyWords(t) || /suc chua|theo phong/.test(t)) p.limit = 16;
         else if (Number.isInteger(cap) && cap >= 1 && cap <= 16) p.limit = cap;
         else return error("Bạn muốn tối đa bao nhiêu người mỗi phòng hoặc để mình theo sức chứa của phòng?");
