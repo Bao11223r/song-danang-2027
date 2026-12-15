@@ -369,6 +369,12 @@ const Talk = (() => {
     [/ ((ban|song) (de thuong|gioi|thong minh|cute|dang yeu|xin|tuyet|hay qua)|cam on song|yeu song qua) /, () => pick(["Hihi, Sóng ngại quá 🌊💙 Cảm ơn bạn nha!", "Bạn khen làm Sóng dâng cao luôn rồi nè 🌊😆", "Cảm ơn bạn! Bạn cũng tuyệt lắm vì đang chăm chỉ để dành đó 💪"])],
     [/ ((ban|song|may) (ngu|ngoc|do|te|vo dung|kem|chan)|do ngu|do ngoc) /, () => "Huhu, Sóng còn vụng thật 😅 Bạn nói lại kiểu khác giúp Sóng nha, hoặc bấm “❓ Sóng làm được gì” xem Sóng giúp được gì. Sóng sẽ cố hơn!"],
     [/ (yeu ban|lam nguoi yeu|yeu song|thich ban|cuoi song) /, () => "Sóng quý bạn lắm 💙 Nhưng Sóng chỉ là con sóng trợ lý thôi. Người thật quanh bạn mới ôm bạn được nha. Mà rủ crush đi Đà Nẵng cùng nhóm cũng là ý hay đó 😉"],
+    [/^ (dung|dung roi|ok|oke|okay|u|uh|um|umm|vang|da|duoc|duoc roi|roi|ok roi|hieu roi|biet roi|a|a ha|vay a|the a) $/, () => pick(["👍 Ok nha. Cần gì cứ nhắn Sóng.", "Dạ 😊 Bạn muốn xem tiếp gì nè?", "Okie 🌊 Sóng ở đây nếu bạn cần."])],
+    [/^ (song oi|oi song|song a|song|alo song|e song|ei song|hey song) $/, () => pick([`Sóng đây ${nm()} ơi 🌊 Bạn cần gì nè?`, "Dạ có Sóng! Hỏi quỹ, hỏi chỗ chơi hay muốn tâm sự đều được nha 💙", "Sóng nghe nè 👂 Hôm nay mình làm gì đây?"])],
+    [/ (tam biet|bye|bai bai|bye bye|goodbye|hen gap lai|di day|out day|off day|thoat day) /, () => pick([
+      `Tạm biệt ${nm()} nha 👋 Lúc nào cần cứ nhắn Sóng, Sóng giữ quỹ cẩn thận cho.`,
+      `Bye ${nm()}! 🌊 Nhớ góp đều tay, hè này mình gặp nhau ở biển nha.`,
+      `Hẹn gặp lại ${nm()} 💙 Sóng vẫn ở đây.`])],
     [/ (chuc ngu ngon|ngu ngon|di ngu day|di ngu thoi|good night) /, () => `Ngủ ngon nha ${nm()} 🌙 Mơ thấy biển Mỹ Khê nhé. Mai Sóng vẫn ở đây.`],
     [/ (chao buoi sang|good morning|buoi sang vui ve) /, () => `${new Date().getHours() < 11 ? "Chào buổi sáng" : "Giờ là " + timeGreet().toLowerCase().replace(" nha", "").replace(" rồi nè", " rồi").replace(" rồi đó", " rồi") + " đó 😄 nhưng Sóng vẫn chào buổi sáng"} ${nm()}! ☀️ Còn <b>${daysLeft()}</b> ngày nữa là ra biển. Hôm nay bạn định làm gì?`],
     [/ (dong luc|nan qua|muon bo cuoc|kho tiet kiem|khong tiet kiem duoc|luoi tiet kiem|khong co ky luat) /, () => {

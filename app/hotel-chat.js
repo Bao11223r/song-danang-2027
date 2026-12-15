@@ -85,7 +85,11 @@ const HotelChat = (() => {
     let intro = "";
     switch (step) {
       case "hotelStars": {
-        const stars = Number(choice) || exact;
+        const wordStars = /\b(mot|1) sao\b/.test(t) ? 1 : /\b(hai|2) sao\b/.test(t) ? 2 : /\b(ba|3) sao\b/.test(t) ? 3 : /\b(bon|4) sao\b/.test(t) ? 4 : /\b(nam|5) sao\b/.test(t) ? 5
+          : /tiet kiem|gia re|\bre\b|binh dan|homestay|hostel|nha nghi|it tien|sinh vien/.test(t) ? 2
+          : /vua phai|binh thuong|trung binh|tam trung|on ap/.test(t) ? 3
+          : /cao cap|sang|xin|resort|nghi duong|thoai mai/.test(t) ? 4 : 0;
+        const stars = Number(choice) || wordStars || exact;
         if (Number.isInteger(stars) && stars >= 1 && stars <= 5) p.stars = stars;
         else if (choice === "any" || anyWords(t)) p.stars = 0;
         else return error("Bạn thích chỗ ở hạng mấy sao, hay mình xem linh hoạt?");

@@ -14,7 +14,7 @@ const Agent = (() => {
     bh: "bao giờ", bjo: "bao giờ", bgio: "bao giờ", dg: "đang", "đg": "đang", hnay: "hôm nay", thik: "thích", thjk: "thích", iu: "yêu",
     "nhìu": "nhiều", nhiu: "nhiều", wa: "quá", qa: "quá", "qá": "quá", "wá": "quá", lm: "làm", nma: "nhưng mà", nhma: "nhưng mà", cx: "cũng", cg: "cũng",
     vs: "với", ms: "mới", mn: "mọi người", mng: "mọi người", trc: "trước", ns: "nói", ny: "người yêu", ck: "chồng", vk: "vợ",
-    oke: "ok", okela: "ok", okie: "ok", oki: "ok", dn: "Đà Nẵng", "đn": "Đà Nẵng", danang: "Đà Nẵng", mq: "mì Quảng", tks: "cảm ơn", thx: "cảm ơn", pls: "giúp mình", plz: "giúp mình",
+    oke: "ok", okela: "ok", okie: "ok", oki: "ok", dn: "Đà Nẵng", "đn": "Đà Nẵng", danang: "Đà Nẵng", mq: "mì Quảng", tks: "cảm ơn", "bít": "biết", bik: "biết", bjk: "biết", bjt: "biết", "đj": "đi", nka: "nha", "mún": "muốn", "thui": "thôi", "hôg": "không", thx: "cảm ơn", pls: "giúp mình", plz: "giúp mình",
   };
   // Tách theo từ (không dùng lookbehind để chạy được cả trên iPhone đời cũ)
   function clean(text) {
@@ -178,20 +178,55 @@ const Agent = (() => {
   }
 
   /* ---------- điểm vào ---------- */
+  /* ---------- câu hỏi chung về chuyến đi ---------- */
+  function packing() {
+    const m = Season.tripMonth(), x = Season.MONTHS[m];
+    const sea = x.beach >= 1, hot = x.heat >= 2, rain = x.rain >= 1;
+    const list = [
+      "🪪 CCCD (bắt buộc khi đi máy bay, nhận phòng), ít tiền mặt + thẻ/ví điện tử",
+      "🔌 Sạc, sạc dự phòng (dưới 20.000mAh mới được mang lên máy bay, để ở hành lý xách tay)",
+      "💊 Thuốc cá nhân, thuốc say xe, băng dán",
+      sea && "🩱 Đồ bơi, dép lê, khăn mỏng, túi chống nước cho điện thoại",
+      hot && "🧴 Kem chống nắng, mũ rộng vành, kính râm, bình nước",
+      rain && "☔ Áo mưa mỏng hoặc ô gấp",
+      !hot && "🧥 Một áo khoác mỏng cho buổi tối",
+      "🏍️ Bằng lái xe máy nếu thuê xe tự lái",
+    ].filter(Boolean);
+    return `🎒 <b>Đi Đà Nẵng tháng ${m} nên mang:</b><ul>${list.map((x) => `<li>${x}</li>`).join("")}</ul>` +
+      `<span class="hint">${esc(x.text)}. Bay giá rẻ thường chỉ có 7kg xách tay, gói đồ gọn cho đỡ tốn phí hành lý nha.</span>`;
+  }
+  function bestTime() {
+    const m = Season.tripMonth(), x = Season.MONTHS[m];
+    const good = m >= 2 && m <= 8;
+    return `📅 Đà Nẵng đẹp nhất từ <b>tháng 3 đến tháng 8</b>: khô ráo, biển xanh, tắm biển được. ` +
+      `Tháng 3–4 nắng dịu, ít đông; tháng 6–7 biển đẹp nhất nhưng nóng và đông, giá phòng cao. ` +
+      `Nên tránh tháng 10–11 vì mưa nhiều, có thể có bão.<br>` +
+      `Chuyến của bạn đang là <b>tháng ${m}</b>: ${esc(x.text.charAt(0).toLowerCase() + x.text.slice(1))}. ` +
+      (good ? "Thời điểm này ổn nha 👍" : "Nếu dời được, bạn chọn tháng 3–8 sẽ đẹp hơn. Đổi ngày đi ở mục <b>Kế hoạch</b>.");
+  }
   function handle(text) {
     if (!U() || !P().onboarded || String(text).startsWith("__")) return false;
     const t = N(text);
+    if (!findItems(text).length && / (mang gi|mang theo gi|mang theo nhung gi|chuan bi gi|chuan bi nhung gi|soan do|hanh ly|can mang|nen mang|do dac) /.test(t)) {
+      bot(packing(), menuChips()); return true;
+    }
+    if (/ (thang may|thang nao|mua nao|thoi diem nao|luc nao dep|khi nao dep|di luc nao|di khi nao|mua dep) /.test(t) && !findItems(text).length) {
+      bot(bestTime(), [{ label: "🌦️ Thời tiết lúc đi", value: "thời tiết lúc đi" }, ...menuChips().slice(0, 3)]); return true;
+    }
     if (/\d/.test(text) && / (gop|dong|nop|chuyen|da chi|da tieu) /.test(t) && !/ (neu|gia su) /.test(t)) return false; // ghi tiền: để luồng góp xử lý
     if (whatIf(text)) return true;
     let items = findItems(text), q = qOf(text);
     const pron = / (cho do|cho ay|cho nay|o do|mon do|mon nay|mon ay|cai do|cai nay|noi do|noi day|dia diem do|diem do|o day) /.test(t);
     const other = /^ (con|the con|vay con) .+ (thi sao|the nao|sao|nhi|thi) $/.test(t) || /^ con [a-z ]+ $/.test(t);
-    if (!items.length && (pron || other) && fresh() && last.items.length) items = last.items;
+    const shortFollow = q && ["when", "where", "price", "season", "tip"].includes(q) && !/\d/.test(text) &&
+      t.trim().split(" ").length <= 7 && / (the|vay|con|the con|thi|ve|gia ve|may gio|o dau|bao nhieu|the nao) /.test(t);
+    if (!items.length && (pron || other || shortFollow) && fresh() && last.items.length) items = last.items;
     if (!items.length) return false;
     if (!q && other && fresh()) q = last.q;
     if (items.length >= 2 && / (hay|hoac|voi|so voi|vs|nao re|nao hop|nao ngon|nao dep|cai nao|cho nao) /.test(t)) {
       last = { items, q: "compare", at: Date.now() };
-      bot(compare(items[0], items[1]), [...chipsFor(items[0]).slice(0, 1), ...chipsFor(items[1]).slice(0, 1), ...menuChips().slice(0, 2)]);
+      const named = (it) => { const c = chipsFor(it)[0], nm = it.name.split(/\s[–(&]/)[0]; return { ...c, label: c.label.replace(/ (khỏi|vào) kế hoạch/, "") + " " + nm }; };
+    bot(compare(items[0], items[1]), [named(items[0]), named(items[1]), ...menuChips().slice(0, 2)]);
       return true;
     }
     const it = items[0];

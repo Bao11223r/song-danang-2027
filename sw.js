@@ -1,5 +1,5 @@
 /* Giữ đủ giao diện để mở Sóng khi mất mạng, kể cả ngay sau lần truy cập đầu. */
-const CACHE = "song-v45";
+const CACHE = "song-v46";
 importScripts("./app/remind-core.js");
 
 const scope = new URL(self.registration.scope);

@@ -449,10 +449,13 @@ function menuChips() {
   return [
     ...(typeof Talk === "undefined" ? [] : [Talk.tripChip()]),
     ...(left === 0 ? [{ label: "📜 Lịch sử góp", value: "__contribution_history" }] : []),
-    ...(d > 0 ? [{ label: `💸 Góp ${fmt(d)}`, value: `góp ${d}` }] : []),
+    // Phần lẻ vài nghìn còn thiếu trong kỳ thì không gợi ý thành nút cho đỡ kỳ
+    ...(d > 0 && (d >= 20000 || d === left) ? [{ label: `💸 Góp ${fmt(d)}`, value: `góp ${d}` }] : []),
     ...(left > 0 ? [{ label: "✍️ Ghi khoản góp", value: "__other_amount" }] : []),
     { label: "📊 Tiến độ", value: "còn thiếu bao nhiêu" },
-    { label: "💬 Đã góp tháng này", value: "Tháng này mình đã góp bao nhiêu?" },
+    P().freq === "week" ? { label: "💬 Đã góp tuần này", value: "Tuần này mình đã góp bao nhiêu?" }
+      : P().freq === "day" ? { label: "💬 Đã góp hôm nay", value: "Hôm nay mình đã góp bao nhiêu?" }
+      : { label: "💬 Đã góp tháng này", value: "Tháng này mình đã góp bao nhiêu?" },
     { label: "🧾 Chi phí", value: "chi phí" },
     { label: "📅 Lịch góp", value: "lịch đóng" },
     ...(left > 0 ? [{ label: "📈 Dự báo", value: "dự báo tiến độ" }] : []),
@@ -481,8 +484,17 @@ function handle(raw, label) {
   typing.classList.add("is-typing");
   setTimeout(() => { typing.remove(); reply(text); }, Math.min(900, 320 + text.length * 12));
 }
+let pendingTail = null, trainHint = false;
+// Câu gộp hai ý: "góp 200k rồi, mà Bà Nà mấy giờ mở" → ghi khoản góp trước, trả lời phần còn lại ngay sau
+function splitMixed(text) {
+  if (String(text).startsWith("__") || flow) return null;
+  const m = /^(.*?\b(?:góp|đóng|nộp|chuyển|gop|dong|nop|chuyen)\b[^,;.?!]*\d[^,;.?!]*?)\s*(?:[,;.!]+\s*|\s+)(?:mà|còn|với lại|nhân tiện|à mà|ma|con|tiện thể)\s+(.{6,})$/i.exec(String(text).trim());
+  return m ? [m[1], m[2]] : null;
+}
 function reply(text) {
   if (!U()) return;
+  const parts = P().onboarded && splitMixed(text);
+  if (parts) { pendingTail = parts[1]; text = parts[0]; }
   if (confirmProposal(normalized(text))) return;
   if (P().onboarded && !text.startsWith("__") && !flow && text.length>3 && !keepsNumberPrivate(normalized(text))) {
     remember(U(),text);
@@ -526,6 +538,17 @@ function route(text) {
   const t = text.toLowerCase();
   if (typeof Talk !== "undefined" && Talk.crisis(text)) return;
   if (flow && STEPS.includes(flow)) return answer(flow, text, t);
+  // Đang chờ xác nhận khoản góp mà người dùng hỏi sang chuyện khác: trả lời trước, rồi nhắc lại khoản đang chờ
+  if (flow === "confirmPay" && !/^(__yes|__no|đúng|đúng rồi|ok|oke|có|yes|ừ|uh|ừm|chuẩn|đồng ý|xác nhận|ghi đi|ghi lại|huỷ|hủy|không|ko|thôi|sai)/.test(t) && !/\d/.test(t)) {
+    flow = null;
+    const a = pendingAmount;
+    setTimeout(() => {
+      if (flow) return;
+      flow = "confirmPay"; pendingAmount = a;
+      bot(`À, khoản <b>${fmt(a)}</b> lúc nãy Sóng <b>chưa ghi</b> đâu nha. Ghi vào quỹ luôn không?`,
+        [{ label: "✅ Đúng, ghi lại", value: "__yes" }, { label: "✖️ Không", value: "__no" }]);
+    }, 700);
+  }
   if (P().onboarded && !flow && typeof Agent !== "undefined" && Agent.isWhatIf(text) && Agent.handle(text)) return;
   if (P().onboarded) {
     const monthly = isMonthlyContributionQuestion(text);
@@ -544,8 +567,11 @@ function route(text) {
     const reply = readNumberReply(text, true);
     if (reply?.kind === "private") return bot("Mình để bạn tự theo dõi khoản này nha. Khi muốn ghi, chỉ cần nhắn Sóng.", menuChips());
     if (reply?.kind === "exact" && reply.low > 0) return confirmPay(reply.low);
-    flow = "amount";
-    return bot("Bạn đã góp chính xác bao nhiêu? Mình cần số đó để ghi vào quỹ.", [{ label: "Thôi, để sau", value: "__no" }]);
+    // Không có con số nào: người dùng đã nói sang chuyện khác, thả luồng hỏi số tiền ra
+    if (/\d/.test(text) || reply) {
+      flow = "amount";
+      return bot("Bạn đã góp chính xác bao nhiêu? Mình cần số đó để ghi vào quỹ.", [{ label: "Thôi, để sau", value: "__no" }]);
+    }
   }
   if (flow === "pickAmount") {
     flow = null;
@@ -554,10 +580,13 @@ function route(text) {
   }
   if (flow === "confirmPay") {
     flow = null;
-    if (/^(__yes|đúng|đúng rồi|ok|có|yes|ừ|uh|chuẩn|đồng ý|xác nhận)$/.test(t)) return doPay();
-    if (/^(__no|huỷ|hủy|không|ko|thôi|sai)/.test(t)) return bot("Ok, mình chưa ghi gì cả. Muốn ghi số khác thì gõ “góp 200k” nha.", menuChips());
+    const tail = pendingTail; pendingTail = null;
+    const after = () => tail && setTimeout(() => route(Agent.clean(tail)), 500);
+    if (/^(__yes|đúng|đúng rồi|ok|oke|có|yes|ừ|uh|ừm|chuẩn|đồng ý|xác nhận|ghi đi|ghi lại)[.!]*$/.test(t)) { doPay(); return after(); }
+    if (/^(__no|huỷ|hủy|không|ko|thôi|sai)/.test(t)) { bot("Ok, mình chưa ghi gì cả. Muốn ghi số khác thì gõ “góp 200k” nha.", menuChips()); return after(); }
   }
   if (!P().onboarded) return ask(nextStep());
+  if (/(hủy|huỷ|xóa|xoá|bỏ) (khoản |lần )?(góp|đóng)( vừa rồi| lúc nãy| mới ghi| gần nhất| vừa ghi)?|góp sai|ghi sai/.test(t)) { flow = null; return undoLast(); }
 
   if (flow === "shift" && (t === "__cancel_shift" || keepsNumberPrivate(normalized(text)))) {
     flow = null;
@@ -594,7 +623,27 @@ function route(text) {
     const mm = t.match(/(?:góp|đóng)(?: xong| đủ)? trong (.+tháng(?:[.!? ]|$).*)/);
     if (mm && readNumberReply(mm[1])) return proposeNumberEdit("months", mm[1]);
     const hit = direct.find(([, re]) => re.test(t));
-    if (hit) return startEdit(hit[0]);
+    if (hit) {
+      startEdit(hit[0]);
+      const asked = msgs.lastElementChild;
+      // Câu đã nói luôn lựa chọn ("đổi sang xe khách", "không đi Bà Nà nữa"): điền luôn, khỏi hỏi lại
+      const kind = { travel: "travel", freq: "freq", bana: "yesno" }[hit[0]];
+      const tail = kind && t.replace(/^.*?(?:đổi|sửa|chỉnh)\s*(?:phương tiện\s*)?(?:sang|thành|qua)?\s*/, "");
+      const vague = kind === "travel" && /tàu/.test(tail) && !/ghế|giường|nằm|khoang/.test(tail);
+      if (vague && flow === "travel") {
+        asked?.remove();
+        trainHint = true;
+        return bot("Đi tàu thì bạn chọn <b>ghế mềm</b> hay <b>giường nằm khoang 4</b>?", [
+          { label: `🚆 Ghế mềm ~${short(TRAVEL_OPTIONS.train_seat.amount)}`, value: "__train_seat" },
+          { label: `🛏️ Giường khoang 4 ~${short(TRAVEL_OPTIONS.train_berth.amount)}`, value: "__train_berth" },
+          { label: "Giữ như cũ", value: "__cancel_edit" }]);
+      }
+      if (kind && !vague && flow === hit[0] && (kind === "yesno" ? /không|bỏ|thôi/.test(t) || /thêm|có đi/.test(t) : chooseWord(kind, tail))) {
+        asked?.remove();
+        return answer(flow, kind === "yesno" ? (/không|bỏ|thôi/.test(t) ? "không" : "có") : tail, kind === "yesno" ? "" : tail);
+      }
+      return;
+    }
   }
   if (typeof Talk !== "undefined" && Talk.early(text)) return;
   if (understand(text)) return;
@@ -740,6 +789,14 @@ function startEdit(key, lodging) {
   }
   ask(nextStep());
 }
+// Đang sửa thông tin mà người dùng nói sang chuyện khác: giữ nguyên thông tin cũ rồi trả lời câu mới
+function leaveEdit(text) {
+  editing = null;
+  flow = null;
+  refreshAll();
+  bot("Mình giữ nguyên thông tin cũ nha, lúc nào muốn sửa thì nhắn lại.");
+  route(Agent.clean(text));
+}
 function cancelEdit() {
   editing = null;
   flow = null;
@@ -830,8 +887,15 @@ function fareAnswer(text) {
   bot(travelInfo(kind, m, P().carrier) + `<br><span class="hint">⚠️ Sóng không tự lên mạng tra giá theo thời gian thực được. Số trên lấy từ trang hãng, trang bán vé và báo chí (tra cứu 12/2026); bấm vào tên hãng để xem giá chính xác ngày bạn đi.</span>`, menuChips());
 }
 
+let retryStep = null, retryCount = 0;
 function ask(step, retry, intro = "") {
   flow = step;
+  // Hỏi lại nhiều lần mà vẫn chưa hiểu: nói rõ cách trả lời thay vì lặp y một câu
+  if (retry) {
+    retryCount = retryStep === step ? retryCount + 1 : 1;
+    retryStep = step;
+    if (retryCount >= 2) retry += "<br><span class=\"hint\">Bạn bấm một nút gợi ý bên dưới cho nhanh nha. Chưa chắc thì gõ <b>“tùy”</b> hoặc <b>“bỏ qua”</b>, Sóng chọn tạm và bạn sửa lại sau trong <b>Sửa thông tin</b>.</span>";
+  } else { retryStep = null; retryCount = 0; }
   const p = surveyUser().profile;
   const q = (html, chips) => bot(retry || (intro ? `${intro}<br>${html}` : html), chips);
   const number = html => q(html, [{label:"Bỏ qua",value:"__skip_number"}]);
@@ -957,7 +1021,7 @@ function answer(step, text, t) {
   if (HotelChat.steps.includes(step)) {
     const result = HotelChat.answer(step,text,p);
     if (result.browse) return HotelCatalog.open(p.lodging);
-    if (result.error) return ask(step,result.error);
+    if (result.error) return editing && !String(text).startsWith("__") && text.trim().split(/\s+/).length >= 3 ? leaveEdit(text) : ask(step,result.error);
     intro = result.intro || "";
   } else if (NUMBER_FIELDS[step]) {
     if (step === "income" && !keepsNumberPrivate(normalized(text)) && /\b(?:de lam gi|sao (?:lai )?hoi|co can (?:noi|khai))\b/.test(normalized(text))) {
@@ -969,8 +1033,16 @@ function answer(step, text, t) {
     intro = numericDecisionText(step, result, u);
   } else switch (step) {
     case "name": {
-      const name = cap(text.replace(/^(mình|tôi|tớ|em|anh|chị|tao)?\s*(tên là|tên|là|gọi là)\s*/i, "").replace(/[.!?]+$/, "").trim().slice(0, 30));
-      if (!name || /\d{3,}/.test(name) || /\?\s*$/.test(text)) retry = RETRY.name; else p.name = name;
+      // Chào hỏi chứ chưa nói tên: chào lại rồi hỏi tên
+      const bare = text.replace(/[!.,?~]+/g, " ").trim();
+      if (greetRe.test(bare.toLowerCase()) && /^(hi|hello|chào|chao|xin chào|alo|hế lô|hey|yo)(\s+(sóng|song|bạn|ban|bot|em|anh|chị|cậu|cau|mọi người|nha|nhé|ạ|a))*$/i.test(bare)) {
+        retry = "Chào bạn nha 👋 Mình là Sóng. Bạn tên gì để mình gọi cho thân?";
+        break;
+      }
+      const m = /(?:tên (?:mình|tôi|tớ|em|anh|chị|của mình|của tôi|của em) là|(?:mình|tôi|tớ|em|anh|chị|tao)\s*(?:tên là|tên|là)|gọi (?:mình|tôi|tớ|em|anh|chị) là|cứ gọi là|tên là|tên)\s+(.+)/i.exec(bare);
+      const raw = (m ? m[1] : bare).replace(/\s+(nha|nhé|nhe|ạ|á|đó|nè|thôi)$/i, "").trim();
+      const name = cap(raw.split(/\s*(?:,|và|còn|nhưng)\s+/)[0].slice(0, 30));
+      if (!name || /\d{3,}/.test(name) || /\?\s*$/.test(text) || name.split(/\s+/).length > 5) retry = RETRY.name; else p.name = name;
       break;
     }
     case "occupation": {
@@ -1015,7 +1087,13 @@ function answer(step, text, t) {
       break;
     }
     case "travel": {
-      const v = chooseWord("travel", text);
+      let v = chooseWord("travel", text);
+      // Vừa nói "đổi sang tàu": "giường nằm" là tàu giường, "ghế" là tàu ghế mềm
+      if (trainHint && !/xe|bus|limo|cabin|bay/.test(normalized(text))) {
+        if (/giuong|nam|khoang/.test(normalized(text))) v = "train_berth";
+        else if (/ghe|ngoi/.test(normalized(text))) v = "train_seat";
+      }
+      trainHint = false;
       if (!TRAVEL_OPTIONS[v]) retry = RETRY.choice;
       else if (p.returnDate && !tripWindow(budgetData, {...p, travel:v}).confirmed) {
         return ask(step, "Ngày và giờ đã chọn chưa đủ cho cả hai chặng bằng phương tiện này. Bạn có thể đổi ngày hoặc giờ ở Tổng quan, rồi quay lại đây chọn phương tiện.");
@@ -1050,6 +1128,7 @@ function answer(step, text, t) {
     }
 
   }
+  if (retry && editing && !String(text).startsWith("__") && text.trim().split(/\s+/).length >= 3) return leaveEdit(text);
   if (retry) return ask(step, retry);
   const nxt = nextStep();
   if (nxt) {
@@ -1291,7 +1370,8 @@ function confirmPay(a) {
   const over = remaining(U()) > 0 && a > remaining(U());
   bot(`Mình ghi là bạn vừa góp <b>${fmt(a)}</b> vào quỹ nhé?` +
     (over ? `<br><span class="hint">Số này nhiều hơn phần còn thiếu (${fmt(remaining(U()))}).</span>` : "") +
-    `<br><span class="hint">Sóng chỉ ghi sổ giúp bạn, không chuyển tiền thật.</span>`, [
+    `<br><span class="hint">Sóng chỉ ghi sổ giúp bạn, không chuyển tiền thật.</span>` +
+    (pendingTail ? `<br><span class="hint">Câu “${esc(pendingTail.slice(0, 60))}” Sóng trả lời ngay sau khi bạn chọn nha.</span>` : ""), [
     { label: "✅ Đúng, ghi lại", value: "__yes" },
     { label: "✖️ Không", value: "__no" },
   ]);
