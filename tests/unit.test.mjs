@@ -38,3 +38,15 @@ test("Đọc số tiền kiểu nói: 1tr5, 500k, 12 triệu", () => {
   assert.equal(v("12 triệu"), 12000000);
   assert.equal(v("1tr5"), 1500000);
 });
+
+test("index.html ở gốc khớp app/index.html (quên chép thì link gốc chạy bản cũ)", () => {
+  const app = readFileSync(new URL("../app/index.html", import.meta.url), "utf8");
+  const top = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const strip = (s) => s.replace(/<!-- Bản sao[^>]*-->\n?/, "").replace(/\n\s*<base href="\.\/app\/">/, "");
+  assert.equal(strip(top), app, "Chạy: python3 scripts/sync-index.py");
+});
+
+test("Mọi script trong app/index.html đều tồn tại", () => {
+  const app = readFileSync(new URL("../app/index.html", import.meta.url), "utf8");
+  for (const [, src] of app.matchAll(/<script src="([^"?]+)/g)) readFileSync(new URL(src, root));
+});
