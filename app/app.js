@@ -540,6 +540,12 @@ function route(text) {
   if (typeof Talk !== "undefined" && Talk.crisis(text)) return;
   if (flow !== "confirmPay" && HotelAdvice.route(text)) return;
   if (flow && STEPS.includes(flow)) return answer(flow, text, t);
+  if (typeof Feedback !== "undefined" && P().onboarded) {
+    if (Feedback.active()) return Feedback.follow(text);
+    const busy = ["confirmPay", "amount", "pickAmount"].includes(flow);
+    if (!busy && typeof QuickEdit !== "undefined" && QuickEdit.handle(text)) return;
+    if (!busy && Feedback.handle(text)) return;
+  }
   // Đang chờ xác nhận khoản góp mà người dùng hỏi sang chuyện khác: trả lời trước, rồi nhắc lại khoản đang chờ
   if (flow === "confirmPay" && !/^(__yes|__no|đúng|đúng rồi|ok|oke|có|yes|ừ|uh|ừm|chuẩn|đồng ý|xác nhận|ghi đi|ghi lại|huỷ|hủy|không|ko|thôi|sai)/.test(t) && !/\d/.test(t)) {
     flow = null;
@@ -717,6 +723,7 @@ function route(text) {
 // Mỗi nhóm: các trường bị xoá để hỏi lại, và có cần lập lại danh sách hoạt động không
 const EDIT_GROUPS = {
   name: { label: "👤 Tên gọi", fields: { name: null } },
+  gender: { label: "🙋 Xưng hô", fields: { gender: null } },
   age: { label: "🎂 Tuổi", fields: { age: null } },
   work: { label: "💼 Công việc", fields: { occupation: null, sources: null, income: null, payday: null } },
   income: { label: "💰 Thu nhập mỗi tháng", fields: { income: null } },
@@ -754,7 +761,7 @@ function proposeNumberEdit(step, input) {
   });
 }
 
-function profileSummary(p) {
+function profileSummary(p, asRows) {
   const tv = TRAVEL_OPTIONS[p.travel];
   const carrier = p.travel === "plane" ? ((CARRIERS.plane.find((c) => c.id === p.carrier) || {}).name || "chưa chọn hãng") : "";
   const pl = computePlan(U());
@@ -762,17 +769,30 @@ function profileSummary(p) {
     ["Tên", esc(p.name || "")], ["Tuổi", numberDescription(p, "age")],
     ["Công việc", p.occupation === "student" ? "Sinh viên" : "Đã đi làm"], ["Thu nhập", numberDescription(p, "income", fmt)],
     ["Nhịp góp", FREQ_OPTIONS[p.freq] ? FREQ_OPTIONS[p.freq].label : ""],
+    ...(p.freq === "month" && Number.isFinite(p.payday) ? [["Ngày nhận lương", "ngày " + p.payday]] : []),
     ["Góp xong", `trong ${planMonths(U())} tháng (trước ${planEnd(U()).toLocaleDateString("vi-VN")})`],
     ["Mức chi tiêu", BUDGET_OPTIONS[p.budget] ? BUDGET_OPTIONS[p.budget].label : ""],
     ["Đi lại", tv ? tv.label.replace(" (khứ hồi)", "") + (carrier ? " · " + carrier : "") : ""],
-    ["Ở phòng", HotelCatalog.description(pl.lodging)], ["Bà Nà", p.bana ? "Có" : "Không"],
+    ["Khách sạn", p.lodging ? `${p.lodging.stars ? p.lodging.stars + " sao" : "Linh hoạt"} · ${esc((HOTEL_DATA.areas[p.lodging.area] || "ở đâu cũng được"))}` : ""],
+    ["Ở phòng", HotelCatalog.description(pl.lodging)],
+    ["Xe máy", TRANSPORT_OPTIONS[p.transport] ? (p.transport === "solo" ? "🏍️ Thuê riêng" : "🛵 Đi chung") : ""],
+    ["Xưng hô", p.gender === "male" ? "Nam" : p.gender === "female" ? "Nữ" : "Không nói"],
+    ["Bà Nà", p.bana ? "Có" : "Không"],
     ["Quần áo, đồ biển", fmt(pl.personal[0].amount)], ["Quà", fmt(pl.personal[1].amount)],
   ];
+  if (asRows) return rows;
   return `<div class="fare"><table>${rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join("")}</table></div>`;
+}
+// Liệt kê đúng các mục vừa thay đổi: "Tuổi: 23 → 24"
+function changedRows(beforeRows, afterRows) {
+  const plainText = (h) => String(h).replace(/<[^>]+>/g, "");
+  const list = afterRows.filter(([k, v], i) => plainText(v) !== plainText(beforeRows[i]?.[1] ?? ""))
+    .map(([k, v], i) => `<li><b>${k}</b>: ${plainText(beforeRows.find((r) => r[0] === k)?.[1] || "chưa có")} → <b>${plainText(v)}</b></li>`);
+  return list.length ? `<ul class="changed">${list.join("")}</ul>` : "";
 }
 function editMenu() {
   const p = P();
-  bot(`✏️ <b>Thông tin bạn đã khai</b>${profileSummary(p)}Bạn muốn sửa mục nào? Sóng chỉ hỏi lại mục đó rồi tính lại chi phí và lịch góp. Tiền đã góp vẫn giữ nguyên.`,
+  bot(`✏️ <b>Thông tin bạn đã khai</b>${profileSummary(p)}Bạn muốn sửa mục nào? Sóng chỉ hỏi lại mục đó rồi tính lại chi phí và lịch góp. Tiền đã góp vẫn giữ nguyên.<br><span class="hint">Mẹo: nhắn thẳng cũng được, ví dụ “đổi tuổi thành 24”, “góp hàng tuần thôi”, “ở 3 sao”, “đổi hãng sang Bamboo”.</span>`,
     [...Object.entries(EDIT_GROUPS).map(([k, g]) => ({ label: g.label, value: "__edit:" + k })),
       { label: "🔄 Làm lại từ đầu", value: "__redo" }, { label: "✖️ Thôi", value: "__cancel_edit" }]);
 }
@@ -811,6 +831,7 @@ function finishEdit(intro = "") {
   if (ed.key === "travel" && currentTrip(u).confirmed && !tripWindow(budgetData, ed.draft).confirmed)
     return ask("travel", "Ngày và giờ hiện tại chưa đủ cho phương tiện đã chọn.");
   const before = computePlan(u);
+  const rowsBefore = profileSummary(u.profile, true);
   if (ed.key === "lodging") ed.draft.room = lodgingEstimate(ed.draft, STAY_TIERS, HOTEL_DATA).capacity;
   editing = null; flow = null;
   const p = u.profile;
@@ -824,6 +845,9 @@ function finishEdit(intro = "") {
   if (plan.fund !== before.fund || ["work","freq","months"].includes(ed.key)) delete u.shifts;
   if (ed.key === "travel") Season.setForecast(null);
   saveDb(); refreshAll();
+  const diff = changedRows(rowsBefore, profileSummary(p, true));
+  if (!diff && JSON.stringify(ed.before) === JSON.stringify(p)) return bot("Thông tin này vẫn như cũ nên Sóng không đổi gì nha 👍", [{ label: "✏️ Sửa mục khác", value: "__edit" }, ...menuChips().slice(0, 3)]);
+  intro = diff ? `${intro ? intro + "<br>" : ""}✏️ Sóng đã sửa:${diff}` : intro;
   if (ed.key === "income") return bot((intro || "Mình cập nhật thu nhập rồi.") + affordText(u), menuChips());
   const per = schedule(u, plan)[0].amount, unit = FREQ_OPTIONS[freqOf(u)].unit;
   bot(`${intro ? intro + "<br>" : ""}Đã cập nhật ✅${budgetTotalsHtml(plan)}` +

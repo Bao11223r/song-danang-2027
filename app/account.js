@@ -184,6 +184,11 @@ function renderSettings() {
       <div class="set-actions">${st === "default" ? '<button id="setNotify" class="primary">🔔 Bật thông báo</button>' : ""}${st === "needs-install" && window.SongInstall ? '<button id="setInstall">📲 Cài Sóng lên điện thoại</button>' : ""}</div>
     </section>
     ${!standalone && window.SongInstall && st !== "needs-install" ? `<section class="set-card"><h3>📲 Ứng dụng</h3><p>Mở Sóng nhanh từ màn hình chính.</p><div class="set-actions"><button id="setInstall">Cài Sóng lên điện thoại</button></div></section>` : ""}
+    <section class="set-card"><h3>📝 Hồ sơ và góp ý</h3>
+      <div class="set-row"><span>Sửa một mục hồ sơ<small>Chỉ hỏi lại đúng mục đó, không phải làm lại từ đầu. Cũng có thể nhắn Sóng: “đổi tuổi thành 24”.</small></span></div>
+      <div class="set-actions"><button id="setEdit">✏️ Sửa hồ sơ</button><button id="setFeedback">💌 Góp ý cho Sóng</button></div>
+      ${(U().feedback || []).length ? `<small class="hint">Bạn đã gửi ${(U().feedback || []).length} góp ý. Cảm ơn bạn 💙</small>` : ""}
+    </section>
     <section class="set-card"><h3>💾 Dữ liệu</h3>
       <div class="set-actions"><button id="setBackup">⬇️ Tải bản sao lưu</button><button id="setDelete" class="danger">🗑️ Xóa hồ sơ trên máy</button></div>
       <small class="hint">Hồ sơ đã đồng bộ có thể tải lại khi đăng nhập.</small>
@@ -196,5 +201,8 @@ function renderSettings() {
   on("setNotify", async () => { await Reminders.enable(); renderSettings(); refreshPanels("overview"); });
   box.querySelectorAll("#setInstall").forEach((b) => (b.onclick = () => window.SongInstall && SongInstall()));
   on("setBackup", () => backup());
+  const toChat = (v, label) => { switchTab("chat"); setTimeout(() => handle(v, label), 50); };
+  on("setEdit", () => toChat("__edit", "✏️ Sửa hồ sơ"));
+  on("setFeedback", () => toChat("__feedback", "💌 Góp ý cho Sóng"));
   on("setDelete", () => { if (confirm("Xoá hồ sơ và dữ liệu của tài khoản này khỏi trình duyệt này?")) logout(true); });
 }

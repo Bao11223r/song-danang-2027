@@ -426,7 +426,7 @@ const Talk = (() => {
       near:"Bạn đang nghĩ tới buổi đầu ở biển hay muốn xem mình còn thiếu bao nhiêu?",
       complete:"Bạn đang muốn xem lại lịch sử góp hay chuẩn bị kế hoạch đi biển?",
     }[stage];
-    bot(`Sóng chưa bắt được ý của bạn. ${prompt}`, [{label:"💬 Tâm sự",value:"__talk"}, ...talkChips(),
+    bot(`Sóng chưa bắt được ý của bạn. ${prompt}`, [{label:"💬 Tâm sự",value:"__talk"}, {label:"💌 Góp ý cho Sóng",value:"__feedback"}, ...talkChips(),
       ...(stage === "complete" ? [{label:"📜 Lịch sử góp",value:"__contribution_history"}] : [])]);
     return true;
   }
