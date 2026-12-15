@@ -476,13 +476,20 @@ function handle(raw, label) {
   if (!text || !U()) return;
   addMsg(esc(label || text), "user");
   setChips([]);
+  // Sóng "đang gõ…" một chút cho tự nhiên rồi mới trả lời
+  const typing = addMsg('<span class="typing" aria-label="Sóng đang trả lời"><i></i><i></i><i></i></span>', "bot");
+  typing.classList.add("is-typing");
+  setTimeout(() => { typing.remove(); reply(text); }, Math.min(900, 320 + text.length * 12));
+}
+function reply(text) {
+  if (!U()) return;
   if (confirmProposal(normalized(text))) return;
   if (P().onboarded && !text.startsWith("__") && !flow && text.length>3 && !keepsNumberPrivate(normalized(text))) {
     remember(U(),text);
     saveDb();
     refreshPanels("overview");
   }
-  route(text);
+  route(typeof Agent !== "undefined" ? Agent.clean(text) : text);
 }
 
 const STEPS = ["name", "age", "occupation", "sources", "income", "freq", "payday", "gender", "styles", "budget", "travel", "carrier", "room", "transport", "bana", "gear", "shopping", "months"];
@@ -518,6 +525,7 @@ function route(text) {
   const t = text.toLowerCase();
   if (typeof Talk !== "undefined" && Talk.crisis(text)) return;
   if (flow && STEPS.includes(flow)) return answer(flow, text, t);
+  if (P().onboarded && !flow && typeof Agent !== "undefined" && Agent.isWhatIf(text) && Agent.handle(text)) return;
   if (P().onboarded) {
     const monthly = isMonthlyContributionQuestion(text);
     const intent = monthly ? null : contributionQuestion(text);
@@ -584,6 +592,7 @@ function route(text) {
   }
   if (typeof Talk !== "undefined" && Talk.early(text)) return;
   if (understand(text)) return;
+  if (typeof Agent !== "undefined" && Agent.handle(text)) return;
   if (t === "__help" || /giúp gì|làm được gì|hướng dẫn|^help$|trợ giúp/.test(t)) return bot(helpText(), menuChips());
   if (t === "__other_amount") { flow = "amount"; return bot("Bạn vừa góp bao nhiêu?", [{ label: "Thôi, để sau", value: "__no" }]); }
   if (t === "__ics" || /liên kết lịch|lịch iphone|app lịch|thêm vào lịch|đặt lịch|lịch điện thoại/.test(t)) return downloadIcs();
