@@ -16,7 +16,12 @@ const Feedback = (() => {
     for (let i = rows.length - 1; i >= 0; i--) {
       const r = rows[i];
       if (!a && !r.classList.contains("user")) a = plain(r.innerHTML);
-      else if (a && r.classList.contains("user")) { q = plain(r.innerHTML); break; }
+      else if (a && r.classList.contains("user")) {
+        const x = plain(r.innerHTML);
+        // "ok", "đúng", nút xác nhận… không phải câu hỏi: tìm tiếp câu trước đó
+        if (/^(ok|oke|okie|đúng|ừ|uh|có|không|✅.*|✖️.*|đồng ý|thôi)$/i.test(x.trim())) continue;
+        q = x; break;
+      }
     }
     return { q: q.slice(0, 300), a: a.slice(0, 600) };
   }
