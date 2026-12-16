@@ -295,7 +295,7 @@ export default {
     } catch { return json({ error: "body" }, 400, origin); }
     if (billingLive(env)) {
       try {
-        const access = await accessStatus(env, uid, (req.headers.get("Authorization") || "").replace(/^Bearer /, ""), input.groupCode);
+        const access = await accessStatus(env, uid, (req.headers.get("Authorization") || "").replace(/^Bearer /, ""), input.action === "notify-group" ? input.group : input.groupCode);
         if (!access.access) return json({error:"subscription-required"},402,origin);
       } catch { return json({error:"billing-unavailable"},503,origin); }
     }
@@ -313,3 +313,4 @@ export default {
     return json({ reply: reply.slice(0, 3000), model: lastModel || undefined, tier: LABEL[lastModel] || null, effort: p.effort.label }, 200, origin);
   },
 };
+
