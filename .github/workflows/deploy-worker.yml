@@ -1,7 +1,8 @@
 # Tự deploy máy chủ AI (Cloudflare Worker "song-ai") mỗi khi worker/ thay đổi trên main, sau khi test đạt.
 # Cần 2 secret trong GitHub → Settings → Secrets and variables → Actions:
-#   CLOUDFLARE_API_TOKEN  (tạo ở dash.cloudflare.com → My Profile → API Tokens → mẫu "Edit Cloudflare Workers")
+#   CLOUDFLARE_API_TOKEN  (tạo ở Worker song-ai → Settings → Builds → API token for external CI/CD; chỉ quyền Individual Workers Editor)
 #   CLOUDFLARE_ACCOUNT_ID (c4dd6ed084b24e9f0e79af9f952bc7e8)
+# Dùng Wrangler 4 mới hỗ trợ quyền giới hạn theo Worker.
 # Tuỳ chọn: VAPID_PRIVATE_KEY (khoá thông báo nhóm) — có thì workflow tự cài vào worker.
 name: Deploy máy chủ AI
 on:
@@ -34,11 +35,11 @@ jobs:
       - name: Deploy
         if: env.CLOUDFLARE_API_TOKEN != ''
         working-directory: worker
-        run: npx --yes wrangler@3 deploy .build/song-ai.js --config wrangler.toml
+        run: npx --yes wrangler@4.174.0 deploy .build/song-ai.js --config wrangler.toml
       - name: Cài khoá thông báo nhóm
         if: env.CLOUDFLARE_API_TOKEN != '' && env.VAPID_PRIVATE_KEY != ''
         working-directory: worker
-        run: printf '%s' "$VAPID_PRIVATE_KEY" | npx --yes wrangler@3 secret put VAPID_PRIVATE_KEY --config wrangler.toml
+        run: printf '%s' "$VAPID_PRIVATE_KEY" | npx --yes wrangler@4.174.0 secret put VAPID_PRIVATE_KEY --config wrangler.toml
       - name: Kiểm tra máy chủ sau deploy
         if: env.CLOUDFLARE_API_TOKEN != ''
         run: |
