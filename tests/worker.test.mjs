@@ -173,3 +173,8 @@ test("Từ chối JSON sai kiểu, payload quá lớn; câu hỏi rỗng không 
     assert.equal((await call(JSON.stringify({question:"hi"}))).status,429);
   } finally {globalThis.fetch=original;}
 });
+
+ test("Consultation strips account context and previous assistant mistakes",()=>{
+ const m=buildMessages({question:"Tôi tìm hộ người thân",context:{task_scope:"consultation",beneficiary:"external",requested_capacity:6,nhom:{ten:"PRIVATE_GROUP"},can_xac_nhan:["PRIVATE_WARNING"],fund:1234567},history:[{role:"user",text:"phòng 6 người"},{role:"assistant",text:"CREATE_GROUP_WRONG"}]});
+ const s=JSON.stringify(m); assert.ok(s.includes("requested_capacity")); assert.ok(!s.includes("PRIVATE_GROUP")&&!s.includes("PRIVATE_WARNING")&&!s.includes("CREATE_GROUP_WRONG")&&!s.includes("1234567"));
+ });

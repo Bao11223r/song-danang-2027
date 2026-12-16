@@ -55,7 +55,7 @@ const SongAI = (() => {
   // Hỏi AI, trả về câu trả lời (chuỗi) hoặc ném lỗi. Dùng chung cho khung chat riêng và khung chat nhóm.
   async function request(text, hist = history(), scope=null) {
     scope=scope||(typeof TaskScope!=="undefined"?TaskScope.resolve(text,null,hist.filter(h=>h.role==="user").map(h=>h.text)):null);
-    if(scope)hist=hist.filter(h=>h.role==="user").slice(-4);
+    if(scope)hist=[]; // Structured task carries only relevant user-supplied details.
     const owner=U(); const uid=Cloud.uid?.();
     if (!enabled()) throw new Error("off");
     const token=await Cloud.idToken();

@@ -101,7 +101,7 @@ function reply(text) {
   if (!U()) return;
   const parts = P().onboarded && splitMixed(text);
   if (parts) { pendingTail = parts[1]; text = parts[0]; }
-  const scope = P().onboarded && !editing && typeof TaskScope !== "undefined" ? TaskScope.observe(text) : null;
+  const scope = P().onboarded && !editing && !(typeof Feedback !== "undefined" && Feedback.active()) && typeof TaskScope !== "undefined" ? TaskScope.observe(text) : null;
   if (scope && proposal) { proposal = null; }
   if (confirmProposal(normalized(text))) return;
   if (P().onboarded && !scope && !text.startsWith("__") && !flow && text.length>3 && !keepsNumberPrivate(normalized(text))) {
@@ -146,7 +146,7 @@ function route(text) {
   const t = text.toLowerCase();
   if (typeof Talk !== "undefined" && Talk.crisis(text)) return;
   if (P().onboarded && !editing && !proposal && !(typeof Feedback !== "undefined" && Feedback.active())) {
-    if (["amount","pickAmount","confirmPay","shift"].includes(flow) && TypedIntent.roomCapacity(text)) {
+    if (["amount","pickAmount","confirmPay","shift"].includes(flow) && (TypedIntent.roomCapacity(text)||typeof TaskScope !== "undefined"&&TaskScope.current())) {
       flow=null; pendingAmount=0; pendingTail=null;
       bot("Mình dừng yêu cầu tiền đang chờ. Chưa ghi khoản tiền nào.");
     }
