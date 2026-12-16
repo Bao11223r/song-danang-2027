@@ -66,7 +66,7 @@ SongRouter.register({ id: "consultation", order: 15,
 });
 SongRouter.register({ id: "watch", order: 20, when: () => typeof SongWatch !== "undefined", run: (c) => SongWatch.handle(c.raw) });
 SongRouter.register({ id: "intent-guard", order: 30, when: () => typeof IntentGuard !== "undefined", run: (c) => IntentGuard.handle(c.raw) });
-SongRouter.register({ id: "ai-first", order: 40, when: (c) => !c.flow && typeof SongAI !== "undefined", run: (c) => SongAI.answerFirst(c.raw, route) });
+SongRouter.register({ id: "ai-first", order: 40, when: (c) => !c.flow && typeof SongAI !== "undefined" && !(typeof HotelAdvice !== "undefined" && HotelAdvice.isExternalFollowup(c.raw)), run: (c) => SongAI.answerFirst(c.raw, route) });
 SongRouter.register({ id: "hotel-by-name", order: 50, when: (c) => (!c.flow || c.flow === "hotelAdvice") && typeof SongKnow !== "undefined", run: (c) => SongKnow.hotelByName(c.raw) });
 SongRouter.register({ id: "hotel-advice", order: 60, when: (c) => c.flow !== "confirmPay" && typeof HotelAdvice !== "undefined", run: (c) => HotelAdvice.route(c.raw) });
 SongRouter.register({ id: "hotel-ask", order: 70, when: (c) => c.flow !== "confirmPay" && typeof HotelAsk !== "undefined", run: (c) => HotelAsk.handle(c.raw) });

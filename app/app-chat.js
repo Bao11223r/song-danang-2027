@@ -104,7 +104,7 @@ function reply(text) {
   const scope = P().onboarded && !editing && !(typeof Feedback !== "undefined" && Feedback.active()) && typeof TaskScope !== "undefined" ? TaskScope.observe(text) : null;
   if (scope && proposal) { proposal = null; }
   if (confirmProposal(normalized(text))) return;
-  if (P().onboarded && !scope && !text.startsWith("__") && !flow && text.length>3 && !keepsNumberPrivate(normalized(text))) {
+  if (P().onboarded && !scope && !(typeof HotelAdvice !== "undefined" && HotelAdvice.isExternalFollowup(text)) && !text.startsWith("__") && !flow && text.length>3 && !keepsNumberPrivate(normalized(text))) {
     remember(U(),text);
     saveDb();
     refreshPanels("overview");
