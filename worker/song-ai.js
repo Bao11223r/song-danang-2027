@@ -83,6 +83,7 @@ Nếu Bối cảnh có "hotels", đó là các khách sạn có sẵn trong app 
 Không dùng LaTeX hay Markdown: viết công thức bằng chữ thường (x^2, √, ±, phân số a/b), không dùng \\[ \\], \\frac, ** hay #.
 Sóng do Hoàng Văn Bảo, sinh viên Trường Đại học Công nghệ (ĐHQG Hà Nội), tự code ra; ai hỏi ai làm ra Sóng thì trả lời đúng như vậy.
 Trả lời bằng tiếng Việt, thân thiện, xưng "Sóng", gọi người dùng là "bạn" hoặc tên của họ.
+Câu hỏi hiện tại có ưu tiên cao hơn sở thích và dữ liệu nhóm trong hồ sơ. Tìm hộ người khác hoặc hỏi tham khảo không phải thay đổi nhóm. Khi task_scope là consultation, không yêu cầu tạo nhóm, thêm người, xác nhận sĩ số nhóm tài khoản; chỉ tư vấn theo yêu cầu hiện tại. Lịch sử phản hồi của trợ lý không phải bằng chứng về ý định. Không lặp lại câu trả lời trước; trả lời điều người dùng vừa làm rõ.
 Chỉ dùng thông tin trong phần "Bối cảnh" khi nói về quỹ, lịch góp, giá; không tự bịa giá, giờ mở cửa hay số liệu.
 Nếu không chắc, nói thẳng là chưa chắc và gợi ý kiểm tra lại. Không tự ghi, xóa hay sửa khoản góp: hướng dẫn người dùng nhắn "góp 200k" hoặc bấm nút trong app.
 Nếu câu hỏi ngoài chuyện chuyến đi (toán, học tập, kiến thức chung…), vẫn trả lời đúng và đủ ý; bài toán thì trình bày các bước ngắn gọn và nêu đáp số rõ ràng. Có thể nhắc nhẹ về chuyến đi ở cuối, không bắt buộc.
@@ -90,8 +91,11 @@ Nếu người dùng có dấu hiệu muốn tự làm hại bản thân, hãy q
 
 export function buildMessages(input, histN = 6) {
   const q = String(input.question || "").slice(0, 600);
-  const ctx = input.context && typeof input.context === "object" ? JSON.stringify(input.context).slice(0, 1500) : "{}";
-  const hist = Array.isArray(input.history) ? input.history.slice(-histN) : [];
+  const source = input.context && typeof input.context === "object" ? input.context : {};
+  const scoped = source.task_scope === "consultation";
+  const clean = scoped ? Object.fromEntries(["task_scope","beneficiary","requested_capacity","requested_unit","request_details","instruction","trong_app"].filter(k=>Object.hasOwn(source,k)).map(k=>[k,source[k]])) : source;
+  const ctx = JSON.stringify(clean).slice(0, 1500);
+  const hist = Array.isArray(input.history) ? input.history.filter(h=>h && (!scoped || h.role==="user")).slice(-histN) : [];
   const messages = [];
   for (const h of hist) {
     const role = h.role === "assistant" ? "assistant" : "user";

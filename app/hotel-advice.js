@@ -441,7 +441,7 @@ const HotelAdvice = (() => {
   const shown = () => (owns() && state?.last ? state.last.map((r)=>r.hotel) : []);
 
   let capacityContext=null;
-  function capacityQuery(text) {
+  function capacityQuery(text, options={}) {
     if (typeof TypedIntent === "undefined") return false;
     let req=TypedIntent.roomCapacity(text);
     let t=normalized(text).replace(/\s+/g," ");
@@ -478,7 +478,7 @@ const HotelAdvice = (() => {
       return "• <b>"+esc(r.hotel.name)+"</b> — "+esc(r.room.name)+" · "+r.capacity+" người/"+(kind(r)==="room"?"phòng":"căn")+" · "+rate+"<br>📍 "+esc(r.hotel.address||"Đà Nẵng")+" · <a href=\""+esc(r.room.source||r.hotel.source)+"\" target=\"_blank\" rel=\"noopener noreferrer\">Thông tin ↗</a>";
     }).join("<br>");
     const type=req.kind==="room"?"phòng":req.kind==="villa"?"villa":"căn hộ";
-    let message="Mình hiểu: bạn cần <b>một "+type+" chứa "+req.guests+" người</b>, không tự chia thành nhiều phòng. Mình chỉ dùng yêu cầu trong tin nhắn này, không lấy tiện ích cũ trong hồ sơ.";
+    let message=(options.external?"Mình hiểu bạn đang tìm hộ người khác. Không cần sửa nhóm hay hồ sơ của bạn.<br>":"")+"Mình hiểu: bạn cần <b>một "+type+" chứa "+req.guests+" người</b>, không tự chia thành nhiều phòng. Mình chỉ dùng yêu cầu trong tin nhắn này, không lấy tiện ích cũ trong hồ sơ.";
     if(matches.length)message+="<br><br>"+render(matches);
     else message+="<br>Danh mục hiện tại chưa có "+type+" đáp ứng đủ yêu cầu này. Không có nghĩa là ngoài thực tế không tồn tại.";
     if(alternatives.length)message+="<br><br><b>Phương án khác nếu bạn chấp nhận thuê cả căn (không phải một phòng):</b><br>"+render(alternatives);

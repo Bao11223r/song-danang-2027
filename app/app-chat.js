@@ -81,12 +81,14 @@ const jump = () => mascotDo("jump");
 function handle(raw, label) {
   const text = String(raw).trim();
   if (!text || !U()) return;
+  const owner = U();
+  if (typeof SongAI !== "undefined") SongAI.newTurn();
   addMsg(esc(label || text), "user");
   setChips([]);
   // Sóng "đang gõ…" một chút cho tự nhiên rồi mới trả lời
   const typing = addMsg('<span class="typing" aria-label="Sóng đang trả lời"><i></i><i></i><i></i></span>', "bot");
   typing.classList.add("is-typing");
-  setTimeout(() => { typing.remove(); reply(text); }, window.__songFast ? 0 : Math.min(900, 320 + text.length * 12)); // bộ kiểm tra tắt độ trễ
+  setTimeout(() => { typing.remove(); if (U() === owner) reply(text); }, window.__songFast ? 0 : Math.min(900, 320 + text.length * 12)); // bộ kiểm tra tắt độ trễ
 }
 let pendingTail = null, trainHint = false;
 // Câu gộp hai ý: "góp 200k rồi, mà Bà Nà mấy giờ mở" → ghi khoản góp trước, trả lời phần còn lại ngay sau
@@ -99,8 +101,10 @@ function reply(text) {
   if (!U()) return;
   const parts = P().onboarded && splitMixed(text);
   if (parts) { pendingTail = parts[1]; text = parts[0]; }
+  const scope = P().onboarded && !editing && typeof TaskScope !== "undefined" ? TaskScope.observe(text) : null;
+  if (scope && proposal) { proposal = null; }
   if (confirmProposal(normalized(text))) return;
-  if (P().onboarded && !text.startsWith("__") && !flow && text.length>3 && !keepsNumberPrivate(normalized(text))) {
+  if (P().onboarded && !scope && !text.startsWith("__") && !flow && text.length>3 && !keepsNumberPrivate(normalized(text))) {
     remember(U(),text);
     saveDb();
     refreshPanels("overview");
@@ -146,6 +150,7 @@ function route(text) {
       flow=null; pendingAmount=0; pendingTail=null;
       bot("Mình dừng yêu cầu tiền đang chờ. Chưa ghi khoản tiền nào.");
     }
+    if ((!flow || flow === "hotelAdvice") && typeof TaskScope !== "undefined" && TaskScope.handle(text)) return;
     if ((!flow || flow === "hotelAdvice") && HotelAdvice.capacityQuery(text)) return;
   }
   if (typeof SongWatch !== "undefined" && SongWatch.handle(text)) return;

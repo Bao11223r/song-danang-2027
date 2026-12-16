@@ -34,12 +34,13 @@ const SongAI = (() => {
   let off = false; // tắt tạm nếu máy chủ báo hết lượt hoặc lỗi liên tục
   let fails = 0;
   const enabled = () => !!SONG_AI_URL && !off && typeof Cloud !== "undefined" && Cloud.active() && !!Cloud.idToken;
-  const plain = (el) => (el.innerText || "").replace(/\s+/g, " ").trim();
+  const plain = (el) => { const b=el.querySelector(".bubble")?.cloneNode(true)||el.cloneNode(true); b.querySelectorAll(".hint,.fine,.typing").forEach(x=>x.remove()); return (b.innerText||b.textContent||"").replace(/\s+/g," ").trim(); };
   function history() {
     return [...msgs.querySelectorAll(".msg:not(.is-typing)")].slice(-11, -1)
       .map((m) => ({ role: m.classList.contains("user") ? "user" : "assistant", text: plain(m).slice(0, 400) }));
   }
-  function context() {
+  function context(text, scope=null) {
+    if (scope) return TaskScope.context(scope);
     try {
       const u = U(), p = u.profile;
       const base = { app: "Sóng do Hoàng Văn Bảo (sinh viên Trường Đại học Công nghệ, ĐHQG Hà Nội) tự code ra", name: p.name || null, onboarded: !!p.onboarded, couple: typeof Team !== "undefined" && Team.isCouple ? Team.isCouple() : false };
@@ -48,22 +49,28 @@ const SongAI = (() => {
       const plan = computePlan(u);
       return { ...base, tripMonth: Season.tripMonth(), departure: P().departDate || null, travel: p.travel, carrier: p.carrier,
         fund: plan.fund, paid: paid(u), left: remaining(u), months: p.months, styles: p.styles, bana: p.bana,
-        so_nguoi_trong_ho_so_cho_o: (p.lodging?.groups || []).reduce((a, b) => a + b, 0) || null, ...(typeof SongWatch !== "undefined" ? SongWatch.forAI() : {}) };
+        so_nguoi_trong_ho_so_cho_o: (p.lodging?.groups || []).reduce((a, b) => a + b, 0) || null, ...(typeof SongWatch !== "undefined" && /\b(nhom|doan|ho so|quy|lich gop)\b/.test(normalized(text)) ? SongWatch.forAI() : {}) };
     } catch { return {}; }
   }
   // Hỏi AI, trả về câu trả lời (chuỗi) hoặc ném lỗi. Dùng chung cho khung chat riêng và khung chat nhóm.
-  async function ask(text, hist = history()) {
+  async function request(text, hist = history(), scope=null) {
+    scope=scope||(typeof TaskScope!=="undefined"?TaskScope.resolve(text,null,hist.filter(h=>h.role==="user").map(h=>h.text)):null);
+    if(scope)hist=hist.filter(h=>h.role==="user").slice(-4);
+    const owner=U(); const uid=Cloud.uid?.();
     if (!enabled()) throw new Error("off");
-    const r = await fetch(SONG_AI_URL, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + await Cloud.idToken() },
-      body: JSON.stringify({ question: String(text).slice(0, 600), history: hist, context: { ...context(), ...(typeof SongKnow !== "undefined" ? SongKnow.forAI(text) : {}) }, ...pref() }) });
+    const token=await Cloud.idToken();
+    if(U()!==owner||Cloud.uid?.()!==uid)throw new Error("stale session");
+    const r = await fetch(SONG_AI_URL, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify({ question: String(text).slice(0, 600), history: hist, context: { ...context(text,scope), ...(typeof SongKnow !== "undefined" ? SongKnow.forAI(scope?.query||text) : {}) }, ...pref() }) });
     if (r.status === 429) { off = true; throw new Error("limit"); }
     if (!r.ok) { if (++fails >= 3) off = true; throw new Error("http " + r.status); }
     const { reply, tier, effort } = await r.json();
     if (!reply) throw new Error("empty");
-    lastMeta = { tier, effort };
+    if(U()!==owner||Cloud.uid?.()!==uid)throw new Error("stale session");
     fails = 0;
-    return reply;
+    return {reply,tier,effort};
   }
+  async function ask(text,hist=history()){return (await request(text,hist)).reply;}
   // Bỏ ký hiệu LaTeX/Markdown mà một số mô hình hay viết, đổi sang chữ dễ đọc trên điện thoại
   function tidy(t) {
     let s = String(t);
@@ -77,16 +84,29 @@ const SongAI = (() => {
     return s.trim();
   }
   // Trả về true nếu đã nhận việc trả lời (kể cả khi đang chờ AI)
+  let turn=0, inFlight=null;
+  function newTurn(){turn++;inFlight=null;}
   function answer(text, fallback, after) {
     if (!enabled()) return false;
+    const owner=U(), uid=Cloud.uid?.(), id=turn;
+    const scope=typeof TaskScope!=="undefined"?TaskScope.current():null;
+    if(inFlight?.id===id&&inFlight.owner===owner)return true;
+    const ticket={id,owner};inFlight=ticket;
+    const current=()=>turn===id&&U()===owner&&Cloud.uid?.()===uid;
     const typing = addMsg('<span class="typing" aria-label="Sóng đang nghĩ"><i></i><i></i><i></i></span>', "bot");
     typing.classList.add("is-typing");
-    ask(text).then((reply) => {
+    request(text,history(),scope).then(({reply,tier,effort}) => {
       typing.remove();
-      const who = lastMeta?.tier ? `${lastMeta.tier}${lastMeta.effort ? " · " + lastMeta.effort : ""}` : "AI";
+      if(inFlight===ticket)inFlight=null;
+      if(!current())return;
+      if(scope && /\b(?:tao nhom moi|them nguoi vao nhom|them thanh vien vao nhom|xac nhan (?:lai )?(?:so nguoi|si so) trong nhom|kiem tra lai thong tin nhom)\b/.test(normalized(reply))){
+        if(scope.request&&scope.query){HotelAdvice.capacityQuery(scope.query,{external:scope.beneficiary==="external"});return;}
+        bot("Mình tư vấn riêng, không cần đổi nhóm. Bạn cho mình số người và loại chỗ ở cần tìm nhé.",menuChips());return;
+      }
+      const who = tier ? `${tier}${effort ? " · " + effort : ""}` : "AI";
       bot(esc(tidy(reply)).replace(/\n+/g, "<br>") + `<br><span class="hint">✨ Sóng trả lời bằng ${esc(who)}, có thể chưa chính xác. Thấy sai thì nhắn “sai rồi” nha.</span>`, after ? [] : menuChips());
-      if (after) setTimeout(after, 600);
-    }).catch((e) => { typing.remove(); if (typeof SongDiag !== "undefined") SongDiag.record("ai-fail", String(e?.message || e), { q: text }); fallback(); });
+      if (after) setTimeout(()=>{if(current())after();}, 600);
+    }).catch((e) => { typing.remove(); if(inFlight===ticket)inFlight=null; if(!current())return; if (typeof SongDiag !== "undefined") SongDiag.record("ai-fail", String(e?.message || e), {}); fallback(); });
     return true;
   }
   // Câu này có giống một câu hỏi không (để biết lúc đang khảo sát người dùng hỏi chuyện khác)
@@ -122,7 +142,7 @@ const SongAI = (() => {
     if (!enabled() || !aiFirst(text)) return false;
     return answer(text, () => { skipOnce = String(text); rest(text); });
   }
-  return { answer, answerFirst, aiFirst, ask, tidy, enabled, looksLikeQuestion, isSideQuestion, MODELS, EFFORTS, pref, setPref, labelOf };
+  return { answer, answerFirst, aiFirst, ask, newTurn, tidy, enabled, looksLikeQuestion, isSideQuestion, MODELS, EFFORTS, pref, setPref, labelOf };
 })();
 
 // Khi quy tắc không hiểu: hỏi AI trước, AI lỗi thì quay về câu "chưa bắt được ý"
