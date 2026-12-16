@@ -1,0 +1,48 @@
+# Tự deploy máy chủ AI (Cloudflare Worker "song-ai") mỗi khi worker/ thay đổi trên main, sau khi test đạt.
+# Cần 2 secret trong GitHub → Settings → Secrets and variables → Actions:
+#   CLOUDFLARE_API_TOKEN  (tạo ở dash.cloudflare.com → My Profile → API Tokens → mẫu "Edit Cloudflare Workers")
+#   CLOUDFLARE_ACCOUNT_ID (c4dd6ed084b24e9f0e79af9f952bc7e8)
+# Tuỳ chọn: VAPID_PRIVATE_KEY (khoá thông báo nhóm) — có thì workflow tự cài vào worker.
+name: Deploy máy chủ AI
+on:
+  push:
+    branches: [main]
+    paths: ["worker/**", ".github/workflows/deploy-worker.yml", "scripts/worker-build.mjs"]
+  workflow_dispatch:
+concurrency: deploy-worker
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test máy chủ AI trước khi deploy
+        run: node --test tests/worker.test.mjs
+      - name: Chưa có secret Cloudflare
+        if: env.CLOUDFLARE_API_TOKEN == ''
+        run: echo "::warning::Chưa có CLOUDFLARE_API_TOKEN nên bỏ qua deploy. Xem hướng dẫn ở đầu tệp này."
+      - name: Tạo bản deploy
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: node scripts/worker-build.mjs
+      - name: Deploy
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        working-directory: worker
+        run: npx --yes wrangler@3 deploy .build/song-ai.js --config wrangler.toml
+      - name: Cài khoá thông báo nhóm
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.VAPID_PRIVATE_KEY != ''
+        working-directory: worker
+        run: printf '%s' "$VAPID_PRIVATE_KEY" | npx --yes wrangler@3 secret put VAPID_PRIVATE_KEY --config wrangler.toml
+      - name: Kiểm tra máy chủ sau deploy
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X OPTIONS -H 'Origin: https://bao11223r.github.io' https://song-ai.hoangvanbao0811.workers.dev)
+          echo "OPTIONS → $code"; test "$code" = "204"
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Origin: https://bao11223r.github.io' https://song-ai.hoangvanbao0811.workers.dev)
+          echo "POST không đăng nhập → $code"; test "$code" = "401"

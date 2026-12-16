@@ -190,6 +190,9 @@ function renderSettings() {
       <div class="set-actions"><button id="setEdit">✏️ Sửa hồ sơ</button><button id="setFeedback">💌 Góp ý cho Sóng</button></div>
       ${(U().feedback || []).length ? `<small class="hint">Bạn đã gửi ${(U().feedback || []).length} góp ý. Cảm ơn bạn 💙</small>` : ""}
     </section>
+    <section class="set-card"><h3>🛠️ Báo lỗi</h3>
+      <label class="set-toggle"><span>Gửi báo lỗi ẩn danh<small>Khi Sóng gặp lỗi hoặc không trả lời được, gửi mô tả ngắn cho người phát triển để sửa. Không gửi thu nhập, mật khẩu hay số tài khoản.</small></span><input type="checkbox" id="setDiag" ${P().diagOff === true ? "" : "checked"}></label>
+    </section>
     <section class="set-card"><h3>💾 Dữ liệu</h3>
       <div class="set-actions"><button id="setBackup">⬇️ Tải bản sao lưu</button><button id="setDelete" class="danger">🗑️ Xóa hồ sơ trên máy</button></div>
       <small class="hint">Hồ sơ đã đồng bộ có thể tải lại khi đăng nhập.</small>
@@ -197,6 +200,8 @@ function renderSettings() {
   </div>`;
   if (updateCard) box.querySelector(".settings h2").after(updateCard);
   const on = (id, f) => { const x = document.getElementById(id); if (x) x.onclick = f; };
+  const dg = $("#setDiag");
+  if (dg) dg.onchange = (e) => { P().diagOff = !e.target.checked; saveDb(); };
   const gn = $("#setGroupNotify");
   if (gn) gn.onchange = (e) => { P().groupNotify = e.target.checked; saveDb(); if (typeof Reminders !== "undefined") Reminders.update(); };
   $("#setRemember").onchange = (e) => { remembered = e.target.checked; if (remembered) remember(); else forget(); };

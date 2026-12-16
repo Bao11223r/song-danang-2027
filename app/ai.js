@@ -86,7 +86,7 @@ const SongAI = (() => {
       const who = lastMeta?.tier ? `${lastMeta.tier}${lastMeta.effort ? " · " + lastMeta.effort : ""}` : "AI";
       bot(esc(tidy(reply)).replace(/\n+/g, "<br>") + `<br><span class="hint">✨ Sóng trả lời bằng ${esc(who)}, có thể chưa chính xác. Thấy sai thì nhắn “sai rồi” nha.</span>`, after ? [] : menuChips());
       if (after) setTimeout(after, 600);
-    }).catch(() => { typing.remove(); fallback(); });
+    }).catch((e) => { typing.remove(); if (typeof SongDiag !== "undefined") SongDiag.record("ai-fail", String(e?.message || e), { q: text }); fallback(); });
     return true;
   }
   // Câu này có giống một câu hỏi không (để biết lúc đang khảo sát người dùng hỏi chuyện khác)

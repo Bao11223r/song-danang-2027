@@ -1,0 +1,20 @@
+# Mỗi 6 tiếng kiểm tra app và máy chủ AI còn sống. Lỗi thì GitHub gửi email cho chủ repo.
+name: Kiểm tra sức khoẻ
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: App trên GitHub Pages
+        run: |
+          html=$(curl -fsSL https://bao11223r.github.io/song-danang-2027/)
+          echo "$html" | grep -q "Sóng" || { echo "::error::Trang app không có nội dung mong đợi"; exit 1; }
+          curl -fsS -o /dev/null https://bao11223r.github.io/song-danang-2027/sw.js
+      - name: Máy chủ AI
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X OPTIONS -H 'Origin: https://bao11223r.github.io' https://song-ai.hoangvanbao0811.workers.dev)
+          echo "OPTIONS → $code"; test "$code" = "204" || { echo "::error::Máy chủ AI không phản hồi đúng"; exit 1; }
