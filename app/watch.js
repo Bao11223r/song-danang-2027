@@ -44,6 +44,23 @@ const SongWatch = (() => {
         text: `Bạn đã ghi góp <b>${fmt(have)}</b>, nhiều hơn mục tiêu ${fmt(fund)} khoảng ${fmt(have - fund)}. Có khoản nào ghi nhầm không?`,
         chips: [{ label: "📜 Lịch sử góp", value: "lịch sử góp" }, { label: "✏️ Sửa một khoản", value: "sửa khoản góp" }, { label: "Đúng rồi", value: "__watch:keep" }] });
     }
+    // Kỳ góp đã trễ mà chưa góp đủ
+    if (typeof scheduleState === "function") {
+      const late = scheduleState(u).find((x) => x.state === "late");
+      if (late) out.push({ sig: `late:${dateKey(late.r.date)}:${late.left}`, kind: "info",
+        text: `Kỳ góp <b>${late.r.date.toLocaleDateString("vi-VN")}</b> đã qua mà còn thiếu <b>${fmt(late.left)}</b>. Bạn góp bù luôn, hay dời sang kỳ sau?`,
+        chips: [{ label: `＋ Góp ${short(late.left)}`, value: `__watch:pay:${late.i}` }, { label: "Dời sang kỳ sau", value: "Tháng này đóng ít, tháng sau bù được không?" }, { label: "Để sau", value: "__watch:keep" }] });
+    }
+    // Còn 7 ngày nữa là đi: nhắc chuẩn bị (kèm gợi ý chỗ trong nhà nếu dự báo mưa)
+    const trip = currentTrip(u), days = trip.confirmed ? Math.ceil((trip.start - Date.now()) / 86400000) : null;
+    if (days != null && days >= 0 && days <= 7) {
+      const rainy = typeof Season !== "undefined" && Season.forecast?.()?.rainy;
+      out.push({ sig: `depart:${tripDay(trip.firstDay)}`, kind: "info",
+        text: `Còn <b>${days === 0 ? "hôm nay" : days + " ngày"}</b> là đi Đà Nẵng rồi 🌊 Kiểm tra giúp Sóng: giấy tờ tuỳ thân, vé đi và về, xác nhận đặt phòng, thuốc cá nhân, sạc dự phòng.` +
+          (remaining(u) > 0 ? `<br>Quỹ còn thiếu <b>${fmt(remaining(u))}</b>, nhớ góp nốt trước ngày đi nha.` : "") +
+          (rainy ? "<br>🌧️ Dự báo có mưa trong mấy ngày đi, Sóng gợi ý thêm vài chỗ chơi trong nhà." : ""),
+        chips: [...(rainy ? [{ label: "🌧️ Chỗ chơi khi mưa", value: "trời mưa thì đi đâu" }] : []), { label: "🗓️ Xem lịch trình", value: "__tab:explore" }, { label: "Đã chuẩn bị", value: "__watch:keep" }] });
+    }
     const ack = new Set(p.watchAck || []);
     return out.filter((c) => !ack.has(c.sig));
   }
@@ -84,6 +101,8 @@ const SongWatch = (() => {
       return true;
     }
     if (raw === "__watch:other") { bot("Đoàn đi thật sự bao nhiêu người? Nhắn kiểu “nhóm mình 4 người” là Sóng cập nhật.", menuChips()); return true; }
+    const pay = raw.match(/^__watch:pay:(\d{1,3})$/);
+    if (pay) { markRow(+pay[1]); return true; }
     const m = raw.match(/^__watch:people:(\d{1,3})$/);
     if (m) {
       const n = +m[1], had = p.lodging || {};

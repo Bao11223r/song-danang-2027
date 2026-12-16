@@ -109,5 +109,5 @@ const Season = (() => {
     if (s.heat === 2 && !q.nuocdua) q.nuocdua = 1;
     return q;
   }
-  return { MONTHS, score, rank, label, now, summary, monthName, planIssues, adjustPlan, setForecast, tripMonth };
+  return { MONTHS, score, rank, label, now, summary, monthName, planIssues, adjustPlan, setForecast, forecast: () => forecast, tripMonth };
 })();

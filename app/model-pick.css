@@ -41,3 +41,8 @@
 .model-sheet .ms-effort button.on { background: #07687a; color: #fff; }
 .model-sheet .ms-note { margin: 8px 4px 0; font-size: 12.5px; color: #4d6870; }
 .model-sheet .ms-foot { margin: 8px 4px 2px; font-size: 11.5px; color: #789; }
+/* Nút nói 🎤 cạnh ô nhập */
+#chat .composer .voice-btn { flex:none; order:0; min-width:46px; min-height:48px; padding:0; border-radius:14px; font-size:20px; background:#eaf6f7; color:#07687a; border:1px solid #cce4e8; box-shadow:none; }
+#chat .composer .voice-btn.on { background:#07687a; color:#fff; animation:voice-pulse 1.2s ease-in-out infinite; }
+@keyframes voice-pulse { 50% { box-shadow:0 0 0 6px #07687a33; } }
+#chat .composer:has(.voice-btn) input { flex-basis:calc(100% - 130px); }
