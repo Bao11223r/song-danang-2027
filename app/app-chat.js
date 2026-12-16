@@ -141,6 +141,7 @@ function priceLookup(text) {
 function route(text) {
   const t = text.toLowerCase();
   if (typeof Talk !== "undefined" && Talk.crisis(text)) return;
+  if (typeof IntentGuard !== "undefined" && IntentGuard.handle(text)) return;
   if (typeof SongWatch !== "undefined" && SongWatch.handle(text)) return;
   if ((!flow || flow === "hotelAdvice") && typeof SongKnow !== "undefined" && SongKnow.hotelByName(text)) return;
   if (flow !== "confirmPay" && HotelAdvice.route(text)) return;
