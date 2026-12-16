@@ -6,7 +6,7 @@ const encoder = new TextEncoder();
 const API = "https://api-merchant.payos.vn/v2/payment-requests";
 export const PLANS = Object.freeze({
   personal: Object.freeze({ amount: 49000, description: "Song AI ca nhan" }),
-  group: Object.freeze({ amount: 200000, description: "Song AI nhom" }),
+  group: Object.freeze({ amount: 200000, description: "Song AI nhom", maxMembers: 4 }),
 });
 const RETURN = "https://bao11223r.github.io/song-danang-2027/pricing/";
 
