@@ -42,6 +42,17 @@ test("new guest count and current preferences replace stale capacity; unrelated 
  s=ctx.S.resolve("không cần hồ bơi",s);
  assert.ok(s.details.some(x=>x.includes("khong can ho boi")));
  assert.equal(ctx.S.resolve("khách sạn Novotel ở đâu",s),null);
- assert.equal(ctx.S.resolve("tư vấn chia phòng cho 8 người",s),null);
+ assert.equal(ctx.S.resolve("tư vấn chia phòng cho 8 người",s)?.mode,"party_consultation");
  assert.equal(ctx.S.resolve("200",s),null);
+});
+
+test("external hotel party is isolated, not forced into a single room",()=>{
+ const s=ctx.S.resolve("tìm khách sạn cho người thân 8 người");
+ assert.equal(s.mode,"party_consultation");
+ assert.equal(s.beneficiary,"external");
+ assert.equal(s.request,null);
+ const clarified=ctx.S.resolve("tôi tìm hộ người thân",null,["gợi ý khách sạn cho nhóm 8 người"]);
+ assert.equal(clarified.mode,"party_consultation");
+ assert.ok(clarified.details[0].includes("8 nguoi"));
+ assert.equal(ctx.S.resolve("tư vấn chia phòng cho nhóm tôi",ctx.S.resolve("phòng 6 người cho người thân")),null);
 });

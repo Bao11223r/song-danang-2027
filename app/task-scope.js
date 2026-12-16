@@ -14,9 +14,17 @@ const TaskScope=(()=>{
  function resolve(raw, previous=null, history=[]){
   const t=norm(raw);
   if(!t||t.startsWith("__")||change(t)||newTopic(t)||own(t)&&!external(t)&&!lodging(t)||
-    /\b(?:chia phong|tach phong|nam rieng|nu rieng|nhieu phong|dung tu van|tu van lai|dat phong|huy phong)\b/.test(t))return null;
+    /\b(?:dung tu van|tu van lai|dat phong|huy phong)\b/.test(t))return null;
   const req=TypedIntent.roomCapacity(raw);
   const other=external(t);
+  const split=/\b(?:chia phong|tach phong|nam rieng|nu rieng|nhieu phong)\b/.test(t);
+  const pair=/\b(?:cap doi|hai dua|vo chong|ban trai|ban gai|nguoi yeu|trang mat)\b/.test(t);
+  // A party isn't necessarily one room. Explicit external party advice starts
+  // its own read-only questionnaire, never HotelAdvice.fromProfile().
+  if((!req||split)&&(other&&lodging(t)&&(split||pair||/\b(?:khach san|cho o|luu tru)\b/.test(t))||previous?.beneficiary==="external"&&split&&!own(t))){
+    return {mode:"party_consultation",beneficiary:"external",request:null,guests:previous?.request?.guests??null,details:previous?.details||[],query:String(raw).slice(0,600)};
+  }
+  if(split)return null;
   const corrected=countFollow(t);
   const bare=t.match(/^(\d{1,3})[.!?]*$/);
   if(!req&&!other&&(!previous||!shortFollow(t)&&!corrected&&!(bare&&!previous.request)))return null;
@@ -28,10 +36,15 @@ const TaskScope=(()=>{
       if(change(p)||newTopic(p))break;
       const found=TypedIntent.roomCapacity(entry);
       if(found){prior={request:found,details:[p.replace(found.phrase," ")]};break;}
+      if(lodging(p)&&/\b(?:tu van|goi y|tim|chon|can|de xuat)\b/.test(p)){
+        prior={mode:"party_consultation",request:null,details:[p]};break;
+      }
       if(!external(p)&&!shortFollow(p)&&!lodging(p))break;
     }
   }
   if(other&&!lodging(t)&&!prior&&!req)return null;
+  if(other&&!req&&prior?.mode==="party_consultation")
+    return {mode:"party_consultation",beneficiary:"external",request:null,details:prior.details||[],query:String(raw).slice(0,600)};
   const beneficiary=other||prior?.beneficiary==="external"&&!own(t)?"external":"consultation";
   let request=req||prior?.request||null;
   const n=+(corrected?.[1]||(!request&&bare?.[1])||0);
@@ -57,6 +70,11 @@ const TaskScope=(()=>{
  function current(){return owner===U()&&Date.now()-stamp<=10*60e3?active:null;}
  function handle(raw){
   const s=current();if(!s)return false;
+  if(s.mode==="party_consultation"){
+    active=null; // The dedicated questionnaire owns subsequent turns.
+    HotelAdvice.startExternal(s.query,{guests:s.guests,details:s.details});
+    return true;
+  }
   if(s.request&&s.query)return HotelAdvice.capacityQuery(s.query,{external:s.beneficiary==="external",request:s.request,details:s.details});
   // No confirmed party size. Do not borrow the account's group size.
   if(s.beneficiary==="external"){

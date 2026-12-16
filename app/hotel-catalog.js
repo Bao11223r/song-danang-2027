@@ -78,11 +78,11 @@ const HotelCatalog = (() => {
       entries.map(([value,name])=>`<option value="${value}" ${String(filters[key]) === String(value) ? "selected" : ""}>${name}</option>`).join("")}</select></label>`;
   }
 
-  function bookingLink(h) {
+  function bookingLink(h, {isolated=false}={}) {
     const booking = new URL("https://www.booking.com/searchresults.vi.html");
     booking.searchParams.set("ss",h.name + ", Đà Nẵng");
-    const trip = currentTrip();
-    if (trip.confirmed && trip.nights > 0) {
+    const trip = isolated ? null : currentTrip();
+    if (trip?.confirmed && trip.nights > 0) {
       booking.searchParams.set("checkin",tripDay(trip.firstDay));
       booking.searchParams.set("checkout",tripDay(trip.lastDay));
     }
