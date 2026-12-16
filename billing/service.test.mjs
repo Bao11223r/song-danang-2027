@@ -57,3 +57,17 @@ test("staging cannot create real checkout; foreign origins rejected",async()=>{
   assert.equal((await handleBilling(req("checkout",{},true,"https://evil.example"),env,auth,gateway)).status,403);
   assert.equal(n,0);
 });
+
+test("setup only accepts signed verification and never creates or settles a payment",async()=>{
+ const {env,sql}=setup();env.BILLING_MODE="setup";
+ const gateway=async()=>{throw Error("must not contact provider");};
+ const data={orderCode:123,paymentLinkId:"sample",amount:3000,currency:"VND",code:"00"};
+ const signature=await signData(data,env.PAYOS_CHECKSUM_KEY);
+ const body={data,code:"00",success:true,signature};
+ assert.equal((await handleBilling(req("checkout",{},true),env,auth,gateway)).status,503);
+ assert.equal((await handleBilling(req("webhook",body,false,""),env,auth,gateway)).status,200);
+ assert.equal((await handleBilling(req("webhook",{...body,signature:"0".repeat(64)},false,""),env,auth,gateway)).status,400);
+ assert.equal(sql.prepare("SELECT count(*) AS c FROM settlements").get().c,0);
+ sql.exec("DROP TRIGGER grant_month_once");
+ assert.equal((await handleBilling(req("webhook",body,false,""),env,auth,gateway)).status,503);
+});
