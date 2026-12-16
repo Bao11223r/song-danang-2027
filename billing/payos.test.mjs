@@ -10,7 +10,7 @@ function actualStatus(over={}) { return {id:order.paymentLinkId,orderCode:order.
 test("server controls both VND prices; invalid plan or code rejected",async()=>{
   const personal=await createPayload("personal",123,cfg.checksumKey);
   const group=await createPayload("group",124,cfg.checksumKey);
-  assert.equal(personal.amount,49000);assert.equal(group.amount,129000);
+  assert.equal(personal.amount,49000);assert.equal(group.amount,200000);
   assert.equal(PLANS.personal.amount,49000);
   await assert.rejects(createPayload("__proto__",1,cfg.checksumKey),/unknown-plan/);
   await assert.rejects(createPayload("personal",0,cfg.checksumKey),/invalid-order/);
