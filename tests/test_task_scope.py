@@ -18,3 +18,17 @@ def test_third_party_room_consultation(app):
     assert not c.js("proposal")
     r=c.say("nhóm tôi bao nhiêu người")
     assert "nhóm" in r.lower()
+
+def test_consultation_corrections_and_budget_are_read_only(app):
+    c=app.new_user("thirdpartybudget", WORKER)
+    before=c.js("JSON.stringify({lodging:P().lodging, contributions:U().contributions, expenses:U().expenses||[]})")
+    r=c.say("phòng 6 người giá bao nhiêu")
+    assert "một phòng chứa 6 người" in r
+    r=c.say("8 người")
+    assert "một phòng chứa 8 người" in r
+    r=c.say("dưới 800k")
+    assert "mỗi phòng mỗi đêm" in r, r
+    r=c.say("mỗi phòng mỗi đêm")
+    assert "một phòng chứa 8 người" in r and "800.000" in r, r
+    assert c.js("SongRouter.lastBy") == "consultation"
+    assert c.js("JSON.stringify({lodging:P().lodging, contributions:U().contributions, expenses:U().expenses||[]})")==before

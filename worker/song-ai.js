@@ -94,7 +94,17 @@ export function buildMessages(input, histN = 6) {
   const source = input.context && typeof input.context === "object" ? input.context : {};
   const scoped = source.task_scope === "consultation";
   const clean = scoped ? Object.fromEntries(["task_scope","beneficiary","requested_capacity","requested_unit","request_details","instruction","trong_app"].filter(k=>Object.hasOwn(source,k)).map(k=>[k,source[k]])) : source;
-  const ctx = JSON.stringify(clean).slice(0, 1500);
+  // Giữ JSON hợp lệ; cắt theo trường thay vì xén giữa chuỗi JSON.
+  const compact = {};
+  for (const [key, value] of Object.entries(clean)) {
+    if (key.length > 60) continue;
+    let v = value;
+    if (typeof v === "string") v = v.slice(0, 1000);
+    if (Array.isArray(v)) v = v.slice(0, 5).map(x => typeof x === "string" ? x.slice(0, 170) : x);
+    const candidate = {...compact, [key]: v};
+    if (JSON.stringify(candidate).length <= 1500) Object.assign(compact, candidate);
+  }
+  const ctx = JSON.stringify(compact);
   const hist = Array.isArray(input.history) ? input.history.filter(h=>h && (!scoped || h.role==="user")).slice(-histN) : [];
   const messages = [];
   for (const h of hist) {
@@ -119,7 +129,13 @@ const textOf = (out) => String(out?.response ?? out?.choices?.[0]?.message?.cont
   ?? "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
 async function ask(env, messages, p = plan({})) {
   const effort = p.effort, system = SYSTEM + "\n" + effort.style;
-  const model = p.tier?.model || env.MODEL || (env.AI ? FALLBACK_MODELS[0] : "claude-haiku-5-5");
+  // MODEL ngoài Workers AI là cấu hình chủ đích của chủ app. Lựa chọn Bảo
+  // chỉ thay đổi model Workers AI, không được vô hiệu cấu hình nhà cung cấp.
+  // Không tự chuyển sang API trả phí khi Workers AI lỗi.
+  const configured = typeof env.MODEL === "string" ? env.MODEL.trim() : "";
+  const model = configured && !configured.startsWith("@cf/") ? configured
+    : env.AI ? (p.tier?.model || configured || FALLBACK_MODELS[0])
+    : configured || "claude-haiku-5-5";
   if (model.startsWith("@cf/")) {
     if (!env.AI) throw new Error("thiếu binding AI");
     // Thử mô hình đã chọn trước; tài khoản không được dùng mô hình đó (lỗi 5018…) thì thử mô hình kế tiếp
@@ -273,7 +289,7 @@ export default {
     }
     if (typeof input.question !== "string" || !input.question.trim()) return json({ error: "empty" }, 400, origin);
     const p = plan(input);
-    if (!(await allow(env, uid, p.cost))) return json({ error: "limit" }, 429, origin);
+    if (!(await allow(env, uid, p.cost))) return json({ error: "limit", retryAfter: Math.ceil((Date.parse(new Date().toISOString().slice(0,10)+"T00:00:00Z")+86400000-Date.now())/1000) }, 429, origin);
     let reply, lastModel;
     try { ({ text: reply, model: lastModel } = await ask(env, buildMessages(input, p.effort.hist), p)); }
     catch (e) { return json({ error: "upstream" }, 502, origin); }

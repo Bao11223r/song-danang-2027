@@ -52,7 +52,7 @@ const HotelAdvice = (() => {
   const stop = () => command("cancel","Dừng tư vấn");
   const owns = () => state?.user === U();
   const inProgress = () => owns() && state.stage !== "results";
-  const futureNights = prefs => prefs.nights ?? (currentTrip().confirmed ? currentTrip().nights : 0);
+  const futureNights = prefs => prefs.nights ?? (prefs.isolated ? 0 : currentTrip().confirmed ? currentTrip().nights : 0);
 
   function inferScope(t, prefs) {
     const night = /(?:\/\s*dem|moi dem|mot dem|hang dem|1 dem|tung dem|qua dem)/.test(t);
@@ -61,7 +61,7 @@ const HotelAdvice = (() => {
     const room = /(?:\/\s*phong|moi phong|mot phong|tung phong)/.test(t);
     const group = /\b(?:ca (?:doan|nhom|nha|hoi)|cho (?:doan|nhom)|tong)\b/.test(t);
     if (perPerson) return night ? "personNight" : entire ? "personTotal" : "";
-    if (room) return night ? "roomNight" : entire ? "roomTotal" : "";
+    if (room || prefs.singleRoom && !group) return night ? "roomNight" : entire ? "roomTotal" : "";
     if (group || (prefs.guests === 1 || prefs.guests === 2) && !prefs.separate)
       return night ? "groupNight" : entire ? "groupTotal" : "";
     return "";
@@ -224,7 +224,7 @@ const HotelAdvice = (() => {
     const trip = currentTrip();
     const duration = futureNights(p);
     if (!room.rate) return {rate:null,groupNight:null,total:null,each:null};
-    const useDates = trip.confirmed && duration === trip.nights && duration > 0;
+    const useDates = !p.isolated && trip.confirmed && duration === trip.nights && duration > 0;
     const calendar = useDates ? estimateHotelNights(trip,room.rate,guests,roomCount) : [];
     const rate = calendar.length ? Math.max(...calendar.map(date=>date.room)) : room.rate;
     const total = calendar.length ? calendar.reduce((sum,date)=>sum+date.groupCost,0) : duration ? rate * roomCount * duration : null;
@@ -443,7 +443,7 @@ const HotelAdvice = (() => {
   let capacityContext=null;
   function capacityQuery(text, options={}) {
     if (typeof TypedIntent === "undefined") return false;
-    let req=TypedIntent.roomCapacity(text);
+    let req=options.request||TypedIntent.roomCapacity(text);
     let t=normalized(text).replace(/\s+/g," ");
     if(!req && capacityContext?.owner===U() && Date.now()-capacityContext.at<10*60e3 &&
       /^(?:khong yeu cau gi(?: them)?|khong can gi them|khong can tien ich|o dau cung duoc|khong can gan bien|sao nao cung duoc)[.!?]*$/.test(t)){
@@ -454,15 +454,25 @@ const HotelAdvice = (() => {
     if(!req){capacityContext=null;return false;}
     // Edits, reservations and actual spending are not read-only price enquiries.
     if(/\b(?:doi|sua|cap nhat|dat phong|thanh toan|da tra|da chi|huy phong)\b/.test(t))return false;
-    const prefs={services:[],area:"any",stars:0,budget:null,described:true,guests:req.guests,groups:null,separate:false,cheap:true};
-    // Never treat the capacity as a budget. Only take constraints in the current message.
-    const detail=t.replace(req.phrase," ");
-    const said=parse(detail,"start",prefs);
-    Object.assign(prefs,said,{guests:req.guests,groups:null,separate:false});
+    const prefs={services:[],area:"any",stars:0,budget:null,described:true,guests:req.guests,groups:null,separate:false,cheap:true,isolated:true,singleRoom:true};
+    // Mỗi lượt chỉ cập nhật điều user vừa nói, không đọc hồ sơ và không dùng ngày đi của nhóm.
+    const details=options.details||[t.replace(req.phrase," ")];
+    for(const detail of details){
+      const said=parse(detail,prefs.budget&&!prefs.budget.scope?"scope":"start",prefs);
+      if(said.budget&&!TypedIntent.explicitCurrency(detail)){
+        if(prefs.budget&&!prefs.budget.scope&&said.budget.scope)said.budget={...prefs.budget,scope:said.budget.scope};
+        else delete said.budget;
+      }
+      if(/\b(?:khong gioi han|khong can ngan sach|bo ngan sach)\b/.test(detail))said.budget=null;
+      Object.assign(prefs,said,{guests:req.guests,groups:null,separate:false});
+    }
     delete prefs.limit;
-    if(!TypedIntent.explicitCurrency(detail))prefs.budget=null;
     if(prefs.budget&&!prefs.budget.scope){
-      bot("Bạn muốn mức ngân sách đó tính cho một phòng mỗi đêm hay cả chuyến? Bạn nhắn lại cả yêu cầu, ví dụ “phòng "+req.guests+" người dưới 500k mỗi đêm”. Mình chưa ghi thay đổi gì.",menuChips());
+      bot("Mức "+fmt(prefs.budget.max)+" tính cho một phòng mỗi đêm, mỗi người hay cả chuyến? Bạn chỉ cần trả lời “mỗi phòng mỗi đêm” hoặc “cả chuyến”.",menuChips());
+      return true;
+    }
+    if(prefs.budget&&scopes[prefs.budget.scope]?.[2]&&!futureNights(prefs)){
+      bot("Bạn dự kiến ở lại mấy đêm để mình tính đúng tổng ngân sách "+fmt(prefs.budget.max)+"? Mình không dùng lịch đi trong hồ sơ của bạn.",menuChips());
       return true;
     }
     // One room is a hard constraint. Apartments/villas are separately labelled alternatives.
@@ -474,11 +484,12 @@ const HotelAdvice = (() => {
     const alternatives=eligible.filter(r=>req.kind==="room"&&kind(r)!=="room"&&["apartment","villa"].includes(kind(r)));
     const rank=rr=>[...rr].sort((a,b)=>(a.price.rate??Infinity)-(b.price.rate??Infinity)||a.capacity-b.capacity).slice(0,5);
     const render=rr=>rank(rr).map(r=>{
-      const rate=r.price.rate==null?"chưa có giá, cần hỏi trực tiếp":fmt(r.price.rate)+"/"+(kind(r)==="room"?"phòng":"căn")+"/đêm";
+      const rate=r.price.rate==null?"chưa có giá, cần hỏi trực tiếp":fmt(r.price.rate)+"/"+(kind(r)==="room"?"phòng":"căn")+"/đêm"+(r.price.total!=null?" · "+fmt(r.price.total)+" / "+futureNights(prefs)+" đêm":"");
       return "• <b>"+esc(r.hotel.name)+"</b> — "+esc(r.room.name)+" · "+r.capacity+" người/"+(kind(r)==="room"?"phòng":"căn")+" · "+rate+"<br>📍 "+esc(r.hotel.address||"Đà Nẵng")+" · <a href=\""+esc(r.room.source||r.hotel.source)+"\" target=\"_blank\" rel=\"noopener noreferrer\">Thông tin ↗</a>";
     }).join("<br>");
     const type=req.kind==="room"?"phòng":req.kind==="villa"?"villa":"căn hộ";
     let message=(options.external?"Mình hiểu bạn đang tìm hộ người khác. Không cần sửa nhóm hay hồ sơ của bạn.<br>":"")+"Mình hiểu: bạn cần <b>một "+type+" chứa "+req.guests+" người</b>, không tự chia thành nhiều phòng. Mình chỉ dùng yêu cầu trong tin nhắn này, không lấy tiện ích cũ trong hồ sơ.";
+    if(prefs.budget)message+="<br>Ngân sách: "+fmt(prefs.budget.max)+"/"+scopes[prefs.budget.scope][0]+".";
     if(matches.length)message+="<br><br>"+render(matches);
     else message+="<br>Danh mục hiện tại chưa có "+type+" đáp ứng đủ yêu cầu này. Không có nghĩa là ngoài thực tế không tồn tại.";
     if(alternatives.length)message+="<br><br><b>Phương án khác nếu bạn chấp nhận thuê cả căn (không phải một phòng):</b><br>"+render(alternatives);
@@ -486,7 +497,7 @@ const HotelAdvice = (() => {
     if(flow==="hotelAdvice")flow=null;
     state=null;
     capacityContext={owner:U(),guests:req.guests,kind:req.kind,at:Date.now()};
-    bot(message,[{label:"Tìm lại",value:"phòng "+req.guests+" người giá bao nhiêu"},{label:"Tư vấn chia phòng",value:"tư vấn khách sạn cho nhóm "+req.guests+" người"},...menuChips().slice(0,2)]);
+    bot(message,[{label:"Tìm lại",value:type+" "+req.guests+" người giá bao nhiêu"},{label:"Tư vấn chia phòng",value:"tư vấn khách sạn cho nhóm "+req.guests+" người"},...menuChips().slice(0,2)]);
     return true;
   }
 

@@ -88,14 +88,14 @@ function handle(raw, label) {
   // Sóng "đang gõ…" một chút cho tự nhiên rồi mới trả lời
   const typing = addMsg('<span class="typing" aria-label="Sóng đang trả lời"><i></i><i></i><i></i></span>', "bot");
   typing.classList.add("is-typing");
-  setTimeout(() => { typing.remove(); if (U() === owner) reply(text); }, window.__songFast ? 0 : Math.min(900, 320 + text.length * 12)); // bộ kiểm tra tắt độ trễ
+  setTimeout(() => { typing.remove(); if (U() === owner) { if (typeof SongAI !== "undefined") SongAI.newTurn(); reply(text); } }, window.__songFast ? 0 : 320); // bộ kiểm tra tắt độ trễ
 }
 let pendingTail = null, trainHint = false;
 // Câu gộp hai ý: "góp 200k rồi, mà Bà Nà mấy giờ mở" → ghi khoản góp trước, trả lời phần còn lại ngay sau
 function splitMixed(text) {
   if (String(text).startsWith("__") || flow) return null;
   const m = /^(.*?\b(?:góp|đóng|nộp|chuyển|gop|dong|nop|chuyen)\b[^,;.?!]*\d[^,;.?!]*?)\s*(?:[,;.!]+\s*|\s+)(?:mà|còn|với lại|nhân tiện|à mà|ma|con|tiện thể)\s+(.{6,})$/i.exec(String(text).trim());
-  return m ? [m[1], m[2]] : null;
+  return m && TypedIntent.contribution(m[1]) ? [m[1], m[2]] : null;
 }
 function reply(text) {
   if (!U()) return;
@@ -144,30 +144,8 @@ function priceLookup(text) {
 }
 function route(text) {
   const t = text.toLowerCase();
-  if (typeof Talk !== "undefined" && Talk.crisis(text)) return;
-  if (P().onboarded && !editing && !proposal && !(typeof Feedback !== "undefined" && Feedback.active())) {
-    if (["amount","pickAmount","confirmPay","shift"].includes(flow) && (TypedIntent.roomCapacity(text)||typeof TaskScope !== "undefined"&&TaskScope.current())) {
-      flow=null; pendingAmount=0; pendingTail=null;
-      bot("Mình dừng yêu cầu tiền đang chờ. Chưa ghi khoản tiền nào.");
-    }
-    if ((!flow || flow === "hotelAdvice") && typeof TaskScope !== "undefined" && TaskScope.handle(text)) return;
-    if ((!flow || flow === "hotelAdvice") && HotelAdvice.capacityQuery(text)) return;
-  }
-  if (typeof SongWatch !== "undefined" && SongWatch.handle(text)) return;
-  if (typeof IntentGuard !== "undefined" && IntentGuard.handle(text)) return;
-  if (!flow && typeof SongAI !== "undefined" && SongAI.answerFirst(text, route)) return;
-  if ((!flow || flow === "hotelAdvice") && typeof SongKnow !== "undefined" && SongKnow.hotelByName(text)) return;
-  if (flow !== "confirmPay" && HotelAdvice.route(text)) return;
-  if (flow !== "confirmPay" && typeof HotelAsk !== "undefined" && HotelAsk.handle(text)) return;
-  if (!flow && typeof SongKnow !== "undefined" && SongKnow.handle(text)) return;
-  if (flow && STEPS.includes(flow)) return answer(flow, text, t);
-  if (typeof Feedback !== "undefined" && P().onboarded) {
-    if (Feedback.active()) return Feedback.follow(text);
-    const busy = ["confirmPay", "amount", "pickAmount"].includes(flow);
-    if (!busy && typeof FundEdit !== "undefined" && FundEdit.handle(text)) return;
-    if (!busy && typeof QuickEdit !== "undefined" && QuickEdit.handle(text)) return;
-    if (!busy && Feedback.handle(text)) return;
-  }
+  // Các bộ xử lý chính chạy theo bảng định tuyến trong router.js (thứ tự, điều kiện, nhật ký ở một chỗ)
+  if (typeof SongRouter !== "undefined" ? SongRouter.dispatch(text) : false) return;
   // Đang chờ xác nhận khoản góp mà người dùng hỏi sang chuyện khác: trả lời trước, rồi nhắc lại khoản đang chờ
   if (flow === "confirmPay" && !/^(__yes|__no|đúng|đúng rồi|ok|oke|có|yes|ừ|uh|ừm|chuẩn|đồng ý|xác nhận|ghi đi|ghi lại|huỷ|hủy|không|ko|thôi|sai)/.test(t) && !/\d/.test(t)) {
     flow = null;

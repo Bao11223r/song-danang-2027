@@ -30,10 +30,13 @@ const SongAI = (() => {
     return v;
   }
   const labelOf = (v = pref()) => `${MODELS.find((m) => m.id === v.model).label} · ${EFFORTS.find((e) => e.id === v.effort).label}`;
-  let lastMeta = null; // mô hình thật sự đã trả lời câu gần nhất
-  let off = false; // tắt tạm nếu máy chủ báo hết lượt hoặc lỗi liên tục
-  let fails = 0;
-  const enabled = () => !!SONG_AI_URL && !off && typeof Cloud !== "undefined" && Cloud.active() && !!Cloud.idToken;
+  let blockedUntil = 0, blockedUid = null, fails = 0;
+  function enabled() {
+    if (!SONG_AI_URL || typeof Cloud === "undefined" || !Cloud.active() || !Cloud.idToken) return false;
+    const uid = Cloud.uid?.();
+    if (uid !== blockedUid) { blockedUid = uid; blockedUntil = 0; fails = 0; }
+    return Date.now() >= blockedUntil;
+  }
   const plain = (el) => { const b=el.querySelector(".bubble")?.cloneNode(true)||el.cloneNode(true); b.querySelectorAll(".hint,.fine,.typing").forEach(x=>x.remove()); return (b.innerText||b.textContent||"").replace(/\s+/g," ").trim(); };
   function history() {
     return [...msgs.querySelectorAll(".msg:not(.is-typing)")].slice(-11, -1)
@@ -62,13 +65,18 @@ const SongAI = (() => {
     if(U()!==owner||Cloud.uid?.()!==uid)throw new Error("stale session");
     const r = await fetch(SONG_AI_URL, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
       body: JSON.stringify({ question: String(text).slice(0, 600), history: hist, context: { ...context(text,scope), ...(typeof SongKnow !== "undefined" ? SongKnow.forAI(scope?.query||text) : {}) }, ...pref() }) });
-    if (r.status === 429) { off = true; throw new Error("limit"); }
-    if (!r.ok) { if (++fails >= 3) off = true; throw new Error("http " + r.status); }
-    const { reply, tier, effort } = await r.json();
+    if (U()!==owner||Cloud.uid?.()!==uid) throw new Error("stale session");
+    if (r.status === 429) {
+      const next = await r.json().catch(()=>({}));
+      if(U()===owner&&Cloud.uid?.()===uid) blockedUntil = Date.now()+Math.min(86400,Math.max(60,Number(next.retryAfter)||300))*1000;
+      throw new Error("limit");
+    }
+    if (!r.ok) { if (++fails >= 3) { blockedUntil=Date.now()+60000; fails=0; } throw new Error("http " + r.status); }
+    const { reply, tier, effort, model } = await r.json();
     if (!reply) throw new Error("empty");
     if(U()!==owner||Cloud.uid?.()!==uid)throw new Error("stale session");
     fails = 0;
-    return {reply,tier,effort};
+    return {reply,tier,effort,model};
   }
   async function ask(text,hist=history()){return (await request(text,hist)).reply;}
   // Bỏ ký hiệu LaTeX/Markdown mà một số mô hình hay viết, đổi sang chữ dễ đọc trên điện thoại
@@ -95,7 +103,7 @@ const SongAI = (() => {
     const current=()=>turn===id&&U()===owner&&Cloud.uid?.()===uid;
     const typing = addMsg('<span class="typing" aria-label="Sóng đang nghĩ"><i></i><i></i><i></i></span>', "bot");
     typing.classList.add("is-typing");
-    request(text,history(),scope).then(({reply,tier,effort}) => {
+    request(text,history(),scope).then(({reply,tier,effort,model}) => {
       typing.remove();
       if(inFlight===ticket)inFlight=null;
       if(!current())return;
@@ -103,7 +111,7 @@ const SongAI = (() => {
         if(scope.request&&scope.query){HotelAdvice.capacityQuery(scope.query,{external:scope.beneficiary==="external"});return;}
         bot("Mình tư vấn riêng, không cần đổi nhóm. Bạn cho mình số người và loại chỗ ở cần tìm nhé.",menuChips());return;
       }
-      const who = tier ? `${tier}${effort ? " · " + effort : ""}` : "AI";
+      const who = (tier || model || "AI") + (effort ? " · " + effort : "");
       bot(esc(tidy(reply)).replace(/\n+/g, "<br>") + `<br><span class="hint">✨ Sóng trả lời bằng ${esc(who)}, có thể chưa chính xác. Thấy sai thì nhắn “sai rồi” nha.</span>`, after ? [] : menuChips());
       if (after) setTimeout(()=>{if(current())after();}, 600);
     }).catch((e) => { typing.remove(); if(inFlight===ticket)inFlight=null; if(!current())return; if (typeof SongDiag !== "undefined") SongDiag.record("ai-fail", String(e?.message || e), {}); fallback(); });

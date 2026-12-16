@@ -29,3 +29,19 @@ test("recover from user turns only; do not use saved account size",()=>{
  assert.equal(ctx.S.resolve("tạo nhóm mới 6 người",s),null);
  const c=ctx.S.context(s);assert.equal(c.task_scope,"consultation");assert.equal(c.requested_capacity,6);assert.ok(!("nhom" in c)&&!("fund" in c));
 });
+test("new guest count and current preferences replace stale capacity; unrelated requests leave scope",()=>{
+ let s=ctx.S.resolve("phòng 6 người gần biển");
+ s=ctx.S.resolve("Tôi tìm hộ người thân",s);
+ s=ctx.S.resolve("8 người",s);
+ assert.equal(s.request.guests,8);
+ assert.ok(s.query.includes("gan bien"));
+ s=ctx.S.resolve("dưới 800k mỗi đêm",s);
+ assert.ok(s.details.some(x=>x.includes("800k")));
+ s=ctx.S.resolve("3 sao",s);
+ assert.ok(s.details.some(x=>x.includes("3 sao")));
+ s=ctx.S.resolve("không cần hồ bơi",s);
+ assert.ok(s.details.some(x=>x.includes("khong can ho boi")));
+ assert.equal(ctx.S.resolve("khách sạn Novotel ở đâu",s),null);
+ assert.equal(ctx.S.resolve("tư vấn chia phòng cho 8 người",s),null);
+ assert.equal(ctx.S.resolve("200",s),null);
+});
