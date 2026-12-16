@@ -199,3 +199,13 @@ test("Explicit external provider is not silently overridden by Bảo selector",a
    assert.equal(r.status,200); assert.equal((await r.json()).model,"claude-test");assert.equal(calls,1);
  }finally{globalThis.fetch=original;}
 });
+
+test("Worker strips personal account data from educational, travel and shared contexts",()=>{
+ for(const mode of ["general","travel","shared"]){
+   const m=buildMessages({question:"test",context:{task_scope:mode,intent:"followup",fund:1234567,income:998877,nhom:{ten:"PRIVATE_GROUP"},name:"PRIVATE_NAME",trong_app:["Bà Nà"]}});
+   const s=JSON.stringify(m);
+   assert.ok(!s.includes("1234567")&&!s.includes("998877")&&!s.includes("PRIVATE_GROUP"));
+   if(mode!=="travel")assert.ok(!s.includes("PRIVATE_NAME"));
+   if(mode==="general")assert.ok(!s.includes("Bà Nà"));
+ }
+});

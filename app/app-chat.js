@@ -99,9 +99,10 @@ function splitMixed(text) {
 }
 function reply(text) {
   if (!U()) return;
-  const parts = P().onboarded && splitMixed(text);
+  const brain=typeof SongBrain!=="undefined"?SongBrain.observe(text):null;
+  const parts = P().onboarded && !brain?.transform && splitMixed(text);
   if (parts) { pendingTail = parts[1]; text = parts[0]; }
-  const scope = P().onboarded && !editing && !(typeof Feedback !== "undefined" && Feedback.active()) && typeof TaskScope !== "undefined" ? TaskScope.observe(text) : null;
+  const scope = P().onboarded && !editing && !(typeof Feedback !== "undefined" && Feedback.active()) && typeof TaskScope !== "undefined" ? TaskScope.observe(brain?.transform?"__language_task":text) : null;
   if (scope && proposal) { proposal = null; }
   if (confirmProposal(normalized(text))) return;
   if (P().onboarded && !scope && !(typeof HotelAdvice !== "undefined" && HotelAdvice.isExternalFollowup(text)) && !text.startsWith("__") && !flow && text.length>3 && !keepsNumberPrivate(normalized(text))) {

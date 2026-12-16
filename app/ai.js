@@ -30,9 +30,9 @@ const SongAI = (() => {
     return v;
   }
   const labelOf = (v = pref()) => `${MODELS.find((m) => m.id === v.model).label} · ${EFFORTS.find((e) => e.id === v.effort).label}`;
-  let blockedUntil = 0, blockedUid = null, fails = 0;
+  let blockedUntil = 0, blockedUid = null, fails = 0, fallbackDepth=0;
   function enabled() {
-    if (!SONG_AI_URL || typeof Cloud === "undefined" || !Cloud.active() || !Cloud.idToken) return false;
+    if (fallbackDepth || !SONG_AI_URL || typeof Cloud === "undefined" || !Cloud.active() || !Cloud.idToken) return false;
     const uid = Cloud.uid?.();
     if (uid !== blockedUid) { blockedUid = uid; blockedUntil = 0; fails = 0; }
     return Date.now() >= blockedUntil;
@@ -42,43 +42,65 @@ const SongAI = (() => {
     return [...msgs.querySelectorAll(".msg:not(.is-typing)")].slice(-11, -1)
       .map((m) => ({ role: m.classList.contains("user") ? "user" : "assistant", text: plain(m).slice(0, 400) }));
   }
-  function context(text, scope=null) {
+  const identity="Sóng do Hoàng Văn Bảo (sinh viên Trường Đại học Công nghệ, ĐHQG Hà Nội) tự code ra";
+  function context(text, scope=null, plan=null, shared=false) {
     if (scope) return TaskScope.context(scope);
+    const kind=plan?.domain||"general";
+    // Chat nhóm không bao giờ dùng tên, quỹ cá nhân hoặc hồ sơ riêng của người gọi.
+    if(shared) return {app:identity,task_scope:"shared",intent:plan?.intent||"question",instruction:"Đây là chat nhóm. Không suy luận dữ liệu cá nhân hoặc số tiền của từng người."};
+    if(kind==="general")return {app:identity,task_scope:"general",intent:plan?.intent||"question",followup:!!plan?.followup,instruction:"Trả lời đúng yêu cầu hiện tại; không chuyển sang chuyến đi hoặc quỹ. Khi được sửa ý, tiếp nhận thông tin mới, không lặp kết luận cũ."};
     try {
-      const u = U(), p = u.profile;
-      const base = { app: "Sóng do Hoàng Văn Bảo (sinh viên Trường Đại học Công nghệ, ĐHQG Hà Nội) tự code ra", name: p.name || null, onboarded: !!p.onboarded, couple: typeof Team !== "undefined" && Team.isCouple ? Team.isCouple() : false };
-      if (typeof HotelAsk !== "undefined") Object.assign(base, HotelAsk.forAI());
-      if (!p.onboarded) return base;
-      const plan = computePlan(u);
-      return { ...base, tripMonth: Season.tripMonth(), departure: P().departDate || null, travel: p.travel, carrier: p.carrier,
-        fund: plan.fund, paid: paid(u), left: remaining(u), months: p.months, styles: p.styles, bana: p.bana,
-        so_nguoi_trong_ho_so_cho_o: (p.lodging?.groups || []).reduce((a, b) => a + b, 0) || null, ...(typeof SongWatch !== "undefined" && /\b(nhom|doan|ho so|quy|lich gop)\b/.test(normalized(text)) ? SongWatch.forAI() : {}) };
-    } catch { return {}; }
+      const u=U(), p=u.profile;
+      const base={app:identity,name:p.name||null,onboarded:!!p.onboarded,intent:plan?.intent||"question"};
+      if(kind==="travel"){
+        // Hỏi du lịch không cần số tiền đã góp, thu nhập hay sĩ số tài khoản.
+        if(p.onboarded)Object.assign(base,{tripMonth:Season.tripMonth(),travel:p.travel,carrier:p.carrier});
+        return {...base,task_scope:"travel"};
+      }
+      if(!p.onboarded)return base;
+      const budget=computePlan(u);
+      return {...base,task_scope:"account",tripMonth:Season.tripMonth(),departure:P().departDate||null,
+        fund:budget.fund,paid:paid(u),left:remaining(u),months:p.months,
+        ...(typeof SongWatch!=="undefined"?SongWatch.forAI():{})};
+    } catch { return {app:identity}; }
   }
-  // Hỏi AI, trả về câu trả lời (chuỗi) hoặc ném lỗi. Dùng chung cho khung chat riêng và khung chat nhóm.
-  async function request(text, hist = history(), scope=null) {
-    scope=scope||(typeof TaskScope!=="undefined"?TaskScope.resolve(text,null,hist.filter(h=>h.role==="user").map(h=>h.text)):null);
-    if(scope)hist=[]; // Structured task carries only relevant user-supplied details.
-    const owner=U(); const uid=Cloud.uid?.();
-    if (!enabled()) throw new Error("off");
-    const token=await Cloud.idToken();
-    if(U()!==owner||Cloud.uid?.()!==uid)throw new Error("stale session");
-    const r = await fetch(SONG_AI_URL, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
-      body: JSON.stringify({ question: String(text).slice(0, 600), history: hist, context: { ...context(text,scope), ...(typeof SongKnow !== "undefined" ? SongKnow.forAI(scope?.query||text) : {}) }, ...pref() }) });
-    if (U()!==owner||Cloud.uid?.()!==uid) throw new Error("stale session");
-    if (r.status === 429) {
-      const next = await r.json().catch(()=>({}));
-      if(U()===owner&&Cloud.uid?.()===uid) blockedUntil = Date.now()+Math.min(86400,Math.max(60,Number(next.retryAfter)||300))*1000;
-      throw new Error("limit");
-    }
-    if (!r.ok) { if (++fails >= 3) { blockedUntil=Date.now()+60000; fails=0; } throw new Error("http " + r.status); }
-    const { reply, tier, effort, model } = await r.json();
-    if (!reply) throw new Error("empty");
-    if(U()!==owner||Cloud.uid?.()!==uid)throw new Error("stale session");
-    fails = 0;
-    return {reply,tier,effort,model};
+  // Một yêu cầu chỉ đi cùng ngữ cảnh của nhiệm vụ đó; không đọc lại cả DOM.
+  async function request(text, hist=null, scope=null, plan=null, options={}) {
+    const shared=!!options.shared;
+    plan=plan||(typeof SongBrain!=="undefined"?SongBrain.plan(text):{domain:"general"});
+    hist=hist??(typeof SongBrain!=="undefined"?SongBrain.historyFor(plan):history());
+    if(!shared&&!plan.transform)scope=scope||(typeof TaskScope!=="undefined"?TaskScope.resolve(text,null,hist.filter(h=>h.role==="user").map(h=>h.text)):null);
+    if(scope)hist=[];
+    const owner=U(),uid=Cloud.uid?.();
+    if(!enabled())throw new Error("off");
+    const controller=options.controller||new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),22000);
+    try{
+      const token=await Cloud.idToken();
+      if(controller.signal.aborted||U()!==owner||Cloud.uid?.()!==uid)throw new Error("stale session");
+      const useCatalog=!!scope||plan.domain==="travel";
+      const knowledge=useCatalog&&typeof SongKnow!=="undefined"?SongKnow.forAI(scope?.query||text,{isolated:shared||!!scope}):{};
+      const r=await fetch(SONG_AI_URL,{method:"POST",signal:controller.signal,headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},
+        body:JSON.stringify({question:String(text).slice(0,600),history:hist,context:{...context(text,scope,plan,shared),...knowledge},...pref()})});
+      if(controller.signal.aborted||U()!==owner||Cloud.uid?.()!==uid)throw new Error("stale session");
+      if(r.status===429){
+        const next=await r.json().catch(()=>({}));
+        if(!controller.signal.aborted&&U()===owner&&Cloud.uid?.()===uid)blockedUntil=Date.now()+Math.min(86400,Math.max(60,Number(next.retryAfter)||300))*1000;
+        throw new Error("limit");
+      }
+      if(!r.ok){if(++fails>=3){blockedUntil=Date.now()+60000;fails=0;}throw new Error("http "+r.status);}
+      const {reply,tier,effort,model}=await r.json();
+      if(typeof reply!=="string"||!reply.trim())throw new Error("empty");
+      if(controller.signal.aborted||U()!==owner||Cloud.uid?.()!==uid)throw new Error("stale session");
+      fails=0;
+      return {reply,tier,effort,model};
+    }finally{clearTimeout(timeout);}
   }
-  async function ask(text,hist=history()){return (await request(text,hist)).reply;}
+  async function ask(text,hist=null){return (await request(text,hist)).reply;}
+  async function askGroup(text,hist=[]){
+    const plan=typeof SongBrain!=="undefined"?SongBrain.analyze(text):{domain:"general"};
+    return (await request(text,hist,null,plan,{shared:true})).reply;
+  }
   // Bỏ ký hiệu LaTeX/Markdown mà một số mô hình hay viết, đổi sang chữ dễ đọc trên điện thoại
   function tidy(t) {
     let s = String(t);
@@ -93,17 +115,19 @@ const SongAI = (() => {
   }
   // Trả về true nếu đã nhận việc trả lời (kể cả khi đang chờ AI)
   let turn=0, inFlight=null;
-  function newTurn(){turn++;inFlight=null;}
+  function newTurn(){turn++;if(inFlight){inFlight.controller.abort();inFlight.typing.remove();inFlight=null;}}
   function answer(text, fallback, after) {
     if (!enabled()) return false;
     const owner=U(), uid=Cloud.uid?.(), id=turn;
-    const scope=typeof TaskScope!=="undefined"?TaskScope.current():null;
+    const plan=typeof SongBrain!=="undefined"?SongBrain.plan(text):{domain:"general"};
+    const scope=!plan.transform&&typeof TaskScope!=="undefined"?TaskScope.current():null;
     if(inFlight?.id===id&&inFlight.owner===owner)return true;
-    const ticket={id,owner};inFlight=ticket;
+    const controller=new AbortController();
     const current=()=>turn===id&&U()===owner&&Cloud.uid?.()===uid;
     const typing = addMsg('<span class="typing" aria-label="Sóng đang nghĩ"><i></i><i></i><i></i></span>', "bot");
     typing.classList.add("is-typing");
-    request(text,history(),scope).then(({reply,tier,effort,model}) => {
+    const ticket={id,owner,controller,typing};inFlight=ticket;
+    request(text,null,scope,plan,{controller}).then(({reply,tier,effort,model}) => {
       typing.remove();
       if(inFlight===ticket)inFlight=null;
       if(!current())return;
@@ -111,10 +135,17 @@ const SongAI = (() => {
         if(scope.request&&scope.query){HotelAdvice.capacityQuery(scope.query,{external:scope.beneficiary==="external"});return;}
         bot("Mình tư vấn riêng, không cần đổi nhóm. Bạn cho mình số người và loại chỗ ở cần tìm nhé.",menuChips());return;
       }
+      if(!scope&&typeof SongBrain!=="undefined")SongBrain.record(text,reply,plan);
       const who = (tier || model || "AI") + (effort ? " · " + effort : "");
       bot(esc(tidy(reply)).replace(/\n+/g, "<br>") + `<br><span class="hint">✨ Sóng trả lời bằng ${esc(who)}, có thể chưa chính xác. Thấy sai thì nhắn “sai rồi” nha.</span>`, after ? [] : menuChips());
       if (after) setTimeout(()=>{if(current())after();}, 600);
-    }).catch((e) => { typing.remove(); if(inFlight===ticket)inFlight=null; if(!current())return; if (typeof SongDiag !== "undefined") SongDiag.record("ai-fail", String(e?.message || e), {}); fallback(); });
+    }).catch((e) => { typing.remove(); if(inFlight===ticket)inFlight=null; if(!current())return;
+      if (typeof SongDiag !== "undefined") SongDiag.record("ai-fail", String(e?.message || e), {});
+      // Fallback chỉ dùng luật một lần; không vòng lại Worker trong cùng lượt.
+      fallbackDepth++;
+      try{fallback();}catch{bot("AI chưa trả lời được, bạn thử lại sau nhé. Sóng chưa thực hiện thay đổi nào.",menuChips());}
+      finally{fallbackDepth--;}
+    });
     return true;
   }
   // Câu này có giống một câu hỏi không (để biết lúc đang khảo sát người dùng hỏi chuyện khác)
@@ -150,7 +181,7 @@ const SongAI = (() => {
     if (!enabled() || !aiFirst(text)) return false;
     return answer(text, () => { skipOnce = String(text); rest(text); });
   }
-  return { answer, answerFirst, aiFirst, ask, newTurn, tidy, enabled, looksLikeQuestion, isSideQuestion, MODELS, EFFORTS, pref, setPref, labelOf };
+  return { answer, answerFirst, aiFirst, ask, askGroup, newTurn, tidy, enabled, looksLikeQuestion, isSideQuestion, MODELS, EFFORTS, pref, setPref, labelOf };
 })();
 
 // Khi quy tắc không hiểu: hỏi AI trước, AI lỗi thì quay về câu "chưa bắt được ý"
