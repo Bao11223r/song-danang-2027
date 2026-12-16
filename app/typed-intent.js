@@ -4,21 +4,21 @@
 const TypedIntent = (() => {
   const plain = s => normalized(String(s || "").normalize("NFC")).replace(/\s+/g," ");
   const unit = /(?:\d+(?:[.,]\d+)*)\s*(?:trieu|tr|nghin|ngan|k|cu|vnd|dong|d)(?![a-z])/;
-  const quantity = /\b(?:\d+(?:[.,]\d+)*|mot|hai|ba|bon|tu|nam|sau|bay|tam|chin|muoi)\s+(?:nguoi|khach|thanh vien|dua|phong|can ho|giuong|dem|ngay|tuan|tuoi|sao|lan|gio|phut|km|kg|met|cai|chiec|ve)\b/;
+  const quantity = /\b(?:\d+(?:[.,]\d+)*|mot|hai|ba|bon|tu|nam|sau|bay|tam|chin|muoi)\s+(?:nguoi|khach|thanh vien|dua|phong|can ho|giuong|dem|ngay|tuan|thang|nam|tuoi|sao|lan|gio|phut|giay|km|kg|met|cai|chiec|ve|lit|phan|to|ly|ban)\b/;
   const date = /\b\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?\b/;
   function nonMoney(raw) {
     const t=plain(raw);
     // A mixed quantity-and-money utterance needs separate extraction, not a guess.
-    return quantity.test(t)||date.test(t);
+    return quantity.test(t)||date.test(t)||/\b\d+(?:[.,]\d+)*\s*%/.test(t)||/\b\d+(?:[.,]\d+)*\s*(?:nguoi|khach|phong|dem|tuoi|sao|km|kg)\b/.test(t);
   }
   function explicitCurrency(raw){return unit.test(plain(String(raw).replace(/₫/g,"đ")));}
   function expense(raw){
     const s=String(raw).normalize("NFC").toLowerCase().trim(), t=plain(s);
     // "chỉ" (only) is not "chi" (spend), even when accent folding is useful elsewhere.
     if(/^(?:(?:da|toi|minh|em|anh|chi|chung toi) )*chi (?:can|muon|co|hoi|xem|tim|chon|yeu cau|la|con|biet|dinh)\b/.test(t)||
-       /^(?:(?:tôi|mình|em|anh|đã|chúng tôi)\s+)*chỉ\b/u.test(s))return false;
-    return /^(?:(?:da|toi|minh|em|anh|chung toi) )*(?:chi|tieu|tra tien)\s+/.test(t)&&!/^chi phi\b/.test(t)&&
-      !/\b(?:bao nhieu|may tien|neu|gia su|se chi|chua chi|khong chi)\b/.test(t)&&!/\?/.test(s);
+       /^(?:(?:tôi|mình|em|anh|đã|chúng tôi)\s+)*chỉ(?:\s|$|[,.!?])/u.test(s))return false;
+    return /^(?:(?:da|toi|minh|em|anh|chung toi) )*(?:chi|tieu|tra tien)\s+/.test(t)&&!/^(?:(?:da|toi|minh|em|anh|chung toi) )*chi phi\b/.test(t)&&
+      !/\b(?:bao nhieu|may tien|neu|gia su|se chi|chua chi|khong chi|duoc khong|co nen|nen chi)\b/.test(t)&&!/\?/.test(s);
   }
   function expenseAmount(raw){
     if(!expense(raw)||nonMoney(raw)||!explicitCurrency(raw))return null;
@@ -43,5 +43,12 @@ const TypedIntent = (() => {
     }
     return null;
   }
-  return {nonMoney,explicitCurrency,expense,expenseAmount,roomCapacity};
+  // The money parser is context-sensitive. For standalone contributions a unit or
+  // an explicit contribution verb is required; no generic number-to-ledger conversion.
+  function contribution(raw){
+    const t=plain(raw);
+    return /^(?:(?:a ma|nhan tien|song oi|song a|ban oi|cho minh|giup minh|ghi|ghi nhan|minh|toi|em|anh|to|tui|da|vua) +)*(?:gop|dong|nop|chuyen|bo ong|bo heo|de danh|tiet kiem duoc)(?:\s|$)/.test(t.replace(/[,!:]/g," ").replace(/\s+/g," "))
+      && !/\b(?:gop y|dong cua|dong ho|chuyen di|chuyen tau|chuyen bay|chuyen sang|neu|gia su|du kien|se gop|chua gop|khong gop|bao nhieu|may tien|duoc khong|co nen|bao lau)\b/.test(t)&&!nonMoney(raw);
+  }
+  return {nonMoney,explicitCurrency,expense,expenseAmount,roomCapacity,contribution};
 })();

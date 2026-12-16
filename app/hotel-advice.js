@@ -422,7 +422,7 @@ const HotelAdvice = (() => {
     return true;
   }
 
-  function reset() { state = null; }
+  function reset() { state = null; capacityContext = null; }
   // Xếp hạng nhanh để gợi ý ngay trong lúc khảo sát (không mở luồng tư vấn)
   function top(prefs, n = 3) {
     const p = {services:[], ...prefs};
@@ -440,11 +440,18 @@ const HotelAdvice = (() => {
   }
   const shown = () => (owns() && state?.last ? state.last.map((r)=>r.hotel) : []);
 
+  let capacityContext=null;
   function capacityQuery(text) {
     if (typeof TypedIntent === "undefined") return false;
-    const req=TypedIntent.roomCapacity(text);
-    if(!req)return false;
-    const t=normalized(text);
+    let req=TypedIntent.roomCapacity(text);
+    let t=normalized(text).replace(/\s+/g," ");
+    if(!req && capacityContext?.owner===U() && Date.now()-capacityContext.at<10*60e3 &&
+      /^(?:khong yeu cau gi(?: them)?|khong can gi them|khong can tien ich|o dau cung duoc|khong can gan bien|sao nao cung duoc)[.!?]*$/.test(t)){
+      const label={room:"phong",villa:"villa",apartment:"can ho"}[capacityContext.kind];
+      t=label+" "+capacityContext.guests+" nguoi khong yeu cau gi them";
+      req=TypedIntent.roomCapacity(t);
+    }
+    if(!req){capacityContext=null;return false;}
     // Edits, reservations and actual spending are not read-only price enquiries.
     if(/\b(?:doi|sua|cap nhat|dat phong|thanh toan|da tra|da chi|huy phong)\b/.test(t))return false;
     const prefs={services:[],area:"any",stars:0,budget:null,described:true,guests:req.guests,groups:null,separate:false,cheap:true};
@@ -455,7 +462,7 @@ const HotelAdvice = (() => {
     delete prefs.limit;
     if(!TypedIntent.explicitCurrency(detail))prefs.budget=null;
     if(prefs.budget&&!prefs.budget.scope){
-      bot("Bạn muốn mức ngân sách đó tính cho một phòng mỗi đêm hay cả chuyến? Mình chưa ghi thay đổi gì.",menuChips());
+      bot("Bạn muốn mức ngân sách đó tính cho một phòng mỗi đêm hay cả chuyến? Bạn nhắn lại cả yêu cầu, ví dụ “phòng "+req.guests+" người dưới 500k mỗi đêm”. Mình chưa ghi thay đổi gì.",menuChips());
       return true;
     }
     // One room is a hard constraint. Apartments/villas are separately labelled alternatives.
@@ -478,6 +485,7 @@ const HotelAdvice = (() => {
     message+="<br><span class=\"hint\">Sức chứa và giá dự trù theo danh mục, chưa xác nhận phòng trống hay giá ngày đi. "+esc(DataAge.note())+"</span>";
     if(flow==="hotelAdvice")flow=null;
     state=null;
+    capacityContext={owner:U(),guests:req.guests,kind:req.kind,at:Date.now()};
     bot(message,[{label:"Tìm lại",value:"phòng "+req.guests+" người giá bao nhiêu"},{label:"Tư vấn chia phòng",value:"tư vấn khách sạn cho nhóm "+req.guests+" người"},...menuChips().slice(0,2)]);
     return true;
   }

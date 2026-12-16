@@ -141,7 +141,13 @@ function priceLookup(text) {
 function route(text) {
   const t = text.toLowerCase();
   if (typeof Talk !== "undefined" && Talk.crisis(text)) return;
-  if (P().onboarded && !editing && !proposal && (!flow || flow === "hotelAdvice") && !(typeof Feedback !== "undefined" && Feedback.active()) && HotelAdvice.capacityQuery(text)) return;
+  if (P().onboarded && !editing && !proposal && !(typeof Feedback !== "undefined" && Feedback.active())) {
+    if (["amount","pickAmount","confirmPay","shift"].includes(flow) && TypedIntent.roomCapacity(text)) {
+      flow=null; pendingAmount=0; pendingTail=null;
+      bot("Mình dừng yêu cầu tiền đang chờ. Chưa ghi khoản tiền nào.");
+    }
+    if ((!flow || flow === "hotelAdvice") && HotelAdvice.capacityQuery(text)) return;
+  }
   if (typeof SongWatch !== "undefined" && SongWatch.handle(text)) return;
   if (typeof IntentGuard !== "undefined" && IntentGuard.handle(text)) return;
   if (!flow && typeof SongAI !== "undefined" && SongAI.answerFirst(text, route)) return;
@@ -180,6 +186,7 @@ function route(text) {
       return progress();
     }
   }
+  if (flow === "amount" && TypedIntent.nonMoney(text)) { flow = null; pendingAmount = 0; pendingTail = null; }
   if (flow === "amount") {
     flow = null;
     if (/^(__no|huỷ|hủy|không|ko|thôi|bỏ qua|để sau)/.test(t)) return bot("Ok, lúc nào góp thì nhắn mình nha 😉", menuChips());
@@ -307,9 +314,10 @@ function route(text) {
   if (/thời tiết|mưa|nắng|nhiệt độ|mặc gì|bão/.test(t)) return bot("Mình chưa xem được dự báo thời tiết thật. Thường thì mùa hè ở Đà Nẵng nắng nóng, ít mưa, hợp tắm biển. Mùa mưa bão rơi vào khoảng tháng 9 đến tháng 12. Gần ngày đi bạn xem dự báo trên điện thoại cho chắc nha ☀️", menuChips());
 
   const looksLikeMoney = /^\s*[\d.,]+\s*(k|tr|triệu|nghìn|ngàn|củ|đ)?\s*\d*\s*$/.test(t);
-  const payWord = /góp|đóng|nộp|chuyển|bỏ ống|bỏ heo|để dành|tiết kiệm được/.test(t);
+  const payWord = TypedIntent.contribution(text);
   const nonMoney = typeof TypedIntent !== "undefined" && TypedIntent.nonMoney(text);
-  const amountReply = !nonMoney && (payWord || looksLikeMoney) ? readNumberReply(text, true) : null;
+  if (looksLikeMoney && !payWord) { flow = "amount"; return bot("Bạn muốn ghi khoản góp quỹ phải không? Hãy nhắn lại số tiền chính xác kèm đơn vị, ví dụ 500k. Mình chưa ghi gì.", [{label:"Thôi, để sau",value:"__no"}]); }
+  const amountReply = !nonMoney && payWord ? readNumberReply(text, true) : null;
   if (amountReply?.kind === "private") return bot("Bạn có thể giữ riêng số tiền đó nha.", menuChips());
   if (amountReply && amountReply.kind !== "exact") {
     flow = "amount";
