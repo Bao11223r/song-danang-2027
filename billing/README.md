@@ -3,7 +3,7 @@ Bản tách riêng, chưa liên kết với Worker đang chạy, chưa tạo QR 
 
 ## Giá được chốt
 - Personal: 49.000 VND mỗi kỳ tháng.
-- Group: 129.000 VND mỗi kỳ tháng.
+- Group: 200.000 VND mỗi kỳ tháng.
 - QR theo từng kỳ do khách xác nhận; không tự trích tiền khi đến hạn.
 
 ## Adapter
