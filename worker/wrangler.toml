@@ -9,6 +9,8 @@ ALLOWED_ORIGIN = "https://bao11223r.github.io"
 FIREBASE_PROJECT = "song-danang"
 MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
 DAILY_LIMIT = "30"
+# Set live only after payment secrets, D1 schema, integration tests and consent are complete.
+BILLING_MODE = "off"
 
 # Tùy chọn: đếm lượt bền hơn qua KV (npx wrangler kv namespace create RATE rồi dán id vào đây)
 # [[kv_namespaces]]
