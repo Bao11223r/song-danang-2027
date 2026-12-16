@@ -13,3 +13,13 @@ test("simple arithmetic is bounded, deterministic, never eval",()=>{
  assert.equal(ctx.G.arithmetic("góp 200k + 100k"),null);
  assert.equal(ctx.G.arithmetic("1 + 2; alert(1)"),null);
 });
+
+test("1000 shuffled-style arithmetic inputs",()=>{
+ const prefixes=["nhân tiện ","SÓNG ƠI, ","cho mình hỏi ",""],tails=[""," nha"," đi","???"];
+ for(let i=0;i<1000;i++){
+ const a=13+i*7,b=5+i%19,op=i%3;
+ const q=prefixes[i%4]+(op===0?a+" + "+b+" bằng bn?":op===1?"Tính "+a+" nhân "+b:a+" trừ "+b+" bằng mấy?")+tails[i%4];
+ const result=op===0?a+b:op===1?a*b:a-b;
+ assert.ok(ctx.G.arithmetic(q)?.endsWith("= "+result),q);
+ }
+});

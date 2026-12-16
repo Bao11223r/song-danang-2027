@@ -26,3 +26,20 @@ def test_outside_domain_goes_to_ai_not_ledger(app):
     assert "1000 gram" in r and app.ai_calls
     assert "đã góp" not in r
     assert "kilogram" in app.ai_calls[-1]["body"]["question"].lower()
+
+def test_intent_guard_preserves_existing_actions(onboarded):
+    c=onboarded
+    r=c.say("nếu bỏ Bà Nà thì quỹ còn bao nhiêu")
+    assert "Bà Nà" in r and ("quỹ" in r.lower() or "tiết kiệm" in r.lower())
+    r=c.say("ê Sóng kem bơ với chè sầu cái nào rẻ hơn???")
+    assert "Kem bơ" in r and "Chè sầu" in r
+    before=c.js("JSON.stringify(U().contributions)")
+    r=c.say("góp 200k rồi, mà bà nà mấy giờ mở")
+    assert "200.000đ" in r and "trả lời ngay sau" in r
+    c.say("không")
+    assert c.js("JSON.stringify(U().contributions)")==before
+
+def test_intent_guard_node():
+    import subprocess
+    from pathlib import Path
+    subprocess.run(["node","--test","tests/intent-guard.test.mjs"],cwd=Path(__file__).resolve().parents[1],check=True)

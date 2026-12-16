@@ -48,12 +48,18 @@ const IntentGuard = (() => {
     // Safety routing runs in original route first, including crisis recognition.
     const a=arithmetic(raw);
     if(a!==null){bot(esc(a),menuChips());return true;}
+    // Preserve hypothetical calculations and requests that explicitly change the plan.
+    if(/ (neu|gia su|lo nhu|tinh thu|thu tinh) /.test(t))return false;
     if(lookupHotel(raw,t))return true;
     if(query.test(t)){
       const items=namedItems(raw);
       if(items.length){
         // Explicit comparison is handled by existing Agent. Do not override mutation requests.
-        if(items.length>=2&&/ (hay|voi|so sanh|nao re|re hon|cai nao) /.test(t)&&!edit.test(t))return Agent.handle(raw);
+        if(items.length===2&&/ (hay|voi|so sanh|nao re|re hon|cai nao) /.test(t)&&!/ (them|xoa|doi|sua|huy|dat|book|cap nhat|gop|dong|nop|chuyen) /.test(t)){
+          const names=items.map(it=>it.name.split(/\s[–(&\-:]|\s\(/)[0]);
+          // Canonical pair avoids incidental "bơ" / "bỏ" and small-talk keywords.
+          if(!/ (bo khoi|bo bot|bo di|khong di|khong an) /.test(t)&&!/^(?:\s*(?:song oi|song a|ban oi|nhe|nhan tien|a ma)\s+)*\s*bo /.test(t))return Agent.handle(names.join(" với ")+( / (nao re|re hon) /.test(t)?" cái nào rẻ hơn?":" so sánh"));
+        }
         if(items.length===1){
           const it=items[0];
           const rest=t.replace(n(it.name)," ").replace(n(it.name.split(/\s[–(&\-:]|\s\(/)[0])," ").replace(/ +/g," ");
@@ -61,7 +67,7 @@ const IntentGuard = (() => {
           const time=/ (may gio|gio mo|mo cua|dong cua|luc nao|khi nao) /.test(rest);
           const price=/ (gia|bao nhieu|may tien|ton bao|het bao) /.test(rest);
           const where=/ (o dau|dia chi) /.test(rest);
-          if(!/ (them|xoa|doi|sua|huy|dat|book|chon|cap nhat|gop|dong|nop|chuyen) /.test(rest)&&(time||price||where)){
+          if(!/ (them|xoa|doi|sua|huy|bo|dat|book|chon|cap nhat|gop|dong|nop|chuyen) /.test(rest)&&(time||price||where)){
             const canonical=it.name.split(/\s[–(&\-:]|\s\(/)[0];
             // Use canonical short name; original Agent retains its follow-up memory.
             return Agent.handle(canonical+(time?" mấy giờ mở cửa":where?" ở đâu":" giá bao nhiêu"));
