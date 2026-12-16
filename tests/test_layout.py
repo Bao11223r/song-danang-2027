@@ -23,3 +23,13 @@ def test_page_never_scrolls(app, w, h):
           return out;
         }""")
         assert r == {"doc": 0, "moved": 0, "tabsIn": True}, (w, tab, r)
+
+
+@pytest.mark.parametrize("w", [375, 390, 1366])
+def test_fund_card_buttons_not_squeezed(app, w):
+    c = app.new_user(f"fund{w}", WORKER); p = c.p
+    p.set_viewport_size({"width": w, "height": 844})
+    p.evaluate("document.querySelector('.tab[data-tab=\"overview\"]').click()"); p.wait_for_timeout(600)
+    widths = p.evaluate("[...document.querySelectorAll('.fund-sea-actions button')].filter(b=>b.offsetParent).map(b=>b.getBoundingClientRect().width)")
+    heights = p.evaluate("[...document.querySelectorAll('.fund-sea-actions button')].filter(b=>b.offsetParent).map(b=>b.getBoundingClientRect().height)")
+    assert widths and min(widths) > 55 and max(heights) < 70, (w, widths, heights)   # chữ trên nút không bị dựng đứng

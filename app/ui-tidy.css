@@ -52,3 +52,5 @@ ul.hist li small { display:block; font-size:12px; color:#6b8790; }
 ul.hist li > b { color:#2e7d4f; white-space:nowrap; }
 ul.hist li.neg > b { color:#a8442a; }
 .hist-total { display:flex; justify-content:space-between; padding:8px 2px 0; border-top:1px solid #cfe3e6; font-weight:700; font-size:14px; }
+/* Mục lịch góp chiếm trọn chiều ngang thẻ Quỹ, không chen vào cột của các nút */
+.fund-sea-content > .fund-ledger { grid-column:1 / -1; grid-row:auto; width:100%; min-width:0; }
