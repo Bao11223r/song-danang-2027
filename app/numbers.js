@@ -30,6 +30,7 @@ function numberToken(text, money) {
 function readNumberReply(input, money = false, bareUnit = () => 1000) {
   const clean = numericText(input).replace(/^~\s*(?=\d)/, "khoang ");
   const text = money ? clean.replace(/\b(?:moi|mot|1|hang) thang\b/g, "").trim() : clean;
+  if (money && typeof TypedIntent !== "undefined" && TypedIntent.nonMoney(text)) return null;
   if (keepsNumberPrivate(text) || (!/\d/.test(text) && /\b(?:chua biet|chua ro|chua chot|khong chac)\b/.test(text))) return {kind:"private"};
   if (money && /^(?:khong|khong mua|khong chi|khong can|du do roi)[.!?]*$/.test(text)) return {kind:"exact",low:0,high:0};
   if (/^(?:-\s*\d|am\s+)|\b(?:la|nhap|gop|dong|chi|thanh toan)\s*-\s*\d/.test(text)) return null;

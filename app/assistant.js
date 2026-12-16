@@ -113,8 +113,9 @@ function understand(text) {
     else propose("Sửa khoản góp cuối từ "+fmt(last.amount)+" thành "+fmt(money)+"?",()=>{
       last.amount=money;commitAction("Đã sửa khoản góp cuối.");
     });
-  } else if (/^(da |toi |minh )*(chi |tieu |tra tien )/.test(t) && /\d/.test(t) && !t.startsWith("chi phi")) {
-    if (!money || money>1e9) {bot("Bạn cho mình số tiền đã chi chính xác để ghi vào sổ nhé.",menuChips());return true;}
+  } else if (typeof TypedIntent !== "undefined" && TypedIntent.expense(text)) {
+    const money=TypedIntent.expenseAmount(text);
+    if (!money) {bot("Bạn muốn ghi khoản chi nào? Hãy nhắn số tiền chính xác kèm đơn vị, ví dụ “đã chi 200k tiền ăn”. Mình chưa ghi gì cả.",menuChips());return true;}
     propose("Ghi chi tiêu chuyến đi <b>"+fmt(money)+"</b>? Khoản này tách riêng với tiền đã góp.",()=>{
       (u.expenses ||= []).push({label:text.slice(0,80),amount:money,date:new Date().toISOString()});
       commitAction("Đã ghi chi tiêu. Tổng đã chi "+fmt(sum(u.expenses))+".");

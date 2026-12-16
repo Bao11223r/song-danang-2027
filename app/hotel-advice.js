@@ -439,5 +439,48 @@ const HotelAdvice = (() => {
     return picked.slice(0,n).map(r=>({id:r.hotel.id+"/"+r.room.id, label:`${r.hotel.name} · ${r.room.name} · ${short(r.price.rate)}/đêm${p.guests > 1 ? ` (~${short(Math.ceil(each(r)/1000)*1000)}/người)` : ""}`, html:explain(r,p), exact:!r.mismatch.length}));
   }
   const shown = () => (owns() && state?.last ? state.last.map((r)=>r.hotel) : []);
-  return {route:routeAdvice,start:begin,reset,top,fromProfile,shown};
+
+  function capacityQuery(text) {
+    if (typeof TypedIntent === "undefined") return false;
+    const req=TypedIntent.roomCapacity(text);
+    if(!req)return false;
+    const t=normalized(text);
+    // Edits, reservations and actual spending are not read-only price enquiries.
+    if(/\b(?:doi|sua|cap nhat|dat phong|thanh toan|da tra|da chi|huy phong)\b/.test(t))return false;
+    const prefs={services:[],area:"any",stars:0,budget:null,described:true,guests:req.guests,groups:null,separate:false,cheap:true};
+    // Never treat the capacity as a budget. Only take constraints in the current message.
+    const detail=t.replace(req.phrase," ");
+    const said=parse(detail,"start",prefs);
+    Object.assign(prefs,said,{guests:req.guests,groups:null,separate:false});
+    delete prefs.limit;
+    if(!TypedIntent.explicitCurrency(detail))prefs.budget=null;
+    if(prefs.budget&&!prefs.budget.scope){
+      bot("Bạn muốn mức ngân sách đó tính cho một phòng mỗi đêm hay cả chuyến? Mình chưa ghi thay đổi gì.",menuChips());
+      return true;
+    }
+    // One room is a hard constraint. Apartments/villas are separately labelled alternatives.
+    const rows=HOTEL_DATA.hotels.flatMap(h=>h.rooms.filter(r=>Number.isInteger(r.capacity)&&r.capacity>=req.guests).map(r=>assess(h,r,prefs)));
+    const eligible=rows.filter(r=>r.rooms===1&&!r.mismatch.length&&!r.over&&(!prefs.budget||r.comparable!=null));
+    const kind=r=>r.room.type||"room";
+    const connected=r=>r.features.includes("connecting")||/thong nhau/.test(normalized(r.room.name));
+    const matches=eligible.filter(r=>kind(r)===req.kind&&(req.kind!=="room"||!connected(r)));
+    const alternatives=eligible.filter(r=>req.kind==="room"&&kind(r)!=="room"&&["apartment","villa"].includes(kind(r)));
+    const rank=rr=>[...rr].sort((a,b)=>(a.price.rate??Infinity)-(b.price.rate??Infinity)||a.capacity-b.capacity).slice(0,5);
+    const render=rr=>rank(rr).map(r=>{
+      const rate=r.price.rate==null?"chưa có giá, cần hỏi trực tiếp":fmt(r.price.rate)+"/"+(kind(r)==="room"?"phòng":"căn")+"/đêm";
+      return "• <b>"+esc(r.hotel.name)+"</b> — "+esc(r.room.name)+" · "+r.capacity+" người/"+(kind(r)==="room"?"phòng":"căn")+" · "+rate+"<br>📍 "+esc(r.hotel.address||"Đà Nẵng")+" · <a href=\""+esc(r.room.source||r.hotel.source)+"\" target=\"_blank\" rel=\"noopener noreferrer\">Thông tin ↗</a>";
+    }).join("<br>");
+    const type=req.kind==="room"?"phòng":req.kind==="villa"?"villa":"căn hộ";
+    let message="Mình hiểu: bạn cần <b>một "+type+" chứa "+req.guests+" người</b>, không tự chia thành nhiều phòng. Mình chỉ dùng yêu cầu trong tin nhắn này, không lấy tiện ích cũ trong hồ sơ.";
+    if(matches.length)message+="<br><br>"+render(matches);
+    else message+="<br>Danh mục hiện tại chưa có "+type+" đáp ứng đủ yêu cầu này. Không có nghĩa là ngoài thực tế không tồn tại.";
+    if(alternatives.length)message+="<br><br><b>Phương án khác nếu bạn chấp nhận thuê cả căn (không phải một phòng):</b><br>"+render(alternatives);
+    message+="<br><span class=\"hint\">Sức chứa và giá dự trù theo danh mục, chưa xác nhận phòng trống hay giá ngày đi. "+esc(DataAge.note())+"</span>";
+    if(flow==="hotelAdvice")flow=null;
+    state=null;
+    bot(message,[{label:"Tìm lại",value:"phòng "+req.guests+" người giá bao nhiêu"},{label:"Tư vấn chia phòng",value:"tư vấn khách sạn cho nhóm "+req.guests+" người"},...menuChips().slice(0,2)]);
+    return true;
+  }
+
+  return {route:routeAdvice,start:begin,reset,top,fromProfile,shown,capacityQuery};
 })();

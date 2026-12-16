@@ -141,6 +141,7 @@ function priceLookup(text) {
 function route(text) {
   const t = text.toLowerCase();
   if (typeof Talk !== "undefined" && Talk.crisis(text)) return;
+  if (P().onboarded && !editing && !proposal && (!flow || flow === "hotelAdvice") && !(typeof Feedback !== "undefined" && Feedback.active()) && HotelAdvice.capacityQuery(text)) return;
   if (typeof SongWatch !== "undefined" && SongWatch.handle(text)) return;
   if (typeof IntentGuard !== "undefined" && IntentGuard.handle(text)) return;
   if (!flow && typeof SongAI !== "undefined" && SongAI.answerFirst(text, route)) return;
@@ -307,7 +308,8 @@ function route(text) {
 
   const looksLikeMoney = /^\s*[\d.,]+\s*(k|tr|triệu|nghìn|ngàn|củ|đ)?\s*\d*\s*$/.test(t);
   const payWord = /góp|đóng|nộp|chuyển|bỏ ống|bỏ heo|để dành|tiết kiệm được/.test(t);
-  const amountReply = payWord || looksLikeMoney ? readNumberReply(text, true) : null;
+  const nonMoney = typeof TypedIntent !== "undefined" && TypedIntent.nonMoney(text);
+  const amountReply = !nonMoney && (payWord || looksLikeMoney) ? readNumberReply(text, true) : null;
   if (amountReply?.kind === "private") return bot("Bạn có thể giữ riêng số tiền đó nha.", menuChips());
   if (amountReply && amountReply.kind !== "exact") {
     flow = "amount";
@@ -325,7 +327,7 @@ function route(text) {
     }
     return confirmPay(amt);
   }
-  if (payWord) { flow = "amount"; return bot("Bạn đã góp bao nhiêu?", [{ label: "Thôi, để sau", value: "__no" }]); }
+  if (payWord && !nonMoney) { flow = "amount"; return bot("Bạn đã góp bao nhiêu?", [{ label: "Thôi, để sau", value: "__no" }]); }
   if (greetRe.test(t)) return greet();
   if (/cảm ơn|cám ơn|thanks|thank|tks/.test(t)) return bot("Không có gì nha! Cần gì cứ nhắn Sóng 💙", menuChips());
   if (/^(ok|oke|okay|ừ|uh|ờ|vâng|dạ|được|hihi|haha)\W*$/.test(t)) return bot("Okie! Cần gì thì nhắn mình nha 😊", menuChips());
