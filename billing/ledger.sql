@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS orders (
   plan TEXT NOT NULL CHECK(plan IN ('personal','group')),
   group_code TEXT CHECK(group_code IS NULL OR (length(group_code)=6 AND group_code NOT GLOB '*[^A-Z0-9]*')),
   amount INTEGER NOT NULL CHECK((plan='personal' AND amount=49000 AND group_code IS NULL)
-                             OR (plan='group' AND amount=129000 AND group_code IS NOT NULL)),
+                             OR (plan='group' AND amount=200000 AND group_code IS NOT NULL)),
   idempotency_key TEXT NOT NULL CHECK(length(idempotency_key) BETWEEN 16 AND 128),
   payment_link_id TEXT UNIQUE,
   checkout_url TEXT,
