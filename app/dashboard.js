@@ -289,6 +289,7 @@ $("#overview").addEventListener("click",e=>{
   // Bấm vào số tiền quỹ: mở/đóng chi tiết vì sao ra con số đó
   if (e.target.closest(".fund-sea-balance")) { budgetOpen=!budgetOpen; refreshPanels("overview"); if (budgetOpen) setTimeout(()=>$("#overview .budget-detail")?.scrollIntoView({behavior:"smooth",block:"nearest"}),60); return; }
   const action=e.target.dataset.go, u=U();
+  if (action==="schedule") { const d=$(".fund-ledger"); if (d) { d.open=true; d.scrollIntoView({behavior:"smooth",block:"start"}); return; } }
   if (!action || !u) return;
   if (action==="newGroup") {
     if (!confirm("Tạo nhóm riêng trên trình duyệt này và quản lý các báo cáo bạn nhập?")) return;

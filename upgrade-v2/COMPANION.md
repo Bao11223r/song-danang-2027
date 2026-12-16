@@ -13,3 +13,6 @@ No live hotel inventory, pricing, traffic or events API; no booking, autonomous 
 node --test upgrade-v2/*.test.mjs
 python -m pytest tests/test_companion_v2.py -q
 CI and real device testing, including login/logout, vault changes, Worker, offline reopening and iOS audio, before merge/deploy. No API secrets added.
+
+## Đồng bộ tùy chọn
+Người dùng có thể sao chép bộ nhớ sở thích vào hồ sơ mã hóa hiện tại (trường songCompanionMemoryV2) bằng nút xác nhận riêng, sau đó đọc lại trên thiết bị khác. Dùng saveDb/Cloud.queue hiện tại; không thêm quy tắc Firestore, không khẳng định đã đồng bộ máy chủ khi mới lưu trên máy. Có nút xóa bản trong hồ sơ riêng với bản cục bộ. Không tự ghi sổ quỹ.

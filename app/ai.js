@@ -48,7 +48,7 @@ const SongAI = (() => {
       const plan = computePlan(u);
       return { ...base, tripMonth: Season.tripMonth(), departure: P().departDate || null, travel: p.travel, carrier: p.carrier,
         fund: plan.fund, paid: paid(u), left: remaining(u), months: p.months, styles: p.styles, bana: p.bana,
-        people: (p.lodging?.groups || []).reduce((a, b) => a + b, 0) || null };
+        so_nguoi_trong_ho_so_cho_o: (p.lodging?.groups || []).reduce((a, b) => a + b, 0) || null, ...(typeof SongWatch !== "undefined" ? SongWatch.forAI() : {}) };
     } catch { return {}; }
   }
   // Hỏi AI, trả về câu trả lời (chuỗi) hoặc ném lỗi. Dùng chung cho khung chat riêng và khung chat nhóm.

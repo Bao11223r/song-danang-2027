@@ -145,6 +145,7 @@ const FundSea = (() => {
             <button type="button" data-go="schedule">Xem lịch</button>
             <button type="button" class="calendarLink" data-dl="ics"></button>
           </div>
+          <details class="fund-ledger"><summary></summary><div class="fund-ledger-body"></div></details>
         </div>`;
       scene = card.querySelector(".fund-sea-scene");
       target = card.querySelector(".fund-sea-target");
@@ -173,6 +174,11 @@ const FundSea = (() => {
     progress.max = total;
     progress.value = Math.min(contributed,total);
     card.querySelector(".fund-sea-completion").textContent = completion;
+    if (typeof ledgerHtml === "function" && U()) {
+      const l = ledgerHtml(U()), box = card.querySelector(".fund-ledger");
+      box.querySelector("summary").textContent = l.summary;
+      box.querySelector(".fund-ledger-body").innerHTML = l.body;
+    }
     const stage = fundStage(contributed, total);
     const complete = stage === "complete";
     card.toggleAttribute("data-fund-complete", complete);

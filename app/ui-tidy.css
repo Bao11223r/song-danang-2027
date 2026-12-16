@@ -19,3 +19,36 @@
 .season-card .season-sum { font-size:14px; line-height:1.5; color:#355561; }
 .card p, .board p { line-height:1.5; }
 .hint { line-height:1.45; }
+
+/* Lịch góp + lịch sử góp: dùng chung ở thẻ Quỹ (Tổng quan) và trong chat */
+.fund-ledger { margin-top:14px; border-radius:16px; background:#f7fcfc; color:#10303a; overflow:hidden; }
+.fund-ledger > summary { list-style:none; cursor:pointer; padding:12px 14px; font-weight:700; font-size:14.5px; display:flex; justify-content:space-between; align-items:center; }
+.fund-ledger > summary::-webkit-details-marker { display:none; }
+.fund-ledger > summary::after { content:"›"; font-size:20px; line-height:1; color:#6b8790; transition:transform .15s; }
+.fund-ledger[open] > summary::after { transform:rotate(90deg); }
+.fund-ledger-body { padding:0 14px 14px; }
+.fund-ledger-body h4 { margin:10px 0 4px; font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:#5f7c86; }
+.fund-ledger-body .actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+#overview .fund-ledger-body .actions button { margin:0; background:#eaf6f7; color:#07687a; font-size:13px; padding:8px 11px; }
+ul.sched, ul.hist { list-style:none; margin:4px 0 0; padding:0; }
+.sched-row { display:flex; justify-content:space-between; gap:10px; padding:9px 2px; border-bottom:1px solid #e1eef0; }
+.sched-row:last-child, ul.hist li:last-child { border-bottom:0; }
+.sched-row.now { background:#effaf7; border-radius:10px; padding-inline:8px; }
+.sched-main { min-width:0; }
+.sched-main b { font-size:14px; }
+.sched-main small { display:block; font-size:12px; color:#6b8790; margin-top:1px; }
+.now-tag { font-size:11.5px; font-weight:700; color:#07687a; background:#d9f2ee; border-radius:999px; padding:1px 7px; }
+.sched-side { display:flex; flex-direction:column; align-items:flex-end; gap:4px; flex:none; }
+.sched-side > b { font-size:14px; color:#0f3340; white-space:nowrap; }
+.sched-side .tag { font-size:11.5px; font-weight:700; padding:2px 8px; border-radius:999px; background:#eef3f5; color:#5f7c86; white-space:nowrap; }
+.sched-side .tag.ok { background:#e3f5ea; color:#2e7d4f; }
+.sched-side .tag.part { background:#fff4dc; color:#8a6110; }
+.sched-side .tag.due { background:#e2f3f6; color:#07687a; }
+.sched-side .tag.warn { background:#fde9e4; color:#a8442a; }
+.sched-side .mark, #overview .sched-side .mark { margin:0; border:0; border-radius:9px; padding:6px 10px; background:#07687a; color:#fff; font-size:12.5px; font-weight:700; cursor:pointer; }
+ul.hist li { display:flex; justify-content:space-between; gap:10px; padding:8px 2px; border-bottom:1px solid #e1eef0; font-size:13.5px; }
+ul.hist li span b { font-weight:600; }
+ul.hist li small { display:block; font-size:12px; color:#6b8790; }
+ul.hist li > b { color:#2e7d4f; white-space:nowrap; }
+ul.hist li.neg > b { color:#a8442a; }
+.hist-total { display:flex; justify-content:space-between; padding:8px 2px 0; border-top:1px solid #cfe3e6; font-weight:700; font-size:14px; }

@@ -14,6 +14,7 @@ function scrollChatToEnd() {
 }
 
 function addMsg(html, who) {
+  if (who === "user" && typeof bot === "function") bot.last = null; // người dùng vừa nhắn: câu trả lời giống trước vẫn được gửi
   const row = document.createElement("div");
   row.className = "msg " + who;
   row.innerHTML = (who === "bot" ? '<img class="mini-avatar" src="media/song-mini.webp" width="36" height="36" alt="Sóng">' : "") + `<div class="bubble">${html}</div>`;
@@ -22,7 +23,11 @@ function addMsg(html, who) {
   return row;
 }
 function bot(html, chips) {
+  // Chặn tin lặp: cùng một câu vừa gửi trong 4 giây thì không gửi lại
+  const now = Date.now();
+  if (bot.last && bot.last.html === html && now - bot.last.at < 4000) { if (chips !== undefined) setChips(chips); return bot.last.row; }
   const row = addMsg(html, "bot");
+  bot.last = { html, at: now, row };
   hydrateImages(row);
   if (chips !== undefined) setChips(chips);
 }
@@ -136,6 +141,7 @@ function priceLookup(text) {
 function route(text) {
   const t = text.toLowerCase();
   if (typeof Talk !== "undefined" && Talk.crisis(text)) return;
+  if (typeof SongWatch !== "undefined" && SongWatch.handle(text)) return;
   if ((!flow || flow === "hotelAdvice") && typeof SongKnow !== "undefined" && SongKnow.hotelByName(text)) return;
   if (flow !== "confirmPay" && HotelAdvice.route(text)) return;
   if (flow !== "confirmPay" && typeof HotelAsk !== "undefined" && HotelAsk.handle(text)) return;

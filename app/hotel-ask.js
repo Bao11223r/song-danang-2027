@@ -55,11 +55,29 @@ const HotelAsk = (() => {
     return true;
   }
 
+  // "nhóm tôi là cặp đôi chỉ 2 người", "chúng tôi có 4 người", "đoàn 12 người": cập nhật số người, hỏi xác nhận trước
+  function people(raw, t) {
+    if (/ (nam|nu) /.test(t) && HotelChat.groupCounts(t.trim())) return false;
+    if (/ (bao nhieu|may nguoi|phong|gop|tien|k |trieu) /.test(t)) return false;
+    const who = / (nhom|doan|chung toi|chung minh|bon toi|bon minh|tui toi|ca nhom|di cung|cap doi|hai dua|2 dua|minh voi|toi voi) /.test(t);
+    let n = +(t.match(/ (\d{1,3}) (nguoi|thanh vien|dua|ban) /)?.[1] || 0);
+    if (!n && / (cap doi|hai dua|2 dua|hai nguoi|chi hai) /.test(t)) n = 2;
+    if (!who || !n || n > 300) return false;
+    const had = P().lodging || {}, now = (had.groups || []).reduce((a, b) => a + b, 0);
+    if (now === n) { bot(`Hồ sơ của bạn đang tính đúng <b>${n} người</b> rồi nha 👍`, menuChips()); return true; }
+    const together = n <= 2 || had.sharing !== "separate";
+    propose(`Cập nhật đoàn thành <b>${n} người</b>${now ? ` (đang ghi ${now} người)` : ""}${n <= 2 ? ", ở chung một phòng" : ""}? Sóng sẽ tính lại phòng và chi phí.`, () => {
+      startEdit("lodging", { ...had, mix: had.mix || (n === 2 ? "both" : "private"), sharing: together ? "together" : "later", groups: together ? [n] : [], limit: Math.min(had.limit || 16, Math.max(n, 2)), selection: had.selection ?? null });
+    });
+    return true;
+  }
+
   function handle(text) {
     const raw = String(text || "");
     if (raw.startsWith("__") || typeof HOTEL_DATA === "undefined" || !U()) return false;
     const t = T(raw);
-    if (P().onboarded && !inHotelStep() && !editing && arrangement(raw, t)) return true;
+    if (P().onboarded && !inHotelStep() && !editing && !leaveEdit.text && people(raw, t)) return true;
+    if (P().onboarded && !inHotelStep() && !editing && !leaveEdit.text && arrangement(raw, t)) return true;
     const hotel = HOTEL.test(t) || named(t).length > 0;
     if (!hotel) return false;
     if (CONTACT.test(t)) return contacts(t);

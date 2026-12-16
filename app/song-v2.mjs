@@ -1,7 +1,7 @@
 import {mount} from "../upgrade-v2/companion.mjs";
 import {catalogRows} from "../upgrade-v2/catalog.mjs";
 import {loadPrefs,savePrefs,clearPrefs} from "../upgrade-v2/private-store.mjs";
-import {readMemory} from "../upgrade-v2/memory.mjs";
+import {createMemory,readMemory,reviseMemory} from "../upgrade-v2/memory.mjs";
 const button=document.createElement("button");button.id="song-v2-open";button.type="button";button.textContent="🌊 Sóng Beta";button.hidden=true;document.body.append(button);
 const dialog=document.createElement("dialog");dialog.className="songv2";dialog.setAttribute("aria-label","Sóng Travel Companion Beta");
 const close=document.createElement("button");close.type="button";close.textContent="Đóng Beta";const area=document.createElement("div");dialog.append(close,area);document.body.append(dialog);
@@ -21,6 +21,9 @@ button.addEventListener("click",()=>{
   load:async()=>readMemory(await loadPrefs(s),s.owner),
   save:patch=>savePrefs(s,patch,true),
   clear:()=>clearPrefs(s,true),
+  sync:async()=>{const memory=await loadPrefs(s);if(!s.stillCurrent())throw Error();U().songCompanionMemoryV2=reviseMemory(createMemory(s.owner),s.owner,readMemory(memory,s.owner),true);await saveDb();if(failed||!s.stillCurrent())throw Error();},
+  restore:async()=>{if(!s.stillCurrent())throw Error();const saved=U().songCompanionMemoryV2;if(!saved)throw Error("no synced memory");const prefs=readMemory(saved,s.owner);const fields=["preferredArea","hotelBudget","roomSharing","foodPreferences","travelStyle"];await savePrefs(s,Object.fromEntries(fields.map(k=>[k,prefs[k]??null])),true);},
+  clearSync:async()=>{if(!s.stillCurrent())throw Error();delete U().songCompanionMemoryV2;await saveDb();if(failed||!s.stillCurrent())throw Error();},
   ask:async(question,summary,sharePrefs=false)=>{
    if(!s.stillCurrent())throw Error();const token=await Cloud.idToken();if(!token||!s.stillCurrent())throw Error();
    const preferences=sharePrefs?readMemory(await loadPrefs(s),s.owner):null;if(!s.stillCurrent())throw Error();

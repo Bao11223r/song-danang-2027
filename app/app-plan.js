@@ -41,29 +41,53 @@ function showPlan() {
   bot(planSummaryHtml(u, pl), flow ? undefined : menuChips());
 }
 
-function scheduleHtml(u, compact) {
-  const rows = schedule(u);
-  let list = rows.map((r, i) => ({ r, i }));
-  if (compact) {
-    const first = rows.findIndex((r) => !r.done);
-    const from = Math.max(0, first < 0 ? rows.length - 3 : first);
-    list = list.slice(from, from + 4);
-  }
+// Một nguồn duy nhất cho trạng thái từng kỳ: suy ra từ tổng đã góp thật (paid), nên Tổng quan, Hồ sơ, chat luôn khớp nhau
+function scheduleState(u, rows = schedule(u)) {
+  const pd = paid(u);
   const firstOpen = rows.findIndex((r) => !r.done);
-  const body = list
-    .map(({ r, i }) => {
-      const status = r.done
-        ? '<span class="tag ok">✅ Đã góp</span>'
-        : i === firstOpen
-          ? `<button class="mark" data-mark="${i}">Ghi đã góp</button>`
-          : r.past ? '<span class="tag warn">Trễ hạn</span>' : '<span class="tag">Chưa tới</span>';
-      return `<tr class="${r.current ? "now" : ""}"><td>${rowLabel(u, r)}${r.current ? ` · <b>${periodWord(u)}</b>` : ""}<br><small>Luỹ kế ${fmt(r.cum)}</small></td><td>${fmt(r.amount)}<br>${status}</td></tr>`;
-    })
-    .join("");
-  const f = FREQ_OPTIONS[freqOf(u)];
+  return rows.map((r, i) => {
+    const covered = Math.max(0, Math.min(r.amount, pd - (r.cum - r.amount)));
+    const left = r.amount - covered;
+    const state = left <= 0 ? "done" : covered > 0 ? "part" : r.past ? "late" : r.current || i === firstOpen && r.date <= new Date() ? "due" : "soon";
+    return { r, i, covered, left, state, open: i === firstOpen };
+  });
+}
+const STATE_TAG = { done: ["ok", "✅ Đã góp đủ"], part: ["part", "Đã góp một phần"], late: ["warn", "⚠️ Trễ hạn"], due: ["due", "⏳ Đến hạn"], soon: ["", "Sắp tới"] };
+function scheduleRowsHtml(u, compact) {
+  let list = scheduleState(u);
+  if (compact) {
+    const from = Math.max(0, list.findIndex((x) => x.state !== "done"));
+    list = list.slice(from < 0 ? Math.max(0, list.length - 3) : from, (from < 0 ? list.length : from) + 4);
+  }
+  return `<ul class="sched">${list.map(({ r, i, covered, left, state, open }) => {
+    const [cls, label] = STATE_TAG[state];
+    return `<li class="sched-row ${state}${r.current ? " now" : ""}">
+      <div class="sched-main"><b>${rowLabel(u, r)}</b>${r.current ? ` <span class="now-tag">${periodWord(u)}</span>` : ""}
+        <small>${state === "part" ? `Đã góp ${fmt(covered)}, còn ${fmt(left)}` : `Luỹ kế ${fmt(r.cum)}`}</small></div>
+      <div class="sched-side"><b>${fmt(r.amount)}</b><span class="tag ${cls}">${label}</span>
+        ${open && state !== "done" ? `<button class="mark" data-mark="${i}">＋ Góp ${fmt(left)}</button>` : ""}</div></li>`;
+  }).join("")}</ul>`;
+}
+function historyHtml(u) {
+  const list = (u.contributions || []).slice().sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+  if (!list.length) return `<p class="hint">Chưa có khoản góp nào. Bấm “＋ Góp tiền” hoặc nhắn Sóng “góp 200k”.</p>`;
+  const when = (d) => { const x = new Date(d); return x.toLocaleDateString("vi-VN") + " · " + x.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }); };
+  return `<ul class="hist">${list.map((c) => `<li class="${c.amount < 0 ? "neg" : ""}"><span><b>${when(c.date)}</b>${c.note ? `<small>${esc(c.note)}</small>` : c.via === "qr" ? "<small>Chuyển khoản QR</small>" : ""}</span><b>${c.amount > 0 ? "+" : ""}${fmt(c.amount)}</b></li>`).join("")}</ul>
+    <div class="hist-total"><span>Tổng đã góp</span><b>${fmt(paid(u))}</b></div>`;
+}
+// Mục mở rộng trong thẻ Quỹ ở Tổng quan: lịch góp từng kỳ + lịch sử góp (ngày, giờ)
+function ledgerHtml(u) {
+  const rows = schedule(u), f = FREQ_OPTIONS[freqOf(u)], n = (u.contributions || []).length;
+  return { summary: `📅 Lịch góp ${rows.length} kỳ · ${n} khoản đã ghi`,
+    body: `<h4>Lịch góp · ~${fmt(rows[0]?.amount || 0)}/${f.unit}</h4>${scheduleRowsHtml(u)}
+      <h4>Lịch sử góp</h4>${historyHtml(u)}
+      <div class="actions"><button data-dl="csv">⬇️ Tải lịch Excel</button><button data-dl="ics">${calendarLabel()}</button></div>` };
+}
+function scheduleHtml(u, compact) {
+  const rows = schedule(u), f = FREQ_OPTIONS[freqOf(u)];
   return `<div class="card"><div class="card-title">📅 Lịch góp quỹ · ${rows.length} kỳ · ~${fmt(rows[0].amount)}/${f.unit}</div>
-    <table>${body}</table>
-    ${compact && rows.length > list.length ? `<small class="hint">Còn ${rows.length - list.length} kỳ. Xem trong Hồ sơ.</small>` : ""}
+    ${scheduleRowsHtml(u, compact)}
+    ${compact ? `<small class="hint">Xem đủ lịch và lịch sử góp ở thẻ Quỹ trong Tổng quan.</small>` : ""}
     <div class="actions"><button data-dl="csv">⬇️ Tải lịch Excel</button><button data-dl="ics">${calendarLabel()}</button></div></div>`;
 }
 function affordText(u) {
@@ -203,9 +227,8 @@ function undoLast() {
 function contributionHistory(detail = "") {
   const u = U();
   if (!u.contributions.length) return bot((u.fundArchive ? "Quỹ đang ở 0đ (bạn đã đặt lại, nhắn “khôi phục quỹ” nếu cần lấy lại). " : "") + "Bạn chưa ghi khoản góp nào. Góp xong thì nhắn “góp 200k” để mình ghi lại nha.", menuChips());
-  const done = remaining(u) === 0 ? "🏆 <b>Bạn đã hoàn thành chỉ tiêu góp quỹ rồi!</b> Đây là các khoản cá nhân Sóng đã ghi cho bạn.<br>" : "";
-  const rows = u.contributions.map(c => `<li>${new Date(c.date).toLocaleDateString("vi-VN")} · <b>${fmt(c.amount)}</b>${c.note ? ` · <small>${esc(c.note)}</small>` : ""}</li>`).join("");
-  bot(`${done}${detail ? detail + "<br>" : ""}📜 <b>Lịch sử góp quỹ</b><ul>${rows}</ul>Tổng đã góp <b>${fmt(paid(u))}</b>`, menuChips());
+  const done = remaining(u) === 0 ? "🏆 <b>Bạn đã hoàn thành chỉ tiêu góp quỹ rồi!</b><br>" : "";
+  bot(`${done}${detail ? detail + "<br>" : ""}📜 <b>Lịch sử góp quỹ</b>${historyHtml(u)}`, menuChips());
 }
 
 /* ---------------- Nhắc nhở ---------------- */

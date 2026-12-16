@@ -139,7 +139,7 @@ const QuickEdit = (() => {
   }
 
   function handle(text) {
-    if (!U() || !P().onboarded || String(text).startsWith("__")) return false;
+    if (!U() || !P().onboarded || String(text).startsWith("__") || leaveEdit.text) return false;
     const raw = String(text), t = N(raw), v = after(raw);
     const editing = EDIT.test(t);
     // Tên: "mình tên Hùng chứ không phải Hưng", "đổi tên thành Hùng", "gọi mình là Bin"
