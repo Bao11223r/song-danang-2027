@@ -10,9 +10,9 @@ const insert=(db,code=123,uid="owner",plan="personal",group=null,amount=49000,id
 test("price check and group scope are enforced at database level",()=>{
   const db=make();insert(db);
   assert.throws(()=>insert(db,124,"u","personal",null,1),/CHECK/);
-  assert.throws(()=>insert(db,125,"u","group",null,129000),/CHECK/);
-  assert.throws(()=>insert(db,126,"u","group","BAD!",129000),/CHECK/);
-  insert(db,127,"u","group","ABC123",129000);
+  assert.throws(()=>insert(db,125,"u","group",null,200000),/CHECK/);
+  assert.throws(()=>insert(db,126,"u","group","BAD!",200000),/CHECK/);
+  insert(db,127,"u","group","ABC123",200000);
   db.close();
 });
 test("idempotency key per user and payment link uniqueness",()=>{
