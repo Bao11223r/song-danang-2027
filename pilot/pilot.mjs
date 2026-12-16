@@ -1,0 +1,6 @@
+import {buildFeedback} from "./feedback.mjs";
+const form=document.querySelector("#feedback"), status=document.querySelector("#status"), output=document.querySelector("#output"), download=document.querySelector("#download");
+let report=null;
+form.addEventListener("input",()=>{report=null;output.hidden=true;output.textContent="";download.hidden=true;status.textContent="";});
+form.addEventListener("submit",e=>{e.preventDefault();try{const f=new FormData(form);report=buildFeedback({feature:f.get("feature"),rating:Number(f.get("rating")),outcome:f.get("outcome"),note:f.get("note"),consent:f.get("consent")==="on"});output.textContent=JSON.stringify(report,null,2);output.hidden=false;download.hidden=false;status.textContent="Đã tạo bản phản hồi trên thiết bị. Chưa gửi cho ai.";}catch{report=null;status.textContent="Vui lòng kiểm tra thông tin và xác nhận.";}});
+download.addEventListener("click",()=>{if(!report)return;const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="song-pilot-feedback.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
