@@ -12,6 +12,7 @@ test("price check and group scope are enforced at database level",()=>{
   assert.throws(()=>insert(db,124,"u","personal",null,1),/CHECK/);
   assert.throws(()=>insert(db,125,"u","group",null,200000),/CHECK/);
   assert.throws(()=>insert(db,126,"u","group","BAD!",200000),/CHECK/);
+  assert.throws(()=>insert(db,128,"u","group","ABC123",129000),/CHECK/); // Giá cũ không còn hợp lệ
   insert(db,127,"u","group","ABC123",200000);
   db.close();
 });
