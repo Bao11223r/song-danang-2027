@@ -21,6 +21,7 @@ function enterApp() {
   const p = P();
   if (p.onboarded && (!p.occupation || !p.freq || !p.travel || !OCCUPATION[p.occupation])) { p.onboarded = false; saveDb(); } // tài khoản cũ: hỏi bổ sung
   refreshAll();
+  if (typeof SongBilling !== "undefined") SongBilling.start();
   wave();
   if (!p.onboarded) {
     if (!p.name) {
