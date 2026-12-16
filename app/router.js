@@ -1,0 +1,84 @@
+/* SongRouter: một bảng duy nhất quyết định tin nhắn đi tới bộ xử lý nào.
+   Trước đây route() là chuỗi "if (...) return;" thêm dần lên đầu, thứ tự ưu tiên nằm rải rác và khó dò lỗi.
+   Giờ mỗi bộ xử lý tự khai báo: id, order (nhỏ chạy trước), when(ctx) (điều kiện), run(ctx) → true nếu đã trả lời.
+   Bộ nào trả lời được ghi vào nhật ký (SongRouter.trace) và gửi kèm báo lỗi, để biết ngay lỗi nằm ở đâu.
+   Phần cũ của route() (luồng góp tiền, các câu lệnh đặc biệt) vẫn chạy sau cùng, không đổi hành vi. */
+const SongRouter = (() => {
+  const handlers = [];
+  const trace = []; // 30 lượt gần nhất: { at, text, by, ms }
+  const norm = (s) => " " + normalized(String(s)).replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim() + " ";
+
+  function register(h) {
+    if (!h || !h.id || typeof h.run !== "function") throw Error("handler cần id và run");
+    if (handlers.some((x) => x.id === h.id)) throw Error("trùng id bộ xử lý: " + h.id);
+    handlers.push({ order: 100, when: () => true, ...h });
+    handlers.sort((a, b) => a.order - b.order);
+  }
+  function context(text) {
+    return { raw: String(text), t: String(text).toLowerCase(), n: norm(text), flow, editing,
+      onboarded: !!(typeof U === "function" && U() && P().onboarded), busy: ["confirmPay", "amount", "pickAmount"].includes(flow) };
+  }
+  function log(text, by, t0) {
+    trace.push({ at: Date.now(), text: String(text).slice(0, 80), by, ms: Math.round(performance.now() - t0) });
+    if (trace.length > 30) trace.shift();
+    SongRouter.lastBy = by;
+  }
+  // Chạy các bộ xử lý theo thứ tự; trả true nếu một bộ đã nhận trả lời
+  function dispatch(text) {
+    const t0 = performance.now(), ctx = context(text);
+    for (const h of handlers) {
+      let ok = false;
+      try { if (h.when(ctx)) ok = !!h.run(ctx); }
+      catch (e) {
+        // Một bộ xử lý lỗi không được làm chết cả cuộc trò chuyện: ghi lại rồi thử bộ tiếp theo
+        if (typeof SongDiag !== "undefined") SongDiag.record("auto-error", `router:${h.id}: ${e?.message || e}`, { q: text });
+        else console.error(e);
+      }
+      if (ok) { log(text, h.id, t0); return true; }
+    }
+    log(text, "legacy", t0);
+    return false;
+  }
+  const list = () => handlers.map((h) => `${h.order}:${h.id}`);
+  return { register, dispatch, trace, list, lastBy: null };
+})();
+
+/* ---------- Bảng định tuyến (giữ đúng thứ tự route() cũ) ---------- */
+SongRouter.register({ id: "crisis", order: 10, when: () => typeof Talk !== "undefined", run: (c) => Talk.crisis(c.raw) });
+SongRouter.register({ id: "watch", order: 20, when: () => typeof SongWatch !== "undefined", run: (c) => SongWatch.handle(c.raw) });
+SongRouter.register({ id: "intent-guard", order: 30, when: () => typeof IntentGuard !== "undefined", run: (c) => IntentGuard.handle(c.raw) });
+SongRouter.register({ id: "ai-first", order: 40, when: (c) => !c.flow && typeof SongAI !== "undefined", run: (c) => SongAI.answerFirst(c.raw, route) });
+SongRouter.register({ id: "hotel-by-name", order: 50, when: (c) => (!c.flow || c.flow === "hotelAdvice") && typeof SongKnow !== "undefined", run: (c) => SongKnow.hotelByName(c.raw) });
+SongRouter.register({ id: "hotel-advice", order: 60, when: (c) => c.flow !== "confirmPay" && typeof HotelAdvice !== "undefined", run: (c) => HotelAdvice.route(c.raw) });
+SongRouter.register({ id: "hotel-ask", order: 70, when: (c) => c.flow !== "confirmPay" && typeof HotelAsk !== "undefined", run: (c) => HotelAsk.handle(c.raw) });
+SongRouter.register({ id: "know", order: 80, when: (c) => !c.flow && typeof SongKnow !== "undefined", run: (c) => SongKnow.handle(c.raw) });
+SongRouter.register({ id: "survey-step", order: 90, when: (c) => !!c.flow && STEPS.includes(c.flow), run: (c) => (answer(c.flow, c.raw, c.t), true) });
+SongRouter.register({ id: "feedback-follow", order: 100, when: (c) => c.onboarded && typeof Feedback !== "undefined" && Feedback.active(), run: (c) => (Feedback.follow(c.raw), true) });
+SongRouter.register({ id: "fund-edit", order: 110, when: (c) => c.onboarded && !c.busy && typeof FundEdit !== "undefined", run: (c) => FundEdit.handle(c.raw) });
+SongRouter.register({ id: "quick-edit", order: 120, when: (c) => c.onboarded && !c.busy && typeof QuickEdit !== "undefined", run: (c) => QuickEdit.handle(c.raw) });
+SongRouter.register({ id: "feedback", order: 130, when: (c) => c.onboarded && !c.busy && typeof Feedback !== "undefined", run: (c) => Feedback.handle(c.raw) });
+
+/* ---------- SongBus: dữ liệu đổi thì phát sự kiện, các phần khác tự cập nhật ---------- */
+const SongBus = (() => {
+  const subs = {};
+  return {
+    on(name, fn) { (subs[name] ||= []).push(fn); },
+    emit(name, detail) { for (const fn of subs[name] || []) { try { fn(detail); } catch (e) { if (typeof SongDiag !== "undefined") SongDiag.record("auto-error", `bus:${name}: ${e?.message || e}`); } } },
+  };
+})();
+// Mỗi lần vẽ lại sau khi dữ liệu đổi (đăng nhập, góp tiền, sửa hồ sơ, tải nhóm…) đều phát "data"
+if (typeof refreshAll === "function") {
+  const refreshAll0 = refreshAll;
+  refreshAll = function (...args) { const r = refreshAll0.apply(this, args); SongBus.emit("data"); return r; };
+}
+
+/* ---------- Kiểm tra khi khởi động: thiếu module hay nạp sai thứ tự thì báo ngay ---------- */
+addEventListener("load", () => {
+  // Kiểm tra trực tiếp từng tên (CSP của app chặn eval)
+  const have = { CATALOG: typeof CATALOG, HOTEL_DATA: typeof HOTEL_DATA, Cloud: typeof Cloud, Talk: typeof Talk, SongAI: typeof SongAI,
+    SongKnow: typeof SongKnow, HotelAdvice: typeof HotelAdvice, HotelAsk: typeof HotelAsk, FundEdit: typeof FundEdit, QuickEdit: typeof QuickEdit,
+    Feedback: typeof Feedback, SongWatch: typeof SongWatch, Agent: typeof Agent, Team: typeof Team, SongDiag: typeof SongDiag };
+  const missing = Object.keys(have).filter((k) => have[k] === "undefined");
+  if (missing.length && typeof SongDiag !== "undefined") SongDiag.record("auto-error", "boot: thiếu module " + missing.join(", "));
+  window.__songBoot = { missing, handlers: SongRouter.list() };
+});

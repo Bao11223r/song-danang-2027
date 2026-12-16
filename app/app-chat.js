@@ -140,22 +140,8 @@ function priceLookup(text) {
 }
 function route(text) {
   const t = text.toLowerCase();
-  if (typeof Talk !== "undefined" && Talk.crisis(text)) return;
-  if (typeof SongWatch !== "undefined" && SongWatch.handle(text)) return;
-  if (typeof IntentGuard !== "undefined" && IntentGuard.handle(text)) return;
-  if (!flow && typeof SongAI !== "undefined" && SongAI.answerFirst(text, route)) return;
-  if ((!flow || flow === "hotelAdvice") && typeof SongKnow !== "undefined" && SongKnow.hotelByName(text)) return;
-  if (flow !== "confirmPay" && HotelAdvice.route(text)) return;
-  if (flow !== "confirmPay" && typeof HotelAsk !== "undefined" && HotelAsk.handle(text)) return;
-  if (!flow && typeof SongKnow !== "undefined" && SongKnow.handle(text)) return;
-  if (flow && STEPS.includes(flow)) return answer(flow, text, t);
-  if (typeof Feedback !== "undefined" && P().onboarded) {
-    if (Feedback.active()) return Feedback.follow(text);
-    const busy = ["confirmPay", "amount", "pickAmount"].includes(flow);
-    if (!busy && typeof FundEdit !== "undefined" && FundEdit.handle(text)) return;
-    if (!busy && typeof QuickEdit !== "undefined" && QuickEdit.handle(text)) return;
-    if (!busy && Feedback.handle(text)) return;
-  }
+  // Các bộ xử lý chính chạy theo bảng định tuyến trong router.js (thứ tự, điều kiện, nhật ký ở một chỗ)
+  if (typeof SongRouter !== "undefined" ? SongRouter.dispatch(text) : false) return;
   // Đang chờ xác nhận khoản góp mà người dùng hỏi sang chuyện khác: trả lời trước, rồi nhắc lại khoản đang chờ
   if (flow === "confirmPay" && !/^(__yes|__no|đúng|đúng rồi|ok|oke|có|yes|ừ|uh|ừm|chuẩn|đồng ý|xác nhận|ghi đi|ghi lại|huỷ|hủy|không|ko|thôi|sai)/.test(t) && !/\d/.test(t)) {
     flow = null;

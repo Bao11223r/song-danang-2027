@@ -122,8 +122,5 @@ const SongWatch = (() => {
   }
   return { check, later, handle, conflicts, forAI };
 })();
-// Sau mỗi lần dữ liệu đổi (đăng nhập, vào nhóm, tải nhóm, sửa hồ sơ…) thì soát lại
-if (typeof refreshAll === "function") {
-  const refreshAll0 = refreshAll;
-  refreshAll = function (...args) { const r = refreshAll0.apply(this, args); SongWatch.later(); return r; };
-}
+// Sau mỗi lần dữ liệu đổi (đăng nhập, vào nhóm, tải nhóm, sửa hồ sơ…) thì soát lại: nghe sự kiện "data" của SongBus (router.js)
+if (typeof SongBus !== "undefined") SongBus.on("data", () => SongWatch.later());
