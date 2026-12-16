@@ -1,5 +1,5 @@
 # Sóng AI — phần tích hợp payOS đang thử nghiệm
-Bản tách riêng, chưa liên kết với Worker đang chạy, chưa tạo QR thật và không cấp quyền thuê bao.
+Tích hợp Worker và ứng dụng ở chế độ setup: chỉ xác thực webhook mẫu và cấu trúc D1. Không tạo QR thật, không khóa Beta, không cấp quyền trả phí. Chỉ chuyển live sau khi kiểm thử cổng thực tế.
 
 ## Giá được chốt
 - Personal: 49.000 VND mỗi kỳ tháng.
@@ -29,3 +29,6 @@ Tài liệu tích hợp chính thức:
 - https://payos.vn/docs/api/
 - https://payos.vn/docs/tich-hop-webhook/kiem-tra-du-lieu-voi-signature/
 - https://payos.vn/docs/du-lieu-tra-ve/return-url/
+
+## Cấu hình triển khai
+D1 binding `BILLING_DB`: `song-ai-billing`; thực thi `billing/ledger.sql` rồi `billing/entitlements.sql`. Ba Secrets `PAYOS_CLIENT_ID`, `PAYOS_API_KEY`, `PAYOS_CHECKSUM_KEY` do chủ kênh nhập trực tiếp. Địa chỉ webhook `https://song-ai.hoangvanbao0811.workers.dev/billing/webhook`. Chế độ `setup` chỉ trả thành công khi chữ ký hợp lệ và đủ bốn bảng, năm trigger. Không dùng chế độ này để nhận tiền. AI kiểm hạn ở backend khi live; trình duyệt khóa tab thông thường, nhưng dữ liệu đã lưu cục bộ vẫn đọc được. Kiểm soát Firestore rộng hơn chưa được triển khai. Điều kiện hoàn tiền/hỗ trợ phải công bố trước khi mở bán.
