@@ -5,7 +5,7 @@ const TRIAL=7*86400000;
 const PERIOD=30*86400000;
 const MAX_BODY=32768;
 const reply=(data,status=200,origin=SITE)=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store","Access-Control-Allow-Origin":origin,"Access-Control-Allow-Headers":"Authorization, Content-Type","Access-Control-Allow-Methods":"POST, OPTIONS","Vary":"Origin"}});
-const config=env=>({enabled:env.BILLING_MODE==="live",clientId:env.PAYOS_CLIENT_ID,apiKey:env.PAYOS_API_KEY,checksumKey:env.PAYOS_CHECKSUM_KEY});
+const config=env=>({enabled:["live","setup"].includes(env.BILLING_MODE),clientId:env.PAYOS_CLIENT_ID,apiKey:env.PAYOS_API_KEY,checksumKey:env.PAYOS_CHECKSUM_KEY});
 export const billingLive=env=>env.BILLING_MODE==="live";
 const ready=env=>!!(env.BILLING_DB && env.PAYOS_CLIENT_ID && env.PAYOS_API_KEY && env.PAYOS_CHECKSUM_KEY);
 function first(db,sql,...args){return db.prepare(sql).bind(...args).first();}
@@ -17,8 +17,11 @@ export async function accessStatus(env,uid,token,groupCode,now=Date.now(),reques
   if (!billingLive(env)) return { enabled:false, access:true, plan:"beta" };
   if (!ready(env)) throw Error("billing-unavailable");
   const db=env.BILLING_DB;
-  await run(db,"INSERT OR IGNORE INTO trials(uid,started_at,expires_at) VALUES(?,?,?)",uid,now,now+TRIAL);
-  const trial=await first(db,"SELECT started_at, expires_at FROM trials WHERE uid=?",uid);
+  let trial=await first(db,"SELECT started_at, expires_at FROM trials WHERE uid=?",uid);
+  if(!trial){
+    await run(db,"INSERT OR IGNORE INTO trials(uid,started_at,expires_at) VALUES(?,?,?)",uid,now,now+TRIAL);
+    trial=await first(db,"SELECT started_at, expires_at FROM trials WHERE uid=?",uid);
+  }
   const personal=await first(db,"SELECT expires_at FROM subscriptions WHERE scope=? AND expires_at>?", "uid:"+uid,now);
   let group=null, groupEligibility=null;
   if(validCode(groupCode)){
@@ -70,7 +73,8 @@ export async function handleBilling(req,env,authenticate,request=fetch) {
   if(req.method==="OPTIONS")return new Response(null,{status:allowed&&!webhook?204:403,headers:allowed?{"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Headers":"Authorization, Content-Type","Access-Control-Allow-Methods":"POST, OPTIONS"}:{}});
   if(req.method!=="POST")return reply({error:"method"},405,origin);
   if(!webhook&&!allowed)return new Response("forbidden",{status:403});
-  if(!billingLive(env))return reply({enabled:false,access:true,error:"billing-not-live"},path==="/billing/status"?200:503,origin);
+  const setup=env.BILLING_MODE==="setup";
+  if(!billingLive(env)&&!(setup&&webhook))return reply({enabled:false,access:true,error:"billing-not-live"},path==="/billing/status"?200:503,origin);
   if(!ready(env))return reply({error:"billing-unavailable"},503,origin);
   const db=env.BILLING_DB;
   let body;try{body=await readJson(req);}catch{return reply({error:"invalid-body"},400,origin);}
@@ -78,6 +82,11 @@ export async function handleBilling(req,env,authenticate,request=fetch) {
     try{
       const event=await verifyWebhook(config(env),body);
       if(!event)return reply({error:"invalid-webhook"},400);
+      if(setup){
+        // Setup accepts only signed verification events, never creates or settles a payment.
+        const schema=await first(db,"SELECT count(*) AS matches FROM sqlite_master WHERE name IN ('orders','settlements','trials','subscriptions','reject_direct_paid_insert','immutable_order_identity','paid_order_immutable','settle_once','grant_month_once')");
+        return schema?.matches===9?reply({ok:true,mode:"setup"}):reply({error:"schema-incomplete"},503);
+      }
       const order=await first(db,"SELECT * FROM orders WHERE order_code=?",event.orderCode);
       // PayOS sends a signed sample for webhook verification; no unknown order can grant access.
       if(!order)return reply({ok:true});
