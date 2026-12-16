@@ -103,7 +103,26 @@ const SongAI = (() => {
     return / (giai|phuong trinh|bat phuong trinh|dao ham|tich phan|chung minh|la gi|nghia la|tai sao|vi sao|lam sao|the nao|nhu nao|giai thich|cho hoi|hoi chut|cong thuc|dich sang|dich giup|viet giup|ke chuyen|bao nhieu phan tram) /.test(t)
       || /[=^√∫]|\bx\s*\^?2\b/.test(raw);
   }
-  return { answer, ask, tidy, enabled, looksLikeQuestion, isSideQuestion, MODELS, EFFORTS, pref, setPref, labelOf };
+  // Những câu rõ ràng cần AI (viết hộ, dịch, giải thích "tại sao", so sánh, lời khuyên dài): hỏi AI trước,
+  // không để luật bắt từ khoá ("góp", "vé", "biển"…) chộp mất. Lệnh của app (góp 200k, đổi…, sửa…) không tính.
+  let skipOnce = "";
+  function aiFirst(text) {
+    const raw = String(text);
+    if (raw.startsWith("__") || raw === skipOnce) { if (raw === skipOnce) skipOnce = ""; return false; }
+    const t = " " + normalized(raw).replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim() + " ";
+    const n = t.trim().split(" ").length;
+    if (/^ (gop|dong|nop|rut|doi|sua|chinh|them|bo|xoa|reset|dat lai|khoi phuc) /.test(t) || / (gop|dong|nop) \d/.test(t)) return false;
+    const write = / (viet|soan|thao) (giup|ho|cho|mot|1|loi|tin|bai|doan|email|thu|status|caption)|loi nhan|tin nhan (ru|nhac|moi)|caption|bai dang /.test(t);
+    const translate = / (dich|translate) (sang|ra|giup|cau|doan|tieng)/.test(t);
+    const explain = n >= 5 && / (tai sao|vi sao|giai thich|y nghia|lich su cua|nguon goc) /.test(t);
+    const compare = n >= 6 && / (so sanh|khac nhau|hay hon|tot hon|cai nao (tot|thoai mai|hon|nen)|nen chon .+ hay) /.test(t);
+    return write || translate || explain || compare;
+  }
+  function answerFirst(text, rest) {
+    if (!enabled() || !aiFirst(text)) return false;
+    return answer(text, () => { skipOnce = String(text); rest(text); });
+  }
+  return { answer, answerFirst, aiFirst, ask, tidy, enabled, looksLikeQuestion, isSideQuestion, MODELS, EFFORTS, pref, setPref, labelOf };
 })();
 
 // Khi quy tắc không hiểu: hỏi AI trước, AI lỗi thì quay về câu "chưa bắt được ý"

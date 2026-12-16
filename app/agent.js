@@ -228,7 +228,9 @@ const Agent = (() => {
       ? / (chỗ đó|chỗ ấy|chỗ này|ở đó|món đó|món này|món ấy|cái đó|cái này|nơi đó|nơi đây|địa điểm đó|điểm đó|ở đây) /.test(raw)
       : / (cho do|cho ay|cho nay|o do|mon do|mon nay|mon ay|cai do|cai nay|noi do|noi day|dia diem do|diem do|o day) /.test(t);
     const other = /^ (con|the con|vay con) .+ (thi sao|the nao|sao|nhi|thi) $/.test(t) || /^ con [a-z ]+ $/.test(t);
-    const shortFollow = q && ["when", "where", "price", "season", "tip"].includes(q) && !/\d/.test(text) &&
+    // "thế giá vé bao nhiêu" nối tiếp chỗ vừa nói; "chi phí chuyến đi bao nhiêu", "vé máy bay bao nhiêu" là chủ đề khác
+    const otherTopic = / (chi phi|chuyen di|ca chuyen|tong|quy|gop|may bay|xe khach|tau hoa|tau|limo|khach san|phong|lich|hang bay|di lai|an uong|du toan) /.test(t);
+    const shortFollow = q && !otherTopic && ["when", "where", "price", "season", "tip"].includes(q) && !/\d/.test(text) &&
       t.trim().split(" ").length <= 7 && / (the|vay|con|the con|thi|ve|gia ve|may gio|o dau|bao nhieu|the nao) /.test(t);
     if (!items.length && (pron || other || shortFollow) && fresh() && last.items.length) items = last.items;
     if (!items.length) return false;

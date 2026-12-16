@@ -342,7 +342,7 @@ const Talk = (() => {
     // Câu soạn sẵn chỉ hợp khi người dùng đang kể cảm xúc ngắn. Nhờ kể chuyện, an ủi, hỏi chuyện khác…
     // thì để AI trả lời thật (có lịch sử trò chuyện), AI lỗi mới dùng câu soạn sẵn.
     const feeling = FEEL.some((x) => x.re.test(t));
-    if (!feeling && t.trim().split(" ").length >= 2 && typeof SongAI !== "undefined" && SongAI.enabled()) return SongAI.answer(text, canned);
+    if ((!feeling || wantsAI(text)) && t.trim().split(" ").length >= 2 && typeof SongAI !== "undefined" && SongAI.enabled()) return SongAI.answer(text, canned);
     return canned();
   }
 

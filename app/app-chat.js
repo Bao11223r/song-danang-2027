@@ -141,8 +141,9 @@ function priceLookup(text) {
 function route(text) {
   const t = text.toLowerCase();
   if (typeof Talk !== "undefined" && Talk.crisis(text)) return;
-  if (typeof IntentGuard !== "undefined" && IntentGuard.handle(text)) return;
   if (typeof SongWatch !== "undefined" && SongWatch.handle(text)) return;
+  if (typeof IntentGuard !== "undefined" && IntentGuard.handle(text)) return;
+  if (!flow && typeof SongAI !== "undefined" && SongAI.answerFirst(text, route)) return;
   if ((!flow || flow === "hotelAdvice") && typeof SongKnow !== "undefined" && SongKnow.hotelByName(text)) return;
   if (flow !== "confirmPay" && HotelAdvice.route(text)) return;
   if (flow !== "confirmPay" && typeof HotelAsk !== "undefined" && HotelAsk.handle(text)) return;
@@ -277,7 +278,8 @@ function route(text) {
   if (t === "__redo") return confirmRedo();
   if (/đăng xuất|logout/.test(t)) return bot("Bạn bấm <b>⚙️ Cài đặt</b> ở góc trên → <b>Đăng xuất</b> nhé.", [{ label: "⚙️ Mở Cài đặt", value: "__settings" }]);
   if (/hoàn tác|undo|nhập nhầm|góp nhầm|ghi nhầm/.test(t)) return undoLast();
-  if (/(giá|vé|bao nhiêu|hãng|nhà xe).*(máy bay|bay|xe khách|nhà xe|limo|cabin|tàu)|(hãng bay|hãng nào|nhà xe nào|tàu hỏa)/.test(t)) return fareAnswer(text);
+  if (/(giá|vé|bao nhiêu|hãng|nhà xe).*(máy bay|bay|xe khách|nhà xe|limo|cabin|tàu)|(hãng bay|hãng nào|nhà xe nào|tàu hỏa)/.test(t)
+      && !/(so sánh|hay hơn|thoải mái|say xe|nên chọn|cái nào|khác nhau|tốt hơn)/.test(t)) return fareAnswer(text);
   {
     const m = t.match(/(quà|đặc sản|mua sắm|quần áo|đồ đi biển|đồ bơi)(.*)/);
     const action = /đổi|sửa|chỉnh|cập nhật/.test(t);

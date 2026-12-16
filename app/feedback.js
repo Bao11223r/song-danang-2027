@@ -221,6 +221,11 @@ const QuickEdit = (() => {
     // Tiền quà, đồ đi biển: "đổi tiền quà thành 500k"
     if (editing && / (qua|dac san|mua sam) /.test(t) && /\d/.test(raw)) return point("shop", v || raw.replace(/^\D+/, ""));
     if (editing && / (do di bien|quan ao|do boi) /.test(t) && /\d/.test(raw)) return point("gear", v || raw.replace(/^\D+/, ""));
+    // Thu nhập có kèm số: "khai sai lương rồi, lương 15 triệu", "lương mình giờ 12tr"
+    if (/ (luong|thu nhap) /.test(t) && /\d/.test(raw) && !/ (gop|dong|nop|bao nhieu) /.test(t)) {
+      const num = raw.match(/(\d[\d.,]*\s*(?:triệu|trieu|tr|củ|k|nghìn|ngàn)?)(?!.*\d)/i);
+      if (num) { proposeNumberEdit("income", num[1]); return true; }
+    }
     // Chung chung: "mình khai sai rồi", "sửa hồ sơ"
     if (/ (khai sai|nhap sai|dien sai|nhap nham|khai nham|ho so|thong tin ca nhan|sua thong tin|sua lai thong tin) /.test(t)) { editMenu(); return true; }
     return false;

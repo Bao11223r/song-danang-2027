@@ -88,7 +88,7 @@ function understand(text) {
     propose("Bỏ ghi nhớ tránh hải sản và giữ nguyên thực đơn hiện tại?",()=>{delete u.profile.noSeafood;commitAction("Đã bỏ ghi nhớ.");});
   } else if (/nho gi|so thich cua (toi|minh)|lich su tro chuyen/.test(t)) {
     bot((u.profile.noSeafood?"Bạn muốn tránh hải sản.":"Chưa ghi nhận yêu cầu tránh hải sản.")+"<br>"+(u.dialog||[]).slice(-5).map(esc).join("<br>"),menuChips());
-  } else if (/du bao|kip (khong|ko)|co du tien|bao lau nua|toc do tiet kiem/.test(t)) {
+  } else if (/du bao|kip (khong|ko)|co kip|kip du|du quy (khong|ko|chua)|co du tien|bao lau nua|toc do tiet kiem/.test(t)) {
     if (remaining(u) === 0) contributionHistory();
     else bot(forecast(u),menuChips());
   } else if (/thang sau.*bu|bu.*thang (sau|toi)|doi.*thang sau|thang nay.*(?:chi|toi da).*(?:gop|dong|de danh)|(?:chi|toi da).*(?:gop|dong).*thang nay/.test(t) || flow==="shift") {

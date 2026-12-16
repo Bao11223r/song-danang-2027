@@ -43,7 +43,7 @@ const IntentGuard = (() => {
     return true;
   }
   function handle(raw){
-    if(!U()||!P().onboarded||flow||editing||proposal||String(raw).startsWith("__"))return false;
+    if(!U()||!P().onboarded||flow||editing||proposal||String(raw).startsWith("__")||(typeof Feedback!=="undefined"&&Feedback.active()))return false;
     const t=n(raw);
     // Safety routing runs in original route first, including crisis recognition.
     const a=arithmetic(raw);

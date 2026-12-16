@@ -23,8 +23,9 @@ const FundEdit = (() => {
 
   function withdraw(u, amount, why) {
     const have = paid(u);
+    if (have <= 0) return bot("Quỹ của bạn đang là <b>0đ</b> nên chưa có gì để rút. Khi đã góp, nhắn “rút … khỏi quỹ” là Sóng ghi lại.", menuChips()), true;
     if (amount > have) return bot(`Trong quỹ hiện có <b>${fmt(have)}</b>, chưa đủ để rút ${fmt(amount)}. Bạn muốn rút hết ${fmt(have)} hay đặt lại quỹ về 0?`,
-      [{ label: `Rút hết ${short(have)}`, value: `rút ${have} khỏi quỹ` }, { label: "Đặt lại quỹ về 0", value: "reset quỹ" }, { label: "✖️ Thôi", value: "__cancel" }]);
+      [{ label: `Rút hết ${short(have)}`, value: `rút ${have} khỏi quỹ` }, { label: "Đặt lại quỹ về 0", value: "reset quỹ" }, { label: "✖️ Thôi", value: "__cancel" }]), true;
     propose(`Ghi <b>rút ${fmt(amount)}</b> khỏi quỹ${why ? ` (${esc(why)})` : ""}? Quỹ còn <b>${fmt(have - amount)}</b>. Sóng chỉ ghi sổ, không chuyển tiền thật; lịch các kỳ sau sẽ tăng để bù lại.`, () => {
       u.contributions.push({ amount: -amount, date: new Date().toISOString(), kind: "withdraw", note: "Rút quỹ" + (why ? ": " + why : "") });
       commitAction(after(u, `✅ Đã ghi rút <b>${fmt(amount)}</b>. Mong mọi chuyện ổn nha 💙`));

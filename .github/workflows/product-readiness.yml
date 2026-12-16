@@ -1,0 +1,49 @@
+name: Product readiness
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/product-*.mjs'
+      - '.github/workflows/product-readiness.yml'
+      - 'upgrade-v2/**'
+      - 'pilot/**'
+  schedule:
+    - cron: '37 4 * * *'
+permissions:
+  contents: read
+jobs:
+  local-quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test upgrade-v2/*.test.mjs pilot/feedback.test.mjs
+      - run: node scripts/product-load.mjs 10000
+  live-smoke:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/product-smoke.mjs
+  deploy-configuration:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require configured Cloudflare deployment
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CF_TOKEN" ] || [ -z "$CF_ACCOUNT" ]; then
+            echo "::error::Cloudflare deployment secrets missing; Worker release not verified."
+            exit 1
+          fi
+          echo "Cloudflare deployment secrets configured; actual deploy must be checked separately."
