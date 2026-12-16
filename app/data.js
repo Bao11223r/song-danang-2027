@@ -461,6 +461,14 @@ const MEDIA = {
   marinacafe: ["https://datviettour.com.vn/uploads/images/tin-tuc-SEO/mien-trung/Da-Nang/danh-thang/quan-cafe-duoc-cac-tour-du-lich-da-nang-san-don.jpg", "Không gian cà phê hướng biển tại Sơn Trà Marina"],
   xoaxoa: ["https://statics.vinpearl.com/che-xoa-xoa-hat-luu-1_1669718123.png", "Ly chè xoa xoa hạt lựu phân tầng nước cốt dừa"],
   nuocdua: ["https://nongsandatviet.com/wp-content/uploads/2024/11/z6011235874876_782dcf630dbc9e857592cd77242cae4c.jpg", "Dừa xiêm tươi gọt vỏ giải khát tại Đà Nẵng"],
+  danangmuseum: ["https://media.vov.vn/sites/default/files/styles/large_watermark/public/2025-03/cong_bao_bao_tang_o_duong_tran_phu.jpg", "Mặt tiền Bảo tàng Đà Nẵng với kiến trúc hiện đại và hàng cây xanh phía trước"],
+  suoiluong: ["https://suoiluong.com.vn/wp-content/uploads/2022/12/kham-pha-khu-du-lich-sinh-thai-suoi-luong-hai-van-park-619-2.jpg", "Biểu tượng chim Lạc tại cổng vào Khu du lịch sinh thái Suối Lương dưới chân đèo Hải Vân"],
+  thantai: ["https://res.klook.com/images/fl_lossy.progressive,q_65/c_fill,w_1295,h_863/w_80,x_15,y_15,g_south_west,l_Klook_water_br_trans_yhcmh3/activities/zywx19josyknpx0mhrzy/V%C3%A9C%C3%B4ngVi%C3%AAnSu%E1%BB%91iKho%C3%A1ngN%C3%B3ngN%C3%BAiTh%E1%BA%A7nT%C3%A0i%C4%90%C3%A0N%E1%BA%B5ng.jpg", "Toàn cảnh khu hồ bơi và công viên nước tại Công viên suối khoáng nóng Núi Thần Tài"],
+  chodemst: ["https://images.vietnamtourism.gov.vn/vn//images/2025/thang_4/2304.cho-dem-son-tra-1.jpg", "Cổng chào rực rỡ ánh đèn và không khí nhộn nhịp tại Chợ đêm Sơn Trà Đà Nẵng"],
+  mikazuki: ["https://danangfantasticity.com/wp-content/uploads/2023/09/cong-vien-nuoc-mikazuki-365-da-nang-01-1536x1024.jpg", "Không gian hồ tạo sóng và cầu trượt nước trong nhà tại Công viên nước Mikazuki 365"],
+  ghenhbang: ["https://statics.vinpearl.com/ghenh-bang-2_1632561384.jpg", "Bãi biển nước xanh trong vắt bên vách đá tự nhiên tại Ghềnh Bàng bán đảo Sơn Trà"],
+  kembo: ["https://danangairport.vn/files/media/202411/avocado-ice-cream-a-perfect-dessert-to-beat-the-summer-heat.jpg", "Ly kem bơ Đà Nẵng sánh mịn phủ kem dừa và dừa khô giòn rụm"],
+  rooftop: ["https://vietnamnightlife.com/uploads/images/2022/12/1672041033-single_product2-sky36barcoverphoto.jpg", "Không gian rooftop bar trên cao ngắm toàn cảnh biển và bán đảo Sơn Trà lúc hoàng hôn"],
   // bike: chưa có ảnh riêng → hiện video TikTok
 };
 
