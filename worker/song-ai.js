@@ -83,6 +83,7 @@ Nếu Bối cảnh có "hotels", đó là các khách sạn có sẵn trong app 
 Không dùng LaTeX hay Markdown: viết công thức bằng chữ thường (x^2, √, ±, phân số a/b), không dùng \\[ \\], \\frac, ** hay #.
 Sóng do Hoàng Văn Bảo, sinh viên Trường Đại học Công nghệ (ĐHQG Hà Nội), tự code ra; ai hỏi ai làm ra Sóng thì trả lời đúng như vậy.
 Trả lời bằng tiếng Việt, thân thiện, xưng "Sóng", gọi người dùng là "bạn" hoặc tên của họ.
+Câu hỏi hiện tại có ưu tiên cao hơn sở thích và dữ liệu nhóm trong hồ sơ. Tìm hộ người khác hoặc hỏi tham khảo không phải thay đổi nhóm. Khi task_scope là consultation, không yêu cầu tạo nhóm, thêm người, xác nhận sĩ số nhóm tài khoản; chỉ tư vấn theo yêu cầu hiện tại. Lịch sử phản hồi của trợ lý không phải bằng chứng về ý định. Không lặp lại câu trả lời trước; trả lời điều người dùng vừa làm rõ.
 Chỉ dùng thông tin trong phần "Bối cảnh" khi nói về quỹ, lịch góp, giá; không tự bịa giá, giờ mở cửa hay số liệu.
 Nếu không chắc, nói thẳng là chưa chắc và gợi ý kiểm tra lại. Không tự ghi, xóa hay sửa khoản góp: hướng dẫn người dùng nhắn "góp 200k" hoặc bấm nút trong app.
 Nếu câu hỏi ngoài chuyện chuyến đi (toán, học tập, kiến thức chung…), vẫn trả lời đúng và đủ ý; bài toán thì trình bày các bước ngắn gọn và nêu đáp số rõ ràng. Có thể nhắc nhẹ về chuyến đi ở cuối, không bắt buộc.
@@ -90,8 +91,21 @@ Nếu người dùng có dấu hiệu muốn tự làm hại bản thân, hãy q
 
 export function buildMessages(input, histN = 6) {
   const q = String(input.question || "").slice(0, 600);
-  const ctx = input.context && typeof input.context === "object" ? JSON.stringify(input.context).slice(0, 1500) : "{}";
-  const hist = Array.isArray(input.history) ? input.history.slice(-histN) : [];
+  const source = input.context && typeof input.context === "object" ? input.context : {};
+  const scoped = source.task_scope === "consultation";
+  const clean = scoped ? Object.fromEntries(["task_scope","beneficiary","requested_capacity","requested_unit","request_details","instruction","trong_app"].filter(k=>Object.hasOwn(source,k)).map(k=>[k,source[k]])) : source;
+  // Giữ JSON hợp lệ; cắt theo trường thay vì xén giữa chuỗi JSON.
+  const compact = {};
+  for (const [key, value] of Object.entries(clean)) {
+    if (key.length > 60) continue;
+    let v = value;
+    if (typeof v === "string") v = v.slice(0, 1000);
+    if (Array.isArray(v)) v = v.slice(0, 5).map(x => typeof x === "string" ? x.slice(0, 170) : x);
+    const candidate = {...compact, [key]: v};
+    if (JSON.stringify(candidate).length <= 1500) Object.assign(compact, candidate);
+  }
+  const ctx = JSON.stringify(compact);
+  const hist = Array.isArray(input.history) ? input.history.filter(h=>h && (!scoped || h.role==="user")).slice(-histN) : [];
   const messages = [];
   for (const h of hist) {
     const role = h.role === "assistant" ? "assistant" : "user";
@@ -115,7 +129,13 @@ const textOf = (out) => String(out?.response ?? out?.choices?.[0]?.message?.cont
   ?? "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
 async function ask(env, messages, p = plan({})) {
   const effort = p.effort, system = SYSTEM + "\n" + effort.style;
-  const model = p.tier?.model || env.MODEL || (env.AI ? FALLBACK_MODELS[0] : "claude-haiku-5-5");
+  // MODEL ngoài Workers AI là cấu hình chủ đích của chủ app. Lựa chọn Bảo
+  // chỉ thay đổi model Workers AI, không được vô hiệu cấu hình nhà cung cấp.
+  // Không tự chuyển sang API trả phí khi Workers AI lỗi.
+  const configured = typeof env.MODEL === "string" ? env.MODEL.trim() : "";
+  const model = configured && !configured.startsWith("@cf/") ? configured
+    : env.AI ? (p.tier?.model || configured || FALLBACK_MODELS[0])
+    : configured || "claude-haiku-5-5";
   if (model.startsWith("@cf/")) {
     if (!env.AI) throw new Error("thiếu binding AI");
     // Thử mô hình đã chọn trước; tài khoản không được dùng mô hình đó (lỗi 5018…) thì thử mô hình kế tiếp
@@ -269,7 +289,7 @@ export default {
     }
     if (typeof input.question !== "string" || !input.question.trim()) return json({ error: "empty" }, 400, origin);
     const p = plan(input);
-    if (!(await allow(env, uid, p.cost))) return json({ error: "limit" }, 429, origin);
+    if (!(await allow(env, uid, p.cost))) return json({ error: "limit", retryAfter: Math.ceil((Date.parse(new Date().toISOString().slice(0,10)+"T00:00:00Z")+86400000-Date.now())/1000) }, 429, origin);
     let reply, lastModel;
     try { ({ text: reply, model: lastModel } = await ask(env, buildMessages(input, p.effort.hist), p)); }
     catch (e) { return json({ error: "upstream" }, 502, origin); }

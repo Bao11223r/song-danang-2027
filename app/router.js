@@ -45,6 +45,25 @@ const SongRouter = (() => {
 
 /* ---------- Bảng định tuyến (giữ đúng thứ tự route() cũ) ---------- */
 SongRouter.register({ id: "crisis", order: 10, when: () => typeof Talk !== "undefined", run: (c) => Talk.crisis(c.raw) });
+// Tư vấn chỉ đọc: không để sĩ số/hồ sơ hoặc luồng ghi tiền chen vào.
+SongRouter.register({ id: "consultation", order: 15,
+  when: (c) => c.onboarded && !c.editing && !proposal && !(typeof Feedback !== "undefined" && Feedback.active()) &&
+    (typeof TaskScope !== "undefined" && !!TaskScope.current()),
+  run: (c) => {
+    if (["amount","pickAmount","confirmPay","shift"].includes(flow)) {
+      flow = null; pendingAmount = 0; pendingTail = null;
+      bot("Mình dừng yêu cầu tiền đang chờ. Chưa ghi khoản tiền nào.");
+    }
+    if (flow && flow !== "hotelAdvice") return false;
+    try {
+      return TaskScope.handle(c.raw);
+    } catch {
+      // Không chuyển một yêu cầu tư vấn đang lỗi sang bộ ghi quỹ.
+      bot("Mình chưa lọc được chỗ ở theo yêu cầu này. Bạn thử nhắn rõ số người và ngân sách nhé. Chưa đổi hồ sơ hay ghi tiền.", menuChips());
+      return true;
+    }
+  }
+});
 SongRouter.register({ id: "watch", order: 20, when: () => typeof SongWatch !== "undefined", run: (c) => SongWatch.handle(c.raw) });
 SongRouter.register({ id: "intent-guard", order: 30, when: () => typeof IntentGuard !== "undefined", run: (c) => IntentGuard.handle(c.raw) });
 SongRouter.register({ id: "ai-first", order: 40, when: (c) => !c.flow && typeof SongAI !== "undefined", run: (c) => SongAI.answerFirst(c.raw, route) });
@@ -77,7 +96,7 @@ addEventListener("load", () => {
   // Kiểm tra trực tiếp từng tên (CSP của app chặn eval)
   const have = { CATALOG: typeof CATALOG, HOTEL_DATA: typeof HOTEL_DATA, Cloud: typeof Cloud, Talk: typeof Talk, SongAI: typeof SongAI,
     SongKnow: typeof SongKnow, HotelAdvice: typeof HotelAdvice, HotelAsk: typeof HotelAsk, FundEdit: typeof FundEdit, QuickEdit: typeof QuickEdit,
-    Feedback: typeof Feedback, SongWatch: typeof SongWatch, Agent: typeof Agent, Team: typeof Team, SongDiag: typeof SongDiag };
+    Feedback: typeof Feedback, TypedIntent: typeof TypedIntent, TaskScope: typeof TaskScope, SongWatch: typeof SongWatch, Agent: typeof Agent, Team: typeof Team, SongDiag: typeof SongDiag };
   const missing = Object.keys(have).filter((k) => have[k] === "undefined");
   if (missing.length && typeof SongDiag !== "undefined") SongDiag.record("auto-error", "boot: thiếu module " + missing.join(", "));
   window.__songBoot = { missing, handlers: SongRouter.list() };

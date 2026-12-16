@@ -81,26 +81,30 @@ const jump = () => mascotDo("jump");
 function handle(raw, label) {
   const text = String(raw).trim();
   if (!text || !U()) return;
+  const owner = U();
+  if (typeof SongAI !== "undefined") SongAI.newTurn();
   addMsg(esc(label || text), "user");
   setChips([]);
   // Sóng "đang gõ…" một chút cho tự nhiên rồi mới trả lời
   const typing = addMsg('<span class="typing" aria-label="Sóng đang trả lời"><i></i><i></i><i></i></span>', "bot");
   typing.classList.add("is-typing");
-  setTimeout(() => { typing.remove(); reply(text); }, window.__songFast ? 0 : Math.min(900, 320 + text.length * 12)); // bộ kiểm tra tắt độ trễ
+  setTimeout(() => { typing.remove(); if (U() === owner) { if (typeof SongAI !== "undefined") SongAI.newTurn(); reply(text); } }, window.__songFast ? 0 : 320); // bộ kiểm tra tắt độ trễ
 }
 let pendingTail = null, trainHint = false;
 // Câu gộp hai ý: "góp 200k rồi, mà Bà Nà mấy giờ mở" → ghi khoản góp trước, trả lời phần còn lại ngay sau
 function splitMixed(text) {
   if (String(text).startsWith("__") || flow) return null;
   const m = /^(.*?\b(?:góp|đóng|nộp|chuyển|gop|dong|nop|chuyen)\b[^,;.?!]*\d[^,;.?!]*?)\s*(?:[,;.!]+\s*|\s+)(?:mà|còn|với lại|nhân tiện|à mà|ma|con|tiện thể)\s+(.{6,})$/i.exec(String(text).trim());
-  return m ? [m[1], m[2]] : null;
+  return m && TypedIntent.contribution(m[1]) ? [m[1], m[2]] : null;
 }
 function reply(text) {
   if (!U()) return;
   const parts = P().onboarded && splitMixed(text);
   if (parts) { pendingTail = parts[1]; text = parts[0]; }
+  const scope = P().onboarded && !editing && !(typeof Feedback !== "undefined" && Feedback.active()) && typeof TaskScope !== "undefined" ? TaskScope.observe(text) : null;
+  if (scope && proposal) { proposal = null; }
   if (confirmProposal(normalized(text))) return;
-  if (P().onboarded && !text.startsWith("__") && !flow && text.length>3 && !keepsNumberPrivate(normalized(text))) {
+  if (P().onboarded && !scope && !text.startsWith("__") && !flow && text.length>3 && !keepsNumberPrivate(normalized(text))) {
     remember(U(),text);
     saveDb();
     refreshPanels("overview");
@@ -165,6 +169,7 @@ function route(text) {
       return progress();
     }
   }
+  if (flow === "amount" && TypedIntent.nonMoney(text)) { flow = null; pendingAmount = 0; pendingTail = null; }
   if (flow === "amount") {
     flow = null;
     if (/^(__no|huỷ|hủy|không|ko|thôi|bỏ qua|để sau)/.test(t)) return bot("Ok, lúc nào góp thì nhắn mình nha 😉", menuChips());
@@ -292,8 +297,10 @@ function route(text) {
   if (/thời tiết|mưa|nắng|nhiệt độ|mặc gì|bão/.test(t)) return bot("Mình chưa xem được dự báo thời tiết thật. Thường thì mùa hè ở Đà Nẵng nắng nóng, ít mưa, hợp tắm biển. Mùa mưa bão rơi vào khoảng tháng 9 đến tháng 12. Gần ngày đi bạn xem dự báo trên điện thoại cho chắc nha ☀️", menuChips());
 
   const looksLikeMoney = /^\s*[\d.,]+\s*(k|tr|triệu|nghìn|ngàn|củ|đ)?\s*\d*\s*$/.test(t);
-  const payWord = /góp|đóng|nộp|chuyển|bỏ ống|bỏ heo|để dành|tiết kiệm được/.test(t);
-  const amountReply = payWord || looksLikeMoney ? readNumberReply(text, true) : null;
+  const payWord = TypedIntent.contribution(text);
+  const nonMoney = typeof TypedIntent !== "undefined" && TypedIntent.nonMoney(text);
+  if (looksLikeMoney && !payWord) { flow = "amount"; return bot("Bạn muốn ghi khoản góp quỹ phải không? Hãy nhắn lại số tiền chính xác kèm đơn vị, ví dụ 500k. Mình chưa ghi gì.", [{label:"Thôi, để sau",value:"__no"}]); }
+  const amountReply = !nonMoney && payWord ? readNumberReply(text, true) : null;
   if (amountReply?.kind === "private") return bot("Bạn có thể giữ riêng số tiền đó nha.", menuChips());
   if (amountReply && amountReply.kind !== "exact") {
     flow = "amount";
@@ -311,7 +318,7 @@ function route(text) {
     }
     return confirmPay(amt);
   }
-  if (payWord) { flow = "amount"; return bot("Bạn đã góp bao nhiêu?", [{ label: "Thôi, để sau", value: "__no" }]); }
+  if (payWord && !nonMoney) { flow = "amount"; return bot("Bạn đã góp bao nhiêu?", [{ label: "Thôi, để sau", value: "__no" }]); }
   if (greetRe.test(t)) return greet();
   if (/cảm ơn|cám ơn|thanks|thank|tks/.test(t)) return bot("Không có gì nha! Cần gì cứ nhắn Sóng 💙", menuChips());
   if (/^(ok|oke|okay|ừ|uh|ờ|vâng|dạ|được|hihi|haha)\W*$/.test(t)) return bot("Okie! Cần gì thì nhắn mình nha 😊", menuChips());

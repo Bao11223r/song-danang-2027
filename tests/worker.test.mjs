@@ -173,3 +173,29 @@ test("Từ chối JSON sai kiểu, payload quá lớn; câu hỏi rỗng không 
     assert.equal((await call(JSON.stringify({question:"hi"}))).status,429);
   } finally {globalThis.fetch=original;}
 });
+
+ test("Consultation strips account context and previous assistant mistakes",()=>{
+ const m=buildMessages({question:"Tôi tìm hộ người thân",context:{task_scope:"consultation",beneficiary:"external",requested_capacity:6,nhom:{ten:"PRIVATE_GROUP"},can_xac_nhan:["PRIVATE_WARNING"],fund:1234567},history:[{role:"user",text:"phòng 6 người"},{role:"assistant",text:"CREATE_GROUP_WRONG"}]});
+ const s=JSON.stringify(m); assert.ok(s.includes("requested_capacity")); assert.ok(!s.includes("PRIVATE_GROUP")&&!s.includes("PRIVATE_WARNING")&&!s.includes("CREATE_GROUP_WRONG")&&!s.includes("1234567"));
+ });
+
+test("Context budget keeps valid JSON even with long fields",()=>{
+ const m=buildMessages({question:"A",context:{name:"x".repeat(2000),fund:300000,hotels:["y".repeat(2000),"z".repeat(2000)]}});
+ const raw=m.at(-1).content.match(/Bối cảnh: (.*)\n\nCâu hỏi:/)[1];
+ const data=JSON.parse(raw);assert.equal(data.fund,300000);assert.ok(raw.length<=1500);
+});
+test("Explicit external provider is not silently overridden by Bảo selector",async()=>{
+ const original=globalThis.fetch;
+ let calls=0;
+ globalThis.fetch=async(url,opts)=>{
+   if(String(url).includes("googleapis.com")) return new Response(JSON.stringify({keys:[jwk]}));
+   assert.equal(opts.headers["x-api-key"],"mock-secret");
+   assert.equal(JSON.parse(opts.body).model,"claude-test");
+   calls++;return new Response(JSON.stringify({content:[{type:"text",text:"test"}]}));
+ };
+ try{
+   const env={MODEL:"claude-test",ANTHROPIC_API_KEY:"mock-secret",AI:{run:()=>{throw Error("wrong provider")}}};
+   const r=await worker.fetch(new Request("https://w.dev/",{method:"POST",headers:{Origin:"https://bao11223r.github.io",Authorization:"Bearer "+await token({sub:"provider-override"})},body:JSON.stringify({question:"hi",model:"bao-1.3"})}),env);
+   assert.equal(r.status,200); assert.equal((await r.json()).model,"claude-test");assert.equal(calls,1);
+ }finally{globalThis.fetch=original;}
+});
