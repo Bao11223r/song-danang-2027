@@ -169,6 +169,7 @@ function renderSettings() {
       <div class="set-row"><span>Tên đăng nhập</span><b>${esc(alias || "")}</b></div>
       <div class="set-row"><span>Đồng bộ</span><b>${cloud ? "☁️ Đã kết nối" : "⚠️ Chỉ lưu trên máy này"}</b></div>
     </section>
+    <section class="set-card" id="songBillingCard"></section>
     <section class="set-card"><h3>🔐 Bảo mật</h3>
       <div class="set-row"><span>Mã khôi phục<small>${has ? "Dùng khi quên mật khẩu" : "Tạo mã để dùng khi quên mật khẩu"}</small></span><b class="${has ? "ok" : "warn"}">${has ? "✅ Đã có" : "⚠️ Chưa có"}</b></div>
       <div class="set-actions">${has ? '<button data-acct="view">👁️ Xem mã</button><button data-acct="new">🔄 Tạo mã mới</button>' : '<button data-acct="new" class="primary">🔑 Tạo mã khôi phục</button>'}</div>
@@ -199,6 +200,7 @@ function renderSettings() {
     </section>
   </div>`;
   if (updateCard) box.querySelector(".settings h2").after(updateCard);
+  if (typeof SongBilling !== "undefined") { SongBilling.render(); SongBilling.refresh(); }
   const on = (id, f) => { const x = document.getElementById(id); if (x) x.onclick = f; };
   const dg = $("#setDiag");
   if (dg) dg.onchange = (e) => { P().diagOff = !e.target.checked; saveDb(); };
