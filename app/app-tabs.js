@@ -220,7 +220,7 @@ function renderProfile() {
       <div class="actions"><button data-act="redo">📝 Làm lại khảo sát</button><button data-act="export">📤 Xuất tiến độ</button></div>
     </div>
     <div class="profile-card">${planHtml(u)}</div>
-    <div class="profile-card">${scheduleHtml(u)}</div>`;
+`;
 }
 $("#profileBody").addEventListener("click", (e) => {
   const act = e.target.dataset && e.target.dataset.act;

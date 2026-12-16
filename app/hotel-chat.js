@@ -75,7 +75,8 @@ const HotelChat = (() => {
     const suffixed = [...t.matchAll(/(\d{1,3})\s*(?:ban |nguoi )?(nam|nu)\b/g)];
     const after = Object.fromEntries(prefixed.map(([,label,n])=>[label,+n]));
     const before = Object.fromEntries(suffixed.map(([,n,label])=>[label,+n]));
-    const {nam:men,nu:women} = after.nam && after.nu ? after : before;
+    // "6 nam 1 phòng và 6 nữ 1 phòng": số đứng trước chữ nam/nữ được ưu tiên; chỉ dùng "nam 6, nữ 6" khi không có kiểu kia
+    const {nam:men,nu:women} = before.nam && before.nu ? before : after.nam && after.nu ? after : before;
     return men > 0 && women > 0 && men + women <= 300 ? [men,women] : null;
   }
 

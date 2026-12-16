@@ -82,6 +82,7 @@ function editMenu() {
       { label: "🔄 Làm lại từ đầu", value: "__redo" }, { label: "✖️ Thôi", value: "__cancel_edit" }]);
 }
 function startEdit(key, lodging) {
+  if (leaveEdit.text) return Talk.fallback(leaveEdit.text); // không mở lại bước sửa trong lúc đang thoát vì chính câu đó
   const g = EDIT_GROUPS[key];
   if (!g) return editMenu();
   const p = P();
@@ -104,8 +105,11 @@ function leaveEdit(text) {
   editing = null;
   flow = null;
   refreshAll();
+  // Đang bỏ dở bước sửa vì câu này: không được mở lại bước sửa cho chính câu này nữa (tránh lặp vô hạn)
+  if (leaveEdit.text === text) return Talk.fallback(text);
   bot("Mình giữ nguyên thông tin cũ nha, lúc nào muốn sửa thì nhắn lại.");
-  route(Agent.clean(text));
+  leaveEdit.text = text;
+  try { route(Agent.clean(text)); } finally { leaveEdit.text = null; }
 }
 function cancelEdit() {
   editing = null;
