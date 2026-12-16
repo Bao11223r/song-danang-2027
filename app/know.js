@@ -197,18 +197,25 @@ const SongKnow = (() => {
   }
 
   // Các mục liên quan nhất, gửi kèm câu hỏi cho AI (ngắn gọn để vừa giới hạn bối cảnh)
-  function forAI(text) {
-    const t = N(text);
-    const found = [...named(t, true), ...search(text, 5)];
-    const seen = new Set(), out = [];
-    for (const d of found) {
-      if (seen.has(d.name) || out.length >= 5) continue;
+  function forAI(text,{isolated=false}={}) {
+    const t=N(text);
+    const hotelAsked=/ (khach san|hotel|resort|cho o|phong nghi|villa|homestay) /.test(t);
+    const found=[...named(t,hotelAsked),...search(text,5)];
+    const seen=new Set(),out=[];
+    for(const d of found){
+      if(seen.has(d.name)||out.length>=4)continue;
       seen.add(d.name);
-      if (d.kind === "item") out.push(`${d.it.name}: ${d.it.price ? catalogPrice(d.it) + "/" + d.it.unit : "miễn phí"}, ${d.it.area || ""}${d.hours ? ". Giờ: " + d.hours.text : ""}`.slice(0, 170));
-      else if (d.kind === "hotel") out.push(`KS ${d.h.name} ${d.h.stars || ""} sao, ${d.h.address}, từ ${fmt(Math.min(...d.h.rooms.map((r) => r.rate).filter(Boolean)))}/phòng/đêm`.slice(0, 170));
-      else out.push(`KS ${d.name}${d.stars ? " " + d.stars + " sao" : ""}, ${d.address}`.slice(0, 140));
+      if(d.kind==="item"){
+        const it=d.it;
+        const price=it.price ? (isolated?fmt(it.price):catalogPrice(it))+"/"+it.unit : "miễn phí theo danh mục";
+        out.push(`${it.name}: ${price} (tham khảo), ${it.area||""}${d.hours?". Giờ tham khảo: "+d.hours.text:""}`.slice(0,170));
+      }else if(d.kind==="hotel"){
+        const rates=d.h.rooms.map(r=>r.rate).filter(r=>Number.isFinite(r)&&r>0);
+        const price=rates.length?"từ "+fmt(Math.min(...rates))+"/phòng/đêm (tham khảo)":"chưa có giá xác minh";
+        out.push(`KS ${d.h.name} ${d.h.stars||""} sao, ${d.h.address}, ${price}`.slice(0,170));
+      }else out.push(`KS ${d.name}${d.stars?" "+d.stars+" sao":""}, ${d.address}; chưa có giá tra`.slice(0,170));
     }
-    return out.length ? { trong_app: out } : {};
+    return out.length?{trong_app:out,data_note:"Danh mục tham khảo, không xác nhận giá thực tế, giờ mở cửa hoặc phòng trống."}:{};
   }
   // Hỏi đích danh một khách sạn ("khách sạn Valentine ở đâu", "Novotel giá bao nhiêu"): trả thẻ khách sạn đó
   function hotelByName(text) {

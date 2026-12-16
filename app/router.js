@@ -64,8 +64,16 @@ SongRouter.register({ id: "consultation", order: 15,
     }
   }
 });
-SongRouter.register({ id: "watch", order: 20, when: () => typeof SongWatch !== "undefined", run: (c) => SongWatch.handle(c.raw) });
-SongRouter.register({ id: "intent-guard", order: 30, when: () => typeof IntentGuard !== "undefined", run: (c) => IntentGuard.handle(c.raw) });
+SongRouter.register({ id: "watch", order: 20, when: (c) => typeof SongWatch !== "undefined" && !(typeof SongBrain!=="undefined"&&SongBrain.isTransform(c.raw)), run: (c) => SongWatch.handle(c.raw) });
+SongRouter.register({ id: "intent-guard", order: 30, when: (c) => typeof IntentGuard !== "undefined" && !(typeof SongBrain!=="undefined"&&SongBrain.isTransform(c.raw)), run: (c) => IntentGuard.handle(c.raw) });
+// Câu hỏi tư duy và nối tiếp AI được ưu tiên hơn luật từ khóa, nhưng không
+// chen vào lệnh đang chờ xác nhận hay các bước khảo sát.
+SongRouter.register({id:"conversation",order:35,
+  when:c=>c.onboarded&&!c.editing&&!proposal&&(!c.flow||c.flow==="hotelAdvice"&&SongBrain.isIndependent(c.raw))&&
+    !(typeof Feedback!=="undefined"&&Feedback.active())&&!(typeof TaskScope!=="undefined"&&TaskScope.current())&&
+    !(typeof HotelAdvice!=="undefined"&&HotelAdvice.isExternalFollowup(c.raw)&&!SongBrain.isIndependent(c.raw)),
+  run:c=>SongBrain.route(c.raw)
+});
 SongRouter.register({ id: "ai-first", order: 40, when: (c) => !c.flow && typeof SongAI !== "undefined" && !(typeof HotelAdvice !== "undefined" && HotelAdvice.isExternalFollowup(c.raw)), run: (c) => SongAI.answerFirst(c.raw, route) });
 SongRouter.register({ id: "hotel-by-name", order: 50, when: (c) => (!c.flow || c.flow === "hotelAdvice") && typeof SongKnow !== "undefined", run: (c) => SongKnow.hotelByName(c.raw) });
 SongRouter.register({ id: "hotel-advice", order: 60, when: (c) => c.flow !== "confirmPay" && typeof HotelAdvice !== "undefined", run: (c) => HotelAdvice.route(c.raw) });
@@ -96,7 +104,7 @@ addEventListener("load", () => {
   // Kiểm tra trực tiếp từng tên (CSP của app chặn eval)
   const have = { CATALOG: typeof CATALOG, HOTEL_DATA: typeof HOTEL_DATA, Cloud: typeof Cloud, Talk: typeof Talk, SongAI: typeof SongAI,
     SongKnow: typeof SongKnow, HotelAdvice: typeof HotelAdvice, HotelAsk: typeof HotelAsk, FundEdit: typeof FundEdit, QuickEdit: typeof QuickEdit,
-    Feedback: typeof Feedback, TypedIntent: typeof TypedIntent, TaskScope: typeof TaskScope, SongWatch: typeof SongWatch, Agent: typeof Agent, Team: typeof Team, SongDiag: typeof SongDiag };
+    Feedback: typeof Feedback, TypedIntent: typeof TypedIntent, SongBrain: typeof SongBrain, TaskScope: typeof TaskScope, SongWatch: typeof SongWatch, Agent: typeof Agent, Team: typeof Team, SongDiag: typeof SongDiag };
   const missing = Object.keys(have).filter((k) => have[k] === "undefined");
   if (missing.length && typeof SongDiag !== "undefined") SongDiag.record("auto-error", "boot: thiếu module " + missing.join(", "));
   window.__songBoot = { missing, handlers: SongRouter.list() };
