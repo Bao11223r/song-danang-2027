@@ -15,6 +15,7 @@ tiết kiệm, góp quỹ đến khi chuẩn bị lên đường.
 ![Cloudflare](https://img.shields.io/badge/Cloudflare-Workers-F38020?logo=cloudflare)
 
 [**Mở Sóng AI**](https://bao11223r.github.io/song-danang-2027/) ·
+[Gói thuê bao](https://bao11223r.github.io/song-danang-2027/pricing/) ·
 [Travel Companion](https://bao11223r.github.io/song-danang-2027/app/song-v2.html) ·
 [Trải nghiệm du lịch](https://bao11223r.github.io/song-danang-2027/upgrade-v2/travel.html) ·
 [Chương trình dùng thử](https://bao11223r.github.io/song-danang-2027/pilot/)
