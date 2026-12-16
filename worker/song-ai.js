@@ -1,3 +1,4 @@
+import { handleBilling, billingLive, accessStatus } from "../billing/service.mjs";
 /* Máy chủ trung gian AI cho Sóng (Cloudflare Worker, gói miễn phí đủ dùng cho nhóm nhỏ).
    - Giữ khóa API ở máy chủ, trình duyệt không bao giờ thấy.
    - Chỉ nhận người đã đăng nhập Sóng: kiểm tra Firebase ID token (chữ ký RS256 của Google, đúng project).
@@ -267,6 +268,8 @@ async function notifyGroup(env, token, uid, input) {
 
 export default {
   async fetch(req, env) {
+    const billing = await handleBilling(req, env, verifyFirebaseToken);
+    if (billing) return billing;
     const origin = req.headers.get("Origin") || "";
     const allowed = (env.ALLOWED_ORIGIN || "https://bao11223r.github.io").split(",").map((s) => s.trim());
     const ok = allowed.includes(origin);
@@ -290,6 +293,12 @@ export default {
       input = JSON.parse(raw + decoder.decode());
       if (!input || typeof input !== "object" || Array.isArray(input)) return json({ error: "body" }, 400, origin);
     } catch { return json({ error: "body" }, 400, origin); }
+    if (billingLive(env)) {
+      try {
+        const access = await accessStatus(env, uid, (req.headers.get("Authorization") || "").replace(/^Bearer /, ""), input.groupCode);
+        if (!access.access) return json({error:"subscription-required"},402,origin);
+      } catch { return json({error:"billing-unavailable"},503,origin); }
+    }
     if (input.action === "notify-group") {
       try { return json(await notifyGroup(env, (req.headers.get("Authorization") || "").replace(/^Bearer /, ""), uid, input), 200, origin); }
       catch (e) { return json({ error: "notify", detail: String(e.message || e).slice(0, 200) }, 400, origin); }
