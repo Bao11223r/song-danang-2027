@@ -81,8 +81,9 @@ const SongAI = (() => {
       const useCatalog=!!scope||plan.domain==="travel";
       const knowledge=useCatalog&&typeof SongKnow!=="undefined"?SongKnow.forAI(scope?.query||text,{isolated:shared||!!scope}):{};
       const r=await fetch(SONG_AI_URL,{method:"POST",signal:controller.signal,headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},
-        body:JSON.stringify({question:String(text).slice(0,600),history:hist,context:{...context(text,scope,plan,shared),...knowledge},...pref()})});
+        body:JSON.stringify({groupCode:U()?.group?.pending?null:U()?.group?.code,question:String(text).slice(0,600),history:hist,context:{...context(text,scope,plan,shared),...knowledge},...pref()})});
       if(controller.signal.aborted||U()!==owner||Cloud.uid?.()!==uid)throw new Error("stale session");
+      if(r.status===402){if(typeof SongBilling!=="undefined")SongBilling.refresh();throw new Error("subscription-required");}
       if(r.status===429){
         const next=await r.json().catch(()=>({}));
         if(!controller.signal.aborted&&U()===owner&&Cloud.uid?.()===uid)blockedUntil=Date.now()+Math.min(86400,Math.max(60,Number(next.retryAfter)||300))*1000;
