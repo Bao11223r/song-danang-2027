@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src https://*.workers.dev https://*.wikipedia.org https://commons.wikimedia.org https://www.tiktok.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://api.open-meteo.com; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#07687a" />
+  <link rel="manifest" href="../manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Sóng" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Sóng – Trợ lý quỹ chuyến đi Đà Nẵng</title>
+    <meta name="claude:search" content="Ứng dụng trợ lý góp quỹ cho chuyến du lịch Đà Nẵng của nhóm. Mỗi người tạo tài khoản, trò chuyện với linh vật Sóng để lập kế hoạch chi phí riêng, lịch đóng quỹ, lịch chơi theo ngày đi và ngày về và menu món ăn, địa điểm kèm giá. Trưởng nhóm xem tiến độ đóng quỹ của cả nhóm." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=9" />
+  <link rel="stylesheet" href="coast.css?v=4" />
+  <link rel="stylesheet" href="auth.css?v=10" />
+  <link rel="stylesheet" href="fx3d.css?v=31" />
+  <link rel="stylesheet" href="login-motion.css?v=2" />
+  <link rel="stylesheet" href="login-agent.css?v=3" />
+  <link rel="stylesheet" href="fund-sea.css?v=8" />
+  <link rel="stylesheet" href="places.css?v=2" />
+  <link rel="stylesheet" href="discovery.css?v=2" />
+  <link rel="stylesheet" href="hotels.css?v=2" />
+  <link rel="stylesheet" href="responsive.css?v=4" />
+  <link rel="stylesheet" href="model-pick.css?v=1" />
+  <link rel="stylesheet" href="fund-break.css?v=1" />
+  <link rel="stylesheet" href="bank-link.css?v=1" />
+  <link rel="stylesheet" href="chat-tidy.css?v=2" />
+  <link rel="stylesheet" href="ui-tidy.css?v=2" />
+  <style>.know-list{margin:6px 0;padding-left:18px}.know-list li{margin:4px 0}hr.know-sep{border:0;border-top:1px dashed #cfe3e6;margin:8px 0}</style>
+  <link rel="stylesheet" href="../upgrade-v2/companion.css">
+</head>
+<body>
+  <div class="app">
+    <header class="hero">
+      <button type="button" class="mascot song-mascot" id="mascot" aria-label="Chạm để Sóng vẫy tay" title="Chạm để Sóng vẫy tay, kéo để đổi góc nhìn">
+          <span class="song-tilt" aria-hidden="true"><span class="song-bounce">
+            <img class="song-body" src="media/song-mini.webp" width="360" height="360" alt="" draggable="false">
+            <img class="song-hand" src="media/song-mini.webp" width="360" height="360" alt="" draggable="false">
+            <i class="song-lid left"></i><i class="song-lid right"></i>
+          </span></span>
+        </button>
+      <div class="hero-text">
+        <div class="hero-top">
+          <div class="trip-tag">Đà Nẵng · Lịch chuyến đi</div>
+          <button class="logout" id="btnLogout" hidden aria-label="Cài đặt">⚙️ Cài đặt</button>
+        </div>
+        <h1 id="heroTitle">Xin chào bạn!</h1>
+        <div class="countdown" id="countdown"></div>
+        <div class="progress"><div class="bar" id="bar"></div></div>
+        <div class="progress-label" id="progressLabel"></div>
+        <div class="progress-label cloud" id="cloudStatus"></div>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Điều hướng chính">
+      <div class="nav-brand"><img src="media/song-mini.webp" width="36" height="36" alt=""> <span>Sóng</span></div>
+      <button class="tab" data-tab="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg><span>Tổng quan</span></button>
+      <button class="tab active" data-tab="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11a9 8 0 0 1-9 8H9l-6 3 1-7a9 8 0 1 1 17-4Z M8 10h8M8 14h5"/></svg><span>Trò chuyện</span></button>
+      <button class="tab" data-tab="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z M16 8l-3 6-5 2 3-6Z"/></svg><span>Khám phá</span></button>
+      <button class="tab" data-tab="explore"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4z M8 3v4m8-4v4M4 10h16M8 15l3 3 5-5"/></svg><span>Kế hoạch</span></button>
+      <button class="tab" data-tab="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z M4 21a8 7 0 0 1 16 0"/></svg><span>Hồ sơ</span></button>
+      <button class="tab" data-tab="admin" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z M2 20a7 6 0 0 1 14 0 M16 4a4 4 0 0 1 0 8m1 2q5 1 5 6"/></svg><span>Nhóm</span></button>
+      <button class="tab" data-tab="settings" style="display:none" aria-label="Cài đặt">Cài đặt</button>
+    </nav>
+
+    <section id="overview" class="panel" aria-label="Tổng quan"></section>
+    <section id="chat" class="panel active" aria-label="Trò chuyện">
+      <div class="messages" id="messages" role="log" aria-label="Tin nhắn" aria-relevant="additions"></div>
+      <div class="chips" id="chips"></div>
+      <form class="composer" id="composer">
+        <input id="input" aria-label="Tin nhắn cho Sóng" placeholder="Nhắn cho Sóng…" autocomplete="off" enterkeyhint="send" />
+        <button type="submit">Gửi</button>
+      </form>
+    </section>
+
+    <section id="menu" class="panel" aria-label="Khám phá">
+      <div class="discovery-scroll">
+        <header class="discovery-hero">
+          <h2>Khám phá Đà Nẵng</h2>
+        </header>
+        <div class="discovery-tools">
+          <label class="discovery-search">
+            <span>Tìm địa điểm hoặc món ăn</span>
+            <input id="discoveryQuery" type="search" autocomplete="off" placeholder="Sơn Trà, mì Quảng, khách sạn…">
+          </label>
+          <div class="discovery-collections" aria-label="Khám phá theo sở thích"></div>
+        </div>
+        <div id="menuBody"></div>
+      </div>
+      <div class="discovery-dock">
+        <button id="discoveryAsk" type="button" aria-haspopup="dialog"><img src="media/song-mini.webp" width="30" height="30" alt=""> Hỏi Sóng</button>
+      </div>
+      <dialog id="discoveryGuide" aria-labelledby="discoveryGuideTitle">
+        <header>
+          <img src="media/song-mini.webp" width="38" height="38" alt="">
+          <h2 id="discoveryGuideTitle">Hỏi Sóng</h2>
+          <button type="button" data-guide-close aria-label="Đóng">×</button>
+        </header>
+        <div class="discovery-guide-body">
+          <div class="discovery-guide-actions" aria-label="Chọn cách hỏi Sóng">
+            <button type="button" data-guide-chat>Trò chuyện</button>
+            <button type="button" data-guide-lodging>Tư vấn khách sạn</button>
+          </div>
+          <div id="discoveryAnswer" aria-live="polite" aria-atomic="true"></div>
+          <div class="discovery-prompt-list" aria-label="Câu hỏi gợi ý"></div>
+          <form id="discoveryQuestion">
+            <input type="text" aria-label="Câu hỏi cho Sóng" maxlength="360" placeholder="Bạn muốn hỏi gì?" required>
+            <button type="submit">Hỏi</button>
+          </form>
+        </div>
+      </dialog>
+    </section>
+
+    <section id="explore" class="panel" aria-label="Kế hoạch">
+      <div id="exploreBody"></div>
+    </section>
+
+    <section id="profile" class="panel" aria-label="Hồ sơ">
+      <div id="profileBody"></div>
+    </section>
+
+    <section id="admin" class="panel" aria-label="Nhóm">
+      <div id="adminBody"></div>
+    </section>
+
+    <section id="settings" class="panel" aria-label="Cài đặt">
+      <section class="set-card" id="updateCard">
+        <h3>Cập nhật ứng dụng</h3>
+        <div class="set-actions"><button type="button" id="reloadApp">Kiểm tra và tải lại</button></div>
+        <p id="updateStatus" role="status" hidden></p>
+      </section>
+      <div id="settingsBody"></div>
+    </section>
+  </div>
+
+  <div class="auth" id="auth">
+    <div class="auth-card">
+      <div class="postcard">
+        <div class="beach3d" aria-hidden="true">
+          <video class="beach-video" muted loop playsinline preload="none" poster="media/da-nang-beach-poster.jpg">
+            <source data-src="media/da-nang-beach.mp4" type="video/mp4">
+            <source data-src="media/da-nang-beach.webm" type="video/webm">
+          </video>
+        </div>
+        <div class="beach-sparks" aria-hidden="true">
+          <i></i><i></i><i></i><span class="beach-bird"></span><span class="beach-bird"></span>
+        </div>
+        <button class="beach-toggle" type="button" aria-pressed="false" hidden></button>
+        <span class="tag">ĐÀ NẴNG &nbsp;/&nbsp; HÈ 2027</span>
+        <b class="headline"><em>Hẹn</em> <em>nhau</em><br><em>ở</em> <em>biển!</em></b>
+        <div class="countdown-pill" id="authCountdown"></div>
+        <div class="login-sunlight" aria-hidden="true"></div>
+        <img class="login-sand" src="media/login-golden-sand.webp" alt="" aria-hidden="true" decoding="async">
+        <img class="login-coconut-palm" src="media/login-coconut-palm.webp" alt="" aria-hidden="true" decoding="async">
+        <p id="loginAgentSpeech" class="login-agent-speech" role="status"></p>
+        <button type="button" class="auth-mascot song-mascot song-lounge" id="authMascot"
+          aria-label="Nói chuyện với Sóng đang tắm nắng"
+          title="Chạm hoặc kéo Sóng">
+          <span class="song-tilt" aria-hidden="true">
+            <span class="login-agent-art">
+              <img class="song-lounge-photo" src="media/song-lounge.webp" alt="" draggable="false">
+              <img class="login-agent-wink" src="media/song-lounge-wink.webp" alt="" draggable="false" decoding="async">
+              <img class="login-agent-glasses" src="media/song-lounge.webp" alt="" draggable="false">
+              <img class="login-agent-arm" src="media/song-lounge.webp" alt="" draggable="false">
+              <i class="login-agent-sip"></i>
+            </span>
+          </span>
+        </button>
+      </div>
+      <div class="welcome">
+        <h2 id="authTitle">Chào bạn, mình là Sóng! 👋</h2>
+        <p id="authLead">Cùng góp quỹ đi Đà Nẵng nhé!</p>
+        <div class="auth-tabs" role="tablist">
+          <i class="tab-pill" aria-hidden="true"></i>
+          <button type="button" class="auth-tab" data-mode="open" role="tab">Đăng nhập</button>
+          <button type="button" class="auth-tab" data-mode="create" role="tab">Tạo tài khoản</button>
+          <button type="button" class="auth-tab" data-mode="restore" role="tab" hidden>Khôi phục</button>
+          <button type="button" class="auth-tab" data-mode="reset" role="tab" hidden>Quên mật khẩu</button>
+        </div>
+        <div class="saved" id="savedProfiles" hidden></div>
+        <form id="authForm" novalidate>
+          <div class="field">
+            <input id="alias" placeholder=" " required autocomplete="username" maxlength="32" autocapitalize="off" spellcheck="false">
+            <label for="alias">Tên đăng nhập</label>
+            <small class="hint" id="aliasHint">Ví dụ bao2027. Sóng tự bỏ dấu.</small>
+          </div>
+          <div class="field" data-only="reset" hidden>
+            <input id="recoveryCode" placeholder=" " autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30">
+            <label for="recoveryCode">Mã khôi phục (20 ký tự)</label>
+          </div>
+          <div class="field pw">
+            <input type="password" id="password" placeholder=" " minlength="8" required>
+            <label for="password">Mật khẩu (từ 8 ký tự)</label>
+            <button type="button" class="eye" data-for="password" aria-label="Hiện mật khẩu">👁️</button>
+            <div class="meter" data-only-create><i id="pwMeter"></i></div>
+          </div>
+          <div class="field pw" data-only="create">
+            <input type="password" id="repeatPass" placeholder=" " autocomplete="new-password">
+            <label for="repeatPass">Nhập lại mật khẩu</label>
+            <span class="match" id="pwMatch" aria-live="polite"></span>
+          </div>
+          <div class="field" data-only="create">
+            <input id="groupCodeIn" placeholder=" " maxlength="8" autocomplete="off" autocapitalize="characters">
+            <label for="groupCodeIn">Mã nhóm (nếu có)</label>
+          </div>
+          <label class="leader" data-only="create">
+            <input id="createTeam" type="checkbox">
+            <span class="switch" aria-hidden="true"></span>
+            <span><b>👑 Tôi là trưởng nhóm</b><small>Tạo nhóm và theo dõi quỹ</small></span>
+          </label>
+          <label class="leader remember">
+            <input id="rememberMe" type="checkbox" checked>
+            <span class="switch" aria-hidden="true"></span>
+            <span><b>Ghi nhớ đăng nhập</b><small>Chỉ bật trên thiết bị cá nhân.</small></span>
+          </label>
+          <label class="drop" data-only="restore" hidden>
+            <input id="backupFile" type="file" accept=".json">
+            <b>📂 Chọn tệp sao lưu</b>
+            <small id="backupName">Tệp .json từ Cài đặt → Sao lưu</small>
+          </label>
+          <div id="authError" role="alert" class="auth-error"></div>
+          <button id="openProfile" type="submit"><span class="label">Đăng nhập</span><i class="spinner" aria-hidden="true"></i></button>
+        </form>
+        <p class="swap" id="swapLine"></p>
+        <details class="auth-help">
+          <summary>🔒 Hồ sơ lưu ở đâu?</summary>
+          <p>Sóng mã hóa hồ sơ trên thiết bị trước khi đồng bộ. Bạn có thể đăng nhập trên máy khác bằng cùng tài khoản. Hãy cất mã khôi phục để dùng khi quên mật khẩu.</p>
+        </details>
+        <p class="auth-links"><span title="Nhập tên và mật khẩu cũ vào ô Đăng nhập ở trên, Sóng sẽ tự chuyển tài khoản sang bản mới">Tài khoản cũ dùng ô Đăng nhập</span> · <a href="../demo/">Dùng thử</a></p>
+        <p class="auth-credit">Phát triển bởi <b>Hoàng Văn Bảo</b> · Trường Đại học Công nghệ – ĐHQGHN</p>
+      </div>
+    </div>
+  </div>
+  <dialog id="sizeDialog" aria-labelledby="sizeTitle">
+    <form id="sizeForm">
+      <h2 id="sizeTitle">Nhóm có bao nhiêu người đi?</h2>
+      <p>Tính cả bạn. Có thể đổi trong mục Nhóm.</p>
+      <label for="sizeInput">Tổng số người đi</label>
+      <input type="text" inputmode="numeric" id="sizeInput" placeholder="Nhập số người" required autofocus />
+      <div id="sizeError" role="status"></div>
+      <div class="actions"><button id="sizeLater" type="button">Để sau</button><button id="sizeSave">Xác nhận</button></div>
+    </form>
+  </dialog>
+  <dialog id="calendarDialog" aria-labelledby="calendarTitle">
+    <form method="dialog"><button aria-label="Đóng" class="close">×</button></form>
+    <small>QUỸ ĐÀ NẴNG · 2027</small>
+    <h2 id="calendarTitle">Lịch nhắc góp quỹ</h2>
+    <div class="cal-status" id="calendarStatus" hidden></div>
+    <ol class="cal-steps">
+      <li>Chọn giờ nhắc và xuất tệp .ics.</li>
+      <li>Mở tệp và thêm các sự kiện vào Lịch.</li>
+      <li>Quay lại Sóng và xác nhận đã nhập.</li>
+    </ol>
+    <label class="when">Giờ nhắc <input type="time" id="remindTime" required /></label>
+    <label><input type="checkbox" id="earlyAlarm" /> Nhắc sớm 3 ngày nếu còn kịp</label>
+    <label><input type="checkbox" id="includeAmount" /> Hiện số tiền trong tên sự kiện</label>
+    <p id="calendarPreview" aria-live="polite"></p>
+    <label class="consent"><input type="checkbox" id="calendarConsent" /> <span>Tôi đồng ý thêm lịch nhắc góp quỹ vào ứng dụng Lịch</span></label>
+    <button id="googleCalendar" hidden>➕ Thêm vào Google Lịch</button>
+    <button id="saveCalendar">Mở hoặc tải tệp .ics</button>
+    <button id="confirmCalendarImport" hidden>Tôi đã thêm vào Lịch</button>
+    <p>Đổi lịch? Xóa sự kiện cũ trước khi nhập lại.</p>
+    <button id="shareCalendar" class="ghost" hidden>Chia sẻ sang app Lịch</button>
+    <p id="calendarHelp"></p>
+    <div id="calendarNote" role="status"></div>
+    <button id="unlinkCalendar" class="link-btn" hidden>Xóa trạng thái xác nhận</button>
+  </dialog>
+  <script src="calendar.js?v=6"></script>
+  <script src="bank-link.js?v=1"></script>
+  <script src="hotel-data.js?v=3"></script>
+  <script src="data.js?v=21"></script>
+  <script src="season.js?v=3"></script>
+  <script src="functions/budget.js?v=6"></script>
+  <script src="assistant.js?v=11"></script>
+  <script src="numbers.js?v=2"></script>
+  <script src="store.js?v=1"></script>
+  <script src="cloudsync.js?v=7"></script>
+  <script src="vault.js?v=11"></script>
+  <script src="group.js?v=2"></script>
+  <script src="remind-core.js?v=1"></script>
+  <script src="push.js?v=2"></script>
+  <script src="reminders.js?v=2"></script>
+  <script src="hotel-chat.js?v=8"></script>
+  <script src="hotel-catalog.js?v=3"></script>
+  <script src="hotel-advice.js?v=8"></script>
+  <script src="hotel-ask.js?v=2"></script>
+  <script src="know.js?v=7"></script>
+  <script src="fund-edit.js?v=1"></script>
+  <script src="app-core.js?v=2"></script>
+  <script src="app-media.js?v=2"></script>
+  <script src="app-chat.js?v=7"></script>
+  <script src="app-survey.js?v=7"></script>
+  <script src="app-plan.js?v=4"></script>
+  <script src="app-tabs.js?v=3"></script>
+  <script src="watch.js?v=1"></script>
+  <script src="app.js?v=72"></script>
+  <script src="hotel-hint.js?v=5"></script>
+  <script src="places.js?v=4"></script>
+  <script src="discovery.js?v=5"></script>
+  <script src="responsive.js?v=2"></script>
+  <script src="account.js?v=6"></script>
+  <script src="fund-sea.js?v=10"></script>
+  <script src="dashboard.js?v=34"></script>
+  <script src="vendor/qrcode.js?v=1"></script>
+  <script src="qr.js?v=1"></script>
+  <script src="tone.js?v=1"></script>
+  <script src="peace.js?v=1"></script>
+  <script src="teamcloud.js?v=20"></script>
+  <script src="extras.js?v=12"></script>
+  <script src="talk.js?v=10"></script>
+  <script src="ai.js?v=10"></script>
+  <script src="model-pick.js?v=1"></script>
+  <script src="hours.js?v=1"></script>
+  <script src="agent.js?v=6"></script>
+  <script src="feedback.js?v=6"></script>
+  <script src="auth.js?v=6"></script>
+  <script src="fx3d.js?v=4"></script>
+  <script src="pwa.js?v=6"></script>
+  <script src="mascot.js"></script>
+  <script src="login-motion.js"></script>
+  <script src="scene-motion.js?v=2"></script>
+  <script src="login-agent.js?v=2"></script>
+  <script type="module" src="song-v2.mjs"></script>
+</body>
+</html>

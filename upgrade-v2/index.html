@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sóng AI – Thử nghiệm lập kế hoạch</title>
+<style>
+*{box-sizing:border-box}body{font:16px system-ui,sans-serif;background:#eff8fc;color:#17334b;margin:0}main{max-width:760px;margin:auto;padding:24px 16px}h1{font-size:1.7rem}form,section{background:white;padding:20px;border-radius:16px;margin:16px 0;border:1px solid #d7e5ec}fieldset{border:0;padding:0;margin:0 0 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px}legend{font-weight:700;margin-bottom:12px}label{display:grid;gap:5px;font-size:.9rem}input{width:100%;padding:10px;border:1px solid #8ca8b8;border-radius:8px;font:inherit}button{background:#0878a4;color:white;border:0;padding:14px 20px;border-radius:10px;font:inherit;font-weight:700;width:100%}a{color:#075985}pre{white-space:pre-wrap;font:inherit;line-height:1.65}small{color:#456}
+</style></head><body><main>
+<a href="../">← Về Sóng</a><h1>🌊 Sóng AI · Phòng thử nghiệm</h1>
+<p>Nhập dữ liệu giả định để Sóng tính toán, kiểm tra ngân sách và đề xuất. Trang độc lập, không ghi quỹ, không lưu dữ liệu, không gửi dữ liệu ra mạng.</p>
+<form id="planner"><fieldset><legend>Quỹ cá nhân (VNĐ)</legend>
+<label>Mục tiêu<input name="goal" type="number" min="0" step="1" required value="6000000"></label>
+<label>Đã tiết kiệm<input name="saved" type="number" min="0" step="1" required value="2000000"></label>
+<label>Đóng mỗi tháng<input name="monthly" type="number" min="0" step="1" required value="400000"></label>
+<label>Số tháng còn lại<input name="months" type="number" min="1" max="120" required value="8"></label>
+</fieldset><fieldset><legend>Chi phí phòng của nhóm (VNĐ)</legend>
+<label>Số khách<input name="guests" type="number" min="1" max="200" required value="7"></label>
+<label>Sức chứa/phòng<input name="capacity" type="number" min="1" max="100" required value="3"></label>
+<label>Giá/phòng/đêm<input name="price" type="number" min="0" step="1" required value="500000"></label>
+<label>Số đêm<input name="nights" type="number" min="1" max="365" required value="2"></label>
+<label>Ngân sách lưu trú<input name="budget" type="number" min="0" step="1" required value="2500000"></label>
+<label>Số ngày đến chuyến đi<input name="days" type="number" min="0" step="1" required value="5"></label>
+</fieldset><button>Phân tích kế hoạch</button></form>
+<section aria-live="polite"><h2>Kết quả</h2><pre id="output">Nhấn Phân tích kế hoạch để bắt đầu.</pre></section>
+<small>Chưa kết nối LLM, tài khoản, dữ liệu phòng trống hoặc thông báo nền. Chưa tính phân phòng riêng theo nhóm.</small>
+<script type="module" src="./preview.mjs"></script></main></body></html>
