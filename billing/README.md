@@ -10,8 +10,10 @@ Bản tách riêng, chưa liên kết với Worker đang chạy, chưa tạo QR 
 `payos.mjs` chạy được trong Worker hỗ trợ Web Crypto. Tạo payload từ mã gói tại server; chữ ký HMAC-SHA256 theo payment-requests; xác nhận webhook rồi đối soát bằng GET merchant API. Không dựa vào query params từ trình duyệt. Chỉ xuất mã đơn, số tiền, gói và link checkout hợp lệ. Khóa xác thực chỉ được lưu ở Secret của backend, không nhúng vào JS trên trình duyệt, commit hay log.
 
 ```sh
-node --test billing/payos.test.mjs
+node --test billing/*.test.mjs
 ```
+
+`ledger.sql` là schema D1 dự kiến; kiểm thử bằng SQLite (Node 22.13+). Kiểm tra giá, ràng buộc nhóm, khóa chống tạo đơn lặp, liên kết thanh toán duy nhất và settlement nguyên tử. Chưa có cấp quyền thuê bao.
 
 ## Các điều kiện bắt buộc trước khi mở bán thực tế
 1. Xác thực kênh payOS và ngân hàng nhận tiền. Chủ tài khoản giữ khóa bí mật, nhập trực tiếp vào Cloudflare Secrets (không qua chat).
