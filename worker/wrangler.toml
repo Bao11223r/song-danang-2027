@@ -9,6 +9,8 @@ ALLOWED_ORIGIN = "https://bao11223r.github.io"
 FIREBASE_PROJECT = "song-danang"
 MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
 DAILY_LIMIT = "30"
+# Set live only after payment secrets, D1 schema, integration tests and consent are complete.
+BILLING_MODE = "setup"
 
 # Tùy chọn: đếm lượt bền hơn qua KV (npx wrangler kv namespace create RATE rồi dán id vào đây)
 # [[kv_namespaces]]
@@ -17,3 +19,9 @@ DAILY_LIMIT = "30"
 
 [ai]
 binding = "AI"
+
+# Dedicated D1 subscription ledger (setup mode cannot create real payment links).
+[[d1_databases]]
+binding = "BILLING_DB"
+database_name = "song-ai-billing"
+database_id = "ad56bc2a-bb6a-4b09-974c-e639d0ac7e68"

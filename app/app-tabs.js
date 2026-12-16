@@ -336,6 +336,7 @@ function refreshAll() {
 }
 
 function switchTab(name) {
+  if (typeof SongBilling !== "undefined" && !SongBilling.allowTab(name)) name="settings";
   const current = $(".tab.active");
   const next = document.querySelector(`.tab[data-tab="${name}"]`);
   if (!next || next.hidden) return;

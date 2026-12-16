@@ -8,7 +8,7 @@ name: Deploy máy chủ AI
 on:
   push:
     branches: [main]
-    paths: ["worker/**", ".github/workflows/deploy-worker.yml", "scripts/worker-build.mjs"]
+    paths: ["worker/**", "billing/**", ".github/workflows/deploy-worker.yml", "scripts/worker-build.mjs"]
   workflow_dispatch:
 concurrency: deploy-worker
 jobs:
@@ -25,7 +25,7 @@ jobs:
         with:
           node-version: 22
       - name: Test máy chủ AI trước khi deploy
-        run: node --test tests/worker.test.mjs
+        run: node --test tests/worker.test.mjs billing/*.test.mjs
       - name: Chưa có secret Cloudflare
         if: env.CLOUDFLARE_API_TOKEN == ''
         run: echo "::warning::Chưa có CLOUDFLARE_API_TOKEN nên bỏ qua deploy. Xem hướng dẫn ở đầu tệp này."
