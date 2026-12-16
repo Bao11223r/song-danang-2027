@@ -1,0 +1,28 @@
+# Sóng AI — phần tích hợp payOS đang thử nghiệm
+Bản tách riêng, chưa liên kết với Worker đang chạy, chưa tạo QR thật và không cấp quyền thuê bao.
+
+## Giá được chốt
+- Personal: 49.000 VND mỗi kỳ tháng.
+- Group: 129.000 VND mỗi kỳ tháng.
+- QR theo từng kỳ do khách xác nhận; không tự trích tiền khi đến hạn.
+
+## Adapter
+`payos.mjs` chạy được trong Worker hỗ trợ Web Crypto. Tạo payload từ mã gói tại server; chữ ký HMAC-SHA256 theo payment-requests; xác nhận webhook rồi đối soát bằng GET merchant API. Không dựa vào query params từ trình duyệt. Chỉ xuất mã đơn, số tiền, gói và link checkout hợp lệ. Khóa xác thực chỉ được lưu ở Secret của backend, không nhúng vào JS trên trình duyệt, commit hay log.
+
+```sh
+node --test billing/payos.test.mjs
+```
+
+## Các điều kiện bắt buộc trước khi mở bán thực tế
+1. Xác thực kênh payOS và ngân hàng nhận tiền. Chủ tài khoản giữ khóa bí mật, nhập trực tiếp vào Cloudflare Secrets (không qua chat).
+2. Xác định quyền lợi và hạn mức AI, số thành viên gói nhóm, thời hạn từ ngày thanh toán, cách gia hạn, hoàn tiền, hủy và điều kiện người dùng cũ. Không thu phí khi quyền lợi chưa được công bố và thực thi.
+3. Tạo bảng đơn hàng bền vững, có UID xác thực Firebase, trường gói/nhóm được kiểm tra quyền, số tiền từ server, orderCode unique, paymentLinkId unique, trạng thái và thời điểm. Tạo đơn mới không đè đơn cũ; khóa idempotency và giới hạn tốc độ. Không lưu số tài khoản người thanh toán.
+4. Chỉ backend được tạo đơn, ký request và gọi merchant API. Kiểm tra UID khi tra cứu, không lấy UID, số tiền hoặc thời hạn trực tiếp từ request của khách. Với nhóm, đối chiếu membership/role bằng dữ liệu xác thực.
+5. Webhook phải xác minh chữ ký, đối chiếu mã đơn đã lưu, rồi gọi GET để kiểm tra đúng số tiền và mã link. Cập nhật giao dịch và quyền thuê bao trong một giao dịch nguyên tử, bảo đảm một mã đơn chỉ cấp quyền một lần ngay cả khi webhook bị gửi lặp. Kiểm tra partial payment/overpayment, webhook mẫu, hết hạn, nghe lại và race condition.
+6. Xây dựng trang điều khoản và thông báo dữ liệu, quy trình hỗ trợ, kiểm tra nghĩa vụ kinh doanh/thuế với nguồn có thẩm quyền phù hợp.
+7. Kiểm thử end-to-end bằng môi trường thử nghiệm hoặc giao dịch thử do chủ tài khoản chấp thuận. Chỉ bật billing khi tất cả điều kiện trên đạt; giữ nguyên bản Beta hiện tại trước thời điểm mở bán.
+
+Tài liệu tích hợp chính thức:
+- https://payos.vn/docs/api/
+- https://payos.vn/docs/tich-hop-webhook/kiem-tra-du-lieu-voi-signature/
+- https://payos.vn/docs/du-lieu-tra-ve/return-url/
