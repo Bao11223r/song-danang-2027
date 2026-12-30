@@ -135,8 +135,11 @@ const FALLBACK_MODELS = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/mistra
 const textOf = (out) => String(out?.response ?? out?.choices?.[0]?.message?.content
   ?? (Array.isArray(out?.output) ? out.output.filter((o) => o.type === "message").flatMap((o) => o.content || []).map((c) => c.text || "").join("") : "")
   ?? "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
-async function ask(env, messages, p = plan({})) {
-  const effort = p.effort, system = SYSTEM + "\n" + effort.style;
+// Giao diện khác tiếng Việt: trả lời theo ngôn ngữ của câu hỏi. Đặt sau SYSTEM để ghi đè quy định "trả lời bằng tiếng Việt".
+export const FOREIGN = `LANGUAGE OVERRIDE: this user does not read Vietnamese. Reply entirely in the language of their question (English if unclear), ignoring the earlier rule to answer in Vietnamese. Call yourself "Sóng" and use "I" and "you" naturally. Translate anything you take from the context. Write Vietnamese place names without translating them away, e.g. "Dragon Bridge (Cầu Rồng)". Give prices in Vietnamese đồng and say they are guide prices. To record money they type "add 200k". If they may harm themselves, show care and give 115 (emergency in Vietnam), their local emergency number, and findahelpline.com.`;
+export const systemFor = (effort, lang) => SYSTEM + "\n" + effort.style + (typeof lang === "string" && lang && lang !== "vi" ? "\n" + FOREIGN : "");
+async function ask(env, messages, p = plan({}), lang) {
+  const effort = p.effort, system = systemFor(effort, lang);
   // MODEL ngoài Workers AI là cấu hình chủ đích của chủ app. Lựa chọn Bảo
   // chỉ thay đổi model Workers AI, không được vô hiệu cấu hình nhà cung cấp.
   // Không tự chuyển sang API trả phí khi Workers AI lỗi.
@@ -307,7 +310,7 @@ export default {
     const p = plan(input);
     if (!(await allow(env, uid, p.cost))) return json({ error: "limit", retryAfter: Math.ceil((Date.parse(new Date().toISOString().slice(0,10)+"T00:00:00Z")+86400000-Date.now())/1000) }, 429, origin);
     let reply, lastModel;
-    try { ({ text: reply, model: lastModel } = await ask(env, buildMessages(input, p.effort.hist), p)); }
+    try { ({ text: reply, model: lastModel } = await ask(env, buildMessages(input, p.effort.hist), p, input.lang)); }
     catch (e) { return json({ error: "upstream" }, 502, origin); }
     if (!reply) return json({ error: "empty-reply" }, 502, origin);
     return json({ reply: reply.slice(0, 3000), model: lastModel || undefined, tier: LABEL[lastModel] || null, effort: p.effort.label }, 200, origin);

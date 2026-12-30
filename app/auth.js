@@ -89,7 +89,7 @@
   }
   pass.addEventListener("input", () => { meter(); match(); });
   pass2.addEventListener("input", match);
-  [alias, pass, pass2].forEach((el) => el.addEventListener("input", () => { if (!err.textContent.startsWith("Đang")) err.textContent = ""; }));
+  [alias, pass, pass2].forEach((el) => el.addEventListener("input", () => { if (!/^(Đang|Working)/.test(err.textContent)) err.textContent = ""; }));
 
   // Chọn tệp sao lưu (bấm hoặc kéo thả)
   const drop = $(".drop"), file = $("#backupFile");
@@ -108,7 +108,7 @@
   // Trạng thái nút + rung khi lỗi
   new MutationObserver(() => {
     const t = err.textContent.trim();
-    const busy = t.startsWith("Đang");
+    const busy = /^(Đang|Working)/.test(t);
     btn.classList.toggle("loading", busy);
     err.className = "auth-error" + (busy ? " busy" : "");
     if (t && !busy) { card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake"); }

@@ -55,9 +55,9 @@ class App:
         self.contexts = []
         self.ai_calls = []
         self.profiles = {}   # hồ sơ đã làm quen bằng chat, dùng lại cho các bài khác cho nhanh
-    def new_user(self, alias, onboard=None, ai=None, init=None):
+    def new_user(self, alias, onboard=None, ai=None, init=None, locale="vi-VN"):
         """ai: hàm nhận nội dung gửi lên máy chủ AI giả, trả về câu trả lời (None = AI tắt)."""
-        c = self.browser.new_context(viewport={"width": 390, "height": 844})
+        c = self.browser.new_context(viewport={"width": 390, "height": 844}, locale=locale)
         # Máy chủ AI thật không bao giờ được gọi khi kiểm tra
         c.route("https://*.workers.dev/**", lambda r: r.fulfill(status=503, headers={"access-control-allow-origin": "*"}, body="{}"))
         if ai:

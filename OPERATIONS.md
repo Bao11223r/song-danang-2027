@@ -15,7 +15,7 @@
    Tắt AI: để `SONG_AI_URL` trong `app/ai.js` thành chuỗi rỗng.
 
 ## Kiểm tra
-- **Báo lỗi từ người dùng thật:** Firestore → `feedback`, lọc theo `kind`:
+- **Báo lỗi từ người dùng thật:** chỉ có từ người đã bật báo lỗi trong Cài đặt, không kèm nội dung chat. Firestore → `feedback`, lọc theo `kind`:
   `auto-error` (lỗi JavaScript, kèm tệp:dòng), `unanswered` (tin nhắn Sóng không trả lời, đã tự trả lời bù), `unclear` (Sóng không hiểu, lúc không có AI),
   `ai-fail` (gọi AI lỗi), `auto-image` (ảnh không tải được). Mỗi máy gửi tối đa 25 bản/ngày; người dùng tắt được trong Cài đặt → Báo lỗi.
   Mỗi tuần xem một lần: câu nào lặp lại nhiều thì thêm luật hoặc sửa dữ liệu.

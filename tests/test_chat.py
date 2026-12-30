@@ -69,7 +69,7 @@ def test_item_questions_and_followups(onboarded):
 def test_what_if_and_plan_changes(onboarded):
     c = onboarded
     assert "tiết kiệm" in c.say("nếu đi xe khách thì tiết kiệm bao nhiêu")
-    assert "Kịp trước ngày đi" in c.say("nếu mỗi tháng góp 1tr thì bao lâu đủ")
+    assert "Kịp trước ngày đi" in c.say("nếu mỗi tháng góp 3tr thì bao lâu đủ")
     assert "Quỹ giảm" in c.say("bỏ bà nà")
     assert "Đã bỏ" in c.say("ok")
 

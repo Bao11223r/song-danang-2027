@@ -11,6 +11,8 @@
   btn.setAttribute("aria-label", "Nói với Sóng"); btn.textContent = "🎤";
   form.insertBefore(btn, input);
   let rec = null, speakNext = false;
+  // Giao diện tiếng Anh: nghe và đọc theo giọng tiếng Anh của máy
+  const locale = () => typeof SongI18n !== "undefined" && SongI18n.on() ? ((navigator.language || "").startsWith(SongI18n.lang()) ? navigator.language : "en-US") : "vi-VN";
 
   const plain = (html) => { const d = document.createElement("div"); d.innerHTML = html; d.querySelectorAll(".hint, .chips, a").forEach((x) => x.remove()); return d.textContent.replace(/\s+/g, " ").trim(); };
   function speak(text) {
@@ -18,8 +20,9 @@
     try {
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text.slice(0, 1200));
-      u.lang = "vi-VN";
-      const vi = speechSynthesis.getVoices().find((v) => /^vi/i.test(v.lang));
+      const code = locale();
+      u.lang = code;
+      const vi = speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith(code.slice(0, 2)));
       if (vi) u.voice = vi;
       speechSynthesis.speak(u);
     } catch {} // máy không đọc được thì thôi, không làm hỏng trò chuyện
@@ -38,7 +41,7 @@
     stop();
     if (rec) { rec.abort(); return; }
     rec = new Rec();
-    rec.lang = "vi-VN"; rec.interimResults = true; rec.maxAlternatives = 1;
+    rec.lang = locale(); rec.interimResults = true; rec.maxAlternatives = 1;
     btn.classList.add("on"); btn.setAttribute("aria-label", "Đang nghe… bấm để dừng");
     let finalText = "";
     rec.onresult = (e) => {

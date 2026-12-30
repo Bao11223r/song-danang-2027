@@ -209,3 +209,9 @@ test("Worker strips personal account data from educational, travel and shared co
    if(mode==="general")assert.ok(!s.includes("Bà Nà"));
  }
 });
+
+test("Giao diện khác tiếng Việt: AI trả lời theo ngôn ngữ câu hỏi, tiếng Việt giữ nguyên", async () => {
+  const { systemFor, EFFORT, FOREIGN } = await import("../worker/song-ai.js");
+  assert.ok(systemFor(EFFORT.medium, "en").endsWith(FOREIGN));
+  for (const lang of [undefined, "vi", "", 5, {}]) assert.ok(!systemFor(EFFORT.medium, lang).includes("LANGUAGE OVERRIDE"));
+});

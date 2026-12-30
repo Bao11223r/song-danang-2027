@@ -21,6 +21,11 @@ tiền góp → `Talk.early` → `understand()` → `Agent.handle` (địa đi�
 
 Quy tắc luôn xử lý tiền (ghi, xóa khoản góp). AI chỉ trả lời câu quy tắc không hiểu, không đụng vào sổ quỹ.
 
+## Ngôn ngữ và giao diện
+- Tiếng Việt là bản gốc trong mã. `i18n.js` dịch chữ ngay trên DOM theo từ điển `i18n-en.js` (chỉ tải khi cần). Đổi một câu tiếng Việt thì sửa khóa tương ứng; câu chưa dịch xem bằng `SongI18n.missing()` trong Console.
+- `lang-bridge.js` đổi lệnh tiếng Anh ("add 200k") thành câu tiếng Việt rồi chạy qua luật cũ. Không ghi tiền theo đường riêng.
+- `dark.css` là file tự sinh: sửa màu ở CSS sáng xong chạy `python3 scripts/build-dark.py`.
+
 ## Quy ước khi sửa
 - Hằng/biến cấp cao (`const Team = …`) không nằm trên `window`: kiểm tra bằng `typeof Team !== "undefined"`.
 - Muốn mở rộng một hàm của lõi: bọc lại trong file mới (xem `hotel-hint.js`), file đó phải tải **sau** `app.js`.

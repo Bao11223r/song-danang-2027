@@ -1,11 +1,11 @@
 /* Giữ đủ giao diện để mở Sóng khi mất mạng, kể cả ngay sau lần truy cập đầu. */
-const CACHE = "song-v90";
+const CACHE = "song-v91";
 importScripts("./app/remind-core.js");
 
 const scope = new URL(self.registration.scope);
 const app = new URL("app/", scope);
 const core = ["manifest.webmanifest", "icons/icon-192.png", "icons/apple-touch-icon.png",
-  "app/hotel-directory.js?v=1", "app/media/da-nang-beach-poster.jpg", "app/media/login-coconut-palm.webp",
+  "app/hotel-directory.js?v=1", "app/i18n-en.js?v=1", "app/dark.css?v=1", "app/media/da-nang-beach-poster.jpg", "app/media/login-coconut-palm.webp",
   "app/media/login-golden-sand.webp", "app/media/song-lounge-wink.webp",
   "app/media/song-lounge.webp", "app/media/song-mini.webp",
   "app/media/fund-sea-dawn.webp?v=2", "app/media/fund-sea-day.webp",
@@ -79,7 +79,9 @@ self.addEventListener("fetch", event => {
   if (!entry && !appAsset) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    if (!entry && image.test(url.pathname)) {
+    // Ảnh, và JS/CSS có ?v= : nội dung cố định theo địa chỉ nên lấy ngay từ máy, mở app không phải chờ mạng.
+    // Đổi nội dung thì phải tăng ?v= và CACHE (xem ARCHITECTURE.md).
+    if (!entry && (image.test(url.pathname) || /^\?v=\d+$/.test(url.search))) {
       const hit = await cache.match(request);
       if (hit) return hit;
     }

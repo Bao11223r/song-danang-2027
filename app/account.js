@@ -169,6 +169,7 @@ function renderSettings() {
       <div class="set-row"><span>Tên đăng nhập</span><b>${esc(alias || "")}</b></div>
       <div class="set-row"><span>Đồng bộ</span><b>${cloud ? "☁️ Đã kết nối" : "⚠️ Chỉ lưu trên máy này"}</b></div>
     </section>
+    ${typeof SongPrefs !== "undefined" ? SongPrefs.card() : ""}
     <section class="set-card" id="songBillingCard"></section>
     <section class="set-card"><h3>🔐 Bảo mật</h3>
       <div class="set-row"><span>Mã khôi phục<small>${has ? "Dùng khi quên mật khẩu" : "Tạo mã để dùng khi quên mật khẩu"}</small></span><b class="${has ? "ok" : "warn"}">${has ? "✅ Đã có" : "⚠️ Chưa có"}</b></div>
@@ -192,7 +193,7 @@ function renderSettings() {
       ${(U().feedback || []).length ? `<small class="hint">Bạn đã gửi ${(U().feedback || []).length} góp ý. Cảm ơn bạn 💙</small>` : ""}
     </section>
     <section class="set-card"><h3>🛠️ Báo lỗi</h3>
-      <label class="set-toggle"><span>Gửi báo lỗi ẩn danh<small>Khi Sóng gặp lỗi hoặc không trả lời được, gửi mô tả ngắn cho người phát triển để sửa. Không gửi thu nhập, mật khẩu hay số tài khoản.</small></span><input type="checkbox" id="setDiag" ${P().diagOff === true ? "" : "checked"}></label>
+      <label class="set-toggle"><span>Gửi báo lỗi kỹ thuật<small>Tắt sẵn. Khi bật, chỉ gửi loại lỗi, vị trí trong mã và loại thiết bị. Không gửi nội dung trò chuyện, tên hay số tiền.</small></span><input type="checkbox" id="setDiag" ${P().diagOn === true ? "checked" : ""}></label>
     </section>
     <section class="set-card"><h3>💾 Dữ liệu</h3>
       <div class="set-actions"><button id="setBackup">⬇️ Tải bản sao lưu</button><button id="setDelete" class="danger">🗑️ Xóa hồ sơ trên máy</button></div>
@@ -203,7 +204,7 @@ function renderSettings() {
   if (typeof SongBilling !== "undefined") { SongBilling.render(); SongBilling.refresh(); }
   const on = (id, f) => { const x = document.getElementById(id); if (x) x.onclick = f; };
   const dg = $("#setDiag");
-  if (dg) dg.onchange = (e) => { P().diagOff = !e.target.checked; saveDb(); };
+  if (dg) dg.onchange = (e) => { P().diagOn = e.target.checked; saveDb(); SongDiag.changed(); };
   const gn = $("#setGroupNotify");
   if (gn) gn.onchange = (e) => { P().groupNotify = e.target.checked; saveDb(); if (typeof Reminders !== "undefined") Reminders.update(); };
   $("#setRemember").onchange = (e) => { remembered = e.target.checked; if (remembered) remember(); else forget(); };

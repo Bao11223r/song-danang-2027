@@ -1,0 +1,582 @@
+/* Tự sinh bởi scripts/build-dark.py. Đừng sửa tay. */
+html[data-theme=dark]{--sea:#1e88e5;--sea-light:#092f33;--sun:#ffb300;--coral:#ff6b81;--ink:#c1def6;--muted:#a6b9ca;--bg:#122228;--card:#112126;--ok:#19a974;--warn:#ff8a00}
+html[data-theme=dark] body{color:var(--ink);background:linear-gradient(180deg, #15252a 0%, #132329 100%)}
+html[data-theme=dark] .hero{background:linear-gradient(120deg, #1e88e5 0%, #26c6da 55%, #ffca28 100%);color:#fff;box-shadow:0 10px 30px #01020373}
+html[data-theme=dark] .trip-tag{background:#11212640}
+html[data-theme=dark] .progress{background:#11212659}
+html[data-theme=dark] .bar{background:linear-gradient(90deg, #112126, #262308)}
+html[data-theme=dark] .tab{border:none;color:var(--muted);background:#112126b2}
+html[data-theme=dark] .tab.active{background:var(--card);color:#79d5e0;box-shadow:0 4px 14px #01020325}
+html[data-theme=dark] .messages{background:var(--card);box-shadow:0 4px 20px #01020321}
+html[data-theme=dark] .mini-avatar{background:linear-gradient(180deg, var(--sea-light), var(--sea))}
+html[data-theme=dark] .bot .bubble{background:#132329}
+html[data-theme=dark] .user .bubble{background:var(--sea);color:#fff}
+html[data-theme=dark] .hint{color:var(--muted)}
+html[data-theme=dark] .typing i{background:var(--sea)}
+html[data-theme=dark] .chip{border:2px solid var(--sea);background:#112126;color:#79d5e0}
+@media (hover:hover){html[data-theme=dark] .chip:hover{background:var(--sea);color:#fff}
+}html[data-theme=dark] .composer input{border:2px solid #2e4453;outline:none}
+html[data-theme=dark] .composer input:focus{border-color:var(--sea)}
+html[data-theme=dark] .composer button{border:none;color:#fff;background:linear-gradient(120deg, var(--coral), var(--sun))}
+html[data-theme=dark] .toggle{border:2px solid #2e4453;background:#112126}
+html[data-theme=dark] .toggle small{color:var(--muted)}
+html[data-theme=dark] .toggle.on{border-color:var(--sea);background:#16262b}
+html[data-theme=dark] .card{background:#112126}
+html[data-theme=dark] .card td{border-bottom:1px dashed #38434b}
+html[data-theme=dark] .card td small{color:var(--muted)}
+html[data-theme=dark] .card tr.act td{color:#82befd}
+html[data-theme=dark] .card tr.total td{border-bottom:none;color:#79d5e0}
+html[data-theme=dark] .grand{background:linear-gradient(120deg, #12252b, #17272d)}
+html[data-theme=dark] .stat{background:var(--card);color:var(--muted);box-shadow:0 4px 14px #01020321}
+html[data-theme=dark] .stat span{color:#79d5e0}
+html[data-theme=dark] .team-table{background:var(--card)}
+html[data-theme=dark] .team-table th,html[data-theme=dark] .team-table td{border-bottom:1px solid #364449}
+html[data-theme=dark] .team-table th{background:#132329}
+html[data-theme=dark] .team-table small{color:var(--muted)}
+html[data-theme=dark] .mini-bar{background:#16262c}
+html[data-theme=dark] .mini-bar i{background:var(--sea)}
+html[data-theme=dark] .empty{color:var(--muted)}
+html[data-theme=dark] .actions button,html[data-theme=dark] .btn-like{border:none;background:var(--card);color:var(--ink);box-shadow:0 2px 8px #01020325}
+html[data-theme=dark] .actions .danger{color:#ee9497}
+html[data-theme=dark] .note{color:var(--muted)}
+html[data-theme=dark] .logout{border:none;color:#fff;background:rgba(0, 0, 0, 0.18)}
+html[data-theme=dark] .auth{background:linear-gradient(160deg, #1e88e5 0%, #26c6da 50%, #ffca28 100%)}
+html[data-theme=dark] .auth-card{background:#112126;box-shadow:0 20px 50px #0102035e}
+html[data-theme=dark] .auth-card p{color:var(--muted)}
+html[data-theme=dark] .auth-tabs{background:#132329}
+html[data-theme=dark] .auth-tab{border:none;color:var(--muted);background:transparent}
+html[data-theme=dark] .auth-tab.active{background:#112126;color:#79d5e0;box-shadow:0 2px 8px #01020325}
+html[data-theme=dark] #authForm input{border:2px solid #2e4453;outline:none}
+html[data-theme=dark] #authForm input:focus{border-color:var(--sea)}
+html[data-theme=dark] #authForm button{border:none;color:#fff;background:linear-gradient(120deg, var(--coral), var(--sun))}
+html[data-theme=dark] .auth-error{color:#ee9497}
+html[data-theme=dark] .auth-note{color:var(--muted)}
+html[data-theme=dark] .profile-card{background:var(--card);box-shadow:0 4px 20px #01020321}
+html[data-theme=dark] .fact{background:#132329;color:var(--muted)}
+html[data-theme=dark] .fact b{color:var(--ink)}
+html[data-theme=dark] #explore h3 small{color:var(--muted)}
+html[data-theme=dark] .sticky-total{background:linear-gradient(120deg, #12252b, #17272d);box-shadow:0 4px 14px #01020325}
+html[data-theme=dark] .item{background:var(--card);box-shadow:0 4px 16px #01020325;border:2px solid transparent}
+html[data-theme=dark] .item.picked{border-color:var(--sea)}
+html[data-theme=dark] .item-img{background:linear-gradient(135deg, #152a31, #2c2309)}
+html[data-theme=dark] .credit{color:#fff;background:rgba(0, 0, 0, 0.45)}
+html[data-theme=dark] .item-body p{color:var(--muted)}
+html[data-theme=dark] .price{color:var(--coral)}
+html[data-theme=dark] .src{color:#9aaab7}
+html[data-theme=dark] .stepper{background:#132329}
+html[data-theme=dark] .stepper button{border:none;background:#112126;color:#79d5e0}
+html[data-theme=dark] .stay{background:var(--card);border:2px solid #38434b}
+html[data-theme=dark] .stay.on{border-color:var(--sea);background:#132329}
+html[data-theme=dark] .stay small{color:var(--muted)}
+html[data-theme=dark] .card tr.grp td{color:var(--ink);border-bottom:none}
+html[data-theme=dark] .card tr.now td{color:#79d5e0}
+html[data-theme=dark] .filters{background:linear-gradient(180deg, #14242a 70%, transparent)}
+html[data-theme=dark] .filter{border:2px solid #2e4453;background:#112126;color:var(--muted)}
+html[data-theme=dark] .filter.on{border-color:var(--sea);color:#79d5e0;background:#132329}
+html[data-theme=dark] .menu-card{background:var(--card);box-shadow:0 4px 16px #01020325}
+html[data-theme=dark] .menu-info p{color:var(--muted)}
+html[data-theme=dark] .menu-price{background:linear-gradient(120deg, #12252b, #17272d);color:var(--coral)}
+html[data-theme=dark] .menu-price small{color:var(--muted)}
+html[data-theme=dark] .mark{border:none;color:#fff;background:var(--ok)}
+html[data-theme=dark] .done-banner{color:#fff;background:linear-gradient(120deg, var(--ok), #26c6da);box-shadow:0 8px 24px #01020387}
+html[data-theme=dark] .auth-admin{color:var(--muted)}
+html[data-theme=dark] .day{background:var(--card);box-shadow:0 4px 16px #01020321}
+html[data-theme=dark] .day-head{border-bottom:2px solid #37434b}
+html[data-theme=dark] .day-head b{color:#79d5e0}
+html[data-theme=dark] .day-head span{color:var(--muted)}
+html[data-theme=dark] .day-head .day-total{color:var(--coral)}
+html[data-theme=dark] .slot{border-bottom:1px dashed #38434b}
+html[data-theme=dark] .slot:last-child{border-bottom:none}
+html[data-theme=dark] .slot-time{color:var(--ink)}
+html[data-theme=dark] .slot-body p{color:var(--muted)}
+html[data-theme=dark] .slot-cost{color:var(--coral)}
+html[data-theme=dark] .tip{color:#aea0ec !important}
+html[data-theme=dark] .leftovers{background:#122228}
+html[data-theme=dark] details summary{background:var(--card);box-shadow:0 2px 8px #01020321}
+html[data-theme=dark] .img-note{color:#fff;background:rgba(0,0,0,.45)}
+html[data-theme=dark] .item-img.thumb{background:linear-gradient(135deg, #152a31, #2c2309)}
+html[data-theme=dark] .stay-img{background:linear-gradient(135deg, #152a31, #2c2309)}
+html[data-theme=dark] .board{color:#b2c7da}
+html[data-theme=dark] .board article{background:#112126;box-shadow:0 4px 14px #01020326}
+html[data-theme=dark] .board h3{color:#c1def6}
+html[data-theme=dark] .board strong{color:#c1def6}
+html[data-theme=dark] .board .fundbox{color:#edffff;background:radial-gradient(circle at 90% 150%,#2bbba9 0 19%,transparent 19.3% 25%,#294e4c 25.3% 31%,transparent 31.3%),linear-gradient(118deg,#073954,#007d80)}
+html[data-theme=dark] .fundbox strong{color:white}
+html[data-theme=dark] .pill{color:#b6dee7;background:#0e2d22}
+html[data-theme=dark] .board progress{border:0;background:#11212640}
+html[data-theme=dark] .board progress::-webkit-progress-bar{background:transparent}
+html[data-theme=dark] .board progress::-webkit-progress-value{background:#ffd070}
+html[data-theme=dark] .board progress::-moz-progress-bar{background:#ffd070}
+html[data-theme=dark] .board .insight{background:#15252b;color:#a8d6dc}
+html[data-theme=dark] #overview button,html[data-theme=dark] .board select{border:none;background:#006c72;color:white}
+html[data-theme=dark] #overview button+button,html[data-theme=dark] .board select{background:#15252a;color:#aed4f3}
+html[data-theme=dark] .lineitem{border-bottom:1px solid #364449}
+html[data-theme=dark] .hero{background:linear-gradient(110deg,#09557c,#067d86)}
+html[data-theme=dark]{--ink:#b9dbf6;--sea:#006e81;--muted:#a2bdcd;--foam:#15252a;--lift:0 8px 26px #09526f0a}
+html[data-theme=dark] body,html[data-theme=dark] .auth{background:radial-gradient(ellipse at 12% 0%,#16262c,transparent 58%),radial-gradient(ellipse at 98% 92%,#15252a,transparent 56%),#132328}
+html[data-theme=dark] :focus-visible{outline:3px solid #e39116}
+html[data-theme=dark] .hero{background:none;color:var(--ink);box-shadow:none}
+html[data-theme=dark] .trip-tag,html[data-theme=dark] .hero-top .trip-tag{background:transparent;color:#83c7d2}
+html[data-theme=dark] .logout{background:none;color:#a5c2d1}
+html[data-theme=dark] .countdown{background:#15252a;color:#eaba90}
+html[data-theme=dark] .progress{background:#1a2b30}
+html[data-theme=dark] .bar{background:#2f5451}
+html[data-theme=dark] #cloudStatus{color:#9fc7d2}
+html[data-theme=dark] .tabs{background:#112126b5;box-shadow:var(--lift)}
+html[data-theme=dark] .tab{background:none;color:#a9c2d8}
+html[data-theme=dark] .tab.active{background:#07687a;color:white;box-shadow:0 4px 12px #01020340}
+@media (hover:hover){html[data-theme=dark] .tab:not(.active):hover,html[data-theme=dark] .chip:hover{background:#16262c;color:#9dd2e1}
+}html[data-theme=dark] .board article{box-shadow:var(--lift)}
+html[data-theme=dark] .board .fundbox{background:#093f5b}
+html[data-theme=dark] .fundbox::before{background:linear-gradient(90deg,#093f5b,transparent 45%),url(coast.svg) right 60% /cover}
+html[data-theme=dark] .board .pill{background:#14252a;color:#e9bd9a}
+html[data-theme=dark] .board article:nth-child(3)::before,html[data-theme=dark] .board article:nth-child(4)::before{background:#15252b center/28px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23068377' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M4 6l13-3v4M4 6a2 2 0 0 0 2 1h14v13H5q-2 0-2-2V8q0-2 1-2Z'/%3E%3Crect x='13' y='11' width='8' height='5' rx='2'/%3E%3C/svg%3E")}
+html[data-theme=dark] .board article:nth-child(4)::before{background-color:#16262c;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236357b1' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='9' cy='8' r='4'/%3E%3Cpath d='M2 20a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8m1 2q5 1 5 6'/%3E%3C/svg%3E")}
+html[data-theme=dark] .board .insight{background:linear-gradient(108deg,#16262c,#14242a);border:1px solid #234943}
+html[data-theme=dark] .insight>b::before{color:#84cabe}
+html[data-theme=dark] #overview button+button,html[data-theme=dark] .board select{background:#14242a}
+html[data-theme=dark] #overview .insight button+button{background:#112126}
+html[data-theme=dark] .messages{background:#112126d9;box-shadow:var(--lift)}
+html[data-theme=dark] .user .bubble,html[data-theme=dark] .composer button{background:#07687a}
+html[data-theme=dark] .bot .bubble{background:#14242a}
+html[data-theme=dark] .chip{border:1px solid #2a474a}
+html[data-theme=dark] .mini-avatar{background:#16262c}
+html[data-theme=dark] .auth-card{box-shadow:0 24px 85px #01020340}
+html[data-theme=dark] .auth-tabs{background:#14242a}
+html[data-theme=dark] #authForm input{border:1px solid #30454b}
+html[data-theme=dark] #authForm button,html[data-theme=dark] #calendarDialog button:not(.close){background:#07687a;color:white;border:none}
+html[data-theme=dark] #calendarDialog{border:none;color:var(--ink);box-shadow:0 20px 90px #0102037d}
+html[data-theme=dark] #calendarDialog::backdrop{background:#04233f75}
+html[data-theme=dark] #calendarDialog .close{border:none;background:#14242a;color:#b1d0ed}
+html[data-theme=dark] #calendarDialog input{border:1px solid #26474c}
+html[data-theme=dark] #calendarPreview{background:var(--foam)}
+@media(max-width:780px){html[data-theme=dark] .countdown{background:none;color:#9acadb}
+}@media(max-width:580px){html[data-theme=dark] .fundbox::before{background:linear-gradient(90deg,#073d58 0%,#073d58e8 31%,#073d5800 85%),linear-gradient(0deg,#073d58 0%,transparent 56%),url(coast.svg) right center /cover}
+}html[data-theme=dark] .tab svg{fill:none;stroke:currentColor}
+html[data-theme=dark] #overview .calendarLink{background:none;color:#8ccbdb}
+@media(max-width:760px){html[data-theme=dark] .tabs .tab.active{background:#16262c;color:#96cfdc;box-shadow:none}
+}html[data-theme=dark] #sizeDialog{border:none;color:var(--ink);background:linear-gradient(#15252a,#112126 55%)}
+html[data-theme=dark] #sizeDialog::backdrop{background:#04233f80}
+html[data-theme=dark] #sizeDialog small{color:#8eccd8}
+html[data-theme=dark] #sizeInput{border:1px solid #21484d}
+html[data-theme=dark] #sizeDialog #sizeLater{background:#15252a;color:#afd5f1}
+html[data-theme=dark] #sizeDialog #sizeSave{background:#07687a;color:white}
+html[data-theme=dark] .sun{background:radial-gradient(circle, #2d260c 55%, #ffd04d 70%, transparent 72%);box-shadow:0 0 0 18px #01020395, 0 0 0 38px #01020348}
+html[data-theme=dark] .scene .cloud{background:#112126}
+html[data-theme=dark] .scene .cloud::before,html[data-theme=dark] .scene .cloud::after{background:#112126}
+html[data-theme=dark] .w1{fill:#39c6d6}
+html[data-theme=dark] .w2{fill:#56b1c4}
+html[data-theme=dark] .w3{fill:#ffe3a3}
+html[data-theme=dark] .auth-tab{background:none !important;box-shadow:none !important;color:#9ec0ca}
+html[data-theme=dark] .auth-tab.active{color:#8ecbdb}
+html[data-theme=dark] .tab-pill{background:#112126;box-shadow:0 4px 14px #01020343}
+html[data-theme=dark] .saved{color:#9ec0ca}
+html[data-theme=dark] .saved button{border:1px solid #27474d;background:#132328;color:#8ecbdb}
+html[data-theme=dark] .saved button:hover{background:#15252b}
+html[data-theme=dark] #authForm .field input{background:#112126}
+html[data-theme=dark] #authForm .field input:focus{border-color:#07687a;box-shadow:0 0 0 4px #0102033e;outline:none}
+html[data-theme=dark] .field label{color:#97b0b8}
+html[data-theme=dark] .field input:focus + label,html[data-theme=dark] .field input:not(:placeholder-shown) + label{color:#8ecbdb}
+html[data-theme=dark] .field .hint{color:#97b0b8}
+html[data-theme=dark] .field .hint.ok{color:#77c6a1}
+html[data-theme=dark] .pw .eye{border:0;background:none}
+html[data-theme=dark] .pw .eye:hover{background:#142429}
+html[data-theme=dark] .meter{background:#17272c}
+html[data-theme=dark] .match.ok{color:#77c6a1}
+html[data-theme=dark] .match.bad{color:#ee9497}
+html[data-theme=dark] .leader{border:1px solid #30454b}
+html[data-theme=dark] .leader:has(input:checked){border-color:#f0b23c;background:#132328}
+html[data-theme=dark] #authForm :is(.leader, .drop) input{border:0}
+html[data-theme=dark] .leader small{color:#97b0b8}
+html[data-theme=dark] .switch{background:#1b2c31}
+html[data-theme=dark] .switch::after{background:#112126;box-shadow:0 2px 4px #0102035e}
+html[data-theme=dark] .leader input:checked + .switch{background:#f0a92c}
+html[data-theme=dark] .leader input:focus-visible + .switch{outline:3px solid #07687a55}
+html[data-theme=dark] .drop{border:2px dashed #21474f;background:#122228}
+html[data-theme=dark] .drop:hover,html[data-theme=dark] .drop.over{border-color:#07687a;background:#15252a}
+html[data-theme=dark] .drop.has b{color:#77c6a1}
+html[data-theme=dark] .drop small{color:#97b0b8}
+html[data-theme=dark] #openProfile{box-shadow:0 8px 20px #01020373}
+html[data-theme=dark] #openProfile:hover{box-shadow:0 12px 26px #0102038d}
+html[data-theme=dark] #openProfile::after{background:linear-gradient(100deg, transparent, #11212655, transparent)}
+html[data-theme=dark] .spinner{border:3px solid #36444955;border-top-color:#364449}
+html[data-theme=dark] .auth-error{background:#14242a}
+html[data-theme=dark] .auth-error.busy{background:#142429;color:#8ecbdb}
+html[data-theme=dark] .auth-help{color:#9ec0ca}
+html[data-theme=dark] .auth-help p{background:#132329}
+html[data-theme=dark] .auth-links a{color:#8ecbdb}
+html[data-theme=dark] #authForm .eye{background:none;box-shadow:none;color:inherit}
+html[data-theme=dark] #authForm .eye:hover{background:#142429}
+html[data-theme=dark] .swap{color:#9ec0ca}
+html[data-theme=dark] .swap button{background:none;border:0;color:#8ecbdb}
+html[data-theme=dark] #calendarDialog .cal-steps{color:#abcada}
+html[data-theme=dark] #calendarDialog .cal-status{background:#14242a;color:#92d2b1}
+html[data-theme=dark] #calendarDialog .consent{background:#132328;border:1px solid #4b4024}
+html[data-theme=dark] #calendarDialog button.ghost{background:#14242a !important;color:#8ecbdb !important}
+html[data-theme=dark] #calendarDialog button.link-btn{background:none !important;color:#fa9ea1 !important}
+html[data-theme=dark] #calendarNote:not(:empty){background:#142429}
+html[data-theme=dark] .welcome-back{background:radial-gradient(circle at 50% 35%, #132329 0%, #1a2a30 45%, #13373e 100%)}
+html[data-theme=dark] .wb-card{color:#b7dcf0}
+html[data-theme=dark] .wb-card p{color:#9cc8d8}
+html[data-theme=dark] .review-link{color:#f0959b}
+html[data-theme=dark] .review-set{border:0;background:#14242a;color:#8ecbdb}
+html[data-theme=dark] .review-form input{border:1px solid #2a464c}
+html[data-theme=dark] .review-form button{border:0;background:#07687a;color:#fff}
+html[data-theme=dark] .review-form small{color:#f3989c}
+html[data-theme=dark] .fare td{border-bottom:1px solid #354448}
+html[data-theme=dark] .fare tr.me td{background:#142429}
+html[data-theme=dark] .fare a,html[data-theme=dark] .bubble a{color:#8ecbdb}
+html[data-theme=dark] .fare small{color:#9eb8c3}
+html[data-theme=dark] .cost-grid label{color:#abcada}
+html[data-theme=dark] .cost-grid select,html[data-theme=dark] .cost-grid input{border:1px solid #30454b;background:#112126}
+html[data-theme=dark] .fare-more summary{color:#8ecbdb}
+html[data-theme=dark] .bubble-like{background:#122228}
+html[data-theme=dark] .trip-dates{border:1px solid #2a4748;background:linear-gradient(145deg, #122227, #122228);color:#bddbed}
+html[data-theme=dark] .trip-date-times summary{color:#99d1dc}
+html[data-theme=dark] .trip-date-summary{border-top:1px solid #324544}
+html[data-theme=dark] .trip-dates .trip-date-error{color:#fda1aa}
+html[data-theme=dark] #editCostsInChat{border:0;background:#07687a;color:#fff}
+html[data-theme=dark] .fund-tank{border:2px solid #36444980;background:#104b64}
+html[data-theme=dark] .fund-tank .water{background:linear-gradient(#5ff0e0,#10a0b0)}
+html[data-theme=dark] .fund-tank b{color:#fff;text-shadow:0 1px 3px #01020399}
+html[data-theme=dark] .item-img .img-skel{background:#17272d}
+html[data-theme=dark] .item-img .no-photo{background:#14242a;color:#99b1bc}
+html[data-theme=dark] #admin .card{background:#112126;box-shadow:0 6px 20px #0102032a}
+html[data-theme=dark] #admin h3{color:#c1def6}
+html[data-theme=dark] .inline-form input{border:1px solid #30454b}
+html[data-theme=dark] .inline-form button,html[data-theme=dark] .code-box button,html[data-theme=dark] .tchips button,html[data-theme=dark] .card > button{border:0;background:#07687a;color:#fff}
+html[data-theme=dark] .team-err{color:#f49a8c}
+html[data-theme=dark] .team-head{background:linear-gradient(120deg, #073954, #007d80) !important;color:#e9fdff}
+html[data-theme=dark] .team-head h3{color:#fff !important}
+html[data-theme=dark] .members-count{background:#11212626}
+html[data-theme=dark] .code-box{background:#1121261f}
+html[data-theme=dark] .code-box b{color:#fff}
+html[data-theme=dark] .code-box button{background:#332910;color:#b6dcf7}
+html[data-theme=dark] .bar-wrap{background:#11212633}
+html[data-theme=dark] .bar-wrap i{background:linear-gradient(90deg, #5ff0e0, #332910)}
+html[data-theme=dark] .team-list .bar-wrap{background:#16262b}
+html[data-theme=dark] .member{border-top:1px solid #364449}
+html[data-theme=dark] .member:first-of-type{border-top:0}
+html[data-theme=dark] .avatar{color:#fff;background:linear-gradient(135deg, #2ec4b6, #1769c7)}
+html[data-theme=dark] .m-main small{color:#a4bcca}
+html[data-theme=dark] .m-main small.upd{color:#93a9b4}
+html[data-theme=dark] .st.late{color:#f49a8c}
+html[data-theme=dark] .st.done{color:#79c799}
+html[data-theme=dark] .st.ok{color:#8ecbdb}
+html[data-theme=dark] .st.soon{color:#d29e61}
+html[data-theme=dark] .st.wait{color:#9cabb3}
+html[data-theme=dark] .kick{border:0;background:#142429;color:#98a5ab}
+html[data-theme=dark] .tmsg{background:#142429}
+html[data-theme=dark] .tmsg.me{background:#07687a;color:#fff}
+html[data-theme=dark] .tmsg.bot{background:linear-gradient(135deg, #14242a, #132329);border:1px solid #2b4743}
+html[data-theme=dark] .tmsg.new{box-shadow:0 0 0 2px #01020399}
+html[data-theme=dark] .tchips button{background:#14242a;color:#8ecbdb}
+html[data-theme=dark] .team-foot .link-btn{background:none;border:0;color:#98a5ab}
+html[data-theme=dark] .tab .badge{background:#e74c3c;color:#fff}
+html[data-theme=dark] .legacy summary{color:#a4bcca}
+html[data-theme=dark] .install-btn{border:0;background:linear-gradient(135deg, #0aa4b8, #07687a);color:#fff;box-shadow:0 6px 16px #0102035e}
+html[data-theme=dark] .install-bar{background:#112126;box-shadow:0 6px 18px #01020333}
+html[data-theme=dark] .install-bar b{color:#c1def6}
+html[data-theme=dark] .install-bar small{color:#9eb8c3}
+html[data-theme=dark] .install-bar .bar-x{border:0;background:none;color:#92a3ab}
+html[data-theme=dark] #installSheet{border:0}
+html[data-theme=dark] #installSheet::backdrop{background:#062a3a99}
+html[data-theme=dark] #installSheet img{box-shadow:0 6px 16px #0102035e}
+html[data-theme=dark] #installSheet h3{color:#c1def6}
+html[data-theme=dark] #installSheet ol{color:#b6d2e3}
+html[data-theme=dark] #installSheet .ios-share{border:1.5px solid currentColor}
+html[data-theme=dark] #installSheet .sheet-close{border:0;background:#07687a;color:#fff}
+html[data-theme=dark] .remember:has(input:checked){border-color:#21474f;background:#132329}
+html[data-theme=dark] .team-extra h3 small{color:#9cabb3}
+html[data-theme=dark] .team-extra .hint{color:#9cb1bc}
+html[data-theme=dark] .stack-form input,html[data-theme=dark] .stack-form select{border:1px solid #344449;background:#112127}
+html[data-theme=dark] .stack-form label{color:#a4bcca}
+html[data-theme=dark] .stack-form button,html[data-theme=dark] .team-extra button.primary{border:0;background:#07687a;color:#fff}
+html[data-theme=dark] .team-extra button.ghost,html[data-theme=dark] .cf-row button.ghost{background:#14242a;color:#a4bcca}
+html[data-theme=dark] .cf-row button{border:0;background:#15252b;color:#79c799}
+html[data-theme=dark] .cf-row,html[data-theme=dark] .ex-row,html[data-theme=dark] .vote-row{border-top:1px solid #364449}
+html[data-theme=dark] .ex-row small{color:#9cabb3}
+html[data-theme=dark] .ex-row a{color:#8ecbdb}
+html[data-theme=dark] .vote-row .bar-wrap{background:#16262c}
+html[data-theme=dark] .vote-row .bar-wrap i{background:linear-gradient(90deg, #ff8fa3, #e5484d)}
+html[data-theme=dark] .vote-n{color:#f3989c}
+html[data-theme=dark] .settle{background:#132328;border:1px solid #4b4024}
+html[data-theme=dark] .task-row{border-top:1px solid #364449}
+html[data-theme=dark] .task-row small{color:#9cabb3}
+html[data-theme=dark] .task-row.done span{color:#93a9b4}
+html[data-theme=dark] details.sub summary{color:#8ecbdb}
+html[data-theme=dark] .team-settings summary{color:#b4cedb}
+html[data-theme=dark] .toggle small{color:#9cabb3}
+html[data-theme=dark] .vote-btn{border:0;background:#112126e6;box-shadow:0 3px 10px #0102035e;color:#f3989c}
+html[data-theme=dark] .vote-btn.on{background:#17272c}
+html[data-theme=dark] .trip-card{background:linear-gradient(135deg, #132329, #132329) !important;border:1px solid #22484d}
+html[data-theme=dark] .trip-card .meet{background:#112126}
+html[data-theme=dark] .trip-slots span{color:#8ecbdb}
+html[data-theme=dark] .sos a{background:#112126;border:1px solid #573738;color:#fba192}
+html[data-theme=dark] .acct-dialog{border:0;box-shadow:0 20px 60px #01020395}
+html[data-theme=dark] .acct-dialog::backdrop{background:#062a3a99}
+html[data-theme=dark] .acct-dialog .x button{border:0;background:none;color:#9cabb3}
+html[data-theme=dark] .acct-dialog small{color:#8ecbdb}
+html[data-theme=dark] .acct-dialog p{color:#abc2cf}
+html[data-theme=dark] .rec-code{background:#132328;border:2px dashed #21484d;color:#b6dcf7}
+html[data-theme=dark] .acct-dialog .actions button,html[data-theme=dark] .acct-dialog .primary{border:0;background:#14242a;color:#8ecbdb}
+html[data-theme=dark] .acct-dialog .primary{background:#07687a;color:#fff}
+html[data-theme=dark] .acct-form input{border:1px solid #344449}
+html[data-theme=dark] .acct-err{color:#f49a8c}
+html[data-theme=dark] .acct-card .actions button.primary{background:#07687a;color:#fff}
+html[data-theme=dark] .trip-card small .link-btn{background:none!important;color:#8ecbdb!important;border:0;box-shadow:none!important}
+html[data-theme=dark] .settings h2{color:#b6dcf7}
+html[data-theme=dark] .set-card{background:#112126;box-shadow:0 6px 18px #0102032d}
+html[data-theme=dark] .set-card h3{color:#b6dcf7}
+html[data-theme=dark] .set-card p{color:#abc2cf}
+html[data-theme=dark] .set-row,html[data-theme=dark] .set-toggle{border-top:1px solid #364449}
+html[data-theme=dark] .set-card h3 + .set-row,html[data-theme=dark] .set-card h3 + .set-toggle{border-top:0}
+html[data-theme=dark] .set-row span,html[data-theme=dark] .set-toggle span{color:#b4cedb}
+html[data-theme=dark] .set-row small,html[data-theme=dark] .set-toggle small{color:#9cabb3}
+html[data-theme=dark] .set-row b{color:#8ecbdb}
+html[data-theme=dark] .set-row b.warn{color:#d29e61}
+html[data-theme=dark] .set-actions button{border:0;background:#14242a;color:#8ecbdb}
+html[data-theme=dark] .set-actions button.primary{background:#07687a;color:#fff}
+html[data-theme=dark] .set-actions button.danger{background:#15252b;color:#fba192}
+html[data-theme=dark] .set-card .hint{color:#9cabb3}
+html[data-theme=dark] .settings{color:#c1def6}
+html[data-theme=dark] .settings h2{color:#c1def6}
+html[data-theme=dark] .set-card h3{color:#c1def6}
+html[data-theme=dark] .set-row span,html[data-theme=dark] .set-toggle span,html[data-theme=dark] .set-row b,html[data-theme=dark] .set-row b.warn,html[data-theme=dark] .set-row b.ok{color:#c1def6}
+html[data-theme=dark] .set-row small,html[data-theme=dark] .set-toggle small,html[data-theme=dark] .set-card p,html[data-theme=dark] .set-card .hint{color:#afc8d5}
+html[data-theme=dark] .budget-detail .budget-group{border-top:1px solid #364449}
+html[data-theme=dark] .budget-detail .budget-group summary{color:#c1def6}
+html[data-theme=dark] .budget-detail .budget-group summary::after{color:#9cabb3}
+html[data-theme=dark] .budget-detail .lineitem small{color:#9cb1bc}
+html[data-theme=dark] .budget-detail .budget-total{border-top:2px solid #354448}
+html[data-theme=dark] .wx-now{background:linear-gradient(120deg,#14242a,#132328)}
+html[data-theme=dark] .wx-current{color:#b6dcf7}
+html[data-theme=dark] .wx-now strong{color:#b6dcf7}
+html[data-theme=dark] .wx-condition{color:#c1def6}
+html[data-theme=dark] .wx-condition span,html[data-theme=dark] .wx-card small,html[data-theme=dark] .wx-note{color:#adc6d3}
+html[data-theme=dark] .wx-days li{color:#c1def6;background:#142429}
+html[data-theme=dark] .wx-trip,html[data-theme=dark] .wx-metrics{border:1px solid #354447;background:#112127}
+html[data-theme=dark] .wx-chevron{color:#95ced7}
+html[data-theme=dark] .wx-trip-days li{border-top:1px solid #354447}
+html[data-theme=dark] .wx-metrics summary{color:#abd5e4}
+html[data-theme=dark] .trip-budget-total{border-top:1px solid #354447}
+html[data-theme=dark] .season-card h4{color:#c1def6}
+html[data-theme=dark] .season-card .lineitem small,html[data-theme=dark] .season-plan .lineitem small{color:#abc2cf}
+html[data-theme=dark] .season-sum,html[data-theme=dark] .season-note{color:#b4cedb}
+html[data-theme=dark] .season-note{background:#132329}
+html[data-theme=dark] .season-warn{color:#e2ab75}
+html[data-theme=dark] .season-ok{color:#79c799}
+html[data-theme=dark] .season-tag.good{background:#15252b;color:#86cda3}
+html[data-theme=dark] .season-tag.bad{background:#14242a;color:#e2ab75}
+html[data-theme=dark] .season-plan button#seasonFix{border:0;background:#07687a;color:#fff}
+html[data-theme=dark] .vote-cats button{border:0;background:#14242a;color:#b4cedb}
+html[data-theme=dark] .vote-cats button.on{background:#07687a;color:#fff}
+html[data-theme=dark] .vote-item{border-top:1px solid #364449}
+html[data-theme=dark] .vote-item span{color:#c1def6}
+html[data-theme=dark] .vote-item small{color:#abc2cf}
+html[data-theme=dark] .vote-item small.good{color:#86cda3}
+html[data-theme=dark] .vote-item small.bad{color:#e2ab75}
+html[data-theme=dark] .vote-btn2{border:1px solid #56373e;background:#112126;color:#f3989c}
+html[data-theme=dark] .vote-btn2.on{background:#17272c}
+html[data-theme=dark] .my-share{background:#1121261f}
+html[data-theme=dark] .my-share b{color:#fff}
+html[data-theme=dark] .pending-go{border:0;background:#332910;color:#b6dcf7}
+html[data-theme=dark] .kind-ask{border:0;box-shadow:0 24px 60px #01020395}
+html[data-theme=dark] .kind-ask::backdrop{background:#062a3a88}
+html[data-theme=dark] .kind-ask h2{color:#c1def6}
+html[data-theme=dark] .kind-ask p{color:#b4cedb}
+html[data-theme=dark] .kind-ask .hint{color:#9cb1bc}
+html[data-theme=dark] .kind-song .q{color:#8ecbdb}
+html[data-theme=dark] .kind-btns button{border:0}
+html[data-theme=dark] .kind-btns [data-k="couple"]{background:linear-gradient(135deg, #ff8fa3, #e5484d);color:#fff}
+html[data-theme=dark] .kind-btns [data-k="friends"]{background:#14242a;color:#8ecbdb}
+html[data-theme=dark] .kind-ask .later{border:0;background:none;color:#9cabb3}
+html[data-theme=dark] .calm-ask .calm-text{color:#b4cedb}
+html[data-theme=dark] .calm-ask .kind-btns [data-x="talk"]{background:#14242a;color:#8ecbdb}
+html[data-theme=dark] .calm-ask .kind-btns [data-x="ok"]{background:#07687a;color:#fff}
+html[data-theme=dark] .auth-credit{border-top:1px solid #354448;color:#abc2cf}
+html[data-theme=dark] .auth-credit b{color:#c1def6}
+html[data-theme=dark] .typing i{background:#1c3e46}
+html[data-theme=dark] .custom-places{border:1px solid #2f4549;background:#132328}
+html[data-theme=dark] .custom-places-header h2{color:#badcee}
+html[data-theme=dark] .place-primary{background:#07687a;color:#fff;border:0}
+html[data-theme=dark] .custom-place-card{background:#112126}
+html[data-theme=dark] .custom-place-card p{color:#abc2cf}
+html[data-theme=dark] .custom-place-price{color:#8ecbdb}
+html[data-theme=dark] .custom-place-actions :is(button,a){border:0;color:#8ecbdb;background:#14242a}
+html[data-theme=dark] .place-close{color:#a7c3d4;border:0;background:transparent}
+html[data-theme=dark] .place-form label{color:#badcee}
+html[data-theme=dark] .place-form :is(input,textarea,select){border:1px solid #2d454d;color:#bcdcee;background:#112126}
+html[data-theme=dark] .place-dialog .place-form-error{color:#ffa3a2}
+html[data-theme=dark] .custom-places-group{border-top:1px solid #344447}
+html[data-theme=dark] .custom-place-card small{color:#abc2cf}
+html[data-theme=dark] .discovery-search{color:#bcdcee}
+html[data-theme=dark] .discovery-search input,html[data-theme=dark] #discoveryQuestion input{border:1px solid #274650;background:#112126;color:#bddbec}
+html[data-theme=dark] .discovery-collections button,html[data-theme=dark] .discovery-prompt-list button,html[data-theme=dark] .discovery-guide-list button,html[data-theme=dark] .discovery-guide-links :is(button,a),html[data-theme=dark] .discovery-card-actions :is(button,a){border:1px solid #2c464b;background:#132328;color:#a2d4e3}
+html[data-theme=dark] .discovery-collections button[aria-pressed="true"]{background:#12616c;border-color:#12616c;color:#fff}
+html[data-theme=dark] .discovery-results{color:#afcddd}
+html[data-theme=dark] #menu .menu-info h4{color:#bedded}
+html[data-theme=dark] #menu .menu-info .discovery-area,html[data-theme=dark] .discovery-area{color:#94ccd4}
+html[data-theme=dark] .discovery-card-actions button,html[data-theme=dark] .discovery-guide-links button{background:#16262b}
+html[data-theme=dark] #discoveryAsk,html[data-theme=dark] #discoveryQuestion button{border:0;background:#075b69;color:#f7ffff}
+html[data-theme=dark] #discoveryAsk{box-shadow:0 3px 12px #01020363}
+html[data-theme=dark] #discoveryGuide{border:1px solid #2e4648;color:#bbdaea;background:#122227;box-shadow:0 16px 36px #0102037b}
+html[data-theme=dark] #discoveryGuide::backdrop{background:#071c2a75}
+html[data-theme=dark] #discoveryGuide header{background:#16262c}
+html[data-theme=dark] #discoveryGuide [data-guide-close]{border:0;background:transparent;color:#b0d8e8}
+html[data-theme=dark] .discovery-guide-actions button{border:1px solid #22484b;color:#9ad1dd;background:#142429}
+html[data-theme=dark] .discovery-guide-actions [data-guide-lodging]{border-color:#075b69;background:#075b69;color:white}
+html[data-theme=dark] #discoveryAnswer{background:#112126;border:1px solid #354447}
+html[data-theme=dark] #menu #discoveryAnswer h3{color:#b8dcee}
+html[data-theme=dark] .hotel-tiers button,html[data-theme=dark] .hotel-entry button,html[data-theme=dark] .hotel-more,html[data-theme=dark] .hotel-card button,html[data-theme=dark] .hotel-plan-summary button,html[data-theme=dark] .hotel-quote button,html[data-theme=dark] .hotel-catalog [data-hotel-retry]{border:1px solid #28474b;background:#122228;color:#9dd2df}
+html[data-theme=dark] .hotel-tiers button[aria-pressed="true"],html[data-theme=dark] .hotel-rooms button,html[data-theme=dark] .hotel-quote [type="submit"]{border-color:#07687a;background:#07687a;color:#fff}
+html[data-theme=dark] .hotel-filters select,html[data-theme=dark] .hotel-quote input{border:1px solid #28474b;background:#112126;color:#beddec}
+html[data-theme=dark] .hotel-services{border:0}
+html[data-theme=dark] .hotel-source-note{color:#a9c2ce}
+html[data-theme=dark] .hotel-card{color:#bcdcf2;background:#112126;border:1px solid #324547}
+html[data-theme=dark] .hotel-card header span,html[data-theme=dark] .hotel-service-list span{background:#15252b;color:#a0d2e3}
+html[data-theme=dark] .hotel-card header p{color:#9dd2df}
+html[data-theme=dark] .hotel-address{color:#a9c2ce}
+html[data-theme=dark] .hotel-rooms li{border-bottom:1px solid #354446}
+html[data-theme=dark] .hotel-rooms small{color:#a9c2ce}
+html[data-theme=dark] .hotel-card footer a{color:#9dd2df}
+html[data-theme=dark] .hotel-plan-summary{background:#142429}
+html[data-theme=dark] .hotel-quote{border:1px solid #2f4647;color:#bcdcf2;background:#112126}
+html[data-theme=dark] .hotel-quote::backdrop{background:#07242b70}
+html[data-theme=dark] .hotel-catalog [data-hotel-advice]{border:0;color:#fff;background:#07687a}
+html[data-theme=dark] .hotel-advice-results li + li{border-top:1px solid #2b4649}
+html[data-theme=dark] .hotel-advice-results small{color:#a8c8da}
+html[data-theme=dark] .hotel-advice-results a{color:#9dd2df}
+html[data-theme=dark]{--layout-surface:#112127ec;--layout-line:#314548}
+html[data-theme=dark] #chat .messages{border:1px solid var(--layout-line)}
+html[data-theme=dark] .plan-toolbar{border:1px solid var(--layout-line);background:#14242a;box-shadow:0 3px 12px #01020326}
+html[data-theme=dark] .plan-toolbar .sticky-total{border:0;background:none;box-shadow:none}
+html[data-theme=dark] .plan-toolbar label{color:#a8ced9}
+html[data-theme=dark] .plan-toolbar select{border:1px solid #2a464c;background:#112126;color:#b8daeb}
+html[data-theme=dark] .plan-cost-jump{border:1px solid #2a464c;background:#112126;color:#a6d3e1}
+html[data-theme=dark] .plan-side .plan-options{background:#112126;border:1px solid var(--layout-line)}
+html[data-theme=dark] .plan-side summary{color:#92ccde}
+@media (max-width:999px){html[data-theme=dark] .app > .tabs{border:1px solid var(--layout-line);background:#112127}
+html[data-theme=dark] .app > .tabs .tab.active{background:#16262c;color:#9ed3dc;box-shadow:none}
+}@media (max-width:600px){html[data-theme=dark] #overview .trip-dates[data-trip-dates-ready] [data-toggle-trip-dates]{background:#112126;color:#94cde0}
+}@media (min-width:1000px){html[data-theme=dark] .app > .hero{border:1px solid var(--layout-line);background:var(--layout-surface)}
+html[data-theme=dark] .app > .tabs{border:1px solid var(--layout-line);background:var(--layout-surface)}
+html[data-theme=dark] .nav-brand{border-bottom:1px solid var(--layout-line);color:#b6daee}
+html[data-theme=dark] .app > .tabs .tab.active{background:#17272c;color:#9ed3dd;box-shadow:none}
+html[data-theme=dark] #overview .trip-dates .trip-date-summary{border:0;border-left:1px solid var(--layout-line)}
+}html[data-theme=dark] #chat .composer .model-pick{color:#8ecbdb;background:#14242a;border:1px solid #314548;box-shadow:none}
+html[data-theme=dark] #chat .composer .model-pick:hover,html[data-theme=dark] #chat .composer .model-pick[aria-expanded="true"]{background:#17272d}
+html[data-theme=dark] .model-sheet{background:#112126;color:#c5e1ec;border:1px solid #314548;box-shadow:0 14px 40px #0102035e}
+html[data-theme=dark] .model-sheet .ms-close{border:0;background:none;color:#bdbede}
+html[data-theme=dark] .model-sheet .ms-model{border:1px solid transparent;background:none;color:inherit}
+html[data-theme=dark] .model-sheet .ms-model:hover{background:#132328}
+html[data-theme=dark] .model-sheet .ms-model.on{background:#14242a;border-color:#24474c}
+html[data-theme=dark] .model-sheet .ms-desc{color:#aac1c8}
+html[data-theme=dark] .model-sheet .ms-check{color:#8ecbdb}
+html[data-theme=dark] .model-sheet .ms-sub{color:#b1cdd5}
+html[data-theme=dark] .model-sheet .ms-effort{background:#14242a}
+html[data-theme=dark] .model-sheet .ms-effort button{border:0;background:none;color:#b1cdd5}
+html[data-theme=dark] .model-sheet .ms-effort button.on{background:#07687a;color:#fff}
+html[data-theme=dark] .model-sheet .ms-note{color:#aac1c8}
+html[data-theme=dark] .model-sheet .ms-foot{color:#9eacbb}
+html[data-theme=dark] #chat .composer .voice-btn{background:#14242a;color:#8ecbdb;border:1px solid #314548;box-shadow:none}
+html[data-theme=dark] #chat .composer .voice-btn.on{background:#07687a;color:#fff}
+html[data-theme=dark] .fund-break .card-title small{color:#9ab1b9}
+html[data-theme=dark] .fund-break .fb-grp{border-bottom:1px solid #354447}
+html[data-theme=dark] .fund-break .fb-grp summary{color:#c5e1ec}
+html[data-theme=dark] .fund-break .fb-grp summary::after{color:#8aa4ab}
+html[data-theme=dark] .fund-break .fb-row{color:#b9d4dc}
+html[data-theme=dark] .fund-break .fb-row b{color:#b9d4dc}
+html[data-theme=dark] .fund-break .fb-name small{color:#96aaaf}
+html[data-theme=dark] .fund-break .fb-plain{color:#c5e1ec;border-bottom:1px solid #354447}
+html[data-theme=dark] .fund-break .fb-plain b{color:#c5e1ec}
+html[data-theme=dark] .fund-break .fb-free span{color:#8cc8a0}
+html[data-theme=dark] .fund-break .fb-free i{background:#14242a;color:#a9d0ba}
+html[data-theme=dark] .fund-break details.fb-grp{background:none;box-shadow:none;border:0;border-bottom:1px solid #354447}
+html[data-theme=dark] .fund-break details.fb-grp > summary{background:none;box-shadow:none;border:0}
+html[data-theme=dark] .bank-open{background:#132328;border:1px solid #304644}
+html[data-theme=dark] .bank-open label{color:#a8ced9}
+html[data-theme=dark] .bank-open select{border:1px solid #2a464c;background:#112126;color:#b8daeb}
+html[data-theme=dark] .bank-open .bank-go{background:#07687a;color:#fff}
+html[data-theme=dark] .bank-open .bank-go.off{background:#1f3035;color:#f4fbfc}
+html[data-theme=dark] #chat .bubble b,html[data-theme=dark] #chat .bubble strong{color:#c1e0ed}
+html[data-theme=dark] #chat .bubble .hint{color:#9fb7bf}
+html[data-theme=dark] #chat .bubble .hint.fine{color:#96aab0}
+html[data-theme=dark] #chat .bubble small{color:#9ab1b9}
+html[data-theme=dark] #chat .bubble li::marker{color:#7fa9b1}
+html[data-theme=dark] #chat .bubble hr.know-sep{border:0;border-top:1px solid #344546}
+html[data-theme=dark] #chat .bubble .hotel-advice-results > li{border:1px solid #334546;background:#112126}
+html[data-theme=dark] #chat .bubble .hotel-advice-results > li + li{border-top:1px solid #334546}
+html[data-theme=dark] .ha-card .ha-name small{color:#c8994d}
+html[data-theme=dark] .ha-card .ha-price{color:#8ecbdb}
+html[data-theme=dark] .ha-card .ha-price small{color:#9ab1b9}
+html[data-theme=dark] .ha-card .ha-price.ask{color:#cbb279}
+html[data-theme=dark] .ha-card .ha-room{color:#b0ccd7}
+html[data-theme=dark] .ha-card .ha-total{color:#b0ccd7}
+html[data-theme=dark] .ha-card .ha-total b{color:#c1e0ed}
+html[data-theme=dark] .ha-card .ha-tags i{background:#142429;color:#a5cbd5}
+html[data-theme=dark] .ha-card .ha-warn{color:#eba77e}
+html[data-theme=dark] .ha-card .ha-ok{color:#8cc8a0}
+html[data-theme=dark] #chat .bubble .ha-card .ha-links a{background:#14242a;color:#8ecbdb}
+html[data-theme=dark] #chat .bubble .hotel-advice-results > li:not(.ha-card) a{color:#8ecbdb}
+html[data-theme=dark] #chat .bubble .know-list.rows li{border-bottom:1px solid #354446}
+html[data-theme=dark] #chat .bubble .know-list.rows li:last-child{border-bottom:0}
+html[data-theme=dark] .know-list.rows .kl-price{color:#8ecbdb}
+html[data-theme=dark] .slot-cost{color:#8ecbdb !important}
+html[data-theme=dark] .slot-body p{color:#a8c1ca}
+html[data-theme=dark] .slot-body p.tip{color:#c3aff7}
+html[data-theme=dark] .slot-time{color:#9fb7bf}
+html[data-theme=dark] .day-head .day-total{color:#8ecbdb !important}
+html[data-theme=dark] .leftover-list li{border-bottom:1px solid #354447}
+html[data-theme=dark] .leftover-list li:last-child{border-bottom:0}
+html[data-theme=dark] .leftover-list b{color:#8ecbdb}
+html[data-theme=dark] .leftover-list b.free{color:#8cc8a0}
+html[data-theme=dark] .lineitem small,html[data-theme=dark] .rowline small{color:#9ab1b9}
+html[data-theme=dark] .season-card .season-sum{color:#b0ccd7}
+html[data-theme=dark] .fund-ledger{background:#122228;color:#c5e1ec}
+html[data-theme=dark] .fund-ledger > summary::after{color:#9ab1b9}
+html[data-theme=dark] .fund-ledger-body h4{color:#9fb7bf}
+html[data-theme=dark] #overview .fund-ledger-body .actions button{background:#14242a;color:#8ecbdb}
+html[data-theme=dark] .sched-row{border-bottom:1px solid #354447}
+html[data-theme=dark] .sched-row:last-child,html[data-theme=dark] ul.hist li:last-child{border-bottom:0}
+html[data-theme=dark] .sched-row.now{background:#132329}
+html[data-theme=dark] .sched-main small{color:#9ab1b9}
+html[data-theme=dark] .now-tag{color:#8ecbdb;background:#17272c}
+html[data-theme=dark] .sched-side > b{color:#c1e0ed}
+html[data-theme=dark] .sched-side .mark,html[data-theme=dark] #overview .sched-side .mark{border:0;background:#07687a;color:#fff}
+html[data-theme=dark] ul.hist li{border-bottom:1px solid #354447}
+html[data-theme=dark] ul.hist li small{color:#9ab1b9}
+html[data-theme=dark] ul.hist li > b{color:#8cc8a0}
+html[data-theme=dark] ul.hist li.neg > b{color:#f7a089}
+html[data-theme=dark] .hist-total{border-top:1px solid #344447}
+html[data-theme=dark] .seg{background:#15252b}
+html[data-theme=dark] .seg button{border:0;background:transparent;color:#a5c2d1}
+html[data-theme=dark] .seg button[aria-pressed=true]{background:#112126;color:#9dd2e1;box-shadow:0 1px 5px #01020346}
+@media (hover:none){html[data-theme=dark] .tabs .tab:not(.active):hover{background:transparent;color:inherit}
+}html[data-theme=dark] #tripDatesInOverview{border:1px solid #314548;background:#112126;color:#9dd2e1}
+html[data-theme=dark] #adminBody select{border:1px solid #314548;background:#112126;color:#c1def6}
+
+/* ---------- chỉnh tay ---------- */
+html[data-theme=dark]{color-scheme:dark;background:#08151c}
+html[data-theme=dark] :is(body,.auth){background:radial-gradient(ellipse at 12% 0%,#0c2c38,transparent 58%),#08151c}
+html[data-theme=dark] #chat .messages{background:#0b1a21}
+html[data-theme=dark] #chat .msg.bot .bubble{background:#17303b}
+html[data-theme=dark] .tabs .tab.active{background:#154a56!important;color:#b9f1f3!important}
+html[data-theme=dark] .seg{background:#0c2029}
+html[data-theme=dark] .seg button[aria-pressed=true]{background:#1c5866;color:#e6fbfd}
+html[data-theme=dark] .auth-tabs{background:#0c2029}
+html[data-theme=dark] .auth-tabs .tab-pill{background:#1c5866}
+html[data-theme=dark] .auth-tabs .auth-tab.active{color:#e6fbfd}
+html[data-theme=dark] .switch{background:#36515c}
+html[data-theme=dark] .leader :checked+.switch{background:#d9921d}
+html[data-theme=dark] .switch::after{background:#f4fbfc}
+html[data-theme=dark] .login-agent-speech{color:#12324a!important}
+html[data-theme=dark] .postcard .tag{color:#12324a!important}
+html[data-theme=dark] .postcard .headline{color:#12324a}
+html[data-theme=dark] .set-actions button,html[data-theme=dark] .chip{background:#143640;color:#bfeaf0;border-color:#2c5662}
+html[data-theme=dark] .set-actions button.danger{color:#ffb4ae}
+html[data-theme=dark] #tripDatesInOverview{background:#143640;color:#bfeaf0;border-color:#2c5662}
+html[data-theme=dark] :is(img,video){filter:brightness(.94)}
+html[data-theme=dark] ::placeholder{color:#8ba6b1;opacity:1}
+html[data-theme=dark] :is(input,select,textarea):not([type=checkbox]){background:#0f2832;color:#e3f1f5;border-color:#37535f}
+html[data-theme=dark] .drop b,html[data-theme=dark] .field label{color:#a9c3cd}

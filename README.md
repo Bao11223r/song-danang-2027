@@ -44,6 +44,7 @@ Sóng kết hợp quản lý kế hoạch tiết kiệm, kiến thức du lịch
 | Khách sạn | Tư vấn hạng sao, khu vực, sức chứa, tiện ích, phân phòng và chi phí dự trù |
 | Trợ lý AI | Điều phối giữa quy tắc nghiệp vụ, dữ liệu danh mục và LLM; chọn mô hình Bảo và mức nỗ lực |
 | Cá nhân hóa | Hồ sơ mã hóa, sở thích, biểu cảm nhân vật, hội thoại tiếng Việt và giọng nói trên trình duyệt hỗ trợ |
+| Ngôn ngữ và giao diện | Tiếng Việt và tiếng Anh, giao diện sáng/tối; AI được yêu cầu trả lời theo ngôn ngữ của câu hỏi |
 | Nhắc lịch | Nhắc góp quỹ, xuất CSV và lịch iCalendar (.ics), thông báo khi thiết bị/cấu hình hỗ trợ |
 | Travel Companion (Beta) | Công cụ lập lịch trình, dự báo thời tiết 7 ngày, bộ nhớ tùy chọn, đề xuất công cụ có xác nhận và chế độ du lịch offline |
 | Product Pilot | Trang hướng dẫn, trải nghiệm không đăng nhập và xuất phản hồi tự nguyện để gửi cho người phụ trách |
@@ -155,7 +156,7 @@ Hồ sơ được thiết kế để mã hóa ở thiết bị bằng PBKDF2 và
 - Không commit API key, token, khóa thông báo hoặc dữ liệu người dùng thật.
 - Thiết lập bí mật triển khai qua GitHub Actions Secrets và Cloudflare.
 - Tính năng AI trực tuyến có thể gửi câu hỏi, lịch sử gần nhất và ngữ cảnh ứng dụng cần thiết tới Worker. Xem cấu hình và mã nguồn trước khi sử dụng dữ liệu nhạy cảm.
-- Báo lỗi tự động hiện có thể chứa trích đoạn hội thoại; có thể tắt trong Cài đặt. Không coi dữ liệu báo lỗi là ẩn danh tuyệt đối.
+- Báo lỗi tắt sẵn; người dùng tự bật trong Cài đặt. Chỉ gửi thông tin kỹ thuật kèm mã người dùng, không gửi nội dung hội thoại.
 - Kiểm định phân quyền, xóa/xuất dữ liệu, bảo mật hàng đợi chẩn đoán và quy tắc Firestore là điều kiện trước khi mở rộng công khai.
 
 Chi tiết các rủi ro và tiêu chí phát hành: [PRODUCT.md](PRODUCT.md).
