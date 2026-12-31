@@ -133,18 +133,20 @@ function renderTripDates(panel, u) {
     return;
   }
   const days = (tripDayStart(trip.finish) - tripDayStart(trip.start)) / TRIP_DAY + 1;
-  const plan = u.profile.onboarded ? computePlan(u) : null;
   let available = 0;
   for (let day = trip.firstDay; day <= trip.lastDay; day += TRIP_DAY) {
     const slots = tripDaySlots(trip, day);
     available += Math.max(0, slots.to - slots.from);
   }
-  summary.innerHTML = `<p class="trip-date-range"><b>${dateLabel(tripDay(trip.start))} → ${dateLabel(tripDay(trip.finish))}</b></p>
-    <p><b>${days} ngày cả chuyến · ${trip.nights} đêm lưu trú</b></p>
-    <p>${mode} · ~${durationLabel(trip.transit * 2)} khứ hồi, gồm trung chuyển.</p>
-    <p>Ở Đà Nẵng ${trip.nights + 1} ngày, từ <b>${tripClock(trip.arrival)} ${dateLabel(tripDay(trip.arrival)).slice(0,5)}</b> đến <b>${tripClock(trip.leave)} ${dateLabel(tripDay(trip.leave)).slice(0,5)}</b>.</p>
-    <p>Thời gian có thể xếp lịch <b>~${durationLabel(available)}</b>.</p>
-    ${plan ? `${budgetTotalsHtml(plan)}<button type="button" data-go="explore">Xem lịch</button>` : "<p>Chọn phương tiện với Sóng để tính chi phí.</p>"}`;
+  // Số tiền nằm ở thẻ Quỹ, không lặp lại ở đây
+  const open = summary.querySelector(".trip-more")?.open;
+  summary.innerHTML = `<p class="trip-date-range"><b>${dateLabel(tripDay(trip.start))} → ${dateLabel(tripDay(trip.finish))}</b><span>${days} ngày · ${trip.nights} đêm</span></p>
+    <details class="trip-more"${open ? " open" : ""}><summary>Giờ giấc và di chuyển</summary>
+      <p>${mode} · ~${durationLabel(trip.transit * 2)} khứ hồi, gồm trung chuyển.</p>
+      <p>Ở Đà Nẵng ${trip.nights + 1} ngày, từ <b>${tripClock(trip.arrival)} ${dateLabel(tripDay(trip.arrival)).slice(0,5)}</b> đến <b>${tripClock(trip.leave)} ${dateLabel(tripDay(trip.leave)).slice(0,5)}</b>.</p>
+      <p>Thời gian có thể xếp lịch <b>~${durationLabel(available)}</b>.</p>
+      ${u.profile.onboarded ? '<button type="button" data-go="explore">Xem kế hoạch từng ngày</button>' : ""}
+    </details>${u.profile.onboarded ? "" : "<p>Chọn phương tiện với Sóng để tính chi phí.</p>"}`;
 }
 
 $("#overview").addEventListener("input", e => {
@@ -255,7 +257,7 @@ function renderDashboard() {
           <div class="rowline lineitem"><span>Bạn còn phải góp</span><b>${fmt(t.mine.left)}</b></div>
           ${t.mine.wait?`<p class="hint">⏳ ${fmt(t.mine.wait)} của bạn đang chờ trưởng nhóm duyệt.</p>`:""}
           ${t.leader&&t.pending?`<p class="season-warn">🔔 ${fmt(t.pending)} đang chờ bạn duyệt.</p>`:""}`}<div><button data-go="group">${t.leader&&t.pending?"Duyệt khoản góp":"Mở nhóm"}</button></div></article>`
-        :'<article><h3>Đi cùng bạn bè</h3><p>Nhập mã để theo dõi quỹ cùng nhóm.</p><button data-go="group">Vào hoặc tạo nhóm</button></article>';})()}
+        :'<article class="friends-card"><h3>Đi cùng bạn bè</h3><p>Nhập mã để theo dõi quỹ cùng nhóm.</p><button data-go="group">Vào hoặc tạo nhóm</button></article>';})()}
       ${budgetOpen?`<article class="wide budget-detail"><h3>💡 Chi tiết quỹ ${fmt(fund)}</h3>
         <div class="parts">${[...groups].map(([,n],i)=>`<i style="flex:${n};background:${colors[i%colors.length]}"></i>`).join("")}</div>
         ${[...groups].map(([k,n],i)=>`<details class="budget-group"><summary><span><i style="background:${colors[i%colors.length]}"></i>${esc(k)}</span><b>${fmt(n)}</b></summary>
@@ -270,7 +272,7 @@ function renderDashboard() {
       ${`<article class="wide season-card"><h3>🌦️ Gợi ý hợp ${Season.monthName()}</h3>
         <p class="season-sum">${esc(Season.summary())}</p>
         <h4>📍 Nên đi</h4>
-        ${Season.rank(["place","photo"]).slice(0,5).map(r=>`<div class="rowline lineitem"><span>${r.it.emoji} ${esc(r.it.name)}<small>${esc(r.why)}</small></span><b>${u.plan[r.it.id]?"✓ đã có":r.it.price?fmt(r.it.price):"Miễn phí"}</b></div>`).join("")}
+        <div class="season-places">${Season.rank(["place","photo"]).slice(0,3).map(r=>`<div class="rowline lineitem"><span>${r.it.emoji} ${esc(r.it.name)}<small>${esc(r.why)}</small></span><b>${u.plan[r.it.id]?"✓ đã có":r.it.price?fmt(r.it.price):"Miễn phí"}</b></div>`).join("")}</div>
         <h4>🍜 Ăn gì</h4>
         <p>${Season.rank(["food","drink"]).slice(0,5).map(r=>`${r.it.emoji} ${esc(r.it.name)}`).join(" · ")}</p>
         ${(()=>{const bad=Season.rank(["place","photo","food","drink"]).filter(r=>r.v<=-2&&u.plan[r.it.id]);return bad.length?`<p class="season-warn">⚠️ Trong kế hoạch có ${bad.length} mục không hợp mùa: ${bad.map(r=>esc(r.it.name)).join(", ")}.</p><div><button data-go="explore">Xem gợi ý thay</button></div>`:""})()}

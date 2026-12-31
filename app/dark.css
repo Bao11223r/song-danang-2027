@@ -555,6 +555,11 @@ html[data-theme=dark] .seg button[aria-pressed=true]{background:#112126;color:#9
 @media (hover:none){html[data-theme=dark] .tabs .tab:not(.active):hover{background:transparent;color:inherit}
 }html[data-theme=dark] #tripDatesInOverview{border:1px solid #314548;background:#112126;color:#9dd2e1}
 html[data-theme=dark] #adminBody select{border:1px solid #314548;background:#112126;color:#c1def6}
+html[data-theme=dark] #overview .trip-dates[data-trip-dates-ready] [data-toggle-trip-dates]{border:1px solid #314548;background:#112126;color:#94cde0}
+html[data-theme=dark] #overview .trip-dates .trip-date-summary{border:0;border-top:1px solid #324544}
+html[data-theme=dark] #overview .trip-dates[data-trip-dates-ready]:not([data-trip-dates-editing]) .trip-date-summary{border:0}
+html[data-theme=dark] #overview .trip-more{border:0;background:none;box-shadow:none}
+html[data-theme=dark] #overview .trip-more summary{background:none;box-shadow:none;color:#99d1dc}
 
 /* ---------- chỉnh tay ---------- */
 html[data-theme=dark]{color-scheme:dark;background:#08151c}
@@ -575,6 +580,9 @@ html[data-theme=dark] .postcard .tag{color:#12324a!important}
 html[data-theme=dark] .postcard .headline{color:#12324a}
 html[data-theme=dark] .set-actions button,html[data-theme=dark] .chip{background:#143640;color:#bfeaf0;border-color:#2c5662}
 html[data-theme=dark] .set-actions button.danger{color:#ffb4ae}
+html[data-theme=dark] #overview .overview-details article:not(.fund-sea,.trip-card,.qr-card) button[data-go]{background:#143640;color:#bfeaf0;border-color:#2c5662}
+html[data-theme=dark] #overview .fund-sea progress{background:#ffffff40!important}
+html[data-theme=dark] #overview .beach-gallery-nav button{background:#073954!important;color:#fff!important}
 html[data-theme=dark] #tripDatesInOverview{background:#143640;color:#bfeaf0;border-color:#2c5662}
 html[data-theme=dark] :is(img,video){filter:brightness(.94)}
 html[data-theme=dark] ::placeholder{color:#8ba6b1;opacity:1}

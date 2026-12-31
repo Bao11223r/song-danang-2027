@@ -44,7 +44,7 @@ const SongI18n = (() => {
     const foot = /[^\p{L}\p{N})”"%?!.,:…]*$/u.exec(rest)[0], core = rest.slice(0, rest.length - foot.length);
     if (core && core !== body && pack.text[core] !== undefined) return head + pack.text[core] + foot;
     // Chữ không phải tiếng Việt (câu AI trả lời, tên riêng): để nguyên, trừ ô chỉ có số tiền hoặc ngày
-    if (!VIET.test(body)) return /^[~\d.,k–\-\/tr\s]+$/.test(body) ? pack.format(body) : pack.plain?.(body) ?? body;
+    if (!VIET.test(body)) return /^[~\d.,k–→\-\/tr\s]+$/.test(body) ? pack.format(body) : pack.plain?.(body) ?? body;
     for (const [re, to] of pack.rules) {
       const hit = re.exec(body);
       if (hit) return pack.format(typeof to === "function" ? to(hit, (s) => translate(pack, s)) : body.replace(re, to));
@@ -117,7 +117,7 @@ const SongI18n = (() => {
     if (code === "vi" || packs[code]) return Promise.resolve();
     return loading[code] ||= new Promise((resolve, reject) => {
       const s = document.createElement("script");
-      s.src = `i18n-${code}.js?v=3`;
+      s.src = `i18n-${code}.js?v=4`;
       s.onload = resolve;
       s.onerror = () => { delete loading[code]; s.remove(); reject(new Error("lang")); };
       document.head.appendChild(s);

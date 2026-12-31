@@ -147,6 +147,9 @@ html[data-theme=dark] .postcard .tag{color:#12324a!important}
 html[data-theme=dark] .postcard .headline{color:#12324a}
 html[data-theme=dark] .set-actions button,html[data-theme=dark] .chip{background:#143640;color:#bfeaf0;border-color:#2c5662}
 html[data-theme=dark] .set-actions button.danger{color:#ffb4ae}
+html[data-theme=dark] #overview .overview-details article:not(.fund-sea,.trip-card,.qr-card) button[data-go]{background:#143640;color:#bfeaf0;border-color:#2c5662}
+html[data-theme=dark] #overview .fund-sea progress{background:#ffffff40!important}
+html[data-theme=dark] #overview .beach-gallery-nav button{background:#073954!important;color:#fff!important}
 html[data-theme=dark] #tripDatesInOverview{background:#143640;color:#bfeaf0;border-color:#2c5662}
 html[data-theme=dark] :is(img,video){filter:brightness(.94)}
 html[data-theme=dark] ::placeholder{color:#8ba6b1;opacity:1}
