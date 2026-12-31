@@ -31,7 +31,7 @@ const SongBilling=(()=>{
       const button=element("button",label,"primary");button.disabled=busy;button.type="button";button.onclick=()=>checkout(plan);row.append(button);
     }
     box.append(row);
-    box.append(element("small","Mỗi kỳ 30 ngày; chuyển khoản QR thủ công, không tự trừ tiền. Gói nhóm do trưởng nhóm mua. AI giới hạn 30 lượt quy đổi/người/ngày."));
+    box.append(element("small","Mỗi kỳ 30 ngày; chuyển khoản QR thủ công, không tự trừ tiền. Gói nhóm do trưởng nhóm mua."));
     const terms=element("a","Điều kiện sử dụng");terms.href="https://bao11223r.github.io/song-danang-2027/pricing/";terms.target="_blank";terms.rel="noopener";box.append(terms);
     for(const o of state.orders||[]){
       const line=element("div",undefined,"set-row");line.append(element("span",money(o.amount)+" · "+(o.status==="PAID"?"Đã thanh toán":o.status)));

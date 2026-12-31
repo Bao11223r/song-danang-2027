@@ -117,7 +117,7 @@ const SongI18n = (() => {
     if (code === "vi" || packs[code]) return Promise.resolve();
     return loading[code] ||= new Promise((resolve, reject) => {
       const s = document.createElement("script");
-      s.src = `i18n-${code}.js?v=2`;
+      s.src = `i18n-${code}.js?v=3`;
       s.onload = resolve;
       s.onerror = () => { delete loading[code]; s.remove(); reject(new Error("lang")); };
       document.head.appendChild(s);

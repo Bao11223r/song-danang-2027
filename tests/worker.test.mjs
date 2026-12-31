@@ -215,3 +215,20 @@ test("Giao diện khác tiếng Việt: AI trả lời theo ngôn ngữ câu h�
   assert.ok(systemFor(EFFORT.medium, "en").endsWith(FOREIGN));
   for (const lang of [undefined, "vi", "", 5, {}]) assert.ok(!systemFor(EFFORT.medium, lang).includes("LANGUAGE OVERRIDE"));
 });
+
+test("Không giới hạn số câu mỗi ngày, chỉ chặn gửi dồn dập theo từng người", async () => {
+  const original = globalThis.fetch, clock = Date.now;
+  globalThis.fetch = async () => new Response(JSON.stringify({ keys: [jwk] }));
+  try {
+    const env = { DAILY_LIMIT: "0", MINUTE_LIMIT: "20", AI: { run: async () => ({ response: "OK" }) } };
+    const heads = {}; for (const u of ["free-a", "free-b"]) heads[u] = "Bearer " + await token({ sub: u });
+    const call = (u) => worker.fetch(new Request("https://w.dev/", { method: "POST", headers: { Origin: "https://bao11223r.github.io", Authorization: heads[u] }, body: JSON.stringify({ question: "hi", model: "bao-1.4", effort: "high" }) }), env);
+    const start = clock();
+    for (let i = 0; i < 60; i++) { Date.now = () => start + i * 4000; assert.equal((await call("free-a")).status, 200, "câu " + i); }
+    Date.now = () => start + 600000;
+    for (let i = 0; i < 20; i++) assert.equal((await call("free-a")).status, 200);
+    const r = await call("free-a"); assert.equal(r.status, 429); assert.equal((await r.json()).retryAfter, 60);
+    assert.equal((await call("free-b")).status, 200);
+    Date.now = () => start + 661000; assert.equal((await call("free-a")).status, 200);
+  } finally { globalThis.fetch = original; Date.now = clock; }
+});

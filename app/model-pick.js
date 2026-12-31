@@ -38,7 +38,7 @@
         ${SongAI.EFFORTS.map((e) => `<button type="button" role="radio" class="${e.id === v.effort ? "on" : ""}" aria-checked="${e.id === v.effort}" data-effort="${e.id}">${esc(e.label)}</button>`).join("")}
       </div>
       <p class="ms-note">${esc(SongAI.EFFORTS.find((e) => e.id === v.effort).desc)}</p>
-      <p class="ms-foot">Chỉ dùng khi Sóng cần AI để trả lời. Góp tiền, lịch, giá… vẫn do Sóng tính, không tốn lượt.</p>`;
+      <p class="ms-foot">Chỉ dùng khi Sóng cần AI để trả lời. Góp tiền, lịch, giá… vẫn do Sóng tính.</p>`;
   }
 
   const open = () => {

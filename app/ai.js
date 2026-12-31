@@ -7,15 +7,15 @@ const SONG_AI_URL = window.__songAIUrl || "https://song-ai.hoangvanbao0811.worke
 const SongAI = (() => {
   // Phiên bản "Bảo" và mức nỗ lực người dùng chọn trên thanh chat (lưu trên máy này)
   const MODELS = [
-    { id: "bao-1.1", label: "Bảo 1.1", desc: "Nhanh nhất, tốn ít lượt nhất. Hợp câu hỏi ngắn, tán gẫu." },
+    { id: "bao-1.1", label: "Bảo 1.1", desc: "Nhanh nhất. Hợp câu hỏi ngắn, tán gẫu." },
     { id: "bao-1.2", label: "Bảo 1.2", desc: "Nhẹ và cân bằng. Hợp hỏi nhanh về chuyến đi." },
     { id: "bao-1.3", label: "Bảo 1.3", desc: "Mặc định. Giỏi tiếng Việt, làm toán, giải thích rõ." },
-    { id: "bao-1.4", label: "Bảo 1.4", desc: "Mạnh nhất, biết suy luận sâu. Chậm hơn, mỗi câu tính 2 lượt." },
+    { id: "bao-1.4", label: "Bảo 1.4", desc: "Mạnh nhất, biết suy luận sâu. Trả lời chậm hơn." },
   ];
   const EFFORTS = [
     { id: "low", label: "Thấp", desc: "Trả lời 1–3 câu, nhớ ít tin cũ. Tiết kiệm token nhất." },
     { id: "medium", label: "Vừa", desc: "Ngắn gọn, đủ ý. Mặc định." },
-    { id: "high", label: "Cao", desc: "Chi tiết, giải từng bước. Tốn token gấp đôi, tính thêm 1 lượt." },
+    { id: "high", label: "Cao", desc: "Chi tiết, giải từng bước. Trả lời chậm hơn." },
   ];
   const PREF_KEY = "song.ai.pref";
   function pref() {

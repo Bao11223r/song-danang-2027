@@ -2,11 +2,11 @@ import { handleBilling, billingLive, accessStatus } from "../billing/service.mjs
 /* Máy chủ trung gian AI cho Sóng (Cloudflare Worker, gói miễn phí đủ dùng cho nhóm nhỏ).
    - Giữ khóa API ở máy chủ, trình duyệt không bao giờ thấy.
    - Chỉ nhận người đã đăng nhập Sóng: kiểm tra Firebase ID token (chữ ký RS256 của Google, đúng project).
-   - Giới hạn lượt hỏi mỗi người mỗi ngày, cắt độ dài câu hỏi, chỉ cho trang Sóng gọi (CORS).
+   - Không giới hạn lượt hỏi mỗi ngày, chỉ chặn gửi dồn dập; cắt độ dài câu hỏi, chỉ cho trang Sóng gọi (CORS).
    Mô hình: mặc định Workers AI miễn phí (binding tên AI, MODEL = @cf/meta/llama-3.3-70b-instruct-fp8-fast;
    tài khoản mới không được dùng Gemma 3, nên Gemma để cuối danh sách dự phòng).
    Muốn dùng Anthropic thì đặt MODEL = claude-haiku-5-5 và secret ANTHROPIC_API_KEY.
-   Biến khác: ALLOWED_ORIGIN, FIREBASE_PROJECT (mặc định song-danang), DAILY_LIMIT (mặc định 30). Tùy chọn: KV binding tên RATE để đếm lượt bền hơn. */
+   Biến khác: ALLOWED_ORIGIN, FIREBASE_PROJECT (mặc định song-danang), DAILY_LIMIT (số lượt mỗi người mỗi ngày; để trống hoặc 0 = không giới hạn), MINUTE_LIMIT (mặc định 20, chặn máy gửi tự động). Tùy chọn: KV binding tên RATE để đếm lượt bền hơn. */
 
 const JWKS = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
 let keyCache = { at: 0, keys: {} };
@@ -47,7 +47,9 @@ export async function verifyFirebaseToken(token, project, now = Date.now() / 100
 
 // cost: số lượt trừ cho câu hỏi này (mô hình mạnh hoặc nỗ lực cao trừ nhiều hơn)
 async function allow(env, uid, cost = 1) {
-  const limit = +(env.DAILY_LIMIT || 30), day = new Date().toISOString().slice(0, 10), k = `${uid}:${day}`;
+  const limit = +env.DAILY_LIMIT || 0;
+  if (!limit) return true;
+  const day = new Date().toISOString().slice(0, 10), k = `${uid}:${day}`;
   if (env.RATE) {
     const n = +(await env.RATE.get(k)) || 0;
     if (n + cost > limit) return false;
@@ -58,6 +60,16 @@ async function allow(env, uid, cost = 1) {
   if (n + cost > limit) return false;
   memCount.set(k, n + cost);
   return true;
+}
+
+// Người thật không gửi 20 câu một phút; chặn để một máy gửi tự động không dùng hết phần AI của mọi người.
+const recent = new Map();
+function burst(env, uid, now = Date.now()) {
+  const max = +env.MINUTE_LIMIT || 20, list = (recent.get(uid) || []).filter((t) => now - t < 60000);
+  if (list.length >= max) return true;
+  list.push(now); recent.set(uid, list);
+  if (recent.size > 5000) for (const [k, v] of recent) if (now - v.at(-1) >= 60000) recent.delete(k);
+  return false;
 }
 
 // Các phiên bản "Bảo" người dùng chọn trên thanh chat, từ nhẹ đến mạnh
@@ -308,6 +320,7 @@ export default {
     }
     if (typeof input.question !== "string" || !input.question.trim()) return json({ error: "empty" }, 400, origin);
     const p = plan(input);
+    if (burst(env, uid)) return json({ error: "limit", retryAfter: 60 }, 429, origin);
     if (!(await allow(env, uid, p.cost))) return json({ error: "limit", retryAfter: Math.ceil((Date.parse(new Date().toISOString().slice(0,10)+"T00:00:00Z")+86400000-Date.now())/1000) }, 429, origin);
     let reply, lastModel;
     try { ({ text: reply, model: lastModel } = await ask(env, buildMessages(input, p.effort.hist), p, input.lang)); }
