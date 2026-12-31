@@ -59,7 +59,7 @@
     "Khám phá Đà Nẵng": "Explore Da Nang", "Tìm địa điểm hoặc món ăn": "Search places or food", "Sơn Trà, mì Quảng, khách sạn…": "Son Tra, mi Quang, hotels…", "Khám phá theo sở thích": "Browse by interest", "Biển & thiên nhiên": "Beach & nature", "Văn hóa & trong nhà": "Culture & indoors", "Đi chơi tối": "At night",
     "Địa điểm đã thêm": "Your places", "Thêm địa điểm": "Add a place", "Tên địa điểm": "Place name", "Mô tả": "Description", "Giá": "Price", "Hiển thị cho": "Visible to", "Chỉ mình tôi": "Only me", "Nhóm của tôi": "My group", "Vào nhóm và kết nối mạng để chia sẻ.": "Join a group and go online to share.", "Lưu địa điểm": "Save place", "Chưa có địa điểm đã lưu.": "No saved places yet.", "Nhóm chưa có địa điểm.": "Your group has no places yet.",
     "Hỏi Sóng": "Ask Sóng", "Chọn cách hỏi Sóng": "Choose how to ask", "Tư vấn khách sạn": "Hotel advice", "Câu hỏi gợi ý": "Suggested questions", "Bạn muốn hỏi gì?": "What would you like to ask?", "Câu hỏi cho Sóng": "Question for Sóng", "Hỏi": "Ask",
-    "Loại trải nghiệm": "Type of experience", "Tất cả": "All", "Địa điểm": "Places", "Chụp ảnh": "Photo spots", "Món ăn": "Food", "Đồ uống": "Drinks", "Khách sạn": "Hotels", "Bản đồ ↗": "Map ↗", "Tìm review trên TikTok": "Find TikTok reviews", "Gán link review": "Add a review link", "Dán link video TikTok, ví dụ https://www.tiktok.com/@ten/video/...": "Paste a TikTok link, e.g. https://www.tiktok.com/@name/video/...", "Cổng du lịch Đà Nẵng": "Da Nang tourism portal", "Cổng du lịch Đà Nẵng ↗": "Da Nang tourism portal ↗", "Chưa có ảnh thật": "No photo yet",
+    "Loại trải nghiệm": "Type of experience", "Tất cả": "All", "Địa điểm": "Places", "Chụp ảnh": "Photo spots", "Món ăn": "Food", "Đồ uống": "Drinks", "Khách sạn": "Hotels", "Bản đồ ↗": "Map ↗", "Tìm review trên TikTok": "Find TikTok reviews", "Gán link review": "Add a review link", "Dán link video TikTok, ví dụ https://www.tiktok.com/@ten/video/...": "Paste a TikTok link, e.g. https://www.tiktok.com/@name/video/...", "Cổng du lịch Đà Nẵng": "Da Nang tourism portal", "Cổng du lịch Đà Nẵng ↗": "Da Nang tourism portal ↗", "ảnh thu nhỏ": "resized", "Dãy khách sạn ở Sơn Trà": "Hotels in Son Tra", "Khách sạn quận Sơn Trà": "Hotel in Son Tra district", "Khách sạn view biển Mỹ Khê": "Hotel overlooking My Khe beach", "Ảnh bìa TikTok": "TikTok cover", "Review bạn đã gán": "Your review link", "Xem review TikTok": "Watch TikTok review", "Đổi link": "Change link", "Ảnh bìa video chưa khả dụng": "Video cover not available", "Chưa có ảnh thật": "No photo yet",
     "Địa điểm nổi tiếng": "Top sights", "Món ăn đặc sản": "Local dishes", "Đồ uống & ăn vặt": "Drinks & snacks", "Điểm check-in chụp ảnh nhóm": "Group photo spots", "Tìm khách sạn từ 1 đến 5 sao": "Find 1 to 5 star hotels", "Giá tham khảo. Xem nguồn trên từng thẻ.": "Guide prices. See the source on each card.",
     "Bạch Đằng · Hải Châu": "Bach Dang · Hai Chau", "Lê Duẩn · trung tâm": "Le Duan · city centre", "Hoàng Sa · Sơn Trà": "Hoang Sa · Son Tra", "Chân đèo Hải Vân": "Foot of the Hai Van Pass",
     // Kế hoạch
@@ -227,7 +227,7 @@
     R("(Bảo [\\d.]+) · (Thấp|Vừa|Cao)", (h) => `${h[1].replace("Bảo", "Bao")} · ${{ Thấp: "Low", Vừa: "Medium", Cao: "High" }[h[2]]}`),
     R("{M}", "$1"),
     R("(.+) · gợi ý", (h, s) => `${s(h[1])} · suggested`),
-    R("về (.+)", (h, s) => `about ${s(h[1])}`),
+    R("Ảnh bìa video về (.+)", (h, s) => `Video cover: ${s(h[1])}`), R("về (.+)", (h, s) => `about ${s(h[1])}`),
     R("Thêm (.+)", (h, s) => `Add ${s(h[1])}`), R("Bớt (.+)", (h, s) => `Remove ${s(h[1])}`),
     R("Nguồn giá: (.+)", (h, s) => `Price source: ${s(h[1])}`), R("Nguồn: (12Go.+) Dịp lễ.+", "Source: $1 Prices can be higher on holidays and weekends. See the live price when you book:"), R("Nguồn: (.+)", (h, s) => `Source: ${s(h[1])}`),
     R("(.*)\\(bảng giá (\\d+)\\)", "$1($2 price list)"), R("tổng hợp review", "collected reviews"), R("ảnh bảng giá (.+)", "price list photo, $1"), R("(.+); ảnh: (.+)", "$1; photo: $2"), R("(.+)\\(giờ mở cửa\\)(.+)\\(giá vé\\)", "$1(opening hours)$2(ticket prices)"), R("(.+)\\(mức giá (.+)\\)", "$1(price level $2)"),
@@ -293,6 +293,8 @@
       if (!en) continue;
       const put = (vi, out) => { if (vi && out) pack.text[String(vi).trim().replace(/\s+/g, " ")] = out; };
       put(it.name, en[0]); put(it.desc, en[1]); put(it.tip, en[2]);
+      // Mô tả ảnh chỉ hiện khi ảnh thật tải xong: dùng tên địa điểm
+      if (typeof MEDIA !== "undefined") put(MEDIA[it.id]?.[1], "Photo: " + en[0]);
     }
     Object.assign(pack.text, SHORT);
   };

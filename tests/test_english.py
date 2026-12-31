@@ -79,6 +79,14 @@ def test_screens_are_translated(english):
     assert not left, left
 
 
+def test_every_place_and_photo_has_english(english):
+    """Không phụ thuộc ảnh có tải được hay không: tra thẳng mọi tên, mô tả, mẹo và mô tả ảnh trong danh mục."""
+    left = english.js("""CATALOG.filter(i => i.cat !== 'hotel').flatMap(i => [i.name, i.desc, i.tip, MEDIA[i.id]?.[1]])
+        .concat(Object.values(MEDIA).flatMap(m => [m[1], m[2]?.label]), 'Ảnh bìa video về Biển Mỹ Khê', 'Ảnh bìa video chưa khả dụng')
+        .filter(Boolean).filter(s => SongI18n.t(s) === s)""")
+    assert not [s for s in left if VIET.search(s)], left
+
+
 def test_dark_theme_is_loaded_only_when_used(app):
     ctx = app.browser.new_context(locale="vi-VN", color_scheme="light"); p = ctx.new_page(); p.goto(app.url); p.wait_for_timeout(400)
     assert p.locator("#darkCss").count() == 0
