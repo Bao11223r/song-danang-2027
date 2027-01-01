@@ -15,12 +15,12 @@
 
 /* Đã chọn ngày: chỉ còn một dòng ngày, phần còn lại mở khi cần */
 #overview .trip-dates { display:block; padding:12px 16px; }
-#overview .trip-dates[data-trip-dates-ready] [data-toggle-trip-dates] { display:inline-flex; flex:none; margin:0; padding:6px 12px; min-height:36px; border:1px solid #cce4e8; background:#fff; color:#086075; font-size:13px; }
+#overview .trip-dates[data-trip-dates-ready] [data-toggle-trip-dates] { display:inline-flex; flex:none; margin:0; padding:6px 12px; min-height:36px; border:1px solid #cce4e8; background:#fff; color:#086075; font-size:var(--fs-sm); }
 #overview .trip-dates[data-trip-dates-ready]:not([data-trip-dates-editing]) > :is(p,form) { display:none; }
-#overview .trip-dates .trip-date-summary { margin:10px 0 0; padding:8px 0 0; border:0; border-top:1px solid #cfe6e4; font-size:14px; }
+#overview .trip-dates .trip-date-summary { margin:10px 0 0; padding:8px 0 0; border:0; border-top:1px solid #cfe6e4; font-size:var(--fs-md); }
 #overview .trip-dates[data-trip-dates-ready]:not([data-trip-dates-editing]) .trip-date-summary { margin:0; padding:0; border:0; }
-#overview .trip-dates[data-trip-dates-ready] #tripDatesTitle { font-size:16px; }
-#overview .trip-dates[data-trip-dates-ready] .trip-date-range.trip-date-range { display:flex; flex-wrap:wrap; gap:2px 10px; margin:2px 0; font-size:15px; }
+#overview .trip-dates[data-trip-dates-ready] #tripDatesTitle { font-size:var(--fs-lg); }
+#overview .trip-dates[data-trip-dates-ready] .trip-date-range.trip-date-range { display:flex; flex-wrap:wrap; gap:2px 10px; margin:2px 0; font-size:var(--fs-md); }
 #overview .trip-more { margin:0; padding:0; border:0; background:none; box-shadow:none; }
 #overview .trip-more summary { background:none; box-shadow:none; padding:6px 0; color:#075c69; font-weight:600; cursor:pointer; }
 
@@ -28,7 +28,7 @@
 
 /* Quỹ: phần trăm đã có ở vòng tròn và thanh tiến độ, bỏ dòng chữ lặp lại */
 #overview .fund-sea-completion { display:none; }
-#overview .fund-sea-actions [data-go="pay"] { min-height:44px; padding-inline:20px; font-size:15px; }
+#overview .fund-sea-actions [data-go="pay"] { min-height:44px; padding-inline:20px; font-size:var(--fs-md); }
 
 /* Chỉ "Góp tiền" là nút chính; nút ở các thẻ phụ nhẹ hơn */
 #overview .overview-details article:not(.fund-sea,.trip-card,.qr-card) button[data-go] { border:1px solid #cce4e8; background:#fff; color:#065768; }

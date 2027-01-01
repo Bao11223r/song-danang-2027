@@ -1,0 +1,141 @@
+/* Thang chữ và khoảng cách chung cho mọi mục. Nạp cuối cùng để thống nhất các mục với nhau.
+   Cỡ chữ mới: chọn một bậc --fs-*, không viết số px. Khoảng cách: chọn một bậc --sp-*. */
+
+/* Phông dự phòng ép về đúng bề rộng và chiều cao của Be Vietnam Pro, nên khi phông thật tải xong chữ không nhảy.
+   Số đo: bề rộng câu tiếng Việt mẫu, ascent 1000, descent 265 trên 1000 đơn vị. */
+@font-face { font-family:"Song Fallback"; font-weight:400 500; src:local("Arial"),local("Liberation Sans"),local("ArialMT"); size-adjust:107.4%; ascent-override:93.1%; descent-override:24.7%; line-gap-override:0%; }
+@font-face { font-family:"Song Fallback"; font-weight:600 900; src:local("Arial Bold"),local("Liberation Sans Bold"),local("Arial-BoldMT"); size-adjust:103.1%; ascent-override:97%; descent-override:25.7%; line-gap-override:0%; }
+@font-face { font-family:"Song Fallback Android"; font-weight:400 500; src:local("Roboto"),local("Roboto Regular"); size-adjust:108.8%; ascent-override:91.9%; descent-override:24.4%; line-gap-override:0%; }
+@font-face { font-family:"Song Fallback Android"; font-weight:600 900; src:local("Roboto Bold"),local("Roboto-Bold"); size-adjust:110.4%; ascent-override:90.6%; descent-override:24%; line-gap-override:0%; }
+
+:root {
+  --font:"Be Vietnam Pro","Song Fallback","Song Fallback Android",system-ui,sans-serif;
+  --fs-xs:.75rem;      /* 12: nhãn, nguồn, ghi chú ảnh */
+  --fs-sm:.8125rem;    /* 13: chữ phụ, mô tả ngắn */
+  --fs-md:.9375rem;    /* 15: chữ chính, nút */
+  --fs-input:1rem;     /* 16: ô nhập (iOS phóng to trang nếu nhỏ hơn), tin nhắn trên máy tính */
+  --fs-lg:1.0625rem;   /* 17: tiêu đề thẻ */
+  --fs-xl:1.25rem;     /* 20: lời chào, số tiền */
+  --fs-2xl:1.5rem;     /* 24: tên mục */
+  --fs-title:clamp(1.5rem,1.3rem + .9vw,1.875rem); /* 24–30: tiêu đề lớn nhất của một mục */
+  --fs-nav:clamp(.6875rem,2.9vw,.8125rem);         /* 11–13: thanh điều hướng dưới */
+  --lh-tight:1.3; --lh-body:1.5;                   /* dấu tiếng Việt hai tầng cần ít nhất 1.3 */
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px;
+  --measure:60ch;      /* dòng dài nhất của đoạn văn */
+  --tap:44px;
+}
+body { font-family:var(--font); }
+
+/* ---- Tiêu đề: cùng cấp thì cùng cỡ ở mọi mục ---- */
+.app :is(h1,h2,h3,h4), .auth h2, dialog :is(h2,h3) { line-height:var(--lh-tight); text-wrap:balance; }
+#journey h1, .settings h2, .discovery-hero h2 { font-size:var(--fs-title); font-weight:800; letter-spacing:-.01em; }
+#journey :is(h2,h3), .app .panel .card h3, .app .panel .card-title, .board article h3, .profile-card h3, .set-card h3,
+#menu h3, #explore h3, #admin h3, .board .fund-sea h2, .trip-dates h2, #overview .trip-dates[data-trip-dates-ready] #tripDatesTitle, .custom-places-header h2, #kitBody h3 {
+  font-size:var(--fs-lg); font-weight:700; letter-spacing:0;
+}
+.app h3 small { font-size:var(--fs-sm); font-weight:500; }
+
+/* ---- Đoạn văn: không quá dài, không quá sát ---- */
+.panel p, .panel li { line-height:var(--lh-body); }
+.panel :is(p,.hint,.season-note,.season-sum), .bubble { text-wrap:pretty; }
+.panel :is(p,.hint,.season-sum):not(.vn-say) { max-width:var(--measure); }
+
+/* ---- Khung mục ---- */
+.app > .panel { scrollbar-width:thin; }
+#profileBody, #adminBody { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--layout-gap); align-content:start; }
+#adminBody > * { margin-block:0; }
+.profile-card > :last-child, .app .panel .card > :last-child { margin-bottom:0; }
+.fact { line-height:1.4; padding:var(--sp-2) var(--sp-3); }
+.fact b { font-size:var(--fs-md); }
+.slot-body b, .know-list.rows .kl-main b { font-size:var(--fs-md); }
+
+/* Thẻ gập: nhãn không tự vẽ thêm một thẻ nữa bên trong thẻ */
+details.card > summary, .plan-side .card details > summary, .plan-side .plan-options > summary { padding:var(--sp-1) 0; background:none; box-shadow:none; border-radius:0; }
+#explore .season-plan { padding:var(--sp-2) var(--sp-4); }
+
+/* Kế hoạch: tiêu đề và nút nằm thẳng hàng */
+#explore .plan-title { margin:var(--sp-4) 0 var(--sp-2); }
+#explore .plan-title h3 { margin:0; flex:1 1 auto; min-width:0; }
+.slot-time { font-variant-numeric:tabular-nums; white-space:normal; }
+.slot-cost, .day-total, .price, .menu-price, .leftover-list b { font-variant-numeric:tabular-nums; }
+
+/* Nhóm: ô tên nhóm chiếm trọn hàng để đọc hết chữ gợi ý */
+#createForm #groupName { flex:1 1 100%; }
+.team-start > .card { margin:0; }
+.team-err:empty { display:none; }
+.team-head small { letter-spacing:.01em; }
+.code-box b { white-space:nowrap; }
+.item-img:not(.thumb) .no-photo { font-size:var(--fs-md); }
+
+/* ---- Điện thoại và máy tính bảng ---- */
+@media (max-width:999px) {
+  .hero h1, .app > .hero h1 { font-size:clamp(1rem,5vw,1.25rem); }
+  .app > .tabs .tab:not([hidden]) { letter-spacing:-.01em; }
+  .app > .panel.active { padding-bottom:var(--sp-4); }
+  .app > #chat.active, .app > #menu.active { padding-bottom:0; }
+  .plan-toolbar label { flex:1 1 0; min-width:0; }
+  .plan-toolbar label select { flex:1 1 0; min-width:0; }
+  .discovery-hero { min-height:clamp(104px,18vw,150px); }
+}
+@media (max-width:480px) {
+  .plan-toolbar .sticky-total { flex:1 1 100%; }
+  /* Nhóm sở thích: một hàng vuốt ngang, danh sách địa điểm lên cao hơn */
+  .discovery-collections { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
+  .discovery-collections button { flex:none; }
+  .postcard .tag.tag { font-size:.6875rem; letter-spacing:.08em; }
+}
+
+@media (max-width:345px) {
+  /* Màn hình rất hẹp: nhãn hai chữ dài xuống hai dòng, không chồng lên nhau */
+  .app > .tabs { grid-auto-columns:minmax(0,1fr); }
+  .app > .tabs .tab:not([hidden]) { justify-content:flex-start; padding-top:7px; }
+  .app > .tabs .tab:not([data-tab="profile"]) > span:not(.badge) { width:min-content; white-space:normal; }
+  .app > .hero .trip-tag.trip-tag { font-size:.6875rem; letter-spacing:-.02em; width:calc(100% + 36px); }
+  .code-box b { letter-spacing:.04em; }
+  .beach-hero .hero-copy b { font-size:1rem; }
+  .plan-toolbar { padding:var(--sp-2); column-gap:6px; }
+  .plan-toolbar select { padding-inline:4px 0; }
+  .plan-toolbar label { gap:4px; }
+  .app .board .fund-sea h2 { font-size:1rem; }
+  .fund-sea-title .pill { padding-inline:7px; }
+}
+
+/* ---- Vùng chạm: mọi nút chính cao ít nhất 44px trên màn hình cảm ứng ---- */
+@media (max-width:999px), (pointer:coarse) {
+  #chat .chip, #chat .composer .model-pick, .filter, .discovery-search input, .discovery-collections button, .discovery-card-actions :is(button,a),
+  .place-primary, .plan-toolbar select, .plan-cost-jump, .plan-title button, .day-route a, .day-free button, #editCostsInChat,
+  .set-actions button, .seg button, .actions button, .review-set, .vote-btn, .vote-cats button,
+  #adminBody :is(select,input:not([type=checkbox],[type=radio]),button), .cost-grid :is(select,input),
+  #overview button, #overview .calendarLink, #overview .trip-dates[data-trip-dates-ready] [data-toggle-trip-dates], #overview .sched-side .mark, #overview .fund-sea-actions button,
+  .vn-samples button, .vn-alts button, .vn-quick button, .vn-list button, .swap button, .saved button,
+  .vn-lines input, .hotel-tiers button, .hotel-entry button, .hotel-more, .hotel-card button, #chat .bubble .ha-card .ha-links a { min-height:var(--tap); }
+  #overview .trip-dates[data-trip-dates-ready] [data-toggle-trip-dates] { align-items:center; }
+  #overview .fund-sea-balance button, #overview small .link-btn { min-height:0; }
+  .panel details > summary { min-height:var(--tap); align-content:center; }
+  .discovery-card-actions a, .day-route a { display:inline-flex; align-items:center; }
+  .review-link, .slot-map { display:inline-flex; align-items:center; min-height:var(--tap); }
+  .app[data-trip="vn"] .slot-body > .slot-map { display:flex; width:max-content; margin:0 0 -8px; }
+  .pw .eye { width:var(--tap); height:var(--tap); top:7px; right:5px; }
+  #authLang .seg button { min-height:38px; }
+  /* Hai nút nhỏ ở đầu trang: giữ dáng gọn, nới vùng nhận chạm ra ngoài */
+  .app > .hero :is(.logout,#goAnywhere), .tt-btn { position:relative; }
+  .item-img > .tt-btn { position:absolute; }
+  .app > .hero .logout { min-height:28px; padding-inline:var(--sp-1); }
+  .app > .hero .logout::after { content:""; position:absolute; inset:-12px -3px -2px -8px; }
+  .app > .hero #goAnywhere::after { content:""; position:absolute; inset:-2px -3px -10px -8px; }
+  .item-img:not(.thumb) > .tt-btn { min-height:32px; display:inline-flex; align-items:center; }
+  .item-img:not(.thumb) > .tt-btn::after { content:""; position:absolute; inset:-8px; }
+}
+
+/* ---- Máy tính: dùng cột, không kéo giãn ---- */
+@media (min-width:1000px) {
+  .settings { max-width:720px; }
+  #updateCard { width:100%; max-width:720px; margin-inline:auto; }
+  #menu .discovery-hero { min-height:132px; }
+  .discovery-tools { grid-template-columns:minmax(300px,460px) minmax(0,1fr); align-items:end; column-gap:var(--sp-4); }
+  #profileBody:has(> .profile-card + .profile-card) { grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start; }
+  #chat .messages { padding-inline:clamp(16px,2.4vw,32px); }
+  #chat .bubble { max-width:min(82%,66ch); }
+  .plan-layout { grid-template-columns:minmax(0,1fr) minmax(300px,.5fr); }
+  .app[data-trip] > .hero .logout { min-height:28px; }
+}
