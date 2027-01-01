@@ -122,6 +122,7 @@ function hydrateImages(root) {
           note.rel = "noopener noreferrer";
           note.textContent = credit.label;
           box.append(note);
+          if (credit.about) box.insertAdjacentHTML("beforeend", SongVN.aboutHtml(credit.about));
         }
       };
       img.onerror = () => { if (current()) next(); };
@@ -129,7 +130,7 @@ function hydrateImages(root) {
     };
     const wiki = () => SongVN.itemPhoto(key).then((x) => x ? show(x.s, nameOf(key), noPhoto, { url: x.u, label: "Wikipedia" }) : noPhoto()).catch(noPhoto);
     const noPhoto = () => {
-      if (current() && key.startsWith("vn-")) { const it = CATALOG.find((x) => x.id === key); box.querySelector(".img-skel")?.replaceWith(Object.assign(document.createElement("div"), { className: "no-photo vn-nophoto", textContent: it?.emoji || "📍" })); return; }
+      if (current() && key.startsWith("vn-")) { box.querySelector(".img-skel")?.replaceWith(Object.assign(document.createElement("div"), { className: "no-photo vn-nophoto", innerHTML: small ? vnGuideArt(SongTrip.guide(), 34) : SongVN.fallback(key, SongTrip.guide(), 96) })); return; }
       if (current()) box.querySelector(".img-skel")?.replaceWith(
         Object.assign(document.createElement("div"), {
           className:"no-photo", textContent:small ? "📷" : video ? "Ảnh bìa video chưa khả dụng" : "Chưa có ảnh thật"
@@ -146,8 +147,18 @@ function hydrateImages(root) {
     const fromMedia = next => media
       ? show(fileUrl(media[0], small ? 200 : 640), media[1] || nameOf(key), next, media[2])
       : next();
+    // Nơi ngoài Đà Nẵng: ảnh Wikimedia Commons đã chọn (VNInfo), lỗi thì thử cỡ nhỏ, rồi Wikipedia, rồi hình nhân vật
+    const vnPhoto = () => VNInfo.load().then(() => {
+      const sizes = [...new Set([small ? 250 : SongVN.width(box), 330])];
+      const next = (i) => {
+        const x = i < sizes.length && VNInfo.photo(key, sizes[i]); if (!x) return wiki();
+        const c = SongVN.credit(x), about = c.about && SongVN.aboutText(c.about); if (small) box.title = [about, c.label].filter(Boolean).join(" · ");
+        show(x.src, about || nameOf(key), () => next(i + 1), c);
+      };
+      next(0);
+    });
     const start = () => {
-      if (key.startsWith("vn-") && !userTiktok(key)) return wiki();
+      if (key.startsWith("vn-")) return userTiktok(key) ? fromVideo(vnPhoto) : vnPhoto();
       if (userTiktok(key)) fromVideo(() => fromMedia(noPhoto));
       else fromMedia(() => fromVideo(noPhoto));
     };
