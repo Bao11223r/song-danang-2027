@@ -1,0 +1,106 @@
+/* Muốn đi, Theo tháng, So sánh (vn-tools.js). Dùng lại .vx-pic và .vx-back của vn-explore.css. */
+.vt-bar { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+#journey .vt-bar button { display:flex; align-items:center; justify-content:center; gap:7px; min-height:48px; padding:4px 6px; border:1px solid #c8e0e5; border-radius:14px; background:#fff; color:#123e52; font-size:14px; font-weight:600; white-space:nowrap; }
+:is(.vt-bar,.vt-row,.vt-empty,.vt-heart,.vt-nav) svg { flex:none; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linejoin:round; stroke-linecap:round; }
+.vt-count { min-width:20px; padding:0 5px; box-sizing:border-box; border-radius:99px; background:#006e6e; color:#fff; font-size:12px; line-height:20px; text-align:center; }
+.vt-count[hidden] { display:none; }
+.vt-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+#journey .vt-row button { display:flex; align-items:center; justify-content:center; gap:8px; min-height:48px; padding:4px 10px; border:1px solid #c8e0e5; border-radius:13px; background:#fff; color:#123e52; font-weight:600; }
+:is(.vt-row [aria-pressed="true"],.vt-heart[aria-pressed="true"]) svg { fill:hsl(352 73% 58%); stroke:hsl(352 73% 58%); }
+
+/* tim trên ảnh: nền tối mờ cố định để rõ trên mọi ảnh, sáng hay tối */
+:is(#journey .vx-place,#vnTools) .vt-heart { position:absolute; top:4px; right:4px; z-index:3; display:grid; place-items:center; width:44px; height:44px; padding:0; border:0; border-radius:50%; background:none; color:#fff; cursor:pointer; }
+.vt-heart::before { content:""; position:absolute; inset:4px; border-radius:50%; background:#04202a8c; }
+#journey .vx-place .vt-heart::after { content:none; }
+.vt-heart svg { position:relative; }
+.vt-heart[aria-pressed="true"]::before { background:hsl(0 0% 100% / .95); }
+#journey .vx-place .vt-heart:focus-visible, #vnTools .vt-heart:focus-visible { outline:3px solid #0b8fa0; outline-offset:-1px; }
+
+#vnTools { flex-direction:column; width:min(920px,100vw); max-width:none; height:min(860px,94dvh); max-height:none; margin:auto auto 0; padding:0; overflow:hidden; border:0; border-radius:24px 24px 0 0; background:#f7fbfc; color:#123e52; font-family:inherit; }
+#vnTools[open] { display:flex; }
+#vnTools::backdrop { background:#04202a80; }
+#vnTools :is(h3,p,ul,dl,dd) { margin:0; }
+#vnTools :is(button,select) { font-family:inherit; cursor:pointer; }
+#vnTools :is(button,a,select,summary):focus-visible { outline:3px solid #0b8fa0; outline-offset:2px; }
+#vnTools > header { flex:none; display:flex; align-items:center; gap:6px; padding:10px 6px 8px 10px; border-bottom:1px solid #d7e9ec; }
+#vnTools nav { flex:1; display:flex; gap:4px; min-width:0; }
+#vnTools nav button { flex:0 1 auto; display:flex; align-items:center; justify-content:center; gap:5px; min-height:44px; padding:4px 9px; border:0; border-radius:12px; background:none; color:#3d5b6a; font-size:14px; font-weight:600; white-space:nowrap; }
+#vnTools nav [aria-current] { background:#006e6e; color:#fff; }
+.vt-x { flex:none; width:44px; height:44px; border:0; border-radius:50%; background:none; color:#3d5b6a; font-size:26px; line-height:1; }
+.vt-scroll { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:14px 14px 24px; }
+.vt-months { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px; margin-bottom:14px; }
+.vt-months button { min-height:44px; padding:0; border:1px solid #c8e0e5; border-radius:12px; background:#fff; color:#234a59; font-size:14px; font-weight:600; }
+.vt-months button[aria-pressed="true"] { border-color:#006e6e; background:#006e6e; color:#fff; }
+.vt-set { display:grid; grid-template-columns:1.25fr .9fr 1fr; gap:8px; margin-bottom:16px; }
+[data-view="month"] .vt-set { grid-template-columns:1fr 1fr; }
+.vt-set label, .vt-add { display:grid; gap:4px; min-width:0; color:#4a6876; font-size:13px; }
+.vt-set select, .vt-add select { width:100%; min-width:0; min-height:44px; padding:4px 8px; border:1px solid #c8e0e5; border-radius:12px; background:#fff; color:#123e52; font-size:16px; text-overflow:ellipsis; }
+.vt-body { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
+#vnTools h3 { color:#0c3c49; font-size:18px; line-height:1.3; }
+.vt-basis { color:#4a6876; font-size:13px; line-height:1.5; max-width:70ch; }
+.vt-none, .vt-undo { padding:10px 14px; border-radius:14px; background:#e9f5f6; line-height:1.5; }
+.vt-undo button { min-height:44px; padding:4px 10px; border:0; background:none; color:#075c69; font-size:15px; font-weight:700; }
+
+.vt-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; }
+.vt-card { position:relative; display:flex; flex-direction:column; min-width:0; overflow:hidden; border:1px solid #dcebee; border-radius:18px; background:#fff; }
+.vt-card > div:not(.vx-pic) { flex:1; display:grid; align-content:start; gap:3px; padding:10px 12px 8px; }
+#vnTools .vt-name { padding:0; border:0; background:none; color:#0c3c49; font-size:17px; font-weight:700; line-height:1.25; text-align:left; }
+.vt-name::after { content:""; position:absolute; inset:0 0 45px; z-index:1; border-radius:18px 18px 0 0; }
+#vnTools .vt-name:focus-visible { outline:none; }
+.vt-name:focus-visible::after { outline:3px solid #0b8fa0; outline-offset:-3px; }
+.vt-card p { color:#4a6876; font-size:13px; line-height:1.4; }
+.vt-card .vt-cost { margin-top:2px; }
+.vt-cost :is(b,small) { display:block; }
+.vt-cost b { color:#0c3c49; font-size:15px; font-weight:700; }
+.vt-pick { display:flex; align-items:center; gap:9px; min-height:44px; padding:0 12px; border:0; border-top:1px solid #e3eff1; background:none; color:#075c69; font-size:14px; font-weight:600; }
+#vnTools .vt-pick:focus-visible { outline-offset:-3px; border-radius:0 0 18px 18px; }
+.vt-pick i { display:grid; place-items:center; width:20px; height:20px; box-sizing:border-box; border:2px solid #7fa3ae; border-radius:6px; }
+.vt-pick[aria-pressed="true"] i { border-color:#006e6e; background:#006e6e; }
+.vt-pick[aria-pressed="true"] i::after { content:""; width:9px; height:5px; margin-top:-3px; border-left:2px solid hsl(0 0% 100%); border-bottom:2px solid hsl(0 0% 100%); rotate:-45deg; }
+.vt-over > summary { display:flex; align-items:center; min-height:44px; margin-bottom:8px; color:#075c69; font-weight:600; cursor:pointer; }
+.vt-empty { display:grid; justify-items:center; gap:8px; padding:44px 20px; text-align:center; line-height:1.55; }
+.vt-empty svg { width:40px; height:40px; color:#0b8fa0; }
+.vt-empty b { font-size:18px; }
+.vt-empty p { max-width:38ch; color:#4a6876; }
+.vt-empty button, #vnTools footer button { min-height:48px; padding:6px 18px; border:0; border-radius:13px; background:#006e6e; color:#fff; font-size:15px; font-weight:700; }
+.vt-empty button { margin-top:8px; }
+.vt-say { flex:none; padding:10px 16px; background:#fff3d6; color:#4a3710; font-size:14px; line-height:1.45; }
+.vt-say:empty { display:none; }
+#vnTools footer { flex:none; display:flex; align-items:center; gap:12px; padding:10px 14px calc(10px + env(safe-area-inset-bottom)); border-top:1px solid #d7e9ec; background:#fff; }
+#vnTools footer[hidden] { display:none; }
+#vnTools footer span { flex:1; min-width:0; font-size:14px; line-height:1.35; }
+#vnTools footer button { flex:none; }
+#vnTools footer button:disabled { background:#dbe9ec; color:#4a6876; cursor:default; }
+
+/* ---------- bảng so sánh: tên nơi luôn ở trên khi cuộn ---------- */
+.vt-table { width:calc(100% + 12px); margin:0 -6px; table-layout:fixed; border-collapse:separate; border-spacing:0; font-size:14px; line-height:1.45; }
+.vt-table caption { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.vt-table :is(td,th) { padding:0 6px; vertical-align:top; text-align:left; overflow-wrap:break-word; }
+.vt-table .vx-pic { border-radius:14px; }
+.vt-heads th { position:sticky; top:-14px; z-index:4; background:#f7fbfc; }
+.vt-heads th > span { display:block; padding:10px 0; color:#0c3c49; font-size:16px; font-weight:700; line-height:1.25; }
+.vt-top { position:relative; }
+.vt-drop { position:absolute; top:0; right:0; z-index:3; width:44px; height:44px; padding:0; border:0; border-radius:50%; background:radial-gradient(circle,#04202ab3 0 15px,transparent 16px); color:#fff; font-size:20px; line-height:1; }
+#vnTools .vt-lab th { padding-top:12px; padding-bottom:6px; border-top:1px solid #d7e9ec; color:#17666f; font-size:13px; font-weight:600; }
+.vt-table tbody tr:last-child > td { padding-bottom:16px; }
+.vt-big { display:block; color:#0c3c49; font-size:17px; font-weight:700; line-height:1.3; }
+.vt-table em { display:inline-block; margin:3px 0; padding:1px 8px; border-radius:99px; background:#dff3e4; color:#17613a; font-size:12px; font-style:normal; font-weight:600; }
+.vt-table dl { display:grid; gap:2px; margin-top:6px !important; color:#4a6876; font-size:13px; }
+.vt-table dl div { display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 6px; max-width:200px; }
+.vt-table dd { color:#123e52; font-variant-numeric:tabular-nums; }
+.vt-table ul { display:grid; gap:5px; padding:0; list-style:none; }
+.vt-dim { color:#4a6876; }
+.vt-year { display:grid; grid-template-columns:repeat(12,1fr); gap:2px; max-width:200px; margin:3px 0 7px; }
+.vt-year i { height:8px; border-radius:2px; background:#d3e3e7; }
+.vt-year .on { background:#007878; }
+.vt-look { width:100%; min-height:44px; padding:4px; border:1px solid #c8e0e5; border-radius:12px; background:#fff; color:#075c69; font-size:14px; font-weight:700; }
+@media (max-width:379px) { .vt-set select { padding:4px 2px 4px 6px; font-size:16px; } .vt-set { gap:6px; } .vt-table .vx-pic { aspect-ratio:1; } .vt-nav svg, .vt-bar svg { display:none; } #vnTools nav button { padding:4px 8px; } }
+@media (min-width:700px) {
+  #vnTools { height:min(860px,90dvh); margin:auto; border-radius:24px; }
+  .vt-scroll { padding:18px 22px 28px; } .vt-heads th { top:-18px; }
+  .vt-months { grid-template-columns:repeat(12,minmax(0,1fr)); }
+  [data-view="month"] .vt-set { grid-template-columns:repeat(4,1fr); }
+  .vt-grid { grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:14px; }
+  .vt-table { font-size:15px; } .vt-table :is(td,th) { padding:0 12px; }
+  .vt-table { width:calc(100% + 24px); margin:0 -12px; }
+}
