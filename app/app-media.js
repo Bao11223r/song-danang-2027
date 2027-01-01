@@ -122,6 +122,7 @@ function hydrateImages(root) {
           note.rel = "noopener noreferrer";
           note.textContent = credit.label;
           box.append(note);
+          if (credit.about) box.insertAdjacentHTML("beforeend", SongVN.aboutHtml(credit.about));
         }
       };
       img.onerror = () => { if (current()) next(); };
@@ -129,7 +130,7 @@ function hydrateImages(root) {
     };
     const wiki = () => SongVN.itemPhoto(key).then((x) => x ? show(x.s, nameOf(key), noPhoto, { url: x.u, label: "Wikipedia" }) : noPhoto()).catch(noPhoto);
     const noPhoto = () => {
-      if (current() && key.startsWith("vn-")) { box.querySelector(".img-skel")?.replaceWith(Object.assign(document.createElement("div"), { className: "no-photo vn-nophoto", innerHTML: vnGuideArt(SongTrip.guide(), small ? 34 : 96) })); return; }
+      if (current() && key.startsWith("vn-")) { box.querySelector(".img-skel")?.replaceWith(Object.assign(document.createElement("div"), { className: "no-photo vn-nophoto", innerHTML: small ? vnGuideArt(SongTrip.guide(), 34) : SongVN.fallback(key, SongTrip.guide(), 96) })); return; }
       if (current()) box.querySelector(".img-skel")?.replaceWith(
         Object.assign(document.createElement("div"), {
           className:"no-photo", textContent:small ? "📷" : video ? "Ảnh bìa video chưa khả dụng" : "Chưa có ảnh thật"
@@ -151,8 +152,8 @@ function hydrateImages(root) {
       const sizes = [...new Set([small ? 250 : SongVN.width(box), 330])];
       const next = (i) => {
         const x = i < sizes.length && VNInfo.photo(key, sizes[i]); if (!x) return wiki();
-        const by = [x.by, x.license].filter(Boolean).join(" · "); if (small) box.title = "Ảnh: " + by;
-        show(x.src, nameOf(key), () => next(i + 1), { url: x.page, label: by });
+        const c = SongVN.credit(x), about = c.about && SongVN.aboutText(c.about); if (small) box.title = [about, c.label].filter(Boolean).join(" · ");
+        show(x.src, about || nameOf(key), () => next(i + 1), c);
       };
       next(0);
     });

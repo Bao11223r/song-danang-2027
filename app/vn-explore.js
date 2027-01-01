@@ -28,7 +28,7 @@ const SongExplore = (() => {
   /* ---------- trạng thái ---------- */
   let free = false, sort = "", trip = "", failed = false, asking = false;
   function load() {
-    if (VNInfo.ready || asking) return;
+    if (VNInfo.ready || asking || failed) return; // hỏng thì chờ bấm Thử lại hoặc có mạng lại, không tự lặp
     asking = true; VNInfo.load().then((ok) => { asking = false; failed = !ok; if (!ok && U() && SongTrip.place()) refreshPanels("menu"); });
   }
   // menuFilter dùng chung với trang Đà Nẵng: "photo", "drink" do phần khác đặt được đổi sang nhóm có thật ở đây
@@ -137,9 +137,10 @@ const SongExplore = (() => {
   });
   menu.addEventListener("change", (e) => { if (e.target.matches("[data-vx-sort]")) { sort = e.target.value; again("[data-vx-sort]"); } });
   document.addEventListener("song-info", () => { failed = asking = false; if (U() && SongTrip.place()) refreshPanels("menu"); });
-  document.addEventListener("song-lang", () => { if (U() && SongTrip.place()) refreshPanels("menu"); });
+  document.addEventListener("song-lang", () => { for (const x of document.querySelectorAll("#menu [data-about]")) x.textContent = SongVN.aboutText(x.dataset.about); if (U() && SongTrip.place()) refreshPanels("menu"); });
   // Sửa chi phí, lịch ở mục khác: chỉ cập nhật con số đầu trang và nút lịch, không vẽ lại thẻ
   SongBus.on("data", () => { if (!U() || !SongTrip.place() || $("#vxHead")?.dataset.sig === undefined || $("#vxHead").hidden) return; head(); document.querySelectorAll("[data-vx-plan]").forEach((b) => { if ((b.getAttribute("aria-pressed") === "true") !== planned(b.dataset.vxPlan)) b.outerHTML = planBtn(b.dataset.vxPlan); }); });
+  addEventListener("online", () => { if (failed) { failed = false; if (U() && SongTrip.place()) refreshPanels("menu"); } });
   headNode();
   return { KINDS, kind, price, priceHtml };
 })();
