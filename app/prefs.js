@@ -13,7 +13,13 @@ const SongPrefs = (() => {
       document.head.appendChild(l);
     }
     document.documentElement.dataset.theme = dark ? "dark" : "light";
+    if (document.documentElement.dataset.guide) guideCss();
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0b1d26" : "#07687a");
+  }
+  // Màu theo nhân vật: chỉ tải phần sáng hoặc tối đang dùng
+  function guideCss() {
+    const dark = document.documentElement.dataset.theme === "dark", id = dark ? "guideDarkCss" : "guideCss";
+    if (!document.getElementById(id)) document.head.append(Object.assign(document.createElement("link"), { id, rel: "stylesheet", href: dark ? "guide-dark.css?v=1" : "guide.css?v=1" }));
   }
   paint();
   media.addEventListener("change", paint);
@@ -41,5 +47,5 @@ const SongPrefs = (() => {
     const slot = document.getElementById("authLang");
     if (slot) slot.innerHTML = seg("Ngôn ngữ", SongI18n.LANGS, SongI18n.lang());
   });
-  return { card, setTheme, theme: () => theme };
+  return { guideCss, card, setTheme, theme: () => theme };
 })();

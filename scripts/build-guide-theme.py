@@ -1,4 +1,4 @@
-"""Sinh app/guide.css: đổi màu chủ đạo của cả app theo nhân vật đang mở, từ chính các file CSS sáng và tối.
+"""Sinh app/guide.css (sáng) và app/guide-dark.css (tối): đổi màu chủ đạo của cả app theo nhân vật đang mở, từ chính các file CSS sáng và tối.
    Chạy lại sau build-dark.py mỗi khi sửa màu:  python3 scripts/build-guide-theme.py   (--check: chỉ kiểm tra)
    Cách làm: mọi màu xanh biển được giữ nguyên độ sáng, chỉ thay sắc bằng --gh của nhân vật (hue trong app/system.js),
    nên độ tương phản chữ không đổi và thêm nhân vật mới không phải viết thêm CSS."""
@@ -32,9 +32,12 @@ def rules(css, pre):
 def build():
     read = lambda f: re.sub(r"/\*.*?\*/", "", (D.APP / f).read_text("utf-8"), flags=re.S)
     files = [f for f in re.findall(r'href="([\w-]+\.css)', (D.APP / "index.html").read_text("utf-8"))]
-    return "/* Tự sinh bởi scripts/build-guide-theme.py. Đừng sửa tay. */\n@supports (color:oklch(from red l c h)){\n" + "".join("".join(rules(read(f), LIGHT)) for f in files) + "".join(rules(read("dark.css"), DARK)) + "}\n"
+    wrap = lambda body: "/* Tự sinh bởi scripts/build-guide-theme.py. Đừng sửa tay. */\n@supports (color:oklch(from red l c h)){\n" + body + "}\n"
+    return {"guide.css": wrap("".join("".join(rules(read(f), LIGHT)) for f in files)), "guide-dark.css": wrap("".join(rules(read("dark.css"), DARK)))}
 
 if __name__ == "__main__":
-    target, css = D.APP / "guide.css", build()
-    if "--check" in sys.argv: sys.exit(0 if target.exists() and target.read_text("utf-8") == css else "guide.css chưa cập nhật: chạy python3 scripts/build-guide-theme.py")
-    target.write_text(css, "utf-8"); print(f"Đã sinh guide.css ({len(css) // 1024} KB)")
+    for name, css in build().items():
+        target = D.APP / name
+        if "--check" in sys.argv:
+            if not target.exists() or target.read_text("utf-8") != css: sys.exit(name + " chưa cập nhật: chạy python3 scripts/build-guide-theme.py")
+        else: target.write_text(css, "utf-8"); print(f"Đã sinh {name} ({len(css) // 1024} KB)")

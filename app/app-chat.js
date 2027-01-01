@@ -41,7 +41,7 @@ function setChips(list) {
     b.onclick = () => handle(o.value, o.label);
     chipsEl.appendChild(b);
   });
-  chipsEl.scrollLeft = 0;
+  requestAnimationFrame(() => { chipsEl.scrollLeft = 0; }); // đặt ngay sẽ buộc trình duyệt tính lại bố cục giữa chừng
 }
 const opts = (obj) => Object.entries(obj).map(([value, v]) => ({ label: typeof v === "string" ? v : v.label, value: "__" + value }));
 

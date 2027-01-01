@@ -69,7 +69,7 @@ const SongTrip = (() => {
     flow = null; editing = null; proposal = null; pendingAmount = 0; pendingTail = null; hist.length = 0; bot.last = null;
     setChips([]); HotelAdvice.reset(); Talk.reset(); menuFilter = "all"; $("#discoveryQuery").value = "";
     for (const id of ["overview", "adminBody", "exploreBody", "profileBody", "menuBody"]) { const el = document.getElementById(id); if (el) el.replaceChildren(); }
-    Team.reset(); refreshPanels("overview", "explore", "profile", "menu", "admin"); refreshAll();
+    Team.reset(); for (const x of ["overview", "explore", "profile", "menu", "admin"]) unrenderedPanels.add(x); refreshHeader(); SongBus.emit("data"); // mỗi mục chỉ vẽ một lần, lúc được mở
   }
 
   /* ---------- đổi khung theo nơi đến ---------- */
@@ -79,7 +79,7 @@ const SongTrip = (() => {
     app.dataset.trip = P().trip === "danang" ? "danang" : p ? "vn" : "none"; app.dataset.g = guide();
     if (p && p.guide !== "song") app.style.setProperty("--guide-img", `url("data:image/svg+xml,${encodeURIComponent(vnGuideArt(p.guide).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '))}")`);
     const root = document.documentElement, own = p && p.guide !== "song"; // màu chủ đạo cả app theo nhân vật (guide.css)
-    if (own) { if (!$("#guideCss")) document.head.append(Object.assign(document.createElement("link"), { id: "guideCss", rel: "stylesheet", href: "guide.css?v=1" })); root.style.setProperty("--gh", VN_GUIDES[p.guide].hue); root.dataset.guide = p.guide; } else delete root.dataset.guide;
+    if (own) { root.style.setProperty("--gh", VN_GUIDES[p.guide].hue); root.dataset.guide = p.guide; SongPrefs.guideCss(); } else delete root.dataset.guide;
     app.toggleAttribute("data-own-guide", Boolean(p && p.guide !== "song"));
     words();
     const q = $("#discoveryQuery"); q.placeholder = p ? `${p.sights[0]}, ${p.foods[0].toLowerCase()}…` : L("Sơn Trà, mì Quảng, khách sạn…", "Son Tra, Mi Quang, hotels…");
@@ -151,7 +151,7 @@ const SongTrip = (() => {
   // Người đã làm quen với Sóng: chỉ hỏi những gì chuyến mới còn thiếu, phần còn lại tự điền và cho sửa
   function prefill() {
     const p = P(), to = place(); if (!p.occupation || !p.freq || !p.styles || !p.budget || !p.from || p.onboarded) return false;
-    p.travel ||= VNPlan.best(to, p.from); p.months ??= maxMonths(U()); p.onboarded = true; U().plan = VNPlan.all(to); saveDb(); refreshAll(); return true;
+    p.travel ||= VNPlan.best(to, p.from); p.months ??= maxMonths(U()); p.onboarded = true; U().plan = VNPlan.all(to); saveDb(); refreshHeader(); return true;
   }
 
   /* ---------- trò chuyện ---------- */

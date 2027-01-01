@@ -27,6 +27,7 @@ const SongVN = (() => {
     SongTrip.migrate();
     if (!p.trip && (p.onboarded || p.name || u.group)) p.trip = "danang"; // tài khoản cũ và người đã có nhóm
     SongTrip.apply(); labels(); refreshAll();
+    setTimeout(() => SongPrefs.guideCss(), 2500); // tải sẵn lúc rảnh để lần đổi chuyến đầu không bị nháy màu
     if (p.trip) return false;
     show(); return true;
   }
