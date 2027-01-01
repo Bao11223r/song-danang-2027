@@ -626,6 +626,11 @@ html[data-theme=dark] .vn-scene{background:radial-gradient(circle at 50% 85%,col
 html[data-theme=dark] .vn-nophoto{background:var(--guide-soft)}
 html[data-theme=dark] .vn-stay a{border:1px solid #314548;color:#99d1dc}
 html[data-theme=dark] .app[data-trip="vn"] .item-img.thumb:not([data-img]){background:var(--guide-soft)}
+html[data-theme=dark] #tripSheet{border:0;background:#112126;color:#b6daee}
+html[data-theme=dark] #tripSheet::backdrop{background:#04202a80}
+html[data-theme=dark] #tripSheet [aria-current]{border-color:#006e6e;box-shadow:0 0 0 1px #01020399}
+html[data-theme=dark] .vn-sheet-foot button{border:1px solid #314548;background:#112126;color:#99d1dc}
+html[data-theme=dark] .vn-sheet-foot .vn-go{border:0;background:#006e6e;color:#fff}
 
 html[data-theme=dark] .vn-say b{color:color-mix(in oklab,var(--guide) 50%,#fff)}
 /* ---------- chỉnh tay ---------- */

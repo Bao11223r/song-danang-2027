@@ -20,7 +20,7 @@
 .app[data-trip="none"] #goAnywhere { display:none; }
 #goAnywhere { margin-left:auto; min-height:32px; padding:4px 10px; border:1px solid #bfe0e4; border-radius:12px; background:#fff; color:#075c69; font-family:inherit; font-size:12px; font-weight:600; line-height:1.2; cursor:pointer; white-space:nowrap; }
 @media (max-width:999px) { .tab[data-tab="journey"], .app[data-trip="none"] > .tabs { display:none !important; } }
-@media (min-width:1000px) { #goAnywhere { display:none; } #journey.active { max-width:860px; width:100%; margin-inline:auto; } .app:has(> #journey.active) { grid-template-rows:0 minmax(0,1fr); row-gap:0; } }
+@media (min-width:1000px) { #journey.active { max-width:860px; width:100%; margin-inline:auto; } .app:has(> #journey.active) { grid-template-rows:0 minmax(0,1fr); row-gap:0; } }
 
 .vn-top { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-top:6px; }
 .vn-gear { width:44px; height:44px; border:0; border-radius:50%; background:#e6f3f5; font-size:18px; }
@@ -111,3 +111,13 @@
 .app[data-trip="vn"] .slot-body > .slot-map { display:table; margin-top:2px; }
 .app[data-trip="vn"] .item-img.thumb:not([data-img]) { display:grid; place-items:center; background:var(--guide-soft); }
 .app[data-trip="vn"] .item-img.thumb:not([data-img]) > span { display:block; font-size:20px; }
+#tripSheet { width:min(440px,calc(100vw - 24px)); max-height:80dvh; padding:20px; border:0; border-radius:24px; background:#fff; color:#123e52; overflow:auto; }
+#tripSheet::backdrop { background:#04202a80; }
+#tripSheet h2 { margin:0 0 12px; font-size:20px; }
+#tripSheet button { font:inherit; cursor:pointer; }
+#tripSheet [aria-current] { border-color:#006e6e; box-shadow:0 0 0 1px #006e6e; }
+.vn-sheet-foot { display:flex; gap:8px; margin-top:14px; }
+.vn-sheet-foot button { min-height:48px; padding:8px 18px; border:1px solid #cce4e8; border-radius:13px; background:#fff; color:#075c69; }
+.vn-sheet-foot .vn-go { flex:1; border:0; background:#006e6e; color:#fff; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration:.28s; }
+.app[data-own-guide] .fund-sea-mascot img { translate:0 -34%; scale:.8; }

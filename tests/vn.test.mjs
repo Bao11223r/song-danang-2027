@@ -1,7 +1,7 @@
 /* Cả nước: dữ liệu nơi đến, hiểu câu "muốn đi đâu", chọn đúng nhân vật, chi phí, chia lịch. */
 import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs"; import vm from "node:vm";
 const c = { console }; vm.createContext(c);
-vm.runInContext(["vn-data.js", "vn-engine.js"].map((f) => fs.readFileSync(new URL("../app/" + f, import.meta.url), "utf8")).join("\n") + ";globalThis.X={VN_PLACES,VN_GUIDES,VN_ORIGINS,VNEngine,vnGuideArt}", c);
+vm.runInContext(["system.js", "vn-data.js", "vn-engine.js"].map((f) => fs.readFileSync(new URL("../app/" + f, import.meta.url), "utf8")).join("\n") + ";globalThis.X={VN_PLACES,VN_GUIDES,VN_ORIGINS,VNEngine,vnGuideArt}", c);
 const { VN_PLACES, VN_GUIDES, VNEngine: E, vnGuideArt } = c.X;
 const find = (t) => E.find(t);
 
@@ -64,7 +64,7 @@ test("Mức góp hằng tháng đủ tiền trước ngày đi", () => {
 });
 test("Dự toán ngoài Đà Nẵng: cùng khuôn với Đà Nẵng, cộng đúng, lịch nằm trong giờ ở đó", () => {
   const load = (f) => fs.readFileSync(new URL("../app/" + f, import.meta.url), "utf8"), b = { console }; vm.createContext(b);
-  vm.runInContext(["hotel-data.js", "data.js", "functions/budget.js", "vn-data.js", "vn-engine.js"].map(load).join("\n") + ";globalThis.Y={VN_PLACES,VNPlan,calculateBudget,tripWindow,budgetData,tripDaySlots,TRIP_MINUTE}", b);
+  vm.runInContext(["hotel-data.js", "data.js", "functions/budget.js", "system.js", "vn-data.js", "vn-engine.js"].map(load).join("\n") + ";globalThis.Y={VN_PLACES,VNPlan,calculateBudget,tripWindow,budgetData,tripDaySlots,TRIP_MINUTE}", b);
   const { VN_PLACES, VNPlan, calculateBudget, tripWindow, budgetData, tripDaySlots, TRIP_MINUTE } = b.Y, dn = calculateBudget(budgetData, { profile: { styles: [], travel: "plane" }, plan: {} });
   for (const place of VN_PLACES) {
     if (place.id === "danang") { assert.equal(VNPlan.of({ trip: "danang" }), null); continue; }

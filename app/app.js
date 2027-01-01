@@ -27,7 +27,7 @@ function enterApp() {
   startTrip();
 }
 // Làm quen rồi lập quỹ (người mới), hoặc mở Tổng quan (đã có kế hoạch)
-function startTrip() {
+function startTrip(tab = null, back = false) {
   const u0 = U(), p = P();
   if (!p.onboarded) {
     if (!p.name) {
@@ -35,16 +35,18 @@ function startTrip() {
       else bot("Xin chào! 👋 Mình là <b>Sóng</b> 🌊. Bạn chọn ngày đi và ngày về ở Tổng quan trước để mình tính thời gian ở Đà Nẵng. Sau đó mình hỏi vài câu để lập kế hoạch chi phí và lịch góp riêng nha!");
       if (!currentTrip(u0).confirmed) switchTab("overview");
     } else if (SongTrip.place()) bot(esc(SongTrip.hi()));
+    else if (back) return switchTab("chat"); 
     if (!nextStep()) return finishSurvey();
     return ask(nextStep());
   }
-  let nextTab = "overview";
+  let nextTab = tab || "overview";
   try {
     const savedTab = sessionStorage.getItem("song.updateTab");
     sessionStorage.removeItem("song.updateTab");
     if (["overview", "chat", "menu", "explore", "profile", "admin", "settings"].includes(savedTab)) nextTab = savedTab;
   } catch {}
   switchTab(nextTab);
+  if (back) return; // quay lại chuyến đã nói chuyện trong phiên này: giữ nguyên đoạn chat
   greet();
   maybeNotify();
 }

@@ -127,7 +127,7 @@ function renderTripDates(panel, u) {
   }
   const trip = currentTrip(u);
   card.toggleAttribute("data-trip-dates-ready", trip.confirmed);
-  const own = VNPlan.of(u.profile);
+  const own = VNPlan.target(u.profile);
   const mode = own ? VNPlan.chosen(own, u.profile).label : (TRAVEL_OPTIONS[u.profile.travel] || TRAVEL_OPTIONS.plane).label.replace(" (khứ hồi)", "");
   const summary = card.querySelector(".trip-date-summary");
   if (!trip.confirmed) {

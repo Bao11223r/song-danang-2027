@@ -531,7 +531,7 @@ const Team = (() => {
       if (toSong && question.length >= 4 && (!reply || /^Mình nghe nè!/.test(reply)) && typeof SongAI !== "undefined" && SongAI.enabled()) {
         try {
           const hist = ((st && st.msgs) || []).slice(-6).map((m) => ({ role: m.kind === "user" ? "user" : "assistant", text: String(m.text || "").replace(/\[\[[^\]]*\]\]/g, "").slice(0, 300) }));
-          reply = SongAI.tidy(SongTrip.place() ? (await SongAI.askGuide(question, hist, SongTrip.guide(), { place: SongTrip.name(), sights: SongTrip.place().sights.join(", "), foods: SongTrip.place().foods.join(", ") })).reply : await SongAI.askGroup(question, hist)).slice(0, 900) + "\n✨ (AI)";
+          reply = SongActions.extract(SongAI.tidy(SongTrip.place() ? (await SongAI.askGuide(question, hist, SongTrip.guide(), { place: SongTrip.name(), sights: SongTrip.place().sights.join(", "), foods: SongTrip.place().foods.join(", ") })).reply : await SongAI.askGroup(question, hist))).text.slice(0, 900) + "\n✨ (AI)";
         } catch { /* AI lỗi: giữ câu trả lời của quy tắc */ }
       }
       if (reply) await post(reply, "bot");

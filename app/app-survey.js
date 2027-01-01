@@ -66,7 +66,8 @@ function profileSummary(p, asRows) {
     ["Quần áo, đồ biển", fmt(pl.personal[0].amount)], ["Quà", fmt(pl.personal[1].amount)],
   ];
   const own = VNPlan.of(p);
-  if (own) { const skip = ["Khách sạn", "Phòng đã chọn", "Ở phòng", "Xe máy", "Bà Nà"]; for (let i = rows.length - 1; i >= 0; i--) if (skip.includes(rows[i][0])) rows.splice(i, 1); rows.find((r) => r[0] === "Đi lại")[1] = `${esc(SongTrip.home())} → ${esc(own.name)} · ${VNPlan.chosen(own, p).label}`; }
+  if (own) { const skip = ["Khách sạn", "Phòng đã chọn", "Ở phòng", "Xe máy", "Bà Nà"]; for (let i = rows.length - 1; i >= 0; i--) if (skip.includes(rows[i][0])) rows.splice(i, 1); }
+  { const t = VNPlan.target(p); if (t) rows.find((r) => r[0] === "Đi lại")[1] = `${esc(SongTrip.home())} → ${esc(t.name)} · ${VNPlan.chosen(t, p).label}`; }
   if (asRows) return rows;
   return `<div class="fare"><table>${rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join("")}</table></div>`;
 }
@@ -80,7 +81,7 @@ function changedRows(beforeRows, afterRows) {
 function editMenu() {
   const p = P();
   bot(`✏️ <b>Thông tin bạn đã khai</b>${profileSummary(p)}Bạn muốn sửa mục nào? Sóng chỉ hỏi lại mục đó rồi tính lại chi phí và lịch góp. Tiền đã góp vẫn giữ nguyên.<br><span class="hint">Mẹo: nhắn thẳng cũng được, ví dụ “đổi tuổi thành 24”, “góp hàng tuần thôi”, “ở 3 sao”, “đổi hãng sang Bamboo”, “rút 2 triệu khỏi quỹ”, “đổi ngày đi sang 20/6”, “bỏ Bà Nà khỏi kế hoạch”.</span>`,
-    [...Object.entries(EDIT_GROUPS).filter(([k]) => VNPlan.of(p) ? !["lodging", "transport", "bana"].includes(k) : k !== "from").map(([k, g]) => ({ label: g.label, value: "__edit:" + k })),
+    [...Object.entries(EDIT_GROUPS).filter(([k]) => !VNPlan.of(p) || !["lodging", "transport", "bana"].includes(k)).map(([k, g]) => ({ label: g.label, value: "__edit:" + k })),
       { label: "💵 Tiền trong quỹ", value: "__fund:menu" },
       { label: "🔄 Làm lại từ đầu", value: "__redo" }, { label: "✖️ Thôi", value: "__cancel_edit" }]);
 }
@@ -90,7 +91,7 @@ function startEdit(key, lodging) {
   if (!g) return editMenu();
   const p = P();
   editing = {before:{...p}, draft:{...p}, replan:!!g.replan, key};
-  if (key === "travel") return VNPlan.of(p) ? (editing.draft.travel = null, ask(nextStep() || "vntravel")) : ask("travel");
+  if (key === "travel") return VNPlan.target(p) ? (editing.draft.travel = null, ask(nextStep() || "vntravel")) : ask("travel");
   if (VNPlan.of(p) && ["lodging", "transport", "bana"].includes(key)) { editing = null; return editMenu(); }
   if (key === "lodging") {
     editing.draft.lodging = lodging || {};
@@ -173,8 +174,10 @@ function nextStep() {
     if (stayStep) return stayStep;
   }
   if (!p.budget) return "budget";
-  if (!p.travel || !TRAVEL_OPTIONS[p.travel]) return "travel";
-  if (p.travel === "plane" && p.carrier === undefined) return "carrier";
+  if (editing?.key === "from" && !p.from) return "vnfrom";
+  if (VNPlan.away(p)) { if (!p.travel) { if (VNPlan.options(VNPlan.away(p), p.from).length > 1) return "vntravel"; p.travel = "bus"; } }
+  else if (!p.travel || !TRAVEL_OPTIONS[p.travel]) return "travel";
+  if (!VNPlan.away(p) && p.travel === "plane" && p.carrier === undefined) return "carrier";
   if (!p.lodging && !numberAnswered(p, "room")) return "room";
   if (!p.transport) return "transport";
   if (p.bana === undefined) return "bana";

@@ -56,7 +56,8 @@ def guide_gone(c, guide): return guide == "Sóng" or ("Sóng" in c.p.get_attribu
 def test_quy_tach_rieng_va_doi_chuyen(app):
     c = app.new_user("vnquy1", WORKER); p = c.p
     c.say("góp 500k"); c.say("__yes"); fund = c.js("computePlan(U()).fund"); assert c.js("paid(U())") == 500000
-    assert "Mây" in c.say("mình muốn đi Sa Pa chơi"); p.wait_for_timeout(500); p.click("[data-choose]"); p.wait_for_timeout(300)
+    c.say("mình muốn đi Sa Pa chơi"); p.wait_for_timeout(300)
+    assert c.js("P().trip") == "sapa" and p.is_visible("#chat") and "Mây" in p.inner_text("#messages")  # nói là chuyển luôn
     assert c.js("paid(U())") == 0
     tab(c, "chat"); c.say("góp 200k"); last = c.say("__yes"); assert "200.000đ" in last and "Mây" in last
     tab(c, "overview"); assert "200.000đ" in p.inner_text(".fund-sea-paid") and "Quỹ đi Sa Pa" in p.inner_text(".fund-sea")
@@ -68,15 +69,15 @@ def test_quy_tach_rieng_va_doi_chuyen(app):
     c.js("SongVN.choose('danang')"); p.wait_for_timeout(200); assert c.js("[paid(U()), computePlan(U()).fund]") == [500000, fund]
     c.js("SongVN.choose('sapa')"); p.wait_for_timeout(200); assert c.js("paid(U())") == 200000
     # nhắn nơi khác khi đang ở Sa Pa: nhân vật mới ra
-    tab(c, "chat"); c.say("thôi mình muốn đi Phú Quốc"); p.wait_for_timeout(500); assert shown(c) == ["phuquoc", "song"]
-    p.on("dialog", lambda d: d.accept()); p.click('[data-drop="sapa"]'); p.wait_for_timeout(200)
-    assert c.js("[P().trip, paid(U()), 'sapa' in (U().tripBox||{})]") == ["danang", 500000, False] and app.errors == []
+    tab(c, "chat"); c.say("thôi mình muốn đi Phú Quốc"); p.wait_for_timeout(300); assert c.js("P().trip") == "phuquoc" and p.is_visible("#chat")
+    c.js("SongVN.show()"); p.on("dialog", lambda d: d.accept()); p.click('[data-drop="sapa"]'); p.wait_for_timeout(200)
+    assert c.js("[P().trip, paid(U()), 'sapa' in (U().tripBox||{})]") == ["phuquoc", 0, False] and app.errors == []
 
 def test_hoi_ai_va_khi_mat_ai(app):
     calls = len(app.ai_calls)
     c = app.new_user("vnai1", WORKER, ai=lambda b: "**Dậy** trước 5 giờ nhé."); p = c.p; go(c, "Sa Pa"); tab(c, "chat")
     assert "Dậy trước 5 giờ" in c.say("Mấy giờ dậy săn mây?")
-    b = app.ai_calls[-1]["body"]; assert b["guide"] == "may" and b["context"]["place"] == "Sa Pa" and not {"name", "fund", "paid", "income"} & set(b["context"])
+    b = app.ai_calls[-1]["body"]; assert b["guide"] == "may" and b["context"]["place"] == "Sa Pa" and not {"name", "income", "age"} & set(b["context"]) and "Fansipan" in b["context"]["plan"]
     n = len(app.ai_calls); assert "đã góp" in c.say("còn thiếu bao nhiêu").lower() and len(app.ai_calls) == n
     assert "115" in c.say("mình không muốn sống nữa") and len(app.ai_calls) == n
     c.say("<img src=x onerror=alert(1)>"); assert p.locator("#messages img[src=x]").count() == 0

@@ -5,13 +5,12 @@
 const SongTrip = (() => {
   const E = VNEngine, L = (vi, e) => typeof SongI18n !== "undefined" && SongI18n.lang() !== "vi" ? e : vi;
   const DN = [...CATALOG];
-  const U_KEYS = ["contributions", "plan", "shifts", "expenses", "group", "groupSeen", "votes", "vote", "fundArchive", "customPlaces", "createdAt", "calendarLink"];
-  const P_KEYS = ["departDate", "returnDate", "departTime", "returnTime", "travel", "carrier", "lodging", "room", "roomAnswer", "transport", "bana", "gear", "gearAmt", "gearAmtAnswer", "shopping", "shopAmt", "shopAmtAnswer", "months", "monthsAnswer", "kit", "onboarded", "edits", "days", "people", "watchAck", "hotelNudgeAt"];
+  const U_KEYS = SONG_SYSTEM.keys.tripData, P_KEYS = SONG_SYSTEM.keys.trip; // khai báo ở system.js
   const place = () => U() ? VNPlan.of(P()) : null;
   const guide = () => place()?.guide || "song";
   const name = () => place()?.name || "Đà Nẵng";
   const gname = () => VN_GUIDES[guide()].name;
-  const home = () => E.origin(P().from)?.name || (place() ? "nơi xuất phát" : "Hà Nội");
+  const home = () => E.origin(P().from)?.name || (place() ? L("nơi xuất phát", "your starting city") : "Hà Nội");
   const spot = () => { const p = place(); return p ? { lat: p.lat, lon: p.lon } : { lat: 16.0544, lon: 108.2022 }; };
   const goodMonths = (p) => { const s = new Set(p.months), runs = []; for (let m = 1; m <= 12; m++) if (s.has(m) && !s.has((m + 10) % 12 + 1)) { let e = m; while (s.has(e % 12 + 1) && e % 12 + 1 !== m) e = e % 12 + 1; runs.push(m === e ? `tháng ${m}` : `tháng ${m}–${e}`); } return runs.join(" và ") || "quanh năm"; };
 
@@ -41,8 +40,12 @@ const SongTrip = (() => {
     for (const k of P_KEYS) if (box.p[k] === undefined) delete p[k]; else p[k] = box.p[k];
     u.contributions ||= []; u.plan ||= {};
   }
+  // Đoạn trò chuyện của từng chuyến được giữ trong phiên này: quay lại chuyến cũ thì thấy tiếp, không lẫn sang nhân vật khác
+  const talks = new Map(), talkKey = (id) => db.session + ":" + id;
+  const stash = (id) => { if (id && msgs.childElementCount) talks.set(talkKey(id), { nodes: [...msgs.childNodes].filter((n) => !n.classList?.contains("is-typing")), hist: [...hist] }); };
   function enter(id, q = null, silent = false) {
-    const u = U(), p = P(), to = E.byId(id); if (!u || !to) return;
+    const u = U(), p = P(), to = E.byId(id); if (!u || !to) return false;
+    if (!silent && p.trip !== id) { SongAI.newTurn(); stash(p.trip); msgs.replaceChildren(); }
     if (p.trip !== id) {
       u.tripBox ||= {};
       // Hồ sơ chưa gắn nơi nào (tài khoản mới): giữ chỗ hiện tại cho chuyến đầu tiên
@@ -50,18 +53,21 @@ const SongTrip = (() => {
       delete u.tripBox[id]; p.trip = id;
       u.role = u.group?.leader ? "admin" : p.trip === "danang" ? u.role : "member";
     }
+    if (q) { if (q.from) p.from = q.from; if (q.days && !p.departDate) p.days = q.days; if (q.people) p.people = q.people; }
     if (id !== "danang") {
-      if (q) { if (q.from) p.from = q.from; if (q.days) p.days = q.days; if (q.people) p.people = q.people; }
       if (!p.from && boxed().includes("danang") && u.tripBox.danang.p.onboarded) p.from = "hanoi"; // chuyến Đà Nẵng của app luôn đi từ Hà Nội
       if (!Object.keys(u.plan).length) u.plan = VNPlan.all(to);
     }
     apply();
-    if (!silent) { saveDb(); resetScreens(); }
+    if (silent) return false;
+    saveDb(); resetScreens();
+    const old = talks.get(talkKey(id)); if (!old) return false;
+    msgs.append(...old.nodes); hist.push(...old.hist); setChips(menuChips()); scrollChatToEnd(); return true;
   }
-  function drop(id) { const u = U(); if (P().trip === id) { const next = boxed().find((x) => x !== id); if (next) { enter(next, null, true); } else { put(fresh()); P().trip = null; } } if (u.tripBox) delete u.tripBox[id]; apply(); saveDb(); resetScreens(); }
+  function drop(id) { const u = U(); if (P().trip === id) { const next = boxed().find((x) => x !== id); if (next) { enter(next, null, true); } else { put(fresh()); P().trip = null; } } if (u.tripBox) delete u.tripBox[id]; talks.delete(talkKey(id)); apply(); saveDb(); msgs.replaceChildren(); resetScreens(); }
   function resetScreens() {
     flow = null; editing = null; proposal = null; pendingAmount = 0; pendingTail = null; hist.length = 0; bot.last = null;
-    msgs.innerHTML = ""; setChips([]); HotelAdvice.reset(); Talk.reset(); menuFilter = "all"; $("#discoveryQuery").value = "";
+    setChips([]); HotelAdvice.reset(); Talk.reset(); menuFilter = "all"; $("#discoveryQuery").value = "";
     for (const id of ["overview", "adminBody", "exploreBody", "profileBody", "menuBody"]) { const el = document.getElementById(id); if (el) el.replaceChildren(); }
     Team.reset(); refreshPanels("overview", "explore", "profile", "menu", "admin"); refreshAll();
   }
@@ -72,6 +78,8 @@ const SongTrip = (() => {
     if (CATALOG[0]?.id !== want[0].id) CATALOG.splice(0, CATALOG.length, ...want);
     app.dataset.trip = P().trip === "danang" ? "danang" : p ? "vn" : "none"; app.dataset.g = guide();
     if (p && p.guide !== "song") app.style.setProperty("--guide-img", `url("data:image/svg+xml,${encodeURIComponent(vnGuideArt(p.guide).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '))}")`);
+    const root = document.documentElement, own = p && p.guide !== "song"; // màu chủ đạo cả app theo nhân vật (guide.css)
+    if (own) { if (!$("#guideCss")) document.head.append(Object.assign(document.createElement("link"), { id: "guideCss", rel: "stylesheet", href: "guide.css?v=1" })); root.style.setProperty("--gh", VN_GUIDES[p.guide].hue); root.dataset.guide = p.guide; } else delete root.dataset.guide;
     app.toggleAttribute("data-own-guide", Boolean(p && p.guide !== "song"));
     words();
     const q = $("#discoveryQuery"); q.placeholder = p ? `${p.sights[0]}, ${p.foods[0].toLowerCase()}…` : L("Sơn Trà, mì Quảng, khách sạn…", "Son Tra, Mi Quang, hotels…");
@@ -151,37 +159,42 @@ const SongTrip = (() => {
   const hi = () => { const g = VN_GUIDES[guide()]; return L(...g.hi); };
   const quick = () => ["Nên đi mùa nào?", "Ăn gì ngon?", "Chơi ở đâu?", "Cần mang gì?"];
   const chips0 = menuChips;
-  menuChips = function () { const c = chips0(); return !place() || !c.length ? c : [...quick().slice(0, 2).map((x) => ({ label: x, value: x })), ...c.filter((x) => x.value !== "__trip" && x.value !== "__advice:start" && x.value !== "__talk"), ...quick().slice(2).map((x) => ({ label: x, value: x }))]; };
+  menuChips = function () { const c = chips0(); if (c.length && list().length > 1) c.push({ label: L("🧭 Đổi chuyến", "🧭 Switch trip"), value: "__trips" }); return !place() || !c.length ? c : [...quick().slice(0, 2).map((x) => ({ label: x, value: x })), ...c.filter((x) => x.value !== "__trip" && x.value !== "__advice:start" && x.value !== "__talk"), ...quick().slice(2).map((x) => ({ label: x, value: x }))]; };
   const greet0 = greet;
   greet = function () {
     if (!place()) return greet0();
     if (!P().onboarded) return greet0();
     wave(); bot(`Chào <b data-keep>${esc(P().name)}</b>! 👋 ${esc(hi())}`, menuChips()); setTimeout(calendarCheck, 1800);
   };
-  const PACK = { song: "Kem chống nắng, mũ, đồ bơi, dép đi cát, túi chống nước, thuốc say sóng nếu đi tàu.", may: "Áo ấm, áo gió hoặc áo mưa, giày bám tốt, khăn, thuốc say xe, sạc dự phòng.", pho: "Giày đi bộ êm, ô gấp, túi đeo chéo có khóa, sạc dự phòng.", den: "Quần áo kín vai và gối để vào chùa, lăng; giày dễ cởi; nón, nước uống.", sen: "Đồ mỏng nhẹ, nón, dép quai hậu, thuốc chống muỗi, túi chống nước khi đi xuồng.", la: "Giày kín mũi bám tốt, quần dài, tất dày, thuốc chống côn trùng, đèn pin, áo mưa mỏng." };
-  const PACK_EN = { song: "Sunscreen, hat, swimwear, sandals, a dry bag, and motion-sickness tablets if you take a boat.", may: "Warm layers, a raincoat, grippy shoes, a scarf, motion-sickness tablets, a power bank.", pho: "Comfortable walking shoes, a folding umbrella, a zipped bag, a power bank.", den: "Clothes that cover shoulders and knees for temples, slip-on shoes, a hat, water.", sen: "Light clothes, a hat, strapped sandals, insect repellent, a dry bag for the boat.", la: "Closed grippy shoes, long trousers, thick socks, insect repellent, a torch, a light raincoat." };
   // Trả lời khi AI tắt hoặc mất mạng: chỉ từ dữ liệu có trong app
   function local(text) {
     const p = place(), s = " " + E.norm(text) + " ", is = (...w) => w.some((x) => s.includes(" " + x + " "));
-    if (is("mang gi", "chuan bi", "mang theo", "do dac", "pack", "bring")) return L(PACK[p.guide], PACK_EN[p.guide]);
+    if (is("mang gi", "chuan bi", "mang theo", "do dac", "pack", "bring")) return L(...VN_GUIDES[p.guide].pack);
     if (is("mua nao", "thang may", "khi nao", "thang nao", "thoi tiet", "when", "weather", "season")) return L(`${seasonText()} Dự báo mấy ngày tới có ở Tổng quan.`, `Good months for ${p.name}: ${p.months.join(", ")}. The forecast is on the Overview tab.`);
     if (is("an", "mon", "dac san", "am thuc", "quan", "eat", "food", "dish")) return L(`Nên thử: ${p.foods.join(", ")}. ${gname()} chưa có danh sách quán đã kiểm chứng ở đây.`, `Try: ${p.foods.join(", ")}. I don't have a verified list of restaurants here.`);
     if (is("di chuyen", "di bang gi", "may bay", "xe", "tau", "duong", "bao xa", "get there", "flight", "bus", "train", "far")) { const t = E.travel(p, P().from); return t ? L(`Từ ${t.from}: khoảng ${t.road} km (ước tính). ${VNPlan.options(p, P().from).map((o) => `${o.label} ~${fmt(o.amount)} khứ hồi`).join("; ")}. Đây là mức giả định, giờ và giá vé bạn xem ở hãng.`, `From ${t.from}: roughly ${t.road} km. Check times and fares with the operator.`) : ""; }
     if (is("choi", "di dau", "diem", "tham quan", "xem", "see", "do", "visit")) return L(`${p.name} có: ${p.sights.join(", ")}. Lịch từng ngày nằm ở mục Kế hoạch.`, `In ${p.name}: ${p.sights.join(", ")}. The day-by-day plan is under Plan.`);
     return "";
   }
-  const speak = (text, note = "") => bot(`<div data-keep>${esc(text).replace(/\n+/g, "<br>")}</div>${note ? `<span class="hint">${esc(note)}</span>` : ""}`, menuChips());
+  const speak = (text, note = "", doing = []) => bot(`<div data-keep>${esc(text).replace(/\n+/g, "<br>")}</div>${note ? `<span class="hint">${esc(note)}</span>` : ""}`, [...doing, ...menuChips()]);
+  // Trạng thái hệ thống gửi cho AI: cùng một khuôn cho mọi nhân vật, luôn đọc dữ liệu mới nhất nên vừa sửa là AI biết
+  function forAI() {
+    const p = place(), q = P(), u = U(), trip = currentTrip(), pl = q.onboarded ? computePlan(u) : null, others = list().filter((x) => x !== q.trip).map((x) => E.byId(x)?.name).filter(Boolean).join(", ");
+    const base = { place: name(), from: home(), depart: q.departDate || null, back: q.returnDate || null, days: trip.nights + 1, other_trips: others || null };
+    return p ? { ...base, sights: p.sights.join(", "), foods: p.foods.join(", "), good_months: p.months.join(", "), people: q.people || null, travel: q.travel || null, plan: pl ? pl.days.map((d, i) => `${i + 1}: ${d.visits.filter((v) => v.item && !v.meal).map((v) => v.item.name).join(", ") || "trống"}`).join("; ") : null, fund: pl?.fund ?? null, paid: pl ? paid(u) : null, estimate: pl ? pl.lines.map((x) => `${x.key} ${x.amount}`).join(", ") : null } : base;
+  }
   async function consult(text) {
-    const p = place(), u = U(), trip = currentTrip();
+    const p = place(), u = U();
     const typing = addMsg('<span class="typing"><i></i><i></i><i></i></span>', "bot"); typing.classList.add("is-typing");
-    let out, note = "";
+    let out, note = "", doing = [];
     try {
-      const r = await SongAI.askGuide(text, hist.slice(-10), p.guide, { place: p.name, sights: p.sights.join(", "), foods: p.foods.join(", "), good_months: p.months.join(", "), days: trip.nights + 1, people: P().people || null, month: P().departDate ? +P().departDate.slice(5, 7) : null, from: E.origin(P().from)?.name || null, estimate: P().onboarded ? `${computePlan(u).fund} đồng/người` : null });
-      out = r.reply.slice(0, 2500); note = L("AI trả lời, có thể chưa chính xác", "AI answer, may be inaccurate");
+const r = await SongAI.askGuide(text, hist.slice(-10), p.guide, forAI());
+      const act = SongActions.extract(r.reply); doing = act.chips;
+      out = (act.text || L("Bạn xác nhận giúp mình nhé.", "Please confirm.")).slice(0, 2500); note = L("AI trả lời, có thể chưa chính xác", "AI answer, may be inaccurate");
     } catch { out = local(text) || L(`AI chưa trả lời được lúc này. ${gname()} vẫn trả lời được về mùa đi, món ăn, điểm chơi, đường đi, đồ cần mang và mọi việc về quỹ.`, `The AI isn't available right now. I can still answer about seasons, food, sights, getting there, packing and your fund.`); }
     typing.remove(); if (U() !== u || place() !== p) return;
     hist.push({ role: "user", text: text.slice(0, 400) }, { role: "assistant", text: out.slice(0, 400) }); if (hist.length > 20) hist.splice(0, hist.length - 20);
-    speak(out, note);
+    speak(out, note, doing);
   }
   // Việc về quỹ, lịch góp, hồ sơ, nhóm: dùng đúng các lệnh của Sóng. Còn lại nhân vật tư vấn.
   const FUND = / (lich (gop|dong|nhac)|gop|dong quy|nop|quy|con thieu|tien do|lich su|du bao|hoan tac|chi phi|du toan|ngan sach|het bao nhieu|ton bao nhieu|nhac|thong bao|lien ket lich|excel|sua thong tin|doi (phuong tien|ngay|so thich|nhip)|thu nhap|luong|nhom|lich trinh|khao sat|dang xuat|da chi|da tieu|bu duoc khong|deposit|fund) /;
@@ -190,12 +203,14 @@ const SongTrip = (() => {
   const isFund = (text) => String(text).startsWith("__") || FUND.test(" " + E.norm(text) + " ") || TypedIntent.contribution(text) || contributionQuestion(text) || isMonthlyContributionQuestion(text) || /^\s*[\d.,]+\s*(k|tr|triệu|nghìn|ngàn|củ|đ)?\s*\d*\s*$/i.test(text) || greetRe.test(String(text).toLowerCase());
   const reply0 = reply;
   reply = function (text) {
-    const p = place(), raw = String(text); if (!p || !U()) return reply0(text);
-    if (raw.startsWith("__kit:")) return reply0(text);
-    if (Talk.isCrisis(raw) || LangBridge.crisisWords.test(raw)) return reply0(text);
-    if (raw === "__help") return bot(`<b>Nhắn ${gname()} để…</b><ul><li>Hỏi về ${p.name}: mùa đi, món ăn, điểm chơi, cách đi, đồ cần mang</li><li><b>Ghi tiền góp</b> · “Góp 200k”</li><li><b>Xem quỹ</b> · “Còn thiếu bao nhiêu?”, “Lịch góp”, “Lịch sử góp”</li><li><b>Sửa thông tin</b> · “Đổi phương tiện”, “Sửa thông tin”</li><li><b>Đi nơi khác</b> · “Mình muốn đi Huế”</li></ul>`, menuChips());
+    const raw = String(text); if (!U() || raw.startsWith("__kit:") || Talk.isCrisis(raw) || LangBridge.crisisWords.test(raw)) return reply0(text);
+    if (raw === "__trips") return SongVN.sheet();
+    if (/^__tab:(overview|menu|explore|profile|admin|chat)$/.test(raw)) return switchTab(raw.slice(6));
+    const busy = flow || editing || proposal, plan = busy ? SongActions.parse(raw) : null;
+    if (!busy || raw.startsWith("__do:") || plan?.[0]?.[0] === "trip") { if (!raw.startsWith("__") && SongVN.fromChat(raw)) return; if (SongActions.handle(raw)) return; }
+    const p = place(); if (!p) return reply0(text);
+    if (raw === "__help") return bot(`<b>Nhắn ${gname()} để…</b><ul><li>Hỏi về ${p.name}: mùa đi, món ăn, điểm chơi, cách đi, đồ cần mang</li><li><b>Ghi tiền góp</b> · “Góp 200k”</li><li><b>Xem quỹ</b> · “Còn thiếu bao nhiêu?”, “Lịch góp”, “Lịch sử góp”</li><li><b>Sửa thông tin</b> · “Đổi phương tiện”, “Sửa thông tin”</li><li><b>Sửa chuyến đi</b> · “Đi 4 ngày”, “Đi từ Sài Gòn”, “Bỏ ${p.sights[1]}”, “Khách sạn 400k một đêm”</li><li><b>Đổi chuyến</b> · “Chuyển sang Huế”</li></ul>`, menuChips());
     const cmd = L("", "en") && !raw.startsWith("__") && !flow && !editing && !proposal && P().onboarded ? LangBridge.command(raw) : null;
-    if (!flow && !editing && !proposal && !raw.startsWith("__") && SongVN.fromChat(raw)) return;
     if (!P().onboarded || flow || editing || proposal || cmd || isFund(raw)) return reply0(text);
     return consult(raw);
   };
@@ -204,11 +219,15 @@ const SongTrip = (() => {
   const dash0 = renderDashboard;
   renderDashboard = function () {
     dash0.apply(this, arguments);
-    const p = place(), box = $("#overview"); if (!p || !U()) return;
+    const box = $("#overview"), p = place(); if (!U()) return;
     const dates = box.querySelector(".trip-dates"); // phần ngày đi chỉ dựng một lần cho mỗi chuyến
-    const back = dates?.querySelector(":scope > p"), backText = L(`Ngày về là ngày về đến ${home()}.`, `Return date is when you get back to ${home()}.`);
-    if (back && back.textContent !== backText) back.textContent = backText;
-    const t = dates?.querySelectorAll(".trip-date-times label"); if (t) [[`Giờ rời ${home()}`, `Leave ${home()}`], [`Giờ về đến ${home()}`, `Back in ${home()}`]].forEach((x, i) => { const n = t[i]?.firstChild; if (n && n.data !== L(...x)) n.data = L(...x); });
+    if (dates && (home() !== "Hà Nội" || dates.dataset.home)) { // chữ gốc viết sẵn cho Hà Nội; chỉ đổi khi đi từ nơi khác
+      const h = home(), e = h.replace("Hà Nội", "Hanoi"), set = (el, n, text) => { if (el && n) { el.setAttribute("data-no-i18n", ""); if (n.textContent !== text) n.textContent = text; } };
+      dates.dataset.home = h; const back = dates.querySelector(":scope > p"), t = dates.querySelectorAll(".trip-date-times label");
+      set(back, back, L(`Ngày về là ngày về đến ${h}.`, `Return date is when you get back to ${e}.`));
+      set(t[0], t[0]?.firstChild, L(`Giờ rời ${h}`, `Leave ${e}`)); set(t[1], t[1]?.firstChild, L(`Giờ về đến ${h}`, `Back in ${e}`));
+    }
+    if (!p) return;
     const hero = box.querySelector(".beach-hero");
     if (hero && hero.dataset.vn !== p.id) { hero.dataset.vn = p.id; hero.innerHTML = `<div class="vn-cover" data-vn-photo="${p.id}" data-g="${p.guide}"><a data-credit hidden target="_blank" rel="noopener"></a></div><div class="hero-copy"><b></b><span data-keep>${p.sights[0]}</span></div>`; hero.querySelector("b").textContent = countdownText(); SongVN.photo(p); }
     const scene = box.querySelector(".fund-sea-scene");
@@ -231,17 +250,16 @@ const SongTrip = (() => {
     if (!e.target.closest("#vnLines") || !place()) return;
     const v = e.target.value.trim(), x = v === "0" ? 0 : parseAmount(v) || +v.replace(/\D/g, ""), p = P(), y = $("#explore").scrollTop;
     p.edits = { ...p.edits }; if (v && Number.isFinite(x) && x <= 1e9) p.edits[e.target.name] = x; else delete p.edits[e.target.name];
-    delete U().shifts; saveDb(); refreshAll(); $("#explore").scrollTop = y;
+    SongActions.commit(); $("#explore").scrollTop = y;
   });
-  $("#explore").addEventListener("click", (e) => { if (e.target.closest("[data-vn-reset]")) { P().edits = {}; saveDb(); refreshAll(); } });
+  $("#explore").addEventListener("click", (e) => { if (e.target.closest("[data-vn-reset]")) { P().edits = {}; SongActions.commit(); } });
   const menu0 = renderMenu;
   renderMenu = function () {
     menu0.apply(this, arguments); const p = place(); if (!p) return;
     if (menuFilter === "stay") { const f = document.querySelector("#menuBody .filters")?.outerHTML || ""; $("#menuBody").innerHTML = f + stayHtml(p); }
   };
   const stayHtml = (p) => { const q = encodeURIComponent("khách sạn " + p.name); return `<h3>🏨 ${L("Khách sạn ở ", "Hotels in ")}${p.name}</h3><div class="card vn-stay"><p>${L("Mình chưa có danh sách phòng đã kiểm chứng ở đây. Bạn xem giá và đánh giá mới nhất ở:", "I don't have a verified room list here yet. See current prices and reviews on:")}</p><div class="actions"><a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Google Maps ↗</a><a href="https://www.booking.com/searchresults.vi.html?ss=${encodeURIComponent(p.name + ", Việt Nam")}" target="_blank" rel="noopener">Booking.com ↗</a></div></div>`; };
-  const SPEAK = { may: ["Kiểm tra dự báo trước khi đi đèo, tránh chạy xe khi sương mù dày.", "Hỏi người dân trước khi chụp ảnh họ và vào nhà.", "Leo núi dài nên đi cùng người dẫn đường địa phương."], pho: ["Giữ điện thoại và túi ở phía trong khi đi bộ sát lòng đường.", "Gọi xe qua ứng dụng hoặc chốt giá trước khi đi.", "Hỏi giá trước ở chợ và quán không có bảng giá."], den: ["Mặc kín vai và gối khi vào chùa, lăng, đền.", "Không chạm hoặc trèo lên hiện vật, tượng, tường cổ.", "Hỏi trước khi quay phim hoặc dùng đèn chụp."], sen: ["Mặc áo phao khi đi xuồng, kể cả khi biết bơi.", "Chợ nổi họp sớm, nên hỏi giờ từ hôm trước.", "Chốt giá thuê ghe và lộ trình trước khi lên."], la: ["Đi hang và rừng sâu cùng người dẫn đường được phép.", "Không vào hang, suối khi có mưa lớn.", "Mang rác về, không cho thú ăn."], song: ["Chỉ tắm ở khu có cứu hộ và theo cờ báo trên bãi.", "Xem tin biển động và lịch tàu trước khi ra đảo.", "Hỏi giá theo kg và phí chế biến trước khi gọi hải sản."] };
-  const tips = () => SPEAK[guide()];
-  const packList = () => L(PACK, PACK_EN)[guide()].replace(/\.$/, "").split(/, |; /).map((x) => up1(x.replace(/^and /, "")));
-  return { place, guide, name, gname, home, spot, enter, drop, list, migrate, apply, allows, nextStep, ask, answer, prefill, hi, tips, packList, touched, seasonText };
+  const tips = () => VN_GUIDES[guide()].tips;
+  const packList = () => L(...VN_GUIDES[guide()].pack).replace(/\.$/, "").split(/, |; /).map((x) => up1(x.replace(/^and /, "")));
+  return { forAI, place, guide, name, gname, home, spot, enter, drop, list, migrate, apply, allows, nextStep, ask, answer, prefill, hi, tips, packList, touched, seasonText };
 })();

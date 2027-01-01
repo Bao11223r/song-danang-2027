@@ -14,7 +14,7 @@ function tripTimestamp(date, time = "00:00") {
 }
 
 function tripWindow({TRIP, TRAVEL_OPTIONS}, profile) {
-  if (typeof VNPlan !== "undefined" && VNPlan.of(profile)) return VNPlan.window(profile, TRIP); // nơi khác Đà Nẵng: vn-engine.js
+  if (typeof VNPlan !== "undefined" && VNPlan.target(profile)) return VNPlan.window(profile, TRIP); // nơi khác Đà Nẵng: vn-engine.js
   const mode = (TRAVEL_OPTIONS[profile.travel] || TRAVEL_OPTIONS.plane).mode;
   const transit = tripTimes[mode] * TRIP_MINUTE;
   const start = tripTimestamp(profile.departDate, profile.departTime || "07:00");
@@ -23,13 +23,13 @@ function tripWindow({TRIP, TRAVEL_OPTIONS}, profile) {
     && finish - start > 2 * transit && finish - start < 366 * TRIP_DAY;
   const fallback = Number.isFinite(start) ? tripDayStart(start) : tripTimestamp(TRIP.departureDate);
   const arrival = confirmed ? start + transit : fallback + 10 * 60 * TRIP_MINUTE;
-  const leave = confirmed ? finish - transit : fallback + TRIP.nights * TRIP_DAY + 14 * 60 * TRIP_MINUTE;
+  const leave = confirmed ? finish - transit : fallback + (profile.days ? profile.days - 1 : TRIP.nights) * TRIP_DAY + 14 * 60 * TRIP_MINUTE;
   const firstDay = tripDayStart(arrival), lastDay = tripDayStart(leave);
   return {confirmed, mode, transit, arrival, leave, firstDay, lastDay,
     start: confirmed ? start : fallback,
     finish: confirmed ? finish : leave + transit,
     nights:(lastDay - firstDay) / TRIP_DAY,
-    rentalDays:confirmed ? Math.ceil((leave - arrival) / TRIP_DAY) : TRIP.nights + 1};
+    rentalDays:confirmed ? Math.ceil((leave - arrival) / TRIP_DAY) : (profile.days || TRIP.nights + 1)};
 }
 
 function tripDaySlots(window, day) {
@@ -217,7 +217,11 @@ function calculateBudget({ hotelData, TRIP, CARRIERS, PEAK_MONTHS, planeFare, TR
   const trip = tripWindow({TRIP, TRAVEL_OPTIONS}, p);
   const lines = [];
   const tv = TRAVEL_OPTIONS[p.travel] || TRAVEL_OPTIONS.plane;
-  if (tv.mode === "plane" && planeFare) {
+  const away = typeof VNPlan !== "undefined" && VNPlan.away(p);
+  if (away) {
+    const go = VNPlan.chosen(away, p);
+    lines.push({ group: "🚌 Đi lại", label: `${VNEngine.origin(p.from).name} ⇄ Đà Nẵng: ${go.label} (khứ hồi)`, amount: go.amount, note: "Mức ước tính theo quãng đường, xem giá thật khi đặt" });
+  } else if (tv.mode === "plane" && planeFare) {
     const month = new Date(trip.start).getUTCMonth() + 1;
     const c = (CARRIERS.plane || []).find((x) => x.id === p.carrier);
     const peak = (PEAK_MONTHS || []).includes(month);

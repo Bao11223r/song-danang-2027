@@ -51,7 +51,7 @@ const SongAI = (() => {
     if(kind==="general")return {app:identity,task_scope:"general",intent:plan?.intent||"question",followup:!!plan?.followup,instruction:"Trả lời đúng yêu cầu hiện tại; không chuyển sang chuyến đi hoặc quỹ. Khi được sửa ý, tiếp nhận thông tin mới, không lặp kết luận cũ."};
     try {
       const u=U(), p=u.profile;
-      const base={app:identity,name:p.name||null,onboarded:!!p.onboarded,intent:plan?.intent||"question"};
+      const base={app:identity,...SongTrip.forAI(),name:p.name||null,onboarded:!!p.onboarded,intent:plan?.intent||"question"};
       if(kind==="travel"){
         // Hỏi du lịch không cần số tiền đã góp, thu nhập hay sĩ số tài khoản.
         if(p.onboarded)Object.assign(base,{tripMonth:Season.tripMonth(),travel:p.travel,carrier:p.carrier});
@@ -97,7 +97,7 @@ const SongAI = (() => {
       return {reply,tier,effort,model};
     }finally{clearTimeout(timeout);}
   }
-  // Nhân vật của từng nơi đến (vn.js): gửi mã nhân vật và dữ liệu nơi đó, không gửi tên, quỹ hay hồ sơ của người dùng.
+  // Nhân vật của từng nơi đến (vn.js): gửi mã nhân vật, dữ liệu nơi đó và trạng thái chuyến (ngày, lịch, quỹ như Sóng vẫn gửi). Không gửi tên, tuổi, thu nhập.
   async function askGuide(text,hist,guide,context,controller=new AbortController()){
     if(!enabled())throw new Error("off");
     const owner=U(),uid=Cloud.uid?.(),timeout=setTimeout(()=>controller.abort(),22000);
@@ -154,7 +154,8 @@ const SongAI = (() => {
       }
       if(!scope&&typeof SongBrain!=="undefined")SongBrain.record(text,reply,plan);
       const who = (tier || model || "AI") + (effort ? " · " + effort : "");
-      bot(esc(tidy(reply)).replace(/\n+/g, "<br>") + `<br><span class="hint">✨ Sóng trả lời bằng ${esc(who)}, có thể chưa chính xác. Thấy sai thì nhắn “sai rồi” nha.</span>`, after ? [] : menuChips());
+      const act=SongActions.extract(tidy(reply));
+      bot(esc(act.text||"Bạn xác nhận giúp mình nhé.").replace(/\n+/g, "<br>") + `<br><span class="hint">✨ Sóng trả lời bằng ${esc(who)}, có thể chưa chính xác. Thấy sai thì nhắn “sai rồi” nha.</span>`, after ? [] : [...act.chips,...menuChips()]);
       if (after) setTimeout(()=>{if(current())after();}, 600);
     }).catch((e) => { typing.remove(); if(inFlight===ticket)inFlight=null; if(!current())return;
       if (typeof SongDiag !== "undefined") SongDiag.record("ai-fail", String(e?.message || e), {});

@@ -8,7 +8,7 @@ name: Deploy máy chủ AI
 on:
   push:
     branches: [main]
-    paths: ["worker/**", "billing/**", ".github/workflows/deploy-worker.yml", "scripts/worker-build.mjs"]
+    paths: ["worker/**", "billing/**", "app/system.js", ".github/workflows/deploy-worker.yml", "scripts/worker-build.mjs"]
   workflow_dispatch:
 concurrency: deploy-worker
 jobs:

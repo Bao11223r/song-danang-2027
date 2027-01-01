@@ -60,15 +60,7 @@ camau|Cà Mau|sen|nam|9.18,105.15|1|0|12-4|dat mui;nam can;mui ca mau;u minh|son
 baclieu|Bạc Liêu|sen|nam|9.29,105.72|0|0|12-4|cong tu bac lieu;dien gio;bac lieu|songnuoc,vanhoa,tamlinh,songao|Nhà Công tử Bạc Liêu;Cánh đồng điện gió;Khu lưu niệm Đờn ca tài tử;Nhà thờ Tắc Sậy;Vườn chim Bạc Liêu;Chùa Xiêm Cán|Bún bò cay;Bánh tằm cay;Ba khía;Lẩu mắm
 hatien|Hà Tiên|sen|nam|10.38,104.49|0|0|11-5|ha tien;kien giang;mui nai;thach dong|songnuoc,bien,tamlinh,yentinh|Thạch Động;Mũi Nai;Lăng Mạc Cửu;Núi Đá Dựng;Đầm Đông Hồ;Quần đảo Hải Tặc|Bún kèn;Xôi xiêm;Ghẹ luộc;Bánh canh chả ghẹ
 `;
-// Nhân vật: mỗi loại nơi đến một trợ lý, tính cách riêng (máy chủ AI cũng có bản mô tả, xem GUIDES trong worker/song-ai.js)
-const VN_GUIDES = {
-  song: { name: "Sóng", icon: "🌊", kind: ["biển, đảo", "sea and islands"], hi: ["Chào bạn, mình là Sóng! Mang đồ bơi chưa? Biển đang gọi kìa.", "Hi, I'm Sóng! Got your swimwear? The sea is calling."] },
-  may: { name: "Mây", icon: "☁️", kind: ["núi, cao nguyên", "mountains and highlands"], hi: ["Mình là Mây đây. Cứ đi chậm thôi, trên núi cảnh đẹp không chạy mất đâu.", "I'm Mây. Take it slow, the mountain views aren't going anywhere."] },
-  pho: { name: "Phố", icon: "🏙️", kind: ["thành phố", "cities"], hi: ["Phố nghe đây! Ăn trước hay dạo trước? Quán ngon với ngõ nhỏ mình rành lắm.", "Phố here! Eat first or walk first? I know the good food and the little alleys."] },
-  den: { name: "Đèn", icon: "🏮", kind: ["di sản, cố đô", "heritage towns"], hi: ["Mình là Đèn. Để mình soi đường, kể bạn nghe chuyện của từng mái ngói nhé.", "I'm Đèn. Let me light the way and tell you the story behind each old roof."] },
-  sen: { name: "Sen", icon: "🪷", kind: ["sông nước miền Tây", "the Mekong Delta"], hi: ["Sen chào bạn nghen! Lên xuồng đi, mình dắt bạn đi chợ nổi, ghé vườn trái cây.", "Hello from Sen! Hop in the boat, we're off to the floating market and the orchards."] },
-  la: { name: "Lá", icon: "🍃", kind: ["rừng, hang động", "forests and caves"], hi: ["Suỵt, mình là Lá. Đi nhẹ thôi, rừng đang kể chuyện đó.", "Shh, I'm Lá. Step softly, the forest is talking."] },
-};
+// Nhân vật (VN_GUIDES) khai báo ở system.js, máy chủ AI dùng chung.
 const VN_PLACES = VN_ROWS.trim().split("\n").map((line) => {
   const [id, name, guide, region, at, air, island, months, alias, tags, sights, foods] = line.split("|"), [lat, lon] = at.split(",").map(Number);
   const good = months.split(",").flatMap((r) => { const [a, b = a] = r.split("-").map(Number), out = []; for (let m = a; ; m = m % 12 + 1) { out.push(m); if (m === b) return out; } });

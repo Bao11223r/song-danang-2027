@@ -58,12 +58,13 @@ const SongDiag = (() => {
   // Mọi tin gõ tay đều phải có hồi đáp
   function watchReply(text) {
     if (String(text).startsWith("__") || typeof msgs === "undefined") return;
-    const before = msgs.querySelectorAll(".msg.bot:not(.is-typing)").length, tab = document.querySelector(".tab.active")?.dataset.tab;
+    const before = msgs.querySelectorAll(".msg.bot:not(.is-typing)").length, tab = document.querySelector(".tab.active")?.dataset.tab, trip = typeof U === "function" && U() ? P().trip : null;
     setTimeout(() => {
       const now = msgs.querySelectorAll(".msg.bot:not(.is-typing)").length;
       const busy = msgs.querySelector(".is-typing") || document.querySelector("dialog[open]") || document.querySelector(".tab.active")?.dataset.tab !== tab;
-      if (now > before || busy) return;
+      if (now > before || busy || !U() || P().trip !== trip) return; // đã sang chuyến khác: đoạn chat là của chuyến mới
       record("unanswered", "Sóng không trả lời");
+      if (SongTrip.place()) return; // nhân vật khác Sóng không dùng bộ trả lời riêng của Đà Nẵng
       if (typeof Talk !== "undefined" && Talk.fallback) Talk.fallback(text);
     }, window.__songFast ? 900 : 2500);
   }

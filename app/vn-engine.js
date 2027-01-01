@@ -148,6 +148,9 @@ const VNEngine = (() => {
 const VNPlan = (() => {
   const E = VNEngine, MIN = 60000, DAY = 86400000, LV = { save: "save", normal: "mid", comfy: "high" };
   const of = (profile) => profile?.trip && profile.trip !== "danang" ? E.byId(profile.trip) : null;
+  // Chuyến Đà Nẵng có bảng giá thật từ Hà Nội; đi từ nơi khác thì ước tính như mọi nơi
+  const away = (profile) => (!profile?.trip || profile.trip === "danang") && profile?.from && profile.from !== "hanoi" ? E.byId("danang") : null;
+  const target = (profile) => of(profile) || away(profile);
   const items = (p) => [
     ...p.sights.map((name, i) => ({ id: `vn-${p.id}-s${i}`, cat: "place", emoji: "📍", name, area: p.name, desc: "", price: 0, unit: "lượt", priceNote: "Chưa có giá", src: "danh mục của Sóng" })),
     ...p.foods.map((name, i) => ({ id: `vn-${p.id}-f${i}`, cat: "food", emoji: "🍜", name, area: p.name, desc: "", price: 0, unit: "phần", priceNote: "Chưa có giá", src: "danh mục của Sóng" })),
@@ -162,15 +165,15 @@ const VNPlan = (() => {
     return out;
   }
   const best = (p, from) => { const o = options(p, from), t = E.travel(p, from); return o.length > 1 && (t.road > 700 || p.island && t.road > 500) ? "plane" : "bus"; };
-  const chosen = (p, profile) => { const o = options(p, profile.from); return o.find((x) => x.key === profile.travel) || o.find((x) => x.key === best(p, profile.from)); };
+  const chosen = (p, profile) => { const o = options(p, profile.from), want = profile.travel === "plane" ? "plane" : profile.travel ? "bus" : ""; return o.find((x) => x.key === want) || o.find((x) => x.key === best(p, profile.from)); };
   function window(profile, TRIP) {
-    const p = of(profile), go = chosen(p, profile), transit = go.minutes * MIN;
+    const p = target(profile), go = chosen(p, profile), transit = go.minutes * MIN;
     const start = tripTimestamp(profile.departDate, profile.departTime || "07:00"), finish = tripTimestamp(profile.returnDate, profile.returnTime || "21:00");
     const confirmed = Number.isFinite(start) && Number.isFinite(finish) && finish - start > 2 * transit && finish - start < 366 * DAY;
     const fallback = Number.isFinite(start) ? tripDayStart(start) : tripTimestamp(TRIP.departureDate), nights = Math.max(0, Math.min(20, (profile.days || 3) - 1));
     const arrival = confirmed ? start + transit : fallback + 10 * 60 * MIN, leave = confirmed ? finish - transit : fallback + nights * DAY + 16 * 60 * MIN;
     const firstDay = tripDayStart(arrival), lastDay = tripDayStart(leave);
-    return { confirmed, mode: go.key, transit, arrival, leave, firstDay, lastDay, start: confirmed ? start : fallback, finish: confirmed ? finish : leave + transit, nights: (lastDay - firstDay) / DAY, rentalDays: 0 };
+    return { confirmed, mode: go.key, transit, arrival, leave, firstDay, lastDay, start: confirmed ? start : fallback, finish: confirmed ? finish : leave + transit, nights: (lastDay - firstDay) / DAY, rentalDays: of(profile) ? 0 : confirmed ? Math.ceil((leave - arrival) / DAY) : nights + 1 };
   }
   function days(p, trip, plan) {
     const list = items(p), sights = list.filter((x) => x.cat === "place" && plan?.[x.id] > 0), foods = list.filter((x) => x.cat === "food" && plan?.[x.id] > 0), out = [], room = [];
@@ -203,5 +206,5 @@ const VNPlan = (() => {
     const personal = [["gear", "👕 Quần áo, đồ đi chơi", profile.gearAmt], ["shop", "🎁 Quà, mua sắm", profile.shopAmt]].map(([id, label, a]) => ({ id, label, amount: Number.isFinite(a) ? a : 0 })), personalTotal = personal.reduce((a, x) => a + x.amount, 0);
     return { vn: true, lines, subtotal, contingency, fund, personal, personalTotal, tripTotal: fund + personalTotal, fare: lines[0], transitTotal, rental: 0, trip, days: made.days, hotelNights: [], lodging: { name: "Phòng dự trù", rate: v.stay, guests: 2, rooms: 1, allocations: [], capacity: 2 }, stayTotal, stayGroupTotal: stayTotal, foodTotal, activityTotal, mealCount: meals.length, mealReserve: 0, leftovers: made.leftovers, unscheduledTotal: 0 };
   }
-  return { of, items, all, options, best, chosen, window, budget };
+  return { of, away, target, items, all, options, best, chosen, window, budget };
 })();

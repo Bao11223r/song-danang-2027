@@ -18,7 +18,7 @@ const SongVN = (() => {
   /* ---------- trạng thái (chuyến đang mở và các chuyến khác do SongTrip giữ) ---------- */
   function labels() {
     document.querySelector('[data-tab="journey"] span').textContent = L("Đi đâu", "Where to");
-    $("#goAnywhere").textContent = "🧭 " + L("Đi nơi khác", "Other places");
+    $("#goAnywhere").textContent = "🧭 " + (SongTrip.list().length > 1 ? L("Đổi chuyến", "Switch trip") : L("Đi nơi khác", "Other places"));
   }
   // Gọi khi vừa đăng nhập. Trả về true nếu chưa chọn nơi nào: mở "Đi đâu" trước.
   function start() {
@@ -31,14 +31,32 @@ const SongVN = (() => {
     show(); return true;
   }
   function show() { switchTab("journey"); if (box().classList.contains("active")) { render(); box().scrollTop = 0; } }
-  function choose(id, q = null) {
-    if (!E.byId(id)) return;
-    const same = P().trip === id && msgs.childElementCount; result = null;
-    if (same) return switchTab(P().onboarded ? "overview" : "chat");
-    SongTrip.enter(id, q); labels();
-    const quick = id !== "danang" && SongTrip.prefill();
-    startTrip();
-    if (quick) bot(L(`Mình dùng lại thông tin bạn đã cho để tính quỹ: <b>${fmt(computePlan(U()).fund)}</b> một người. Chọn ngày đi ở Tổng quan, sửa chi phí ở Kế hoạch nhé.`, `I reused your details to estimate the fund: <b>${fmt(computePlan(U()).fund)}</b> per person. Pick your dates on Overview and edit costs under Plan.`), menuChips());
+  // Đổi cả giao diện trong một nhịp: màu, nhân vật, nội dung sáu mục. Trình duyệt hỗ trợ thì mờ dần cho mượt.
+  function swapView(fn) {
+    if (!document.startViewTransition || window.__songFast || document.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches) return fn();
+    document.startViewTransition(fn);
+  }
+  // stay: người dùng đang ở mục nào thì sang chuyến mới vẫn ở mục đó
+  function choose(id, q = null, { stay = false } = {}) {
+    const to = E.byId(id); if (!to) return;
+    const now = $(".panel.active")?.id, keep = stay && ["overview", "chat", "menu", "explore", "profile", "admin"].includes(now) ? now : null; result = null;
+    if (P().trip === id && msgs.childElementCount) { if (keep === "chat") bot(L(`Bạn đang ở chuyến ${to.name} rồi nè.`, `You're already on the ${to.name} trip.`), menuChips()); return switchTab(keep || (P().onboarded ? "overview" : "chat")); }
+    swapView(() => {
+      const back = SongTrip.enter(id, q); labels();
+      const quick = id !== "danang" && SongTrip.prefill();
+      startTrip(keep, back);
+      if (quick) bot(L(`Mình dùng lại thông tin bạn đã cho để tính quỹ: <b>${fmt(computePlan(U()).fund)}</b> một người. Chọn ngày đi ở Tổng quan, hoặc nhắn mình kiểu “đi 4 ngày”, “đi từ Sài Gòn” nhé.`, `I reused your details to estimate the fund: <b>${fmt(computePlan(U()).fund)}</b> per person. Pick dates on Overview, or just tell me “4 days” or “from Hanoi”.`), menuChips());
+      else if (back && keep === "chat") bot(L(`Mình đây! Tiếp tục chuyến ${to.name} nhé.`, `I'm back! Let's continue with ${to.name}.`), menuChips());
+    });
+  }
+  // Bảng đổi chuyến: một chạm là sang chuyến khác
+  function sheet() {
+    if (SongTrip.list().length < 2) return show();
+    let d = $("#tripSheet");
+    if (!d) { d = Object.assign(document.createElement("dialog"), { id: "tripSheet" }); d.setAttribute("data-no-i18n", ""); document.body.append(d); d.addEventListener("click", (e) => { const b = e.target.closest("button"); if (e.target === d || b) d.close(); if (b?.dataset.open) choose(b.dataset.open, null, { stay: true }); if (b && "more" in b.dataset) show(); }); }
+    d.setAttribute("aria-label", L("Đổi chuyến", "Switch trip"));
+    d.innerHTML = `<h2>${L("Đổi chuyến", "Switch trip")}</h2><div class="vn-mine">${SongTrip.list().map(E.byId).filter(Boolean).map((p) => `<div><button type="button" data-open="${p.id}"${P().trip === p.id ? ' aria-current="true"' : ""}>${art(p.guide, 44)}<span><b>${p.name}</b><small>${gname(p.guide)}${P().trip === p.id ? " · " + L("đang mở", "open now") : ""}</small></span></button></div>`).join("")}</div><div class="vn-sheet-foot"><button type="button" class="vn-go" data-more>${L("Đi nơi khác", "Somewhere new")}</button><button type="button">${L("Đóng", "Close")}</button></div>`;
+    d.showModal();
   }
   // Mã nhóm thuộc chuyến nào thì mở chuyến đó; không đè lên nhóm của chuyến khác
   async function forGroup(trip) {
@@ -140,15 +158,14 @@ const mine = SongTrip.list().map(E.byId).filter(Boolean);
     if (d.drop) { const p = E.byId(d.drop); if (confirm(L(`Xóa chuyến ${p.name}, gồm cả quỹ đã ghi?`, `Delete the ${p.name} trip, including its fund?`))) { SongTrip.drop(d.drop); labels(); show(); } }
   });
   document.querySelector('[data-tab="journey"]').addEventListener("click", show);
-  $("#goAnywhere").addEventListener("click", show);
+  $("#goAnywhere").addEventListener("click", sheet);
   document.addEventListener("song-lang", () => { if (U()) { labels(); if (box().classList.contains("active")) render(); } });
 
   // Từ khung chat Đà Nẵng: "mình muốn đi Sa Pa" → gọi đúng nhân vật. Hội An, Huế, Bạch Mã vẫn là điểm đi trong ngày của chuyến Đà Nẵng.
   function fromChat(text) {
     if (!P().onboarded || String(text).startsWith("__") || !WANT.test(" " + E.norm(text) + " ")) return false;
     const r = E.find(text), here = P().trip, near = here === "danang" ? ["danang", "hoian", "hue", "bachma"] : [here]; if (r.type !== "exact" || r.q.named.some((id) => near.includes(id))) return false;
-    bot(`<span data-keep>${L(`${r.place.name} là chuyên môn của <b>${gname(r.place.guide)}</b>. Mình gọi ${gname(r.place.guide)} ra nhé! Chuyến ${SongTrip.name()} của bạn vẫn giữ nguyên.`, `${r.place.name} is <b>${gname(r.place.guide)}</b>'s specialty, so I'm calling them over. Your ${SongTrip.name()} trip stays as it is.`)}</span>`);
-    setTimeout(() => { if (U()) find(text, r); }, window.__songFast ? 50 : 1100); return true;
+    choose(r.place.id, r.q, { stay: true }); return true; // nói muốn đi là chuyển luôn; chuyến cũ vẫn giữ, đổi lại bằng một chạm
   }
-  return { start, show, find, choose, fromChat, forGroup, photo, itemPhoto, get result() { return result; } };
+  return { sheet, start, show, find, choose, fromChat, forGroup, photo, itemPhoto, get result() { return result; } };
 })();

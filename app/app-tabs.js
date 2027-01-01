@@ -70,12 +70,12 @@ function costSummaryHtml(u, pl) {
   const mode = TRAVEL_OPTIONS[p.travel] || TRAVEL_OPTIONS.plane;
   return `<section class="card cost-edit">
     <div class="card-title">🚌 Đi lại và 🎒 tự chi</div>
-    <p class="cost-now">${esc(mode.label)} <b>${fmt(pl.fare.amount)}</b></p>
+    <p class="cost-now">${esc(VNPlan.away(p) ? pl.fare.label : mode.label)} <b>${fmt(pl.fare.amount)}</b></p>
     ${budgetTotalsHtml(pl)}
     ${pl.trip.confirmed ? `<p class="hint">Ăn uống <b>${fmt(pl.foodTotal)}</b> · Chỗ ở <b>${fmt(pl.stayTotal)}</b> · Vui chơi <b>${fmt(pl.activityTotal)}</b></p>
     <p class="hint">${pl.mealCount} bữa theo giờ ở Đà Nẵng. ${pl.trip.nights && !pl.lodging.fixedRate ? `Giá phòng dự trù thêm ${STAY_SUMMER_PERCENT}% tháng 6–8 và ${STAY_WEEKEND_PERCENT}% đêm thứ Sáu, thứ Bảy. ` : ""}Giá có thể đổi khi đặt.</p>` : ""}
     <button type="button" id="editCostsInChat">💬 Nhờ Sóng chỉnh</button>
-    <details class="fare-more"><summary>Giá vé và nguồn</summary><div class="bubble-like">${travelInfo(p.travel, null, p.carrier)}</div></details>
+    ${VNPlan.away(p) ? "" : `<details class="fare-more"><summary>Giá vé và nguồn</summary><div class="bubble-like">${travelInfo(p.travel, null, p.carrier)}</div></details>`}
   </section>`;
 }
 function renderExplore() {
@@ -216,7 +216,7 @@ function renderProfile() {
         ${fact("Hiện tại", OCCUPATION[p.occupation].label)}${fact(p.occupation === "student" ? "Tiền mỗi tháng" : "Lương mỗi tháng", numberDescription(p,"income",fmt))}
         ${fact("Đóng quỹ", FREQ_OPTIONS[freqOf(u)].label + (p.payday ? ` (ngày ${p.payday})` : ""))}${fact("Vai trò", u.role === "admin" ? "👑 Trưởng nhóm" : "Thành viên")}
         ${fact("Phong cách", p.styles.map((s) => STYLE_OPTIONS[s]).join("<br>"))}${fact("Chi tiêu", BUDGET_OPTIONS[p.budget].label)}
-        ${VNPlan.of(p) ? fact("Đi từ", esc(SongTrip.home())) + fact(`Đi ${SongTrip.name()} bằng`, VNPlan.chosen(VNPlan.of(p), p).label) : `${fact("Ở phòng", HotelCatalog.description(computePlan(u).lodging))}${fact("Đi Đà Nẵng bằng", (TRAVEL_OPTIONS[p.travel] || TRAVEL_OPTIONS.plane).label.replace(" (khứ hồi)", "") + (p.travel === "plane" ? " · " + ((CARRIERS.plane.find((c) => c.id === p.carrier) || {}).name || "chưa chọn hãng") : ""))}${fact("Xe máy", (TRANSPORT_OPTIONS[p.transport] || TRANSPORT_OPTIONS.share).label)}`}
+        ${VNPlan.target(p) ? (VNPlan.of(p) ? "" : fact("Ở phòng", HotelCatalog.description(computePlan(u).lodging))) + fact("Đi từ", esc(SongTrip.home())) + fact(`Đi ${SongTrip.name()} bằng`, VNPlan.chosen(VNPlan.target(p), p).label) : `${fact("Ở phòng", HotelCatalog.description(computePlan(u).lodging))}${fact("Đi Đà Nẵng bằng", (TRAVEL_OPTIONS[p.travel] || TRAVEL_OPTIONS.plane).label.replace(" (khứ hồi)", "") + (p.travel === "plane" ? " · " + ((CARRIERS.plane.find((c) => c.id === p.carrier) || {}).name || "chưa chọn hãng") : ""))}${fact("Xe máy", (TRANSPORT_OPTIONS[p.transport] || TRANSPORT_OPTIONS.share).label)}`}
       </div>
       <div class="actions"><button data-act="redo">📝 Làm lại khảo sát</button><button data-act="export">📤 Xuất tiến độ</button></div>
     </div>
