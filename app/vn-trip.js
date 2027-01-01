@@ -81,7 +81,7 @@ const SongTrip = (() => {
     const root = document.documentElement, own = p && p.guide !== "song"; // màu chủ đạo cả app theo nhân vật (guide.css)
     if (own) { root.style.setProperty("--gh", VN_GUIDES[p.guide].hue); root.dataset.guide = p.guide; SongPrefs.guideCss(); } else delete root.dataset.guide;
     app.toggleAttribute("data-own-guide", Boolean(p && p.guide !== "song"));
-    words();
+    words(); if (p) setTimeout(() => VNInfo.load(), 300);
     const q = $("#discoveryQuery"); q.placeholder = p ? `${p.sights[0]}, ${p.foods[0].toLowerCase()}…` : L("Sơn Trà, mì Quảng, khách sạn…", "Son Tra, Mi Quang, hotels…");
   }
   const swap = (s) => {
@@ -157,41 +157,42 @@ const SongTrip = (() => {
   /* ---------- trò chuyện ---------- */
   const hist = [];
   const hi = () => { const g = VN_GUIDES[guide()]; return L(...g.hi); };
-  const quick = () => ["Nên đi mùa nào?", "Ăn gì ngon?", "Chơi ở đâu?", "Cần mang gì?"];
+  // Bốn câu gợi ý đổi theo chuyện đang nói, ngày đi và dữ liệu đã có (vn-know.js)
+  const quick = () => { const d = P().departDate, left = d ? (Date.parse(d) - Date.now()) / TRIP_DAY : 1e9; return VNKnow.suggest(place(), hist, { dated: Boolean(d), soon: left > -1 && left <= 14 }).map((x) => L(...x)); };
   const chips0 = menuChips;
-  menuChips = function () { const c = chips0(); if (c.length && list().length > 1) c.push({ label: L("🧭 Đổi chuyến", "🧭 Switch trip"), value: "__trips" }); return !place() || !c.length ? c : [...quick().slice(0, 2).map((x) => ({ label: x, value: x })), ...c.filter((x) => x.value !== "__trip" && x.value !== "__advice:start" && x.value !== "__talk"), ...quick().slice(2).map((x) => ({ label: x, value: x }))]; };
+  menuChips = function () { const c = chips0(), ask = place() && c.length ? quick() : []; if (c.length && list().length > 1) c.push({ label: L("🧭 Đổi chuyến", "🧭 Switch trip"), value: "__trips" }); return !place() || !c.length ? c : [...ask.slice(0, 2).map((x) => ({ label: x, value: x })), ...c.filter((x) => x.value !== "__trip" && x.value !== "__advice:start" && x.value !== "__talk"), ...ask.slice(2).map((x) => ({ label: x, value: x }))]; };
   const greet0 = greet;
   greet = function () {
     if (!place()) return greet0();
     if (!P().onboarded) return greet0();
     wave(); bot(`Chào <b data-keep>${esc(P().name)}</b>! 👋 ${esc(hi())}`, menuChips()); setTimeout(calendarCheck, 1800);
   };
-  // Trả lời khi AI tắt hoặc mất mạng: chỉ từ dữ liệu có trong app
+  // Trả lời khi AI tắt hoặc mất mạng: chỉ từ dữ liệu có trong app. Câu về mùa, đồ mang, đường đi dựng từ hồ sơ chuyến; phần còn lại ở vn-know.js
   function local(text) {
-    const p = place(), s = " " + E.norm(text) + " ", is = (...w) => w.some((x) => s.includes(" " + x + " "));
-    if (is("mang gi", "chuan bi", "mang theo", "do dac", "pack", "bring")) return L(...VN_GUIDES[p.guide].pack);
-    if (is("mua nao", "thang may", "khi nao", "thang nao", "thoi tiet", "when", "weather", "season")) return L(`${seasonText()} Dự báo mấy ngày tới có ở Tổng quan.`, `Good months for ${p.name}: ${p.months.join(", ")}. The forecast is on the Overview tab.`);
-    if (is("an", "mon", "dac san", "am thuc", "quan", "eat", "food", "dish")) return L(`Nên thử: ${p.foods.join(", ")}. ${gname()} chưa có danh sách quán đã kiểm chứng ở đây.`, `Try: ${p.foods.join(", ")}. I don't have a verified list of restaurants here.`);
-    if (is("di chuyen", "di bang gi", "may bay", "xe", "tau", "duong", "bao xa", "get there", "flight", "bus", "train", "far")) { const t = E.travel(p, P().from); return t ? L(`Từ ${t.from}: khoảng ${t.road} km (ước tính). ${VNPlan.options(p, P().from).map((o) => `${o.label} ~${fmt(o.amount)} khứ hồi`).join("; ")}. Đây là mức giả định, giờ và giá vé bạn xem ở hãng.`, `From ${t.from}: roughly ${t.road} km. Check times and fares with the operator.`) : ""; }
-    if (is("choi", "di dau", "diem", "tham quan", "xem", "see", "do", "visit")) return L(`${p.name} có: ${p.sights.join(", ")}. Lịch từng ngày nằm ở mục Kế hoạch.`, `In ${p.name}: ${p.sights.join(", ")}. The day-by-day plan is under Plan.`);
-    return "";
+    const p = place();
+    return VNKnow.answer(p, text, hist, { en: L(false, true), pack: () => L(...VN_GUIDES[p.guide].pack),
+      season: () => L(`${seasonText()} Dự báo mấy ngày tới có ở Tổng quan.`, `Good months for ${p.name}: ${p.months.join(", ")}. The forecast is on the Overview tab.`),
+      there: () => { const t = E.travel(p, P().from); return t ? L(`Từ ${t.from}: khoảng ${t.road} km (ước tính). ${VNPlan.options(p, P().from).map((o) => `${o.label} ~${fmt(o.amount)} khứ hồi`).join("; ")}. Đây là mức giả định, giờ và giá vé bạn xem ở hãng.`, `From ${t.from}: roughly ${t.road} km. Check times and fares with the operator.`) : ""; } });
   }
   const speak = (text, note = "", doing = []) => bot(`<div data-keep>${esc(text).replace(/\n+/g, "<br>")}</div>${note ? `<span class="hint">${esc(note)}</span>` : ""}`, [...doing, ...menuChips()]);
   // Trạng thái hệ thống gửi cho AI: cùng một khuôn cho mọi nhân vật, luôn đọc dữ liệu mới nhất nên vừa sửa là AI biết
-  function forAI() {
+  function forAI(text = "") {
     const p = place(), q = P(), u = U(), trip = currentTrip(), pl = q.onboarded ? computePlan(u) : null, others = list().filter((x) => x !== q.trip).map((x) => E.byId(x)?.name).filter(Boolean).join(", ");
     const base = { place: name(), from: home(), depart: q.departDate || null, back: q.returnDate || null, days: trip.nights + 1, other_trips: others || null };
-    return p ? { ...base, sights: p.sights.join(", "), foods: p.foods.join(", "), good_months: p.months.join(", "), people: q.people || null, travel: q.travel || null, plan: pl ? pl.days.map((d, i) => `${i + 1}: ${d.visits.filter((v) => v.item && !v.meal).map((v) => v.item.name).join(", ") || "trống"}`).join("; ") : null, fund: pl?.fund ?? null, paid: pl ? paid(u) : null, estimate: pl ? pl.lines.map((x) => `${x.key} ${x.amount}`).join(", ") : null } : base;
+    return p ? { ...base, sights: p.sights.join(", "), foods: p.foods.join(", "), good_months: p.months.join(", "), people: q.people || null, travel: q.travel || null, plan: pl ? pl.days.map((d, i) => `${i + 1}: ${d.visits.filter((v) => v.item && !v.meal).map((v) => v.item.name).join(", ") || "trống"}`).join("; ") : null, fund: pl?.fund ?? null, paid: pl ? paid(u) : null, estimate: pl ? pl.lines.map((x) => `${x.key} ${x.amount}`).join(", ") : null, ...(text ? VNKnow.context(p, text, hist, (k) => u.plan?.["vn-" + k]) : {}) } : base;
   }
   async function consult(text) {
     const p = place(), u = U();
     const typing = addMsg('<span class="typing"><i></i><i></i><i></i></span>', "bot"); typing.classList.add("is-typing");
     let out, note = "", doing = [];
+    if (!VNInfo.ready) await Promise.race([VNInfo.load(), new Promise((r) => setTimeout(r, 1500))]); // câu hỏi đầu tiên: chờ dữ liệu một chút, không có thì vẫn trả lời
+    if (U() !== u || place() !== p) return typing.remove();
     try {
-const r = await SongAI.askGuide(text, hist.slice(-10), p.guide, forAI());
+      const ctx = forAI(text), r = await SongAI.askGuide(text, hist.slice(-10), p.guide, ctx);
       const act = SongActions.extract(r.reply); doing = act.chips;
       out = (act.text || L("Bạn xác nhận giúp mình nhé.", "Please confirm.")).slice(0, 2500); note = L("AI trả lời, có thể chưa chính xác", "AI answer, may be inaccurate");
-    } catch { out = local(text) || L(`AI chưa trả lời được lúc này. ${gname()} vẫn trả lời được về mùa đi, món ăn, điểm chơi, đường đi, đồ cần mang và mọi việc về quỹ.`, `The AI isn't available right now. I can still answer about seasons, food, sights, getting there, packing and your fund.`); }
+      if (VNKnow.unverified(out, ctx, text).length) note += L(". Có số tiền AI tự nêu hoặc tự tính, không lấy từ dữ liệu trong app, bạn kiểm tra lại nhé", ". Some amounts are the AI's own, not from the app's data, so please check them");
+    } catch { out = local(text) || L(`AI chưa trả lời được lúc này. ${gname()} vẫn trả lời được về mùa đi, món ăn, điểm chơi, giá, chỗ miễn phí, quà, đường đi, đồ cần mang và mọi việc về quỹ.`, `The AI isn't available right now. I can still answer about seasons, food, sights, prices, getting there, packing and your fund.`); }
     typing.remove(); if (U() !== u || place() !== p) return;
     hist.push({ role: "user", text: text.slice(0, 400) }, { role: "assistant", text: out.slice(0, 400) }); if (hist.length > 20) hist.splice(0, hist.length - 20);
     speak(out, note, doing);
@@ -200,7 +201,9 @@ const r = await SongAI.askGuide(text, hist.slice(-10), p.guide, forAI());
   const FUND = / (lich (gop|dong|nhac)|gop|dong quy|nop|quy|con thieu|tien do|lich su|du bao|hoan tac|chi phi|du toan|ngan sach|het bao nhieu|ton bao nhieu|nhac|thong bao|lien ket lich|excel|sua thong tin|doi (phuong tien|ngay|so thich|nhip)|thu nhap|luong|nhom|lich trinh|khao sat|dang xuat|da chi|da tieu|bu duoc khong|deposit|fund) /;
   const ALLOW = new Set(["crisis", "survey-step", "feedback-follow", "fund-edit"]);
   const allows = (id) => !place() || ALLOW.has(id);
-  const isFund = (text) => String(text).startsWith("__") || FUND.test(" " + E.norm(text) + " ") || TypedIntent.contribution(text) || contributionQuestion(text) || isMonthlyContributionQuestion(text) || /^\s*[\d.,]+\s*(k|tr|triệu|nghìn|ngàn|củ|đ)?\s*\d*\s*$/i.test(text) || greetRe.test(String(text).toLowerCase());
+  // Bỏ tên nơi, điểm, món trước khi dò từ khóa quỹ: "Phú Quý", "Quy Nhơn" không phải là "quỹ"
+  const bare = (text) => { let s = " " + E.norm(text) + " "; for (const n of [name(), ...VNKnow.names(place())].map(E.norm)) s = s.split(" " + n + " ").join(" # "); return s; };
+  const isFund = (text) => String(text).startsWith("__") || FUND.test(bare(text)) || TypedIntent.contribution(text) || contributionQuestion(text) || isMonthlyContributionQuestion(text) || /^\s*[\d.,]+\s*(k|tr|triệu|nghìn|ngàn|củ|đ)?\s*\d*\s*$/i.test(text) || greetRe.test(String(text).toLowerCase());
   const reply0 = reply;
   reply = function (text) {
     const raw = String(text); if (!U() || raw.startsWith("__kit:") || Talk.isCrisis(raw) || LangBridge.crisisWords.test(raw)) return reply0(text);

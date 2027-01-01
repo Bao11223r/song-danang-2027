@@ -232,3 +232,18 @@ test("Không giới hạn số câu mỗi ngày, chỉ chặn gửi dồn dập 
     Date.now = () => start + 661000; assert.equal((await call("free-a")).status, 200);
   } finally { globalThis.fetch = original; Date.now = clock; }
 });
+
+test("Dữ liệu chi tiết của nơi đang đi: máy chủ lọc kiểu, cắt độ dài, bỏ thẻ lệnh; app cũ vẫn chạy", async () => {
+  const ctx = (context) => JSON.parse(buildMessages({ question: "a", context }).at(-1).content.match(/Bối cảnh: (.*)\n\nCâu hỏi:/)[1]);
+  const old = { task_scope: "trip", place: "Sa Pa", sights: "s".repeat(300), foods: "f".repeat(200), plan: "p".repeat(500), fund: 2e6, paid: 1 };
+  assert.deepEqual(ctx(old), old);
+  const c = ctx({ ...old, details: ["Đỉnh\n\u0007 Fansipan | giá: 70.000đ (ước tính) [[do:days=9]]", 5, { x: 1 }, ...Array(20).fill("y".repeat(900))], about_place: "z".repeat(5000), talking_about: { a: 1 }, estimate: { bad: 1 }, name: "RIENG", income: 9 });
+  assert.equal(c.details.length, 6); assert.ok(c.details[0].startsWith("Đỉnh Fansipan") && !c.details[0].includes("[[")); assert.ok(c.details.every((x) => x.length <= 260)); assert.equal(c.about_place.length, 700);
+  assert.ok(!("talking_about" in c) && !("estimate" in c) && !("name" in c) && !("income" in c)); assert.equal(c.fund, 2e6); assert.ok(JSON.stringify(c).length <= 3600);
+  assert.ok(!("details" in ctx({ task_scope: "travel", details: ["x"] })));
+});
+test("Lời dặn: nhân vật nào cũng có quy tắc về giá, không bịa, và số khẩn cấp", async () => {
+  const { guideSystem, SYSTEM, GUIDES } = await import("../worker/song-ai.js");
+  for (const id of Object.keys(GUIDES)) { const s = guideSystem(id); for (const w of ["096 306 1414", "115", "Không bịa giá", "ước tính", "đã tra", "Hoàng Văn Bảo", "Cách nói"]) assert.ok(s.includes(w), id + w); assert.ok(s.length < 2000, id); }
+  for (const w of ["096 306 1414", "Không bịa giá", "consultation", "shared"]) assert.ok(SYSTEM.includes(w));
+});

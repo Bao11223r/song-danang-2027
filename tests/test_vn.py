@@ -124,3 +124,19 @@ def test_nhom_thuoc_dung_chuyen(app):
     d = app.new_user("vnnhom2", danang=False); d.js(FAKE); d.js("__m.set('groups/ABC234',{name:'Team Huế',ownerUid:'u9',kind:'friends',trip:'hue'})")
     assert d.js("Team.join('ABC234').then(r=>r.name,e=>e.message)") == "Team Huế" and d.js("[P().trip,U().group.code]") == ["hue", "ABC234"]
     assert app.errors == []
+
+DATA = """@sapa|Thị xã vùng cao.|Trung tâm đi bộ được.|Thổ cẩm|Hay có sương mù.
+s|nui|700-850 https://www.example.vn/gia|Sáng sớm|Đỉnh cao nhất Việt Nam.
+s|lang|100-150|Chiều|Bản người dân tộc."""
+def test_hoi_gia_noi_tiep_va_goi_y(app):
+    """Dữ liệu giả: AI tắt vẫn trả lời từ VNInfo, hiểu câu nối tiếp; AI bật thì nhận đúng mục liên quan."""
+    c = app.new_user("vnbiet1", WORKER); go(c, "Sa Pa"); tab(c, "chat"); c.js("VNInfo.load()"); c.js("t=>VNInfo.parse(t)", DATA)
+    first = c.chips(); assert "đã tra ở example.vn" in c.say("Fansipan giá bao nhiêu?") and c.chips() != first and any("Fansipan" in x for x in c.chips())
+    assert "ước tính" in c.say("còn bản Cát Cát thì sao") and "sáng sớm" in c.say("còn cái kia thì mấy giờ nên đi")
+    assert "Đỉnh cao nhất" in c.tap("So sánh")
+    c.js("SongVN.choose('hue')"); c.p.wait_for_timeout(300); tab(c, "chat"); assert not any("Fansipan" in x for x in c.chips())
+    c.js("SongVN.choose('quynhon')"); c.p.wait_for_timeout(300); tab(c, "chat"); assert "Bánh xèo" in c.say("Quy Nhơn có món gì ngon")
+    d = app.new_user("vnbiet2", WORKER, ai=lambda b: "Vé Đỉnh Fansipan 700.000–850.000đ." if "Fansipan" in b["question"] else "Khoảng 999k nhé."); go(d, "Sa Pa"); tab(d, "chat"); d.js("VNInfo.load()"); d.js("t=>VNInfo.parse(t)", DATA)
+    assert "AI tự nêu" not in d.say("vé Fansipan thế nào"); assert "AI tự nêu" in d.say("giá bao nhiêu")
+    ctx = app.ai_calls[-1]["body"]["context"]; assert ctx["talking_about"] == "Đỉnh Fansipan" and "đã tra" in ctx["details"][0] and not {"name", "income", "age"} & set(ctx)
+    assert app.errors == []
