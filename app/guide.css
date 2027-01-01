@@ -398,13 +398,6 @@ html[data-guide]:not([data-theme=dark]){--ink:#113954;--sea:oklch(from #006e81 l
 :where(html[data-guide]:not([data-theme=dark])) .calm-ask .kind-btns [data-x="talk"]{background:oklch(from #e9f6f8 l calc(c*1.25) var(--gh));color:oklch(from #07687a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .calm-ask .kind-btns [data-x="ok"]{background:oklch(from #07687a l calc(c*1.25) var(--gh));color:#fff}
 :where(html[data-guide]:not([data-theme=dark])) .typing i{background:oklch(from #7fb7c4 l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) .beach-sparks i{background:#fff9d2}
-:where(html[data-guide]:not([data-theme=dark])) #authForm .field:focus-within > label{color:oklch(from #006a76 l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) .return-greeting{border:1px solid oklch(from #b8e5e3 l calc(c*1.25) var(--gh));background:oklch(from #f5fffe l calc(c*1.25) var(--gh));box-shadow:0 8px 22px oklch(from #0755732b l calc(c*1.25) var(--gh));color:oklch(from #124957 l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) .beach-bird{color:oklch(from #0a4e60 l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) .beach-bird::before,:where(html[data-guide]:not([data-theme=dark])) .beach-bird::after{border-top:1.5px solid currentColor}
-:where(html[data-guide]:not([data-theme=dark])) #overview .beach-gallery-nav button{border:1px solid #ffffff70;background:#073954ed;color:white}
-:where(html[data-guide]:not([data-theme=dark])) .chat-response-in::after{color:oklch(from #07687a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .board .fund-sea{background:#0b3349;color:oklch(from #f4ffff l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .fund-sea-sun{background:radial-gradient(circle at 47% 43%,#fff8d7 10%,#ffe29c 67%,#ffbd7575 100%);box-shadow:0 0 24px 6px #ffac5c70}
 :where(html[data-guide]:not([data-theme=dark])) .fund-sea-stars i{background:oklch(from #ebfaff l calc(c*1.25) var(--gh));box-shadow:0 0 5px oklch(from #9cddff l calc(c*1.25) var(--gh))}

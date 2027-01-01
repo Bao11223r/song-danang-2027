@@ -1,0 +1,95 @@
+/* Cảnh của từng nhân vật ở màn hình đăng nhập (login-scenes.js) */
+.login-stage { position:absolute; inset:0; z-index:-1; overflow:hidden; cursor:pointer; opacity:0; background:linear-gradient(var(--sky1),var(--sky2) 74%,var(--ground) 76%); }
+.login-stage > svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+.postcard[data-scene] .login-stage { opacity:1; z-index:0; }
+.postcard[data-scene] :is(.tag,.headline,.login-agent-speech,.login-dots) { z-index:2; }
+.postcard[data-scene] :is(.tag,.headline) { position:relative; pointer-events:none; }
+.postcard[data-scene] :is(.beach3d,.beach-sparks,.login-sunlight,.login-sand,.login-coconut-palm,.auth-mascot,.beach-toggle,.countdown-pill) { visibility:hidden; }
+.postcard[data-scene="may"] { --sky1:#dfe7ff; --sky2:#fbe9dc; --ground:#eef2ff; }
+.postcard[data-scene="pho"] { --sky1:#ffe9cf; --sky2:#ffc79a; --ground:#5b4a52; }
+.postcard[data-scene="den"] { --sky1:#1b2547; --sky2:#5b3a5e; --ground:#1d3352; }
+.postcard[data-scene="sen"] { --sky1:#ffeef3; --sky2:#ffd9b8; --ground:#4aa5a3; }
+.postcard[data-scene="la"] { --sky1:#12332c; --sky2:#1f5346; --ground:#0d2621; }
+#auth .postcard:is([data-scene="den"],[data-scene="la"]) .headline { color:#fff6df; }
+#auth .postcard:is([data-scene="den"],[data-scene="la"]) .headline em:last-of-type::after { background:#ffe49855; }
+.postcard[data-scene] .login-agent-speech { top:12px; bottom:auto; right:10px; max-width:none; padding:6px 10px; font-size:12.5px; white-space:nowrap; }
+.postcard[data-scene] .tag { background:#ffffffe0; }
+
+.login-wave { position:absolute; inset:-2% -40%; z-index:5; pointer-events:none; visibility:hidden; }
+.login-wave.is-on { visibility:visible; }
+.login-wave svg { width:100%; height:100%; display:block; }
+
+.login-dots { position:absolute; left:12px; bottom:10px; z-index:3; display:flex; gap:3px; padding:3px; border-radius:99px; background:#ffffffc9; }
+.login-dots button { display:grid; place-items:center; width:28px; height:28px; padding:0; border:2px solid transparent; border-radius:50%; background:none; color:#0c3c49; font-size:10px; cursor:pointer; }
+.login-dots button[aria-pressed="true"] { border-color:#07687a; background:#fff; }
+.login-dots button:focus-visible { outline:3px solid #07687a; outline-offset:1px; }
+.postcard .beach-toggle { bottom:52px !important; }
+
+/* ---- việc của từng nhân vật ---- */
+.login-stage g, .login-stage path, .login-stage circle { transform-box:fill-box; }
+.ls-mist { animation:ls-mist 4.6s .5s ease-in-out both; }
+.ls-sun { animation:ls-rise 3.4s 1s ease-out both; }
+.ls-puff { transform-origin:50% 60%; animation:ls-puff 2.3s ease-in-out 2 both; }
+.ls-blow path { stroke-dasharray:70; animation:ls-blow 1.15s linear infinite; }
+.ls-blow { animation:ls-fade 4.6s both; }
+.ls-flag path:last-child { transform-origin:0 50%; animation:ls-flag .5s ease-in-out infinite alternate; }
+@keyframes ls-mist { 0% { transform:none; } 100% { transform:translateX(-190px) scale(.8); opacity:.15; } }
+@keyframes ls-rise { from { transform:translateY(44px); opacity:.3; } }
+@keyframes ls-puff { 0%,100% { transform:none; } 30% { transform:translateX(7px) scale(1.08,1.05); } 55%,80% { transform:translateX(-7px) scale(.95,.98); } }
+@keyframes ls-blow { from { stroke-dashoffset:-70; } to { stroke-dashoffset:70; } }
+@keyframes ls-fade { 0%,12%,92%,100% { opacity:0; } 20%,80% { opacity:.95; } }
+@keyframes ls-flag { to { transform:skewY(12deg) scaleX(.86); } }
+
+.ls-far { animation:ls-left 22s linear infinite; } .ls-near { animation:ls-left 7s linear infinite; }
+.ls-road { animation:ls-dash .5s linear infinite; }
+.ls-ride { animation:ls-enter 1s ease-out both, ls-bump .45s 1s ease-in-out infinite alternate; }
+.ls-wheel { transform-origin:50% 50%; animation:ls-spin .6s linear infinite; }
+.ls-smoke circle { animation:ls-smoke .9s ease-out infinite; } .ls-smoke circle:nth-child(2) { animation-delay:.3s; } .ls-smoke circle:nth-child(3) { animation-delay:.6s; }
+.ls-steam path { animation:ls-steam 1.4s ease-out infinite; } .ls-steam path:last-child { animation-delay:.5s; }
+@keyframes ls-left { to { transform:translateX(-400px); } }
+@keyframes ls-dash { to { transform:translateX(-50px); } }
+@keyframes ls-enter { from { transform:translateX(-260px); } }
+@keyframes ls-bump { to { transform:translateY(-3px) rotate(-.8deg); } }
+@keyframes ls-spin { to { transform:rotate(360deg); } }
+@keyframes ls-smoke { from { opacity:.8; transform:scale(.4); } to { opacity:0; transform:translate(-22px,-8px) scale(1.5); } }
+@keyframes ls-steam { from { opacity:0; transform:translateY(5px); } 40% { opacity:.9; } to { opacity:0; transform:translateY(-9px); } }
+
+.ls-swing { transform-box:view-box !important; transform-origin:318px 60px; animation:ls-swing 2.4s ease-in-out infinite alternate; }
+.ls-glow { animation:ls-light .6s calc(.5s + var(--i)*.55s) ease-out both; }
+.ls-star { animation:ls-twinkle 2s calc(var(--i)*-.4s) ease-in-out infinite alternate; }
+.ls-float { animation:ls-float 5s calc(var(--i)*-.9s) ease-in-out infinite alternate; }
+@keyframes ls-swing { from { transform:rotate(7deg); } to { transform:rotate(-7deg); } }
+@keyframes ls-light { from { opacity:0; } 60% { opacity:1; } 75% { opacity:.6; } to { opacity:1; } }
+@keyframes ls-twinkle { from { opacity:.25; } }
+@keyframes ls-float { from { transform:translate(8px,1px); } to { transform:translate(-10px,-2px); } }
+
+.ls-bank { animation:ls-left 26s linear infinite; }
+.ls-ripple { animation:ls-dash2 2.2s linear infinite; }
+.ls-boat { transform-origin:50% 90%; animation:ls-boat 2s ease-in-out infinite; }
+.ls-oar { transform-origin:80% 10%; animation:ls-oar 2s ease-in-out infinite; }
+@keyframes ls-dash2 { to { transform:translateX(-56px); } }
+@keyframes ls-boat { 0%,100% { transform:rotate(-1.4deg) translateX(3px); } 50% { transform:rotate(1.4deg) translate(-5px,-2px); } }
+@keyframes ls-oar { 0%,100% { transform:rotate(-16deg); } 50% { transform:rotate(20deg); } }
+
+.ls-cone { transform-box:view-box !important; transform-origin:318px 190px; animation:ls-scan 4.4s ease-in-out infinite; }
+.ls-walk { transform-origin:50% 100%; animation:ls-look 4.4s ease-in-out infinite; }
+.ls-stone { animation:ls-shine 4.4s calc(var(--i)*-.28s) ease-in-out infinite; }
+.ls-fly { animation:ls-fly 2.6s calc(var(--i)*-.5s) ease-in-out infinite alternate; }
+@keyframes ls-scan { 0%,100% { transform:rotate(-9deg); } 50% { transform:rotate(15deg); } }
+@keyframes ls-look { 0%,100% { transform:rotate(-3deg); } 25%,75% { transform:translateY(-3px); } 50% { transform:rotate(4deg); } }
+@keyframes ls-shine { 0%,100% { opacity:.28; } 50% { opacity:.95; } }
+@keyframes ls-fly { from { opacity:.1; transform:translate(-6px,5px); } to { opacity:1; transform:translate(7px,-8px); } }
+
+.postcard[data-still] .login-stage * { animation-play-state:paused !important; }
+@media (prefers-reduced-motion:reduce) { .login-stage * { animation:none !important; } .ls-mist { transform:translateX(-120px); } .ls-blow { opacity:.9; } }
+@media (min-width:781px) {
+  .login-stage > svg { top:170px; height:500px; }
+  .login-stage { background:linear-gradient(var(--sky1) 170px,var(--sky2) 560px,var(--ground) 580px); }
+  .postcard[data-scene] .login-agent-speech { top:368px; right:24px; padding:9px 13px; font-size:14px; }
+  .login-dots { top:694px; bottom:auto; left:36px; }
+  .login-dots button { width:40px; height:40px; } .login-dots .vn-art { width:30px; height:30px; }
+  /* Cột ảnh cao hơn màn hình: đưa Sóng lên ngay dưới khung biển để nhìn thấy khi vừa mở trang */
+  #auth .auth-mascot.song-lounge { top:520px; bottom:auto; right:26px; left:auto; }
+  .postcard:not([data-scene]) .login-agent-speech { top:570px; bottom:auto; right:190px; max-width:190px; }
+}
+@media (max-width:350px) { .postcard[data-scene] .tag { visibility:hidden; } }

@@ -6,7 +6,7 @@ const { GUIDES, systemFor, EFFORT, buildMessages } = await import("../worker/son
 test("Máy chủ AI dùng đúng danh sách nhân vật của app; nhân vật nào cũng đủ thông tin và màu", () => {
   assert.equal(GUIDES, S.guides); const css = read("vn.css");
   for (const [id, g] of Object.entries(S.guides)) {
-    for (const k of ["name", "icon", "kind", "hi", "persona", "pack", "tips"]) assert.ok(g[k]?.length, id + " thiếu " + k);
+    for (const k of ["name", "icon", "kind", "hi", "persona", "pack", "tips", "login"]) assert.ok(g[k]?.length, id + " thiếu " + k);
     assert.ok(Number.isFinite(g.hue), id); assert.ok(g.persona.includes("Bạn là " + g.name)); assert.ok(css.includes(`[data-g="${id}"]`), id);
   }
 });
