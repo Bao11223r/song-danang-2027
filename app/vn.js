@@ -13,7 +13,7 @@ const SongVN = (() => {
   const goodMonths = (p) => { const s = new Set(p.months), runs = []; for (let m = 1; m <= 12; m++) if (s.has(m) && !s.has((m + 10) % 12 + 1)) { let e = m; while (s.has(e % 12 + 1) && e % 12 + 1 !== m) e = e % 12 + 1; runs.push([m, e]); } return runs.length ? runs.map(([a, b]) => a === b ? mName(a) : L(`tháng ${a}–${b}`, `${mName(a)}–${mName(b)}`)).join(L(" và ", " and ")) : L("quanh năm", "all year"); };
   const maps = (p, s = "") => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent((s ? s + ", " : "") + p.name + ", Việt Nam");
   const today = () => vietnamDay.format(new Date());
-  let result = null, busy = 0, guideOpen = null;
+  let result = null, busy = 0, guideOpen = null, region = "", backTo = 0; // guideOpen, region: đang lọc lưới theo nhân vật, vùng
 
   /* ---------- trạng thái (chuyến đang mở và các chuyến khác do SongTrip giữ) ---------- */
   function labels() {
@@ -22,7 +22,7 @@ const SongVN = (() => {
   }
   // Gọi khi vừa đăng nhập. Trả về true nếu chưa chọn nơi nào: mở "Đi đâu" trước.
   function start() {
-    result = null; guideOpen = null; busy++;
+    result = null; guideOpen = null; region = ""; backTo = 0; busy++;
     const p = P(), u = U();
     SongTrip.migrate();
     if (!p.trip && (p.onboarded || p.name || u.group)) p.trip = "danang"; // tài khoản cũ và người đã có nhóm
@@ -80,27 +80,67 @@ const SongVN = (() => {
     const url = String(d?.content_urls?.desktop?.page || "");
     imgs[key] = good ? { s, u: url.startsWith("https://") ? url : "https://vi.wikipedia.org" } : null; keep(); return imgs[key];
   }
-  async function photo(p) {
-    const i = await wiki(p.id, TITLE[p.id] || p.name, p, 120).catch(() => null); if (!i) return;
-    document.querySelectorAll(`[data-vn-photo="${p.id}"]`).forEach((el) => { if (el.querySelector("img")) return; const im = new Image(); im.alt = p.name; im.decoding = "async"; im.onerror = () => im.remove(); im.src = i.s; el.prepend(im); const c = el.querySelector("[data-credit]"); if (c) { c.hidden = false; c.textContent = L("Ảnh: Wikipedia", "Photo: Wikipedia"); c.href = i.u; } });
+  /* Một đường cho mọi ảnh nơi đến: ảnh Commons đã chọn (VNInfo) → cỡ nhỏ hơn → Wikipedia → hình nhân vật trên nền màu.
+     Ảnh nào cũng kèm tác giả · giấy phép và đường dẫn trang gốc. */
+  const width = (el) => { const need = (el.clientWidth || 360) * Math.min(2, devicePixelRatio || 1) * .8; return [250, 330, 500, 960].find((w) => w >= need) || 1280; };
+  const put = (el, src, alt, credit) => new Promise((ok) => {
+    const im = new Image(); im.alt = alt; im.loading = "lazy"; im.decoding = "async"; im.referrerPolicy = "no-referrer";
+    im.onload = () => { el.classList.add("has-pic"); const c = el.querySelector("[data-credit]"); if (c) { c.hidden = false; c.textContent = credit.label; c.href = credit.url; c.setAttribute("aria-label", L("Nguồn ảnh: ", "Photo credit: ") + credit.label); } ok(true); };
+    im.onerror = () => { im.remove(); ok(false); }; im.src = src; el.prepend(im);
+  });
+  async function fill(el, key, p, alt, guess) {
+    if (el.dataset.filled) return; el.dataset.filled = "1"; await VNInfo.load();
+    for (const w of [...new Set([width(el), 330])]) { const x = VNInfo.photo(key, w); if (!x) break; if (await put(el, x.src, alt, { label: [x.by, x.license].filter(Boolean).join(" · "), url: x.page })) return; }
+    const i = await guess().catch(() => null);
+    if (i && await put(el, i.s, alt, { label: L("Ảnh: Wikipedia", "Photo: Wikipedia"), url: i.u })) return;
+    if (!el.closest("#overview") && !el.querySelector(".vx-noart")) el.insertAdjacentHTML("afterbegin", `<span class="vx-noart" aria-hidden="true">${vnGuideArt(p.guide, 84)}</span>`);
   }
+  const coverWiki = (p) => () => wiki(p.id, TITLE[p.id] || p.name, p, 120);
+  const sightWiki = (p, i) => () => wiki(`vn-${p.id}-s${i}`, p.sights[i].replace(/ \(.*\)/, ""), p, 90);
+  function photo(p) { document.querySelectorAll(`[data-vn-photo="${p.id}"]`).forEach((el) => fill(el, p.id, p, p.name, coverWiki(p))); }
+  // Ảnh trong lưới và dải: data-pic="<nơi>" hoặc "<nơi>-s0", "<nơi>-f0"; chỉ bắt đầu khi sắp cuộn tới
+  function startPic(el) {
+    const m = /^([a-z0-9]+)(?:-([sf])(\d+))?$/.exec(el.dataset.pic), p = m && E.byId(m[1]); if (!p) return;
+    fill(el, el.dataset.pic, p, el.dataset.alt || "", !m[2] ? coverWiki(p) : m[2] === "s" ? sightWiki(p, +m[3]) : async () => null);
+  }
+  const seen = "IntersectionObserver" in window ? new IntersectionObserver((list) => { for (const x of list) if (x.isIntersecting) { seen.unobserve(x.target); startPic(x.target); } }, { rootMargin: "300px" }) : null;
+  const pics = (root) => root.querySelectorAll("[data-pic]:not([data-filled])").forEach((el) => seen ? seen.observe(el) : startPic(el));
+  const pic = (key, p, alt = "") => `<div class="vx-pic" data-pic="${key}" data-g="${p.guide}" data-alt="${esc(alt)}"><a data-credit hidden target="_blank" rel="noopener noreferrer"></a></div>`;
   async function itemPhoto(id) {
     const p = SongTrip.place(), it = CATALOG.find((x) => x.id === id);
-    return p && it?.cat === "place" ? wiki(id, it.name.replace(/ \(.*\)/, ""), p, 90) : null; // món ăn không có tọa độ để đối chiếu nên không lấy ảnh
+    return p && it?.cat === "place" ? wiki(id, it.name.replace(/ \(.*\)/, ""), p, 90) : null; // món ăn không có tọa độ để đối chiếu nên không lấy ảnh Wikipedia
   }
-  const cover = (p, body = "") => `<div class="vn-cover" data-vn-photo="${p.id}" data-g="${p.guide}">${body}<a data-credit hidden target="_blank" rel="noopener">${L("Ảnh: Wikipedia", "Photo: Wikipedia")}</a></div>`;
+  const cover = (p, body = "") => `<div class="vn-cover" data-vn-photo="${p.id}" data-g="${p.guide}">${body}<a data-credit hidden target="_blank" rel="noopener noreferrer"></a></div>`;
   /* ---------- Đi đâu ---------- */
   const art = (id, size) => `<span class="vn-char" data-g="${id}">${vnGuideArt(id, size)}</span>`;
   const samples = () => L(["Tôi ở Hà Nội, muốn đi biển 3 ngày", "Săn mây, chỗ nào yên tĩnh", "Cho tôi đi miền Tây", "Cuối tuần gần Sài Gòn"], ["A quiet beach in March", "Mountains and rice terraces", "Mekong floating markets", "Hoi An for 3 days"]);
   function pickHtml() {
-const mine = SongTrip.list().map(E.byId).filter(Boolean);
+    const mine = SongTrip.list().map(E.byId).filter(Boolean);
     return `<header class="vn-top"><h1>${L("Bạn muốn đi đâu?", "Where do you want to go?")}</h1><button type="button" class="vn-gear" data-go="settings" aria-label="${L("Cài đặt", "Settings")}">⚙️</button></header>
       <form class="vn-ask" id="vnFind"><input id="vnQuery" type="text" maxlength="200" autocomplete="off" enterkeyhint="search" aria-label="${L("Nơi muốn đến hoặc sở thích", "A place or what you like")}" placeholder="${L("Tên nơi, hoặc kiểu đi bạn thích", "A place, or what you like")}" value="${esc(result?.q?.text || "")}"><button type="submit">${L("Tìm", "Find")}</button></form>
       <div id="vnResult" aria-live="polite">${result ? resultHtml() : `<div class="vn-samples">${samples().map((s) => `<button type="button" data-say="${esc(s)}">${esc(s)}</button>`).join("")}</div>`}</div>
       ${mine.length ? `<h2>${L("Chuyến của bạn", "Your trips")}</h2><div class="vn-mine">${mine.map((p) => `<div><button type="button" data-open="${p.id}">${art(p.guide, 44)}<span><b>${p.name}</b><small>${P().trip === p.id ? L("Đang mở", "Open now") : L("Mở chuyến này", "Open trip")}</small></span></button>${p.id === "danang" ? "" : `<button type="button" class="vn-drop" data-drop="${p.id}" aria-label="${L("Xóa chuyến", "Delete trip")} ${p.name}">×</button>`}</div>`).join("")}</div>` : ""}
-      <h2>${L("Mỗi kiểu nơi đến, một người bạn đường", "A companion for every kind of place")}</h2>
-      <div class="vn-guides">${Object.keys(VN_GUIDES).map((id) => `<button type="button" data-guide="${id}" aria-expanded="${guideOpen === id}" data-g="${id}">${vnGuideArt(id, 76)}<b>${gname(id)}</b><small>${gkind(id)}</small></button>`).join("")}</div>
-      ${guideOpen ? `<div class="vn-list" data-g="${guideOpen}"><p>${esc(ghi(guideOpen))}</p><div>${VN_PLACES.filter((p) => p.guide === guideOpen).map((p) => `<button type="button" data-see="${p.id}">${p.name}</button>`).join("")}</div></div>` : ""}`;
+      <h2 id="vnAll">${L(`${VN_PLACES.length} nơi ở Việt Nam, chọn theo ảnh`, `${VN_PLACES.length} places in Vietnam, in pictures`)}</h2>
+      <div class="vn-guides" role="group" aria-label="${L("Lọc theo nhân vật", "Filter by companion")}">${Object.keys(VN_GUIDES).map((id) => `<button type="button" data-guide="${id}" data-g="${id}" aria-pressed="${guideOpen === id}">${vnGuideArt(id, 76)}<b>${gname(id)}</b><small>${gkind(id)}</small></button>`).join("")}</div>
+      <div class="vx-regions" role="group" aria-label="${L("Lọc theo vùng miền", "Filter by region")}">${["", ...Object.keys(REGION)].map((r) => `<button type="button" data-region="${r}" aria-pressed="${region === r}">${r ? up1(L(REGION[r][0], REGION[r][1].replace("the ", ""))) : L("Cả nước", "All Vietnam")}</button>`).join("")}</div>
+      <p class="vx-count" role="status"></p>
+      <div class="vx-places">${VN_PLACES.map(placeCard).join("")}</div>`;
+  }
+  // Một dòng giới thiệu: của VNInfo khi đã tải, chưa có thì ghép từ đặc điểm trong danh mục
+  const line = (p) => { const i = VNInfo.place(p.id)?.intro; return i ? `<span lang="vi">${esc(i)}</span>` : esc(up1(p.tags.filter((t) => TAG[t]).slice(0, 3).map((t) => L(...TAG[t])).join(", "))); };
+  const placeCard = (p) => `<article class="vx-place" data-at="${p.id}" data-g="${p.guide}">${pic(p.id, p)}<div><button type="button" data-see="${p.id}" lang="vi">${p.name}</button><small class="vx-who">${gname(p.guide)}</small><p class="vx-line">${line(p)}</p><small class="vx-month">📅 <span class="vx-months">${goodMonths(p).replace(L(" và ", " and "), L(" và ", " and ") + '</span> <span class="vx-months">')}</span></small></div></article>`;
+  // Lọc ngay trên lưới có sẵn, không vẽ lại nên ảnh không nháy
+  function filter() {
+    let n = 0; const el = box(); if (!el.querySelector(".vx-places")) return;
+    for (const c of el.querySelectorAll(".vx-place")) { const p = E.byId(c.dataset.at), on = (!guideOpen || p.guide === guideOpen) && (!region || p.region === region); c.hidden = !on; n += on; }
+    for (const b of el.querySelectorAll("[data-guide]")) b.setAttribute("aria-pressed", b.dataset.guide === guideOpen);
+    for (const b of el.querySelectorAll("[data-region]")) b.setAttribute("aria-pressed", b.dataset.region === region);
+    el.querySelector(".vx-count").textContent = guideOpen || region ? n ? L(`${n} nơi${guideOpen ? " cùng " + gname(guideOpen) : ""}`, `${n} place${n > 1 ? "s" : ""}${guideOpen ? " with " + gname(guideOpen) : ""}`) : L(`${gname(guideOpen)} chưa có nơi nào ở vùng này. Bạn thử vùng khác nhé.`, `${gname(guideOpen)} has no places in this region. Try another one.`) : "";
+  }
+  // Phần xem trước một nơi: giới thiệu, điểm chơi, món ăn. Cập nhật tại chỗ khi dữ liệu tải xong.
+  function moreHtml(p) {
+    const i = VNInfo.place(p.id), strip = (title, names, t) => `<h3>${title}</h3><ul class="vx-strip" tabindex="0" aria-label="${title}">${names.map((n, k) => { const key = `${p.id}-${t}${k}`, x = SongExplore.price(key); return `<li>${pic(key, p, n)}<b lang="vi">${esc(n)}</b>${x.tone === "none" ? "" : `<small>${x.text}${x.note ? ` (${x.note})` : ""}</small>`}</li>`; }).join("")}</ul>`;
+    return `${i?.intro ? `<p lang="vi">${esc(i.intro)}</p>` : ""}${strip("📍 " + L("Chơi gì", "Things to see"), p.sights, "s")}${strip("🍜 " + L("Ăn gì", "What to eat"), p.foods, "f")}`;
   }
   const dateVn = (s) => `${+s.slice(8)}/${+s.slice(5, 7)}/${s.slice(0, 4)}`;
   function reasons(r) {
@@ -119,18 +159,20 @@ const mine = SongTrip.list().map(E.byId).filter(Boolean);
     const r = result, p = r.place;
     if (r.type === "none") return `<div class="vn-none"><b>${L("Mình chưa nhận ra nơi này.", "I don't recognise that place yet.")}</b><p>${L(`Danh mục hiện có ${VN_PLACES.length} nơi ở Việt Nam. Bạn thử tên tỉnh, hoặc tả kiểu nơi muốn đến như biển, núi, yên tĩnh. Cũng có thể chọn một người bạn đường bên dưới.`, `I know ${VN_PLACES.length} places in Vietnam. Try a province name, describe what you like (beach, mountains, quiet), or pick a companion below.`)}</p></div>`;
     return `<article class="vn-reveal" data-g="${p.guide}">
+      ${backTo ? `<button type="button" class="vx-back" data-back>‹ ${L("Về danh sách", "Back to all places")}</button>` : ""}
       <div class="vn-stage">${vnGuideArt(p.guide, 132)}<p class="vn-say"><b>${gname(p.guide)}</b>${esc(ghi(p.guide))}</p></div>
       ${cover(p, `<h2>${p.name}</h2>`)}
       <ul>${reasons(r).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+      <div class="vx-more" data-more="${p.id}">${moreHtml(p)}</div>
       <button type="button" class="vn-go" data-choose="${p.id}">${L(`Đi ${p.name} với ${gname(p.guide)}`, `Plan ${p.name} with ${gname(p.guide)}`)}</button>
       ${r.alt.length ? `<p class="vn-alt">${r.type === "exact" ? L("Nơi khác gần đó hoặc bạn có nhắc:", "Nearby, or also mentioned:") : L("Cũng hợp:", "Also a good fit:")}</p><div class="vn-alts">${r.alt.map((a) => `<button type="button" data-see="${a.id}">${vnGuideArt(a.guide, 30)}${a.name}</button>`).join("")}</div>` : ""}</article>`;
   }
   // Tính xong mới gọi nhân vật ra. Phép tính chạy tức thì; đoạn chờ ngắn để người dùng kịp thấy sáu nhân vật và người được chọn.
   async function find(text, known = null) {
     const r = known || E.find(text), id = ++busy, fast = window.__songFast || matchMedia("(prefers-reduced-motion: reduce)").matches;
-    result = null; guideOpen = null; if (!box().classList.contains("active")) show(); else render();
+    result = null; backTo = known ? backTo : 0; if (!box().classList.contains("active")) show(); else render();
     box().scrollTop = 0; const out = $("#vnResult"); $("#vnQuery").value = r.q.text || text;
-    if (!fast) {
+    if (!fast && !known) { // bấm thẳng vào một nơi thì mở ngay
       out.innerHTML = `<div class="vn-calc"><div class="vn-orbit">${Object.keys(VN_GUIDES).map((g, i) => `<i style="--i:${i}">${vnGuideArt(g, 46)}</i>`).join("")}</div><p>${L(`Đang so ${VN_PLACES.length} nơi…`, `Comparing ${VN_PLACES.length} places…`)}</p></div>`;
       await new Promise((ok) => setTimeout(ok, 750)); if (id !== busy || !out.isConnected) return;
       if (r.place) { out.querySelector("p").textContent = L(`Gọi ${gname(r.place.guide)}…`, `Calling ${gname(r.place.guide)}…`); [...out.querySelectorAll("i")].forEach((el, i) => el.classList.toggle("is-picked", Object.keys(VN_GUIDES)[i] === r.place.guide)); await new Promise((ok) => setTimeout(ok, 550)); if (id !== busy || !out.isConnected) return; }
@@ -142,7 +184,7 @@ const mine = SongTrip.list().map(E.byId).filter(Boolean);
   const WANT = / (muon|thich|dinh|du dinh|tinh|len ke hoach|lap ke hoach|tu van|doi sang|chuyen sang|want|would like|plan|planning) (?:\w+ ){0,4}?(di|du lich|den|toi|tham|ghe|choi|go|visit|travel|trip) /;
   function render() {
     const el = box(); if (!U() || !el) return;
-    el.innerHTML = pickHtml(); if (result?.place) photo(result.place);
+    el.innerHTML = pickHtml(); if (result?.place) photo(result.place); filter(); pics(el); VNInfo.load();
   }
 
   /* ---------- sự kiện ---------- */
@@ -152,15 +194,23 @@ const mine = SongTrip.list().map(E.byId).filter(Boolean);
     const b = e.target.closest("button"); if (!b || b.type === "submit") return; const d = b.dataset;
     if (d.go) return switchTab(d.go);
     if (d.say) return find(d.say);
-    if (d.see) return see(d.see);
+    if (d.see) { if (b.closest(".vx-place")) backTo = box().scrollTop; return see(d.see); }
+    if ("back" in d) { const top = backTo, id = result?.place?.id; backTo = 0; result = null; render(); box().scrollTop = top; return box().querySelector(`.vx-place [data-see="${id}"]`)?.focus({ preventScroll: true }); }
+    if ("region" in d) { region = d.region; return filter(); }
     if (d.open) return choose(d.open);
     if (d.choose) return choose(d.choose, result?.q);
-    if (d.guide) { guideOpen = guideOpen === d.guide ? null : d.guide; const top = box().scrollTop; render(); box().scrollTop = top; if (guideOpen) box().querySelector(".vn-list").scrollIntoView({ block: "nearest" }); return; }
+    if (d.guide) { guideOpen = guideOpen === d.guide ? null : d.guide; return filter(); }
     if (d.drop) { const p = E.byId(d.drop); if (confirm(L(`Xóa chuyến ${p.name}, gồm cả quỹ đã ghi?`, `Delete the ${p.name} trip, including its fund?`))) { SongTrip.drop(d.drop); labels(); show(); } }
   });
   document.querySelector('[data-tab="journey"]').addEventListener("click", show);
   $("#goAnywhere").addEventListener("click", sheet);
   document.addEventListener("song-lang", () => { if (U()) { labels(); if (box().classList.contains("active")) render(); } });
+
+  document.addEventListener("song-info", () => {
+    const el = box(); if (!U() || !el.classList.contains("active")) return;
+    for (const c of el.querySelectorAll(".vx-place")) c.querySelector(".vx-line").innerHTML = line(E.byId(c.dataset.at));
+    const m = el.querySelector("[data-more]"); if (m) { m.innerHTML = moreHtml(E.byId(m.dataset.more)); pics(m); }
+  });
 
   // Từ khung chat Đà Nẵng: "mình muốn đi Sa Pa" → gọi đúng nhân vật. Hội An, Huế, Bạch Mã vẫn là điểm đi trong ngày của chuyến Đà Nẵng.
   function fromChat(text) {
@@ -168,5 +218,5 @@ const mine = SongTrip.list().map(E.byId).filter(Boolean);
     const r = E.find(text), here = P().trip, near = here === "danang" ? ["danang", "hoian", "hue", "bachma"] : [here]; if (r.type !== "exact" || r.q.named.some((id) => near.includes(id))) return false;
     choose(r.place.id, r.q, { stay: true }); return true; // nói muốn đi là chuyển luôn; chuyến cũ vẫn giữ, đổi lại bằng một chạm
   }
-  return { sheet, start, show, find, choose, fromChat, forGroup, photo, itemPhoto, get result() { return result; } };
+  return { sheet, start, show, find, choose, fromChat, forGroup, photo, itemPhoto, width, goodMonths, get result() { return result; } };
 })();
