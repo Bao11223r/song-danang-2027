@@ -114,7 +114,7 @@ function reply(text) {
   route(typeof Agent !== "undefined" ? Agent.clean(text) : text);
 }
 
-const STEPS = ["name", "age", "occupation", "sources", "income", "freq", "payday", "gender", "styles", "budget", "travel", "carrier", "room", "transport", "bana", "gear", "shopping", "months", ...HotelChat.steps];
+const STEPS = ["name", "age", "occupation", "sources", "income", "freq", "payday", "gender", "styles", "budget", "travel", "vnfrom", "vntravel", "carrier", "room", "transport", "bana", "gear", "shopping", "months", ...HotelChat.steps];
 
 function helpText() {
   return `<b>Nhắn Sóng để…</b><ul>

@@ -9,7 +9,7 @@ const SongPrefs = (() => {
     // Chỉ tải dark.css khi cần, để người dùng giao diện sáng không phải tải thêm
     if (dark && !document.getElementById("darkCss")) {
       const l = document.createElement("link");
-      l.id = "darkCss"; l.rel = "stylesheet"; l.href = "dark.css?v=3";
+      l.id = "darkCss"; l.rel = "stylesheet"; l.href = "dark.css?v=4";
       document.head.appendChild(l);
     }
     document.documentElement.dataset.theme = dark ? "dark" : "light";

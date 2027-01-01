@@ -14,6 +14,7 @@ function tripTimestamp(date, time = "00:00") {
 }
 
 function tripWindow({TRIP, TRAVEL_OPTIONS}, profile) {
+  if (typeof VNPlan !== "undefined" && VNPlan.of(profile)) return VNPlan.window(profile, TRIP); // nơi khác Đà Nẵng: vn-engine.js
   const mode = (TRAVEL_OPTIONS[profile.travel] || TRAVEL_OPTIONS.plane).mode;
   const transit = tripTimes[mode] * TRIP_MINUTE;
   const start = tripTimestamp(profile.departDate, profile.departTime || "07:00");
@@ -208,6 +209,7 @@ function lodgingEstimate(profile, legacyTiers, hotelData) {
 
 // The browser and Firebase use the same integer VND calculation.
 function calculateBudget({ hotelData, TRIP, CARRIERS, PEAK_MONTHS, planeFare, TRAVEL_OPTIONS, FIXED_COSTS, TRANSPORT_OPTIONS, STAY_TIERS, CATALOG, CAT_LABEL, CONTINGENCY_RATE, GEAR, GEAR_LEVEL_LABEL, SHOPPING_BUDGET }, u) {
+  if (typeof VNPlan !== "undefined" && VNPlan.of(u.profile)) return VNPlan.budget(u, { CONTINGENCY_RATE, CAT_LABEL, TRIP });
   const roundK = n => Math.ceil(n / 1000) * 1000;
   const fmt = n => Math.round(n).toLocaleString("vi-VN") + "đ";
   const sum = rows => rows.reduce((total, row) => total + row.amount, 0);

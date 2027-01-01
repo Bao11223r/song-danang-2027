@@ -66,6 +66,7 @@ const SongWatch = (() => {
   }
 
   function check(force) {
+    if (typeof SongTrip !== "undefined" && SongTrip.place()) return false;
     const quiet = typeof flow !== "undefined" && flow || typeof editing !== "undefined" && editing || typeof proposal !== "undefined" && proposal;
     if (!force && (quiet || typeof TaskScope !== "undefined" && TaskScope.current() || typeof HotelAdvice !== "undefined" && HotelAdvice.externalActive())) return false;
     const c = conflicts().find((x) => force || !asked.has(x.sig));

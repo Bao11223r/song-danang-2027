@@ -142,3 +142,66 @@ const VNEngine = (() => {
   const monthly = (total, paid, start, today = new Date()) => { const left = Math.max(0, total - paid), d = start ? Math.ceil((new Date(start + "T00:00:00") - today) / 864e5) : 0, months = Math.max(1, Math.floor(d / 30)); return { left, days: d, months, each: Math.ceil(left / months / 1e4) * 1e4 }; };
   return { norm, parse, find, cost, travel, schedule, monthly, byId, origin, km, LEVELS };
 })();
+
+/* VNPlan: ngày đi, dự toán và lịch của chuyến ngoài Đà Nẵng, trả về đúng khuôn của tripWindow và calculateBudget (functions/budget.js),
+   nhờ vậy Tổng quan, Kế hoạch, Hồ sơ, Nhóm, lịch góp dùng chung một mã cho mọi nơi đến. */
+const VNPlan = (() => {
+  const E = VNEngine, MIN = 60000, DAY = 86400000, LV = { save: "save", normal: "mid", comfy: "high" };
+  const of = (profile) => profile?.trip && profile.trip !== "danang" ? E.byId(profile.trip) : null;
+  const items = (p) => [
+    ...p.sights.map((name, i) => ({ id: `vn-${p.id}-s${i}`, cat: "place", emoji: "📍", name, area: p.name, desc: "", price: 0, unit: "lượt", priceNote: "Chưa có giá", src: "danh mục của Sóng" })),
+    ...p.foods.map((name, i) => ({ id: `vn-${p.id}-f${i}`, cat: "food", emoji: "🍜", name, area: p.name, desc: "", price: 0, unit: "phần", priceNote: "Chưa có giá", src: "danh mục của Sóng" })),
+  ];
+  const all = (p) => Object.fromEntries(items(p).map((x) => [x.id, 1]));
+  // Phương tiện hợp lý từ nơi xuất phát: xe (mọi nơi có đường), máy bay khi xa
+  function options(p, from) {
+    const t = E.travel(p, from), r = (n) => Math.round(n / 1e4) * 1e4, out = [];
+    const boat = t?.boat ? 500e3 : 0, fly = t && t.line > 280;
+    out.push({ key: "bus", label: t?.same ? "🛵 Đi lại trong vùng" : "🚌 Xe khách, xe riêng hoặc tàu hỏa", amount: !t || t.same ? 0 : r(t.road * 2 * 1000 + boat), minutes: !t || t.same ? 30 : Math.max(60, Math.round(t.road / 50 * 60)) + (p.island ? 120 : 0) });
+    if (fly) out.push({ key: "plane", label: p.air ? "✈️ Máy bay" : "✈️ Máy bay rồi đi xe tiếp", amount: r(1.2e6 + t.line * 1500 + (p.air ? 0 : 250e3) + boat), minutes: p.air ? 210 : 330 });
+    return out;
+  }
+  const best = (p, from) => { const o = options(p, from), t = E.travel(p, from); return o.length > 1 && (t.road > 700 || p.island && t.road > 500) ? "plane" : "bus"; };
+  const chosen = (p, profile) => { const o = options(p, profile.from); return o.find((x) => x.key === profile.travel) || o.find((x) => x.key === best(p, profile.from)); };
+  function window(profile, TRIP) {
+    const p = of(profile), go = chosen(p, profile), transit = go.minutes * MIN;
+    const start = tripTimestamp(profile.departDate, profile.departTime || "07:00"), finish = tripTimestamp(profile.returnDate, profile.returnTime || "21:00");
+    const confirmed = Number.isFinite(start) && Number.isFinite(finish) && finish - start > 2 * transit && finish - start < 366 * DAY;
+    const fallback = Number.isFinite(start) ? tripDayStart(start) : tripTimestamp(TRIP.departureDate), nights = Math.max(0, Math.min(20, (profile.days || 3) - 1));
+    const arrival = confirmed ? start + transit : fallback + 10 * 60 * MIN, leave = confirmed ? finish - transit : fallback + nights * DAY + 16 * 60 * MIN;
+    const firstDay = tripDayStart(arrival), lastDay = tripDayStart(leave);
+    return { confirmed, mode: go.key, transit, arrival, leave, firstDay, lastDay, start: confirmed ? start : fallback, finish: confirmed ? finish : leave + transit, nights: (lastDay - firstDay) / DAY, rentalDays: 0 };
+  }
+  function days(p, trip, plan) {
+    const list = items(p), sights = list.filter((x) => x.cat === "place" && plan?.[x.id] > 0), foods = list.filter((x) => x.cat === "food" && plan?.[x.id] > 0), out = [], room = [];
+    for (let day = trip.firstDay; day <= trip.lastDay; day += DAY) {
+      const s = tripDaySlots(trip, day); out.push({ day, visits: [], meals: s.meals }); room.push([510, 870, 630, 975, 1180].filter((m) => s.fits(m, 75)).slice(0, 4));
+    }
+    const count = room.map(() => 0);
+    for (let left = Math.min(sights.length, room.reduce((a, b) => a + b.length, 0)), i = 0; left > 0; i++) { const k = i % room.length; if (count[k] < room[k].length) { count[k]++; left--; } }
+    let at = 0, meal = 0;
+    out.forEach((d, i) => {
+      for (const minute of room[i].slice(0, count[i]).sort((a, b) => a - b)) d.visits.push({ minute, length: 75, item: sights[at++], price: 0 });
+      for (const [minute, , label] of d.meals) d.visits.push({ minute, length: 45, meal: true, label, item: foods.length ? foods[meal++ % foods.length] : null, price: 0 });
+      d.visits.sort((a, b) => a.minute - b.minute); delete d.meals;
+    });
+    return { days: out, leftovers: sights.slice(at).map((it) => ({ it, n: 1 })) };
+  }
+  function budget(u, { CONTINGENCY_RATE, CAT_LABEL, TRIP }) {
+    const profile = u.profile, p = of(profile), trip = window(profile, TRIP), go = chosen(p, profile), v = E.LEVELS[LV[profile.budget] || "mid"], n = trip.nights + 1, edits = profile.edits || {};
+    const own = (k, auto) => Number.isFinite(edits[k]) && edits[k] >= 0 ? edits[k] : Math.round(auto / 1000) * 1000;
+    const made = days(p, trip, u.plan), meals = made.days.flatMap((d) => d.visits.filter((x) => x.meal));
+    const from = E.origin(profile.from), stayTotal = own("stay", v.stay * trip.nights), foodTotal = own("food", v.food * Math.max(1, meals.length / 3)), activityTotal = own("fun", v.fun * n), transitTotal = own("go", go.amount);
+    const note = (k) => Number.isFinite(edits[k]) ? "Bạn đã nhập" : "Mức giả định, sửa được ở Kế hoạch";
+    const lines = [
+      { key: "go", group: "🚌 Đi lại", label: `${from ? from.name + " ⇄ " : ""}${p.name}: ${go.label} (khứ hồi)`, amount: transitTotal, note: from ? note("go") : "Chưa chọn nơi xuất phát" },
+      { key: "stay", group: "🏨 Chỗ ở", label: `Phòng dự trù · ${trip.nights} đêm`, amount: stayTotal, note: note("stay") },
+      { key: "food", group: CAT_LABEL.food, label: `${meals.length || 3} bữa ăn`, amount: foodTotal, note: note("food") },
+      { key: "fun", group: CAT_LABEL.place, label: `Vé và đi lại tại chỗ · ${n} ngày`, amount: activityTotal, note: note("fun") },
+    ];
+    const subtotal = lines.reduce((a, x) => a + x.amount, 0), contingency = Math.ceil(subtotal * CONTINGENCY_RATE / 1000) * 1000, fund = subtotal + contingency;
+    const personal = [["gear", "👕 Quần áo, đồ đi chơi", profile.gearAmt], ["shop", "🎁 Quà, mua sắm", profile.shopAmt]].map(([id, label, a]) => ({ id, label, amount: Number.isFinite(a) ? a : 0 })), personalTotal = personal.reduce((a, x) => a + x.amount, 0);
+    return { vn: true, lines, subtotal, contingency, fund, personal, personalTotal, tripTotal: fund + personalTotal, fare: lines[0], transitTotal, rental: 0, trip, days: made.days, hotelNights: [], lodging: { name: "Phòng dự trù", rate: v.stay, guests: 2, rooms: 1, allocations: [], capacity: 2 }, stayTotal, stayGroupTotal: stayTotal, foodTotal, activityTotal, mealCount: meals.length, mealReserve: 0, leftovers: made.leftovers, unscheduledTotal: 0 };
+  }
+  return { of, items, all, options, best, chosen, window, budget };
+})();

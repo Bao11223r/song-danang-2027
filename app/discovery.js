@@ -40,7 +40,7 @@ const Discovery = (() => {
   const find = id => CATALOG.find(item => item.id === id);
   const words = value => normalized(value).replace(/[^a-z0-9]+/g, " ").trim();
   const searchText = item => words([item.name, item.area, item.desc, ...(aliases[item.id] || [])].filter(Boolean).join(" "));
-  const mapUrl = item => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(item.name + (item.area ? " " + item.area : "") + " Đà Nẵng");
+  const mapUrl = item => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(item.name + (item.area ? " " + item.area : "") + " " + SongTrip.name());
 
   function syncProfile() {
     if (profile === db.session) return;
@@ -87,13 +87,13 @@ const Discovery = (() => {
     const details = tips[item.id] || item;
     const nearby = (details.near || []).map(find).filter(Boolean);
     const place = item.area ? `<p class="discovery-area">${esc(item.area)}</p>` : "";
-    const price = item.price ? `${catalogPrice(item)} / ${esc(item.unit)} (tham khảo)` : "Miễn phí";
+    const price = item.priceNote ? "Chưa có giá, bạn xem tại nơi bán nhé." : item.price ? `${catalogPrice(item)} / ${esc(item.unit)} (tham khảo)` : "Miễn phí";
     const lead = intent === "price" ? `<p><strong>${price}</strong>${item.price ? " · Kiểm tra giá trước ngày đi nha." : ""}</p>`
       : intent === "when" ? `<p>${esc(details.best || (item.cat === "food" || item.cat === "drink"
         ? "Chọn theo giờ ăn hoặc giờ nghỉ của nhóm. Kiểm tra giờ mở cửa nếu bạn đã nhắm một quán cụ thể."
         : "Chọn lúc cả nhóm có thời gian thong thả. Kiểm tra giờ mở cửa và điều kiện tại chỗ trước khi đi."))}</p>`
       : intent === "pair" ? `<p>${nearby.length ? "Các điểm dễ ghép cùng buổi." : "Xem thêm điểm cùng chủ đề trong Khám phá."}</p>`
-      : `<p>${esc(item.desc)}</p>${details.best ? `<p>${esc(details.best)}</p>` : ""}`;
+      : `<p>${esc(item.desc || (item.cat === "food" ? "Món nên thử ở " : "Điểm nên ghé ở ") + SongTrip.name() + ".")}</p>${details.best ? `<p>${esc(details.best)}</p>` : ""}`;
     answer.innerHTML = `<h3>${item.emoji} ${esc(item.name)}</h3>${place}${lead}
       ${intent === "pair" && nearby.length ? `<div class="discovery-guide-list">${nearby.map(other => `<button type="button" data-guide-place="${other.id}">${esc(other.name)}</button>`).join("")}</div>` : ""}
       <div class="discovery-guide-links"><button type="button" data-guide-locate="${item.id}">Xem thẻ</button>
@@ -117,6 +117,7 @@ const Discovery = (() => {
 
   function openLodging(value = "") {
     guide.close();
+    if (SongTrip.place()) { menuFilter = "stay"; return refreshPanels("menu"); }
     if (value) addMsg(esc(value), "user");
     HotelAdvice.start(value);
   }
@@ -151,7 +152,7 @@ const Discovery = (() => {
     }
     selected = null;
     suggestions(CATALOG.filter(item => item.cat === "place" && item.area).slice(0, 4),
-      "Sóng chưa tìm thấy điểm này. Thử “Mỹ Khê”, “Đồng Đình” hoặc chọn bên dưới.");
+      "Sóng chưa tìm thấy điểm này. " + (SongTrip.place() ? "Bạn hỏi trong Trò chuyện, hoặc chọn bên dưới." : "Thử “Mỹ Khê”, “Đồng Đình” hoặc chọn bên dưới."));
   }
 
   function locate(id) {

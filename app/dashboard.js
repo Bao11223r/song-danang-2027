@@ -88,7 +88,8 @@ async function loadTeam() {
 }
 function renderTripDates(panel, u) {
   let card = panel.querySelector(".trip-dates");
-  if (!card || card.dataset.account !== db.session) {
+  const account = db.session + ":" + (u.profile.trip || "");
+  if (!card || card.dataset.account !== account) {
     card?.remove();
     panel.querySelector(".board")?.remove();
     panel.insertAdjacentHTML("afterbegin", `<section class="trip-dates" aria-labelledby="tripDatesTitle">
@@ -114,7 +115,7 @@ function renderTripDates(panel, u) {
       <div class="trip-date-summary" aria-live="polite"></div>
     </section>`);
     card = panel.querySelector(".trip-dates");
-    card.dataset.account = db.session;
+    card.dataset.account = account;
   }
   const form = card.querySelector("form");
   if (!form.dataset.dirty) {
@@ -126,7 +127,8 @@ function renderTripDates(panel, u) {
   }
   const trip = currentTrip(u);
   card.toggleAttribute("data-trip-dates-ready", trip.confirmed);
-  const mode = (TRAVEL_OPTIONS[u.profile.travel] || TRAVEL_OPTIONS.plane).label.replace(" (khứ hồi)", "");
+  const own = VNPlan.of(u.profile);
+  const mode = own ? VNPlan.chosen(own, u.profile).label : (TRAVEL_OPTIONS[u.profile.travel] || TRAVEL_OPTIONS.plane).label.replace(" (khứ hồi)", "");
   const summary = card.querySelector(".trip-date-summary");
   if (!trip.confirmed) {
     summary.innerHTML = "<p>Chọn cả hai ngày để tính lịch và chi phí.</p>";

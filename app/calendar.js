@@ -38,14 +38,14 @@ function foldCalendarLine(line) {
 }
 function calendarFile(items,now,early,showMoney,calendarId) {
   const stamp=now.toISOString().slice(0,19).replace(/[-:]/g,"")+"Z";
-  const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Song//Da Nang 2027//VI","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-CALNAME:Sóng · Quỹ Đà Nẵng"];
+  const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Song//Da Nang 2027//VI","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-CALNAME:Sóng · Quỹ "+SongTrip.name()];
   for (const {date,amount} of items) {
     const start=dateKey(date)+"T"+twoDigits(date.getHours())+twoDigits(date.getMinutes())+"00";
-    const title="Sóng · Góp quỹ Đà Nẵng"+(showMoney?" · "+fmt(amount):"");
+    const title="Sóng · Góp quỹ "+SongTrip.name()+(showMoney?" · "+fmt(amount):"");
     lines.push("BEGIN:VEVENT","UID:"+calendarId+"-"+dateKey(date)+"@song-danang",
       "DTSTAMP:"+stamp,"DTSTART:"+start,"DURATION:PT15M","TRANSP:TRANSPARENT",
       "CLASS:PRIVATE","SUMMARY:"+title,
-      "DESCRIPTION:Đến kỳ góp quỹ đi Đà Nẵng"+(showMoney?" ("+fmt(amount)+")":"")+". Nếu đã đóng đủ kỳ này thì bỏ qua nhé. Mở Sóng: "+APP_URL,
+      "DESCRIPTION:Đến kỳ góp quỹ đi "+SongTrip.name()+(showMoney?" ("+fmt(amount)+")":"")+". Nếu đã đóng đủ kỳ này thì bỏ qua nhé. Mở Sóng: "+APP_URL,
       "URL:"+APP_URL);
     const alarm=trigger=>lines.push("BEGIN:VALARM","TRIGGER:"+trigger,"ACTION:DISPLAY","DESCRIPTION:"+title,"END:VALARM");
     const before=new Date(date);
@@ -87,10 +87,10 @@ function googleCalendarLinks(items, settings, freq) {
   return runs.slice(0, 8).map((run) => {
     const first = run[0].date, end = new Date(first.getTime() + 15 * 60000);
     const avg = Math.round(run.reduce((a, x) => a + x.amount, 0) / run.length / 1000) * 1000;
-    const title = "Sóng · Góp quỹ Đà Nẵng" + (settings.money ? " · " + (run.length > 1 ? "~" : "") + fmt(avg) : "");
+    const title = "Sóng · Góp quỹ "+SongTrip.name() + (settings.money ? " · " + (run.length > 1 ? "~" : "") + fmt(avg) : "");
     const list = run.slice(0, 24).map((x) => "• " + x.date.toLocaleDateString("vi-VN") + (settings.money ? ": " + fmt(x.amount) : "")).join("\n");
     const q = new URLSearchParams({ action: "TEMPLATE", text: title, dates: local(first) + "/" + local(end), ctz: "Asia/Ho_Chi_Minh",
-      details: "Đến kỳ góp quỹ đi Đà Nẵng. Nếu đã đóng đủ kỳ này thì bỏ qua nhé.\n" + list + "\nMở Sóng: " + APP_URL });
+      details: "Đến kỳ góp quỹ đi " + SongTrip.name() + ". Nếu đã đóng đủ kỳ này thì bỏ qua nhé.\n" + list + "\nMở Sóng: " + APP_URL });
     if (run.length > 1) q.set("recur", "RRULE:FREQ=" + every + ";COUNT=" + run.length);
     return { href: "https://calendar.google.com/calendar/render?" + q.toString(), first, count: run.length };
   });

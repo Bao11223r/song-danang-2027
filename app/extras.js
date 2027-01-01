@@ -3,8 +3,7 @@
    - Thẻ quét QR góp kỳ này, thẻ nhắc tạo mã khôi phục
    - Nút thả tim ở từng địa điểm trong Khám phá */
 const Trip = (() => {
-  const DN = { lat: 16.0544, lon: 108.2022 };
-  let weather = null, weatherAt = 0, weatherFail = false;
+  let weather = null, weatherAt = 0, weatherFail = false, weatherSpot = "";
   // Chỉ số ngày ở Đà Nẵng, -1 là ngày trước lúc xuất phát.
   function dayIndex(now = new Date()) {
     const trip = currentTrip(), today = tripTimestamp(vietnamDay.format(now));
@@ -16,11 +15,14 @@ const Trip = (() => {
     return d >= 0 && d <= trip.nights ? d : null;
   }
   async function loadWeather() {
+    const DN = SongTrip.spot(), here = DN.lat + "," + DN.lon;
+    if (here !== weatherSpot) { weather = null; weatherFail = false; weatherSpot = here; }
     if (weather && Date.now() - weatherAt < 3 * 3600e3) return weather;
     try {
       const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${DN.lat}&longitude=${DN.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max&timezone=Asia%2FBangkok&forecast_days=7`);
       if (!r.ok) { weatherFail = true; return null; }
-      weather = (await r.json()).daily; weatherAt = Date.now();
+      const daily = (await r.json()).daily; if (here !== weatherSpot) return null;
+      weather = daily; weatherAt = Date.now();
       return weather;
     } catch { weatherFail = true; return null; }
   }
@@ -37,7 +39,7 @@ const Trip = (() => {
     const day = Math.max(0, di), trip = currentTrip(u), dateStr = tripDay(trip.firstDay + day * TRIP_DAY);
     const info = ((typeof Team!=="undefined"&&Team) && Team.tripInfo && Team.tripInfo()) || { meet: "", tasks: [], owe: [] };
     const slots = (buildItinerary(u).days[day] || []);
-    if (!weather) loadWeather().then((w) => { const el0 = document.querySelector("#tripWeather"); if (!w && el0) el0.innerHTML = weatherHtml(dateStr); if (w) { const el = document.querySelector("#tripWeather"); if (el) el.innerHTML = weatherHtml(dateStr); } });
+    if (!weather || weatherSpot !== SongTrip.spot().lat + "," + SongTrip.spot().lon) loadWeather().then((w) => { const el0 = document.querySelector("#tripWeather"); if (!w && el0) el0.innerHTML = weatherHtml(dateStr); if (w) { const el = document.querySelector("#tripWeather"); if (el) el.innerHTML = weatherHtml(dateStr); } });
     const title = di === -1 ? "Mai lên đường rồi! 🎒" : `Ngày ${day + 1} · ${day === 0 ? "Đến Đà Nẵng 🛬" : day === trip.nights ? "Về nhà 🧳" : "Khám phá 🌊"}`;
     return `<article class="trip-card wide">
       <small>CHẾ ĐỘ ĐANG ĐI${sessionStorage.getItem("song.tripPreview") === "1" ? ' · <button class="link-btn" data-trip="off">tắt xem trước</button>' : ""}</small>
@@ -47,7 +49,7 @@ const Trip = (() => {
       ${slots.length ? `<div class="trip-slots">${slots.slice(0, 8).map((x) => `<div><span>${esc(x.label || x.time || "")}</span><b>${x.emoji} ${x.title}</b></div>`).join("")}</div>` : ""}
       ${info.tasks.length ? `<p>📋 Việc của bạn: ${info.tasks.map((t) => "<b>" + esc(t.title) + "</b>").join(", ")}</p>` : ""}
       ${info.owe.length ? `<p>💸 ${info.owe.map((t) => `${esc(t.fromName)} → ${esc(t.toName)}: <b>${fmt(t.amount)}</b>`).join(" · ")}</p>` : ""}
-      <div class="sos"><a href="tel:113">🚓 113 Công an</a><a href="tel:114">🚒 114 Cứu hoả</a><a href="tel:115">🚑 115 Cấp cứu</a><a href="tel:02363550111">🧭 Hỗ trợ du khách ĐN 0236 3550 111</a></div>
+      <div class="sos"><a href="tel:113">🚓 113 Công an</a><a href="tel:114">🚒 114 Cứu hoả</a><a href="tel:115">🚑 115 Cấp cứu</a>${SongTrip.place() ? "" : `<a href="tel:02363550111">🧭 Hỗ trợ du khách ĐN 0236 3550 111</a>`}</div>
       <div><button data-go="explore">🗓️ Lịch cả chuyến</button><button data-go="group">💸 Thêm khoản chi</button></div>
     </article>`;
   }
@@ -56,7 +58,8 @@ const Trip = (() => {
 
 /* Thời tiết Đà Nẵng ở Tổng quan: hiện tại, 3 ngày tới và dự báo cho ngày đi (khi còn trong 16 ngày) */
 const DNWeather = (() => {
-  let data = null, at = 0, fail = false, busy = null;
+  let data = null, at = 0, fail = false, busy = null, spotKey = "";
+  const spot = () => { const s = SongTrip.spot(), k = s.lat + "," + s.lon; if (k !== spotKey) { spotKey = k; data = null; busy = null; fail = false; } return s; }; // đổi nơi đến thì bỏ dự báo cũ
   const icon = (c) => c === 0 ? "☀️" : c <= 2 ? "🌤️" : c === 3 ? "☁️" : c <= 48 ? "🌫️" : c <= 57 ? "🌦️" : c <= 67 ? "🌧️" : c <= 77 ? "🌨️" : c <= 82 ? "🌦️" : "⛈️";
   const text = (c) => !Number.isFinite(c) ? "Chưa rõ" : c === 0 ? "Nắng đẹp" : c <= 2 ? "Nắng nhẹ, ít mây" : c === 3 ? "Nhiều mây" : c <= 48 ? "Sương mù" : c <= 57 ? "Mưa phùn" : c <= 67 ? "Có mưa" : c <= 82 ? "Mưa rào" : "Dông";
   const dayLabel = new Intl.DateTimeFormat("vi-VN", {weekday:"short", timeZone:"UTC"});
@@ -67,11 +70,12 @@ const DNWeather = (() => {
   const rainChance = (d, i) => Number.isFinite(d.precipitation_probability_max[i]) ? d.precipitation_probability_max[i] + "%" : "—";
   let openRange = "", showMetrics = false;
   function load() {
+    const s = spot(), key = spotKey;
     if (data && Date.now() - at < 30 * 60e3) return Promise.resolve(data);
     if (busy) return busy;
-    busy = fetch("https://api.open-meteo.com/v1/forecast?latitude=16.0544&longitude=108.2022&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,relative_humidity_2m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max&timezone=Asia%2FBangkok&forecast_days=16")
-      .then((r) => (r.ok ? r.json() : Promise.reject())).then((j) => { if (!j.current || !j.daily?.time?.length) throw Error("weather"); data = j; at = Date.now(); fail = false; useForTrip(j); return j; })
-      .catch(() => { fail = true; return null; }).finally(() => { busy = null; });
+    busy = fetch(`https://api.open-meteo.com/v1/forecast?latitude=${s.lat}&longitude=${s.lon}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,relative_humidity_2m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max&timezone=Asia%2FBangkok&forecast_days=16`)
+      .then((r) => (r.ok ? r.json() : Promise.reject())).then((j) => { if (!j.current || !j.daily?.time?.length) throw Error("weather"); if (key !== spotKey) return null; data = j; at = Date.now(); fail = false; useForTrip(j); return j; })
+      .catch(() => { if (key === spotKey) fail = true; return null; }).finally(() => { if (key === spotKey) busy = null; });
     return busy;
   }
   // Dự báo gợi ý theo các ngày thực sự ở Đà Nẵng.
@@ -137,6 +141,7 @@ const DNWeather = (() => {
     });
   }
   function card() {
+    spot();
     if (data) useForTrip(data);
     if (!fail && (!data || Date.now() - at >= 30 * 60e3)) loadCard();
     return `<article class="wx-card"><h3>Thời tiết Đà Nẵng</h3><div id="dnWeather">${inner()}</div></article>`;

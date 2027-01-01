@@ -10,7 +10,7 @@ const SongKit = (() => {
   const areaName = (k) => AREA_NAME[k] ? L(...AREA_NAME[k]) : "";
   const item = (id) => CATALOG.find((x) => x.id === id);
   const isPlace = (id) => ["place", "photo"].includes(item(id)?.cat);
-  const spot = (id) => { const it = item(id); return it.name + (it.area ? " " + it.area : "") + ", Đà Nẵng"; };
+  const spot = (id) => { const it = item(id); return it.name + (it.area ? " " + it.area : "") + (SongTrip.place() ? "" : ", Đà Nẵng"); };
 
   /* ---------- Lịch từng ngày ---------- */
   const placesOf = (rows) => rows.filter((x) => x.img && isPlace(x.img)).map((x) => x.img);
@@ -34,6 +34,10 @@ const SongKit = (() => {
     return `<div class="day-free" data-no-i18n><p>🕑 ${free.map((x) => x[2]).join(L(" và ", " and ").toLowerCase())} ${L("còn trống. Thêm một điểm?", free.length > 1 ? "are free. Add a stop?" : "is free. Add a stop?")}</p><div>${list.map((it) => `<button type="button" data-kit-add="${it.id}">＋ ${it.emoji} ${esc(tr(it.name))}</button>`).join("")}</div></div>`;
   }
   function dayBar(rows, trip, day) {
+    if (SongTrip.place()) { // nơi khác Đà Nẵng: chưa có khu vực từng điểm, chỉ mở chỉ đường theo tên
+      const ids = rows.filter((x) => String(x.img).includes("-s")).map((x) => x.img);
+      return ids.length ? `<div class="day-route" data-no-i18n><a href="${esc(routeUrl(ids))}" target="_blank" rel="noopener noreferrer">🧭 ${L("Chỉ đường cả ngày", "Directions for the day")}</a></div>` : "";
+    }
     const ids = placesOf(rows), gap = freeTime(rows, trip, day);
     if (!ids.length) return gap;
     const areas = ids.map((id) => TRIP_AREAS[id]).filter((a, i, all) => a && a !== all[i - 1]);
@@ -51,7 +55,7 @@ const SongKit = (() => {
   const tr = (s) => typeof SongI18n !== "undefined" ? SongI18n.t(s) : s;
   function shareText() {
     const { days, trip } = buildItinerary(U());
-    return [`🌊 ${L("Lịch Đà Nẵng", "Da Nang itinerary")} · ${dateLabel(tripDay(trip.firstDay))}–${dateLabel(tripDay(trip.lastDay))}`,
+    return [`🌊 ${L("Lịch " + SongTrip.name(), SongTrip.name() + " itinerary")} · ${dateLabel(tripDay(trip.firstDay))}–${dateLabel(tripDay(trip.lastDay))}`,
       ...days.map((rows, i) => `\n${L("Ngày", "Day")} ${i + 1} (${dateLabel(tripDay(trip.firstDay + i * TRIP_DAY)).slice(0, 5)})\n` + rows.map((x) => `${tr(x.label || x.time)}  ${x.emoji} ${tr(x.title)}`).join("\n"))].join("\n");
   }
   async function share(button) {
@@ -68,6 +72,13 @@ const SongKit = (() => {
   function prepGroups(u = U()) {
     const p = u.profile, trip = currentTrip(u), month = new Date(trip.firstDay).getUTCMonth() + 1;
     const has = (...ids) => ids.some((id) => u.plan[id] > 0), days = trip.nights + 1;
+    const own = SongTrip.place();
+    if (own) return [
+      ["todo", "📌", L("Việc cần làm", "To do"), [["book", L("Đặt vé đi lại khứ hồi", "Book return transport")], ["room", L("Đặt phòng và lưu xác nhận", "Book your stay and save the confirmation")], own.island && ["boat", L("Xem lịch tàu và tin biển động", "Check boat times and sea warnings")], en() && ["visa", "Check visa rules and passport validity for Vietnam"], ["offline", L(`Tải bản đồ ${own.name} ngoại tuyến trong Google Maps`, `Download an offline map of ${own.name} in Google Maps`)], ["weather", L("Xem lại dự báo thời tiết trước ngày đi 3 ngày", "Check the forecast 3 days before you leave")]]],
+      ["docs", "🪪", L("Giấy tờ và tiền", "Documents and money"), [["id", L("Giấy tờ tùy thân", "Passport or ID")], ["licence", L("Giấy phép lái xe (thuê xe máy)", "Driving licence and permit valid in Vietnam (to rent a motorbike)")], ["cash", L("Thẻ ngân hàng và ít tiền mặt", "Bank card and some cash")]]],
+      ["wear", "🎒", L(`Hợp với ${own.name}`, `For ${own.name}`), [["clothes", L(`Quần áo cho ${days} ngày`, `Clothes for ${days} day${days > 1 ? "s" : ""}`)], ...SongTrip.packList().map((x, i) => ["g" + i, x])]],
+      ["care", "🧴", L("Sức khỏe và đồ dùng", "Health and gear"), [["meds", L("Thuốc đang dùng hằng ngày", "Your regular medicines")], ["charger", L("Sạc điện thoại", "Phone charger")]]],
+    ].map(([id, icon, name, list]) => ({ id, icon, name, list: list.filter(Boolean).map(([k, t]) => ({ k: id + "." + k, t })) }));
     const plane = trip.mode === "plane", rain = month >= 9, cool = month >= 11 || month <= 3;
     return [
       ["todo", "📌", L("Việc cần làm", "To do"), [
@@ -171,18 +182,18 @@ const SongKit = (() => {
     else b.value = Math.round(n * one).toLocaleString("en-US");
   }
   function bookHtml() {
-    const sos = [["113", L("Công an", "Police")], ["114", L("Cứu hỏa", "Fire")], ["115", L("Cấp cứu", "Ambulance")], ["02363550111", L("Hỗ trợ du khách Đà Nẵng", "Da Nang visitor support"), "0236 3550 111"]];
+    const sos = [["113", L("Công an", "Police")], ["114", L("Cứu hỏa", "Fire")], ["115", L("Cấp cứu", "Ambulance")], ...(SongTrip.place() ? [] : [["02363550111", L("Hỗ trợ du khách Đà Nẵng", "Da Nang visitor support"), "0236 3550 111"]])];
     return `<section class="card"><h3>🆘 ${L("Khẩn cấp", "Emergency")}</h3><div class="kit-sos">${sos.map(([n, t, show]) => `<a href="tel:${n}"><b>${show || n}</b><span>${t}</span></a>`).join("")}</div></section>
       ${en() ? `<section class="card"><h3>💱 Currency</h3><div id="kitMoney">${moneyHtml()}</div></section>
       <section class="card"><h3>🗣️ Useful Vietnamese</h3><p class="hint">Show the Vietnamese text, or tap 🔊. The spelling is only a rough guide to the sound.</p>${PHRASES.map(([g, list], i) => `<details class="kit-phrases" ${i ? "" : "open"}><summary>${g}</summary><ul>${list.map(([e, v, s]) => `<li><span><small>${e}</small><b lang="vi">${v}</b><i>${s}</i></span>${canSpeak() ? `<button type="button" data-kit-say="${esc(v)}" aria-label="Play “${esc(e)}” in Vietnamese">🔊</button>` : ""}</li>`).join("")}</ul></details>`).join("")}</section>`
-      : `<section class="card"><h3>🗣️ Tiếng Đà Nẵng bỏ túi</h3><ul class="kit-dialect">${DIALECT.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join("")}</ul></section>`}
-      <section class="card"><h3>💡 ${L("Lưu ý khi đi", "Good to know")}</h3><ul class="kit-tips">${[
+      : SongTrip.place() ? "" : `<section class="card"><h3>🗣️ Tiếng Đà Nẵng bỏ túi</h3><ul class="kit-dialect">${DIALECT.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join("")}</ul></section>`}
+      <section class="card"><h3>💡 ${L("Lưu ý khi đi", "Good to know")}</h3><ul class="kit-tips">${(SongTrip.place() ? SongTrip.tips() : [
         L("Hỏi giá theo kg và phí chế biến trước khi gọi hải sản.", "Ask the price per kilo and the cooking fee before ordering seafood."),
         L("Đội mũ bảo hiểm khi đi xe máy. Một số đoạn dốc ở Sơn Trà cấm xe tay ga.", "Always wear a helmet. Some steep Son Tra roads ban automatic scooters."),
         L("Chỉ tắm ở khu có cứu hộ và theo cờ báo trên bãi.", "Swim only where there are lifeguards, and follow the beach flags."),
         L("Ăn mặc kín đáo khi vào chùa Linh Ứng và Ngũ Hành Sơn.", "Dress modestly at Linh Ung Pagoda and the Marble Mountains."),
         L("Cầu Rồng phun lửa 21:00 thứ Sáu, thứ Bảy, Chủ nhật; cầu cấm xe từ khoảng 20:45.", "The Dragon Bridge show is at 21:00 on Friday, Saturday and Sunday. The bridge closes to traffic from about 20:45."),
-      ].map((x) => `<li>${x}</li>`).join("")}</ul></section>`;
+      ]).map((x) => `<li>${x}</li>`).join("")}</ul></section>`;
   }
 
   /* ---------- Khung trong tab Kế hoạch ---------- */

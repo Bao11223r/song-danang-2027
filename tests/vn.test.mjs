@@ -62,3 +62,20 @@ test("Lịch: mỗi điểm một lần, không mất điểm nào, ngày nào c
 test("Mức góp hằng tháng đủ tiền trước ngày đi", () => {
   const m = E.monthly(6e6, 1e6, "2027-06-10", new Date("2027-01-01T00:00:00")); assert.equal(m.left, 5e6); assert.equal(m.months, 5); assert.ok(m.each * m.months >= m.left);
 });
+test("Dự toán ngoài Đà Nẵng: cùng khuôn với Đà Nẵng, cộng đúng, lịch nằm trong giờ ở đó", () => {
+  const load = (f) => fs.readFileSync(new URL("../app/" + f, import.meta.url), "utf8"), b = { console }; vm.createContext(b);
+  vm.runInContext(["hotel-data.js", "data.js", "functions/budget.js", "vn-data.js", "vn-engine.js"].map(load).join("\n") + ";globalThis.Y={VN_PLACES,VNPlan,calculateBudget,tripWindow,budgetData,tripDaySlots,TRIP_MINUTE}", b);
+  const { VN_PLACES, VNPlan, calculateBudget, tripWindow, budgetData, tripDaySlots, TRIP_MINUTE } = b.Y, dn = calculateBudget(budgetData, { profile: { styles: [], travel: "plane" }, plan: {} });
+  for (const place of VN_PLACES) {
+    if (place.id === "danang") { assert.equal(VNPlan.of({ trip: "danang" }), null); continue; }
+    for (const from of [null, "hanoi", "hcm"]) for (const profile of [{}, { departDate: "2027-06-10", returnDate: "2027-06-13" }]) {
+      const u = { profile: { trip: place.id, from, budget: "save", ...profile }, plan: VNPlan.all(place) }, x = calculateBudget(budgetData, u), tag = place.id + from;
+      for (const k of Object.keys(dn)) assert.ok(k in x, tag + " thiếu " + k);
+      assert.equal(x.fund, x.lines.reduce((a, l) => a + l.amount, 0) + x.contingency, tag); assert.ok(x.fund > 0 && Number.isSafeInteger(x.fund), tag);
+      assert.equal(tripWindow(budgetData, u.profile).confirmed, Boolean(profile.departDate), tag);
+      const seen = [];
+      for (const d of x.days) { const s = tripDaySlots(x.trip, d.day); let end = 0; for (const v of d.visits) { assert.ok(s.fits(v.minute, v.length) && v.minute >= end, tag); end = v.minute + v.length; if (v.item?.cat === "place") seen.push(v.item.id); } }
+      assert.equal(new Set(seen).size, seen.length, tag); assert.equal(seen.length + x.leftovers.length, place.sights.length, tag);
+    }
+  }
+});

@@ -14,6 +14,7 @@ const EDIT_GROUPS = {
   styles: { label: "🎒 Kiểu chơi", fields: { styles: null }, replan: true },
   budget: { label: "💰 Mức chi tiêu", fields: { budget: null }, replan: true },
   travel: { label: "✈️ Phương tiện, hãng", fields: { travel: null, carrier: undefined } },
+  from: { label: "🧭 Nơi xuất phát", fields: { from: null, travel: null } },
   lodging: { label: "🏨 Chỗ ở và chia phòng", fields: {} },
   transport: { label: "🛵 Thuê xe máy", fields: { transport: null } },
   bana: { label: "🚠 Đi Bà Nà hay không", fields: { bana: undefined }, replan: true },
@@ -64,6 +65,8 @@ function profileSummary(p, asRows) {
     ["Bà Nà", p.bana ? "Có" : "Không"],
     ["Quần áo, đồ biển", fmt(pl.personal[0].amount)], ["Quà", fmt(pl.personal[1].amount)],
   ];
+  const own = VNPlan.of(p);
+  if (own) { const skip = ["Khách sạn", "Phòng đã chọn", "Ở phòng", "Xe máy", "Bà Nà"]; for (let i = rows.length - 1; i >= 0; i--) if (skip.includes(rows[i][0])) rows.splice(i, 1); rows.find((r) => r[0] === "Đi lại")[1] = `${esc(SongTrip.home())} → ${esc(own.name)} · ${VNPlan.chosen(own, p).label}`; }
   if (asRows) return rows;
   return `<div class="fare"><table>${rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join("")}</table></div>`;
 }
@@ -77,7 +80,7 @@ function changedRows(beforeRows, afterRows) {
 function editMenu() {
   const p = P();
   bot(`✏️ <b>Thông tin bạn đã khai</b>${profileSummary(p)}Bạn muốn sửa mục nào? Sóng chỉ hỏi lại mục đó rồi tính lại chi phí và lịch góp. Tiền đã góp vẫn giữ nguyên.<br><span class="hint">Mẹo: nhắn thẳng cũng được, ví dụ “đổi tuổi thành 24”, “góp hàng tuần thôi”, “ở 3 sao”, “đổi hãng sang Bamboo”, “rút 2 triệu khỏi quỹ”, “đổi ngày đi sang 20/6”, “bỏ Bà Nà khỏi kế hoạch”.</span>`,
-    [...Object.entries(EDIT_GROUPS).map(([k, g]) => ({ label: g.label, value: "__edit:" + k })),
+    [...Object.entries(EDIT_GROUPS).filter(([k]) => VNPlan.of(p) ? !["lodging", "transport", "bana"].includes(k) : k !== "from").map(([k, g]) => ({ label: g.label, value: "__edit:" + k })),
       { label: "💵 Tiền trong quỹ", value: "__fund:menu" },
       { label: "🔄 Làm lại từ đầu", value: "__redo" }, { label: "✖️ Thôi", value: "__cancel_edit" }]);
 }
@@ -87,7 +90,8 @@ function startEdit(key, lodging) {
   if (!g) return editMenu();
   const p = P();
   editing = {before:{...p}, draft:{...p}, replan:!!g.replan, key};
-  if (key === "travel") return ask("travel");
+  if (key === "travel") return VNPlan.of(p) ? (editing.draft.travel = null, ask(nextStep() || "vntravel")) : ask("travel");
+  if (VNPlan.of(p) && ["lodging", "transport", "bana"].includes(key)) { editing = null; return editMenu(); }
   if (key === "lodging") {
     editing.draft.lodging = lodging || {};
     // Đã đủ thông tin (vd. vừa chọn phòng từ gợi ý): cập nhật luôn, không hỏi thêm
@@ -163,6 +167,7 @@ function nextStep() {
   if (p.freq === "month" && !numberAnswered(p, "payday")) return "payday";
   if (!p.gender) return "gender";
   if (!p.styles) return "styles";
+  if (VNPlan.of(p)) return SongTrip.nextStep(p, editing?.key); // nơi khác Đà Nẵng: không hỏi khách sạn, xe máy, Bà Nà
   if (!p.onboarded) {
     const stayStep = HotelChat.next(p);
     if (stayStep) return stayStep;
@@ -228,6 +233,8 @@ function ask(step, retry, intro = "") {
         { label: OCCUPATION.student.label, value: "__student" },
         { label: OCCUPATION.worker.label, value: "__worker" },
       ]);
+    case "vnfrom": case "vntravel":
+      return SongTrip.ask(step, p, q);
     case "sources":
       if (!retry) pick = [];
       return q(
@@ -399,6 +406,9 @@ function answer(step, text, t) {
       if (!list) retry = RETRY.pick; else p.sources = list.length ? list : ["other"];
       break;
     }
+    case "vnfrom": case "vntravel":
+      retry = SongTrip.answer(step, text, p) || null;
+      break;
     case "freq": {
       const v = chooseWord("freq", text);
       if (!FREQ_OPTIONS[v]) retry = RETRY.choice; else p.freq = v;

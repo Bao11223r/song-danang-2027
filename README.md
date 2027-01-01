@@ -26,7 +26,7 @@ tiết kiệm, góp quỹ đến khi chuẩn bị lên đường.
 
 ## 01 — Tổng quan
 
-**Đi đâu cũng được ở Việt Nam.** Người dùng nói nơi muốn đến hoặc kiểu đi mình thích; app chọn nơi hợp nhất và gọi đúng nhân vật ra tư vấn: Sóng (biển), Mây (núi), Phố (thành phố), Đèn (di sản), Sen (miền Tây), Lá (rừng, hang động). Đà Nẵng có thêm quỹ nhóm, khách sạn và bảng giá.
+**Đi đâu cũng được ở Việt Nam.** Người dùng nói nơi muốn đến hoặc kiểu đi mình thích; app chọn nơi hợp nhất và gọi đúng nhân vật ra tư vấn: Sóng (biển), Mây (núi), Phố (thành phố), Đèn (di sản), Sen (miền Tây), Lá (rừng, hang động). Nhân vật nào cũng có đủ sáu mục: Tổng quan, Trò chuyện, Khám phá, Kế hoạch, Hồ sơ, Nhóm; quỹ và nhóm của mỗi chuyến tách riêng. Đà Nẵng có thêm khách sạn và bảng giá.
 
 Sóng AI ra đời từ một vấn đề thực tế: nhóm bạn có mong muốn đi du lịch nhưng mỗi người có ngân sách, thu nhập và sở thích khác nhau. Việc thống nhất chi phí, góp tiền đúng hạn và chọn lịch trình thường mất nhiều thời gian.
 

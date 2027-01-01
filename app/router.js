@@ -28,6 +28,7 @@ const SongRouter = (() => {
     const t0 = performance.now(), ctx = context(text);
     for (const h of handlers) {
       let ok = false;
+      if (typeof SongTrip !== "undefined" && !SongTrip.allows(h.id)) continue; // nơi khác Đà Nẵng: bỏ các bộ chỉ biết Đà Nẵng
       try { if (h.when(ctx)) ok = !!h.run(ctx); }
       catch (e) {
         // Một bộ xử lý lỗi không được làm chết cả cuộc trò chuyện: ghi lại rồi thử bộ tiếp theo

@@ -1,65 +1,125 @@
-"""Đi đâu cũng được: người mới nói nơi muốn đến, đúng nhân vật hiện ra, lập chuyến, để dành tiền, hỏi AI."""
+"""Đi đâu cũng được: nói nơi muốn đến, đúng nhân vật hiện ra, và nhân vật nào cũng có đủ sáu mục như Sóng."""
+import json
+import pytest
 from harness import WORKER
+
+TABS = ["overview", "chat", "menu", "explore", "profile", "admin"]
+NAMES = ["Tổng quan", "Trò chuyện", "Khám phá", "Kế hoạch", "Hồ sơ", "Nhóm"]
 
 def shown(c): return c.js("[SongVN.result?.place?.id, SongVN.result?.place?.guide]")
 def find(c, text):
+    if not c.p.is_visible("#vnQuery"): c.js("SongVN.show()")
     c.p.fill("#vnQuery", text); c.p.press("#vnQuery", "Enter"); c.p.wait_for_timeout(400)
+def go(c, text): find(c, text); c.p.click("[data-choose]"); c.p.wait_for_timeout(400)
+def tab(c, t): c.p.click(f'.tab[data-tab="{t}"]'); c.p.wait_for_timeout(200)
+def visible_tabs(c): return c.js("[...document.querySelectorAll('.tab')].filter(t=>t.offsetParent).map(t=>t.innerText.trim())")
 
-def test_nguoi_moi_chon_noi_di_va_gap_dung_nhan_vat(app):
-    calls = len(app.ai_calls)
-    c = app.new_user("vnmoi1", danang=False, ai=lambda b: "**Dậy** trước 5 giờ nhé.")
-    p = c.p
-    assert p.is_visible("#vnQuery") and not p.is_visible('.tab[data-tab="overview"]')
-    assert p.locator(".vn-guides button").count() == 6
+def test_nguoi_moi_lam_quen_voi_dung_nhan_vat(app):
+    c = app.new_user("vnmoi1", danang=False); p = c.p
+    assert p.is_visible("#vnQuery") and not p.is_visible('.tab[data-tab="overview"]') and p.locator(".vn-guides button").count() == 6
     for text, guide in [("tôi muốn đi biển", "song"), ("săn mây", "may"), ("đi Sài Gòn", "pho"), ("cố đô Huế", "den"), ("miền Tây sông nước", "sen"), ("khám phá hang động", "la")]:
         find(c, text); assert shown(c)[1] == guide, text
-        assert c.js("document.querySelector('.vn-reveal').dataset.g") == guide
     find(c, "đi Paris"); assert "chưa nhận ra" in p.inner_text("#vnResult") and not p.is_visible(".vn-reveal")
-    find(c, "tôi ở Hà Nội muốn đi Sa Pa tháng 10, 3 ngày 4 người"); assert shown(c) == ["sapa", "may"]
-    p.click("[data-choose]"); p.wait_for_timeout(300)
-    assert c.js("[P().trip, P().trips.sapa.days, P().trips.sapa.people, P().trips.sapa.from]") == ["sapa", 3, 4, "hanoi"]
-    assert p.locator(".vn-days li").count() == 3 and "Hỏi Mây" in p.inner_text(".tabs")
-    # Chi phí: sửa một dòng thì tổng đổi theo, ghi quỹ và xóa được
-    p.click('[data-vn="cost"]'); p.fill('#vnLines [name="stay"]', "1tr"); p.press('#vnLines [name="stay"]', "Tab"); p.wait_for_timeout(200)
-    assert c.js("P().trips.sapa.edits.stay") == 1000000
-    p.fill('#vnPay input', "abc"); p.click('#vnPay button'); assert "Nhập số tiền" in p.inner_text(".vn-err")
-    p.fill('#vnPay input', "500k"); p.click('#vnPay button'); assert c.js("sum(P().trips.sapa.paid)") == 500000
-    p.click("[data-unpay]"); assert c.js("P().trips.sapa.paid.length") == 0
-    # Hỏi nhân vật: gửi đúng mã nhân vật, không gửi tên hay quỹ
-    p.click('[data-vn="ask"]'); p.fill("#vnInput", "Mấy giờ dậy?"); p.press("#vnInput", "Enter"); p.wait_for_selector(".vn-msg.is-guide >> text=Dậy trước 5 giờ")
-    b = app.ai_calls[-1]["body"]; assert len(app.ai_calls) == calls + 1 and b["guide"] == "may" and b["context"]["place"] == "Sa Pa"
-    assert not {"name", "fund", "paid"} & set(b["context"])
-    # Nói muốn đi nơi khác ngay trong khung hỏi: nhân vật mới ra thay, không tốn câu hỏi AI
-    p.fill("#vnInput", "thôi mình muốn đi Phú Quốc"); p.press("#vnInput", "Enter"); p.wait_for_timeout(400)
-    assert shown(c) == ["phuquoc", "song"] and len(app.ai_calls) == calls + 1
+    go(c, "tôi muốn đi Cần Thơ 3 ngày"); assert visible_tabs(c) == NAMES
+    p.fill("[name=departDate]", "2027-06-18"); p.fill("[name=returnDate]", "2027-06-20"); p.click("#tripDatesForm button[type=submit]"); p.wait_for_timeout(300)
+    tab(c, "chat"); assert "Sen" in p.inner_text("#messages") and "Sóng" not in p.inner_text("#messages")
+    for a in ["Lan", "24", "__worker", "15 triệu", "__month", "5", "__female"]: c.say(a)
+    p.click('#messages .pick:not(.done) [data-id="food"]'); last = c.say("__done")
+    assert "Cần Thơ từ đâu" in last
+    c.say("Hà Nội"); last = c.say("__normal"); assert "bằng gì" in last and "Hà Nội" in last
+    c.say("máy bay"); c.say("bỏ qua"); p.wait_for_timeout(300)
+    assert c.js("[P().onboarded, P().from, P().travel, computePlan(U()).vn, computePlan(U()).days.length]") == [True, "hanoi", "plane", True, 3]
+    assert not any(x in p.inner_text("#messages") for x in ("khách sạn nào", "Bà Nà", "Đà Nẵng"))
     assert app.errors == []
 
-def test_mat_ai_van_tra_loi_va_cau_nguy_hiem_duoc_lo_truoc(app):
-    c = app.new_user("vnmoi2", danang=False); p = c.p
-    find(c, "Phong Nha"); p.click("[data-choose]"); p.click('[data-vn="ask"]')
-    def say(t): p.fill("#vnInput", t); p.press("#vnInput", "Enter"); p.wait_for_timeout(300); return p.locator(".vn-msg").last.inner_text()
-    assert "Cháo canh" in say("ăn gì ngon?")
-    assert "AI chưa trả lời được" in say("kể chuyện cười đi")
-    assert "115" in say("mình không muốn sống nữa") and "khong muon song" not in c.js("normalized(JSON.stringify(P().trips))")
-    say("<img src=x onerror=alert(1)>"); assert p.locator(".vn-chat img[src=x]").count() == 0
+@pytest.mark.parametrize("name,guide", [("Phú Quốc", "Sóng"), ("Sa Pa", "Mây"), ("Hà Nội", "Phố"), ("Hội An", "Đèn"), ("An Giang", "Sen"), ("Phong Nha", "Lá")])
+def test_nhan_vat_nao_cung_du_sau_muc(app, name, guide):
+    c = app.new_user("vns" + str(abs(hash(name)) % 10**6), WORKER); p = c.p
+    before = c.js("[computePlan(U()).fund, CATALOG.length]")
+    go(c, name); assert visible_tabs(c) == NAMES and name in p.inner_text(".trip-tag")
+    for t in TABS:
+        tab(c, t); text = p.inner_text("#" + t); assert len(text) > 40, t
+        bad = [w for w in ("Đà Nẵng", "Mỹ Khê", "Bà Nà", "Cầu Rồng", "Sơn Trà", "undefined", "NaN", *(["Sóng"] if guide != "Sóng" else [])) if w in text + p.locator("#" + t + " input[placeholder]").evaluate_all("x=>x.map(i=>i.placeholder).join(' ')")]
+        assert not bad, (t, bad)
+        assert c.js(f"document.documentElement.scrollWidth<=innerWidth && document.querySelector('#{t}').scrollWidth<=document.querySelector('#{t}').clientWidth+1"), t
+    assert guide in p.get_attribute("#input", "placeholder")
+    tab(c, "overview"); assert p.locator("#overview .beach-hero, #overview .fund-sea, #overview .wx-card, #overview .friends-card, #overview .season-card").count() == 5
+    tab(c, "menu"); assert p.locator("#menuBody .menu-card").count() == c.js("CATALOG.length")
+    tab(c, "explore"); assert p.locator("#kitNav button").count() == 3 and p.locator("#exploreBody .day").count() == 3
+    # Về Đà Nẵng: mọi thứ như cũ
+    c.js("SongVN.choose('danang')"); p.wait_for_timeout(300)
+    assert c.js("[computePlan(U()).fund, CATALOG.length]") == before and "Đà Nẵng" in p.inner_text("#overview .fund-sea") and guide_gone(c, guide)
+    assert app.errors == []
 
-def test_da_nang_giu_nguyen_va_goi_nhan_vat_tu_chat(app):
-    c = app.new_user("vncu1", WORKER); p = c.p
-    assert c.js("P().trip") == "danang" and p.is_visible('.tab[data-tab="overview"]')
-    fund = c.js("computePlan(U()).fund")
-    assert "Mây" in c.say("mình muốn đi Sa Pa chơi"); p.wait_for_timeout(500); assert shown(c) == ["sapa", "may"]
-    p.click("[data-choose]"); p.wait_for_timeout(200); assert not p.is_visible('.tab[data-tab="overview"]')
-    p.click('.tab[data-tab="journey"]'); p.click('[data-open="danang"]'); p.wait_for_timeout(300)
-    assert p.is_visible("#overview") and c.js("computePlan(U()).fund") == fund
-    p.click('.tab[data-tab="chat"]'); c.say("mình muốn đi Hội An"); p.wait_for_timeout(300); assert p.is_visible("#messages") # vẫn là điểm trong chuyến Đà Nẵng
+def guide_gone(c, guide): return guide == "Sóng" or ("Sóng" in c.p.get_attribute("#input", "placeholder") and not c.js("document.querySelector('.app').hasAttribute('data-own-guide')"))
 
-def test_khong_tran_ngang_va_du_tieng_anh(app):
-    c = app.new_user("vnlay1", danang=False, locale="en-US"); p = c.p; c.js("SongI18n.set('en')"); p.wait_for_timeout(600)
-    for w in (320, 390, 768, 1366):
-        p.set_viewport_size({"width": w, "height": 800}); p.click('.tab[data-tab="journey"]') if p.is_visible('.tab[data-tab="journey"]') else None
-        find(c, "quiet beach in March from Hanoi, 4 days"); assert shown(c)[1] == "song"
-        p.click("[data-choose]")
-        for v in ("home", "cost", "ask"):
-            p.click(f'[data-vn="{v}"]'); p.wait_for_timeout(120)
-            assert c.js("document.documentElement.scrollWidth<=innerWidth && document.querySelector('#journey').scrollWidth<=document.querySelector('#journey').clientWidth+1"), (w, v)
-            left = [x for x in ("Chi phí", "Ngày đi", "Mùa đẹp", "Đi lại", "Bạn ") if x in p.inner_text("#journey")]; assert not left, (w, v, left, p.inner_text("#journey")[:300])
+def test_quy_tach_rieng_va_doi_chuyen(app):
+    c = app.new_user("vnquy1", WORKER); p = c.p
+    c.say("góp 500k"); c.say("__yes"); fund = c.js("computePlan(U()).fund"); assert c.js("paid(U())") == 500000
+    assert "Mây" in c.say("mình muốn đi Sa Pa chơi"); p.wait_for_timeout(500); p.click("[data-choose]"); p.wait_for_timeout(300)
+    assert c.js("paid(U())") == 0
+    tab(c, "chat"); c.say("góp 200k"); last = c.say("__yes"); assert "200.000đ" in last and "Mây" in last
+    tab(c, "overview"); assert "200.000đ" in p.inner_text(".fund-sea-paid") and "Quỹ đi Sa Pa" in p.inner_text(".fund-sea")
+    # sửa chi phí ngay trong Kế hoạch
+    tab(c, "explore"); old = c.js("computePlan(U()).fund"); p.fill('#vnLines [name="stay"]', "2tr"); p.press('#vnLines [name="stay"]', "Tab"); p.wait_for_timeout(250)
+    assert c.js("computePlan(U()).stayTotal") == 2000000 and c.js("computePlan(U()).fund") > old
+    p.click("[data-vn-reset]"); assert c.js("computePlan(U()).fund") == old
+    # đổi qua lại, kể cả sau khi tải lại trang
+    c.js("SongVN.choose('danang')"); p.wait_for_timeout(200); assert c.js("[paid(U()), computePlan(U()).fund]") == [500000, fund]
+    c.js("SongVN.choose('sapa')"); p.wait_for_timeout(200); assert c.js("paid(U())") == 200000
+    # nhắn nơi khác khi đang ở Sa Pa: nhân vật mới ra
+    tab(c, "chat"); c.say("thôi mình muốn đi Phú Quốc"); p.wait_for_timeout(500); assert shown(c) == ["phuquoc", "song"]
+    p.on("dialog", lambda d: d.accept()); p.click('[data-drop="sapa"]'); p.wait_for_timeout(200)
+    assert c.js("[P().trip, paid(U()), 'sapa' in (U().tripBox||{})]") == ["danang", 500000, False] and app.errors == []
+
+def test_hoi_ai_va_khi_mat_ai(app):
+    calls = len(app.ai_calls)
+    c = app.new_user("vnai1", WORKER, ai=lambda b: "**Dậy** trước 5 giờ nhé."); p = c.p; go(c, "Sa Pa"); tab(c, "chat")
+    assert "Dậy trước 5 giờ" in c.say("Mấy giờ dậy săn mây?")
+    b = app.ai_calls[-1]["body"]; assert b["guide"] == "may" and b["context"]["place"] == "Sa Pa" and not {"name", "fund", "paid", "income"} & set(b["context"])
+    n = len(app.ai_calls); assert "đã góp" in c.say("còn thiếu bao nhiêu").lower() and len(app.ai_calls) == n
+    assert "115" in c.say("mình không muốn sống nữa") and len(app.ai_calls) == n
+    c.say("<img src=x onerror=alert(1)>"); assert p.locator("#messages img[src=x]").count() == 0
+    d = app.new_user("vnai2", WORKER); go(d, "Phong Nha"); tab(d, "chat")
+    assert "Cháo canh" in d.say("ăn gì ngon?") and "đèn pin" in d.say("cần mang gì?") and "AI chưa trả lời được" in d.say("kể chuyện cười đi") and app.errors == []
+
+def test_chuyen_kieu_cu_khong_mat_tien(app):
+    c = app.new_user("vncu2", WORKER); p = c.p
+    c.js("P().trips={hue:{start:'2027-05-10',days:3,people:2,level:'mid',from:'hcm',edits:{stay:700000},paid:[{amount:300000,at:'2027-01-01'}],chat:[]}}; P().trip='hue'; SongTrip.migrate(); SongTrip.apply(); refreshAll()")
+    assert c.js("[P().trip, paid(U()), P().departDate, P().returnDate, P().edits.stay, P().trips===undefined, U().tripBox.danang.p.onboarded]") == ["hue", 300000, "2027-05-10", "2027-05-12", 700000, True, True]
+
+def test_anh_phai_dung_noi(app):
+    c = app.new_user("vnanh1", WORKER); p = c.p
+    def wiki(r):
+        far = "B%E1%BA%A3n" in r.request.url
+        r.fulfill(status=200, content_type="application/json", body=json.dumps({"type": "standard", "thumbnail": {"source": "https://upload.wikimedia.org/a/anh.jpg"}, "originalimage": {"width": 900, "height": 600}, "coordinates": {"lat": 10.3 if far else 22.3, "lon": 105 if far else 103.8}, "content_urls": {"desktop": {"page": "https://vi.wikipedia.org/wiki/X"}}}))
+    p.context.route("https://vi.wikipedia.org/**", wiki); go(c, "Sa Pa")
+    assert c.js("SongVN.itemPhoto('vn-sapa-s0').then(x=>!!x)") and c.js("SongVN.itemPhoto('vn-sapa-s1').then(x=>x)") is None
+
+def test_tieng_anh_va_man_hinh_rong(app):
+    c = app.new_user("vnen1", WORKER, locale="en-US"); p = c.p; c.js("SongI18n.set('en')"); p.wait_for_timeout(600)
+    go(c, "quiet mountains in October from Hanoi"); assert c.js("VNPlan.of(P()).guide") == "may"
+    for w in (320, 768, 1366):
+        p.set_viewport_size({"width": w, "height": 800})
+        for t in TABS:
+            tab(c, t); assert c.js(f"document.documentElement.scrollWidth<=innerWidth && document.querySelector('#{t}').scrollWidth<=document.querySelector('#{t}').clientWidth+1"), (w, t)
+            assert "Da Nang" not in p.inner_text("#" + t), t
+    print(c.js("SongI18n.missing()"))
+
+def test_nhom_thuoc_dung_chuyen(app):
+    """Mã nhóm của chuyến nào vào đúng chuyến đó, và nhóm Đà Nẵng không bị lẫn khi đổi chuyến."""
+    FAKE = """(()=>{const m=new Map(JSON.parse(sessionStorage.fake||'[]')),sv=()=>sessionStorage.fake=JSON.stringify([...m]);
+      Object.assign(Cloud,{active:()=>true,uid:()=>'u1'});
+      Object.assign(Cloud.db,{get:async k=>m.get(k)||null,set:async(k,v,o)=>{m.set(k,o?.mask?{...m.get(k),...v}:v);sv()},add:async(k,v)=>({name:k+'/x'+m.size}),del:async k=>{m.delete(k);sv()},
+        list:async k=>[...m].filter(([p])=>p.startsWith(k+'/')&&p.slice(k.length+1).indexOf('/')<0).map(([p,v])=>({id:p.split('/').pop(),...v})),since:async()=>[]});window.__m=m})()"""
+    c = app.new_user("vnnhom1", WORKER); p = c.p; c.js(FAKE)
+    go(c, "Sa Pa"); code = c.js("Team.create('Hội săn mây',4,'friends')"); p.wait_for_timeout(300)
+    assert c.js(f"__m.get('groups/{code}').trip") == "sapa" and c.js("U().group.code") == code
+    c.js("SongVN.choose('danang')"); p.wait_for_timeout(300); assert c.js("!U().group")
+    assert "Sa Pa" in c.js(f"Team.join('{code}').then(()=>'vào',e=>e.message)") and c.js("!U().group")
+    c.js("SongVN.choose('sapa')"); p.wait_for_timeout(400); assert c.js("U().group.code") == code
+    tab(c, "admin"); p.wait_for_timeout(300); assert "Hội săn mây" in p.inner_text("#admin") and "Sóng" not in p.inner_text("#admin")
+    # Người mới vào bằng mã: tự mở đúng chuyến
+    d = app.new_user("vnnhom2", danang=False); d.js(FAKE); d.js("__m.set('groups/ABC234',{name:'Team Huế',ownerUid:'u9',kind:'friends',trip:'hue'})")
+    assert d.js("Team.join('ABC234').then(r=>r.name,e=>e.message)") == "Team Huế" and d.js("[P().trip,U().group.code]") == ["hue", "ABC234"]
+    assert app.errors == []

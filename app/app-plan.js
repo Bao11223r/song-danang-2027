@@ -102,7 +102,7 @@ function affordText(u) {
     : p.incomeAnswer?.kind === "approx" ? "thu nhập ước tính"
     : p.occupation === "student" ? "số tiền bạn có mỗi tháng" : "lương của bạn";
   return a.over
-    ? `<br>⚠️ Mức góp này bằng khoảng <b>${pct}%</b> ${who}, hơi nặng. Có thể ở phòng 4 người, đi xe khách hoặc bỏ bớt Bà Nà để nhẹ hơn.`
+    ? `<br>⚠️ Mức góp này bằng khoảng <b>${pct}%</b> ${who}, hơi nặng. ${VNPlan.of(p) ? "Có thể chọn mức chi tiết kiệm hơn, đi ít ngày hơn hoặc góp lâu hơn" : "Có thể ở phòng 4 người, đi xe khách hoặc bỏ bớt Bà Nà"} để nhẹ hơn.`
     : `<br>👍 Mức góp này bằng khoảng <b>${pct}%</b> ${who}, vừa sức.`;
 }
 function showSchedule(first) {

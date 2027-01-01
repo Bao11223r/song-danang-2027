@@ -360,7 +360,7 @@ const Team = (() => {
     for (let i = 0; i < 6; i++) {
       const code = Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => CODE_CHARS[b % CODE_CHARS.length]).join("");
       try {
-        await Cloud.db.set("groups/" + code, { name, size: kind === "couple" ? 2 : size || null, kind: kind === "couple" ? "couple" : "friends", ownerUid: Cloud.uid(), ownerName: P().name || Cloud.alias(), createdAt: Date.now(), lastDigest: "" }, { mustNotExist: true });
+        await Cloud.db.set("groups/" + code, { name, size: kind === "couple" ? 2 : size || null, kind: kind === "couple" ? "couple" : "friends", ownerUid: Cloud.uid(), ownerName: P().name || Cloud.alias(), createdAt: Date.now(), lastDigest: "", trip: P().trip || "danang" }, { mustNotExist: true });
         U().group = { code, name, leader: true };
         U().role = "admin";
         saveDb();
@@ -378,6 +378,7 @@ const Team = (() => {
     if (!Cloud.active()) throw Error("Chưa kết nối được máy chủ, thử lại sau nhé.");
     const group = await Cloud.db.get("groups/" + code);
     if (!group) throw Error("Không tìm thấy nhóm có mã " + code + ". Bạn kiểm tra lại với trưởng nhóm nhé.");
+    await SongVN.forGroup(group.trip || "danang"); // mỗi chuyến một nhóm: mã của nơi nào thì vào đúng chuyến đó
     if (group.approval && group.ownerUid !== Cloud.uid()) {
       const ok = await Cloud.db.get(`groups/${code}/approved/${Cloud.uid()}`).catch(() => null);
       if (!ok) {
@@ -530,7 +531,7 @@ const Team = (() => {
       if (toSong && question.length >= 4 && (!reply || /^Mình nghe nè!/.test(reply)) && typeof SongAI !== "undefined" && SongAI.enabled()) {
         try {
           const hist = ((st && st.msgs) || []).slice(-6).map((m) => ({ role: m.kind === "user" ? "user" : "assistant", text: String(m.text || "").replace(/\[\[[^\]]*\]\]/g, "").slice(0, 300) }));
-          reply = SongAI.tidy(await SongAI.askGroup(question, hist)).slice(0, 900) + "\n✨ (AI)";
+          reply = SongAI.tidy(SongTrip.place() ? (await SongAI.askGuide(question, hist, SongTrip.guide(), { place: SongTrip.name(), sights: SongTrip.place().sights.join(", "), foods: SongTrip.place().foods.join(", ") })).reply : await SongAI.askGroup(question, hist)).slice(0, 900) + "\n✨ (AI)";
         } catch { /* AI lỗi: giữ câu trả lời của quy tắc */ }
       }
       if (reply) await post(reply, "bot");
@@ -856,7 +857,7 @@ const Team = (() => {
     const newest = Math.max(0, ...st.msgs.map((x) => x.at));
     if (document.querySelector("#admin.active") && newest > seen) { U().groupSeen = newest; badge(0); }
     const gp = $("#goPending"); if (gp) gp.onclick = () => el.querySelector(".team-confirm")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    $("#copyCode").onclick = async () => { const text = `Vào nhóm "${st.group.name}" trên Sóng để cùng góp quỹ đi Đà Nẵng: mở ${APP_URL} → tạo tài khoản → nhập mã nhóm ${g().code}`;
+    $("#copyCode").onclick = async () => { const text = `Vào nhóm "${st.group.name}" trên Sóng để cùng góp quỹ đi ${SongTrip.name()}: mở ${APP_URL} → tạo tài khoản → nhập mã nhóm ${g().code}`;
       try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); $("#copyCode").textContent = "Đã chép ✓"; } } catch {} };
     $("#tform").onsubmit = (e) => { e.preventDefault(); const v = $("#tinput").value; $("#tinput").value = ""; send(v); };
     el.querySelectorAll("[data-tact]").forEach((b) => (b.onclick = () => action(b.dataset.tact)));
@@ -932,7 +933,8 @@ const Team = (() => {
   }
   function topVotes(n) { return Object.entries(voteCounts()).map(([k, v]) => [k, v.length]).sort((a, b) => b[1] - a[1]).slice(0, n); }
   const isCouple = () => couple();
-  return { placeGroup, savePlace, isCouple, topVotes, start, render, load, join, joinText, create, onSave, summaryForOverview, mine: g, botReply, bank, qrBlock, myNote, tripInfo, toggleVote, votesFor };
+  const reset = () => { st = null; busy = false; lastPushed = ""; badge(0); if (Cloud.active() && U()) start(); else render(); };
+  return { reset, placeGroup, savePlace, isCouple, topVotes, start, render, load, join, joinText, create, onSave, summaryForOverview, mine: g, botReply, bank, qrBlock, myNote, tripInfo, toggleVote, votesFor };
 })();
 
 // Mỗi lần lưu hồ sơ: cập nhật tiến độ của mình lên nhóm (và báo nhóm nếu vừa góp tiền)

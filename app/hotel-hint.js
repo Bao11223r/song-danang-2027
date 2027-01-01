@@ -94,13 +94,13 @@ const HotelHint = (() => {
   };
 
   // Sau khảo sát: chủ động mời xem phòng hợp
-  const invite = (lead) => bot(`🏨 ${lead}`, [{ label: "🏨 Xem phòng hợp với mình", value: "__advice:start" }, { label: "Để sau", value: "__hotel_later" }]);
+  const invite = (lead) => SongTrip.place() ? null : bot(`🏨 ${lead}`, [{ label: "🏨 Xem phòng hợp với mình", value: "__advice:start" }, { label: "Để sau", value: "__hotel_later" }]);
   const DAY = 864e5;
   const greet0 = greet;
   greet = function () {
     greet0();
     const u = U(), p = u && u.profile;
-    if (!p?.onboarded || p.lodging?.selection || Date.now() - (p.hotelNudgeAt || 0) < 3 * DAY) return;
+    if (!p?.onboarded || SongTrip.place() || p.lodging?.selection || Date.now() - (p.hotelNudgeAt || 0) < 3 * DAY) return;
     p.hotelNudgeAt = Date.now(); saveDb();
     setTimeout(() => invite("Bạn đang tính chỗ ở theo giá dự trù. Sóng đã lọc sẵn vài phòng hợp với bạn rồi, xem thử không?"), 2600);
   };

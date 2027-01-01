@@ -7,7 +7,7 @@ const nameOf = (key) => {
   const it = CATALOG.find((x) => x.id === key);
   return it ? it.name : key;
 };
-const tiktokUrl = (key) => "https://www.tiktok.com/search?q=" + encodeURIComponent(TIKTOK_Q[key] || nameOf(key).replace(/\(.*?\)/g, "") + " Đà Nẵng");
+const tiktokUrl = (key) => "https://www.tiktok.com/search?q=" + encodeURIComponent(TIKTOK_Q[key] || nameOf(key).replace(/\(.*?\)/g, "") + " " + SongTrip.name());
 const fileUrl = (f, w = 640) => /^media\//.test(f) || /^https:\/\//.test(f) ? f : `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f)}?width=${w}`;
 const TT_RE = /^https:\/\/((www|m|vm|vt)\.)?tiktok\.com\/\S+$/i;
 // Link TikTok review của một mục: link người dùng tự gán > video có sẵn > trang tìm kiếm
@@ -127,7 +127,9 @@ function hydrateImages(root) {
       img.onerror = () => { if (current()) next(); };
       img.src = src;
     };
+    const wiki = () => SongVN.itemPhoto(key).then((x) => x ? show(x.s, nameOf(key), noPhoto, { url: x.u, label: "Wikipedia" }) : noPhoto()).catch(noPhoto);
     const noPhoto = () => {
+      if (current() && key.startsWith("vn-")) { const it = CATALOG.find((x) => x.id === key); box.querySelector(".img-skel")?.replaceWith(Object.assign(document.createElement("div"), { className: "no-photo vn-nophoto", textContent: it?.emoji || "📍" })); return; }
       if (current()) box.querySelector(".img-skel")?.replaceWith(
         Object.assign(document.createElement("div"), {
           className:"no-photo", textContent:small ? "📷" : video ? "Ảnh bìa video chưa khả dụng" : "Chưa có ảnh thật"
@@ -145,6 +147,7 @@ function hydrateImages(root) {
       ? show(fileUrl(media[0], small ? 200 : 640), media[1] || nameOf(key), next, media[2])
       : next();
     const start = () => {
+      if (key.startsWith("vn-") && !userTiktok(key)) return wiki();
       if (userTiktok(key)) fromVideo(() => fromMedia(noPhoto));
       else fromMedia(() => fromVideo(noPhoto));
     };

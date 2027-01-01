@@ -14,14 +14,14 @@ const RemindCore = (() => {
     const due = (upto.length ? upto[upto.length - 1].cum : 0) - (rec.paid || 0);
     if (due > 0) {
       if (upto[upto.length - 1].d === today)
-        return { tag: "due-" + today, title: "Hôm nay đến kỳ góp quỹ 🌊", body: `${who}kỳ này cần góp ${money(due)} cho chuyến Đà Nẵng. Góp xong nhớ ghi vào Sóng nha!` };
+        return { tag: "due-" + today, title: "Hôm nay đến kỳ góp quỹ 🌊", body: `${who}kỳ này cần góp ${money(due)} cho chuyến đi. Góp xong nhớ ghi vào Sóng nha!` };
       // đang chậm: nhắc lại mỗi 3 ngày cho đỡ phiền
       if (last && days(last, today) < 3) return null;
       return { tag: "late", title: "Bạn đang chậm góp quỹ ⏳", body: `${who}bạn còn thiếu ${money(due)} so với lịch góp. Mở Sóng để góp hoặc dời kỳ nhé.` };
     }
     const next = rec.rows.find((r) => r.d === tomorrow);
     if (next && next.cum > (rec.paid || 0))
-      return { tag: "soon-" + tomorrow, title: "Ngày mai đến kỳ góp quỹ 🌊", body: `${who}ngày mai cần góp ${money(next.cum - (rec.paid || 0))}. Chuẩn bị trước cho chuyến Đà Nẵng nha!` };
+      return { tag: "soon-" + tomorrow, title: "Ngày mai đến kỳ góp quỹ 🌊", body: `${who}ngày mai cần góp ${money(next.cum - (rec.paid || 0))}. Chuẩn bị trước cho chuyến đi nha!` };
     return null;
   }
   return { pick, ymd };
