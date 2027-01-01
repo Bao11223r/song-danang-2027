@@ -87,28 +87,13 @@
 @media (min-width:700px) { .vn-guides { grid-template-columns:repeat(6,minmax(0,1fr)); } .vn-mine { grid-template-columns:repeat(2,minmax(0,1fr)); } .vn-cover { min-height:200px; } }
 
 /* Nhân vật khác Sóng trong khung chung: thay ảnh Sóng bằng ảnh nhân vật, giữ nguyên bố cục */
-<<<<<<< HEAD
-.app[data-own-guide] img[src*="song-mini"]:not(#journey *), .app[data-own-guide] .fund-sea-mascot img { content:var(--guide-img); object-fit:contain; }
-.app[data-own-guide] .song-hand, .app[data-own-guide] .song-lid, .app[data-own-guide] .fund-sea-eyelid, .app[data-own-guide] .fund-sea-grin { display:none; }
-.app[data-trip="vn"] .fund-sea-scene > :not(.vn-scene) { display:none; }
-.vn-scene { position:absolute; inset:0; display:grid; place-items:center; background:radial-gradient(circle at 50% 85%,color-mix(in oklab,var(--guide) 45%,#fff) 0,var(--guide) 45%,color-mix(in oklab,var(--guide) 45%,#04151e) 100%); }
-.vn-scene .vn-art { animation:vn-float 3.6s ease-in-out infinite; }
-.app[data-trip="danang"] .vn-scene { display:none; }
-=======
-.app[data-own-guide] img[src*="song-mini"] { content:var(--guide-img); object-fit:contain; }
+.app[data-own-guide] img[src*="song-mini"]:not(#journey *) { content:var(--guide-img); object-fit:contain; }
 .app[data-own-guide] .song-hand, .app[data-own-guide] .song-lid { display:none; }
->>>>>>> hieuung
 #overview .beach-hero > .vn-cover { position:absolute; inset:0; min-height:0; border-radius:inherit; z-index:0; }
 #overview .beach-hero > .hero-copy { z-index:1; }
 .app[data-trip="vn"] .discovery-collections { display:none; }
 .vn-stay a { display:inline-flex; align-items:center; min-height:44px; padding:8px 16px; border:1px solid #cce4e8; border-radius:13px; color:#075c69; font-weight:600; text-decoration:none; }
 .vn-stay p { line-height:1.55; }
-<<<<<<< HEAD
-@media (prefers-reduced-motion:reduce) { .vn-scene .vn-art { animation:none; } }
-=======
-.app[data-trip="vn"] .discovery-hero { background:linear-gradient(transparent,#02161f88),linear-gradient(150deg,color-mix(in oklab,var(--guide) 62%,#fff),var(--guide) 60%); }
-.app[data-trip="vn"] .discovery-hero::before, .app[data-trip="vn"] .discovery-hero::after { background-image:none; }
->>>>>>> hieuung
 .app[data-trip="vn"] .slot-body > .slot-map { display:table; margin-top:2px; }
 .app[data-trip="vn"] .item-img.thumb:not([data-img]) { display:grid; place-items:center; background:var(--guide-soft); }
 .app[data-trip="vn"] .item-img.thumb:not([data-img]) > span { display:block; font-size:20px; }
