@@ -36,7 +36,7 @@ const VN_GUIDES = {
     tips: ["Mặc áo phao khi đi xuồng, kể cả khi biết bơi.", "Chợ nổi họp sớm, nên hỏi giờ từ hôm trước.", "Chốt giá thuê ghe và lộ trình trước khi lên."] },
   la: { name: "Lá", icon: "🍃", kind: ["rừng, hang động", "forests and caves"], hi: ["Suỵt, mình là Lá. Đi nhẹ thôi, rừng đang kể chuyện đó.", "Shh, I'm Lá. Step softly, the forest is talking."],
     hue: 150,
-    login: ["Theo đèn mình nhé!", "Follow my light!"],
+    login: ["Theo mình vào rừng!", "Into the woods!"],
     persona: "Bạn là Lá, trợ lý du lịch chuyên về rừng và hang động. Tính cách: nhẹ nhàng, tò mò, yêu thiên nhiên. Để ý mùa mưa, người dẫn đường, vắt và côn trùng, không xả rác.",
     pack: ["Giày kín mũi bám tốt, quần dài, tất dày, thuốc chống côn trùng, đèn pin, áo mưa mỏng.", "Closed grippy shoes, long trousers, thick socks, insect repellent, a torch, a light raincoat."],
     tips: ["Đi hang và rừng sâu cùng người dẫn đường được phép.", "Không vào hang, suối khi có mưa lớn.", "Mang rác về, không cho thú ăn."] },
