@@ -22,11 +22,14 @@ const VNInfo = (() => {
   }
   const load = () => wait ||= Promise.all(FILES.map(script)).then(() => { parse(VN_INFO_ROWS); ok = true; document.dispatchEvent(new Event("song-info")); return true; }).catch(() => { wait = null; return false; });
   const key = (id) => String(id).replace(/^vn-/, "");
-  // Ảnh Wikimedia Commons: VN_PHOTOS[khóa] = [đường dẫn "a/ab/Ten.jpg", tác giả, giấy phép]; khóa "<nơi>" là ảnh bìa
+  // Ảnh Wikimedia Commons. about: ảnh không chụp đúng mục này mà chụp nơi gần đó hoặc món cùng loại; giao diện phải ghi rõ.
+  const LICENSE = { s4: "CC BY-SA 4.0", s3: "CC BY-SA 3.0", s25: "CC BY-SA 2.5", s2: "CC BY-SA 2.0", b4: "CC BY 4.0", b3: "CC BY 3.0", b2: "CC BY 2.0", 0: "CC0", p: "Public domain" }, SIZES = [1280, 960, 500, 330, 250];
   function photo(id, width = 500) {
-    const x = ok && VN_PHOTOS[key(id)]; if (!x) return null;
-    const file = x[0].split("/").pop(), e = encodeURIComponent(file), dir = x[0].slice(0, x[0].lastIndexOf("/"));
-    return { src: `https://upload.wikimedia.org/wikipedia/commons/thumb/${dir}/${e}/${width}px-${e}`, page: "https://commons.wikimedia.org/wiki/File:" + e, by: x[1], license: x[2] };
+    const v = ok && VN_PHOTOS[key(id)]; if (v === undefined || v === false) return null;
+    const [n, about = ""] = String(v).split("~"), [file, by, license, max] = VN_PHOTO_FILES[+n].split("|"), h = file.slice(0, 2), name = file.slice(2), e = encodeURIComponent(name);
+    const w = SIZES.find((x) => x <= width && x < (+max || 1281)) || 250; // ảnh gốc nhỏ hơn cỡ cần thì lấy cỡ lớn nhất có thật
+    const src = name.endsWith(".webp") ? `https://commons.wikimedia.org/wiki/Special:FilePath/${e}?width=${w}` : `https://upload.wikimedia.org/wikipedia/commons/thumb/${h[0]}/${h}/${e}/${w}px-${e}`;
+    return { src, page: "https://commons.wikimedia.org/wiki/File:" + e, by, license: LICENSE[license], about };
   }
   return { load, get ready() { return ok; }, place: (id) => places.get(id) || null, item: (id) => items.get(key(id)) || null, photo, price, parse };
 })();
