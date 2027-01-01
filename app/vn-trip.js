@@ -230,8 +230,6 @@ const r = await SongAI.askGuide(text, hist.slice(-10), p.guide, forAI());
     if (!p) return;
     const hero = box.querySelector(".beach-hero");
     if (hero && hero.dataset.vn !== p.id) { hero.dataset.vn = p.id; hero.innerHTML = `<div class="vn-cover" data-vn-photo="${p.id}" data-g="${p.guide}"><a data-credit hidden target="_blank" rel="noopener"></a></div><div class="hero-copy"><b></b><span data-keep>${p.sights[0]}</span></div>`; hero.querySelector("b").textContent = countdownText(); SongVN.photo(p); }
-    const scene = box.querySelector(".fund-sea-scene");
-    if (scene && !scene.querySelector(".vn-scene")) scene.insertAdjacentHTML("beforeend", `<div class="vn-scene" data-g="${p.guide}">${vnGuideArt(p.guide, 128)}</div>`);
     const sc = box.querySelector(".season-card");
     if (sc) sc.innerHTML = `<h3>${VN_GUIDES[p.guide].icon} Gợi ý ở ${p.name}</h3><p class="season-sum">${esc(seasonText())}</p><h4>📍 Nên đi</h4><div class="season-places">${CATALOG.filter((x) => x.cat === "place").slice(0, 3).map((x) => `<div class="rowline lineitem"><span>📍 ${esc(x.name)}</span><b>${U().plan[x.id] ? "✓ đã có" : ""}</b></div>`).join("")}</div><h4>🍜 Ăn gì</h4><p>${p.foods.map(esc).join(" · ")}</p><div><button data-go="menu">📍 Xem thêm ở Khám phá</button>${Team.mine() && !Team.mine().pending ? '<button data-go="group">❤️ Bình chọn cùng nhóm</button>' : ""}</div>`;
   };
