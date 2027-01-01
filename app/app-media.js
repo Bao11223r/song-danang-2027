@@ -129,7 +129,7 @@ function hydrateImages(root) {
     };
     const wiki = () => SongVN.itemPhoto(key).then((x) => x ? show(x.s, nameOf(key), noPhoto, { url: x.u, label: "Wikipedia" }) : noPhoto()).catch(noPhoto);
     const noPhoto = () => {
-      if (current() && key.startsWith("vn-")) { const it = CATALOG.find((x) => x.id === key); box.querySelector(".img-skel")?.replaceWith(Object.assign(document.createElement("div"), { className: "no-photo vn-nophoto", textContent: it?.emoji || "📍" })); return; }
+      if (current() && key.startsWith("vn-")) { box.querySelector(".img-skel")?.replaceWith(Object.assign(document.createElement("div"), { className: "no-photo vn-nophoto", innerHTML: vnGuideArt(SongTrip.guide(), small ? 34 : 96) })); return; }
       if (current()) box.querySelector(".img-skel")?.replaceWith(
         Object.assign(document.createElement("div"), {
           className:"no-photo", textContent:small ? "📷" : video ? "Ảnh bìa video chưa khả dụng" : "Chưa có ảnh thật"
@@ -146,8 +146,18 @@ function hydrateImages(root) {
     const fromMedia = next => media
       ? show(fileUrl(media[0], small ? 200 : 640), media[1] || nameOf(key), next, media[2])
       : next();
+    // Nơi ngoài Đà Nẵng: ảnh Wikimedia Commons đã chọn (VNInfo), lỗi thì thử cỡ nhỏ, rồi Wikipedia, rồi hình nhân vật
+    const vnPhoto = () => VNInfo.load().then(() => {
+      const sizes = [...new Set([small ? 250 : SongVN.width(box), 330])];
+      const next = (i) => {
+        const x = i < sizes.length && VNInfo.photo(key, sizes[i]); if (!x) return wiki();
+        const by = [x.by, x.license].filter(Boolean).join(" · "); if (small) box.title = "Ảnh: " + by;
+        show(x.src, nameOf(key), () => next(i + 1), { url: x.page, label: by });
+      };
+      next(0);
+    });
     const start = () => {
-      if (key.startsWith("vn-") && !userTiktok(key)) return wiki();
+      if (key.startsWith("vn-")) return userTiktok(key) ? fromVideo(vnPhoto) : vnPhoto();
       if (userTiktok(key)) fromVideo(() => fromMedia(noPhoto));
       else fromMedia(() => fromVideo(noPhoto));
     };
