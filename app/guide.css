@@ -708,6 +708,9 @@ html[data-guide]:not([data-theme=dark]){--layout-gap:12px;--layout-surface:#faff
 :where(html[data-guide]:not([data-theme=dark])) .vn-none{background:#fff6e4}
 :where(html[data-guide]:not([data-theme=dark])) .vn-scene{background:radial-gradient(circle at 50% 85%,color-mix(in oklab,var(--guide) 45%,#fff) 0,var(--guide) 45%,color-mix(in oklab,var(--guide) 45%,#04151e) 100%)}
 :where(html[data-guide]:not([data-theme=dark])) .vn-stay a{border:1px solid oklch(from #cce4e8 l calc(c*1.25) var(--gh));color:oklch(from #075c69 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) =======
+.app[data-trip="vn"] .discovery-hero{background:linear-gradient(transparent,oklch(from #02161f88 l calc(c*1.25) var(--gh))),linear-gradient(150deg,color-mix(in oklab,var(--guide) 62%,#fff),var(--guide) 60%)}
+:where(html[data-guide]:not([data-theme=dark])) .app[data-trip="vn"] .discovery-hero::before,:where(html[data-guide]:not([data-theme=dark])) .app[data-trip="vn"] .discovery-hero::after{background-image:none}
 :where(html[data-guide]:not([data-theme=dark])) .app[data-trip="vn"] .item-img.thumb:not([data-img]){background:var(--guide-soft)}
 :where(html[data-guide]:not([data-theme=dark])) #tripSheet{border:0;background:#fff;color:oklch(from #123e52 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) #tripSheet::backdrop{background:oklch(from #04202a80 l calc(c*1.25) var(--gh))}
@@ -771,6 +774,249 @@ html[data-guide]:not([data-theme=dark]){--layout-gap:12px;--layout-surface:#faff
 :where(html[data-guide]:not([data-theme=dark])) .vx-back{border:0;background:#fff;color:oklch(from #075c69 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .vx-strip b{color:oklch(from #123e52 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .vx-strip small{color:oklch(from #4a6876 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .fund-sea-target-label > .gs-perch{text-shadow:none}
+:where(html[data-guide]:not([data-theme=dark])) .custom-places{border:1px solid oklch(from #cce6eb l calc(c*1.25) var(--gh));background:oklch(from #f2fbfc l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .custom-places-header h2{color:oklch(from #123a4c l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .place-primary{background:oklch(from #07687a l calc(c*1.25) var(--gh));color:#fff;border:0}
+:where(html[data-guide]:not([data-theme=dark])) .custom-place-card{background:white}
+:where(html[data-guide]:not([data-theme=dark])) .custom-place-card p{color:#4a6472}
+:where(html[data-guide]:not([data-theme=dark])) .custom-place-price{color:oklch(from #07687a l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .custom-place-actions :is(button,a){border:0;color:oklch(from #07687a l calc(c*1.25) var(--gh));background:oklch(from #ebf7f8 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .place-close{color:#446477;border:0;background:transparent}
+:where(html[data-guide]:not([data-theme=dark])) .place-form label{color:oklch(from #123a4c l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .place-form :is(input,textarea,select){border:1px solid oklch(from #c0dce5 l calc(c*1.25) var(--gh));color:#15394b;background:#fff}
+:where(html[data-guide]:not([data-theme=dark])) .place-dialog .place-form-error{color:#a52332}
+:where(html[data-guide]:not([data-theme=dark])) .custom-places-group{border-top:1px solid oklch(from #d3e6ea l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .custom-place-card small{color:#4a6472}
+:where(html[data-guide]:not([data-theme=dark])) .discovery-hero{color:white}
+:where(html[data-guide]:not([data-theme=dark])) .discovery-hero p{color:oklch(from #f0faff l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .discovery-search{color:#13394b}
+:where(html[data-guide]:not([data-theme=dark])) .discovery-search input,:where(html[data-guide]:not([data-theme=dark])) #discoveryQuestion input{border:1px solid oklch(from #a8cbd7 l calc(c*1.25) var(--gh));background:#fff;color:#17394a}
+:where(html[data-guide]:not([data-theme=dark])) .discovery-collections button,:where(html[data-guide]:not([data-theme=dark])) .discovery-prompt-list button,:where(html[data-guide]:not([data-theme=dark])) .discovery-guide-list button,:where(html[data-guide]:not([data-theme=dark])) .discovery-guide-links :is(button,a),:where(html[data-guide]:not([data-theme=dark])) .discovery-card-actions :is(button,a){border:1px solid oklch(from #bfdde3 l calc(c*1.25) var(--gh));background:#f2faf9;color:oklch(from #0a5263 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .discovery-collections button[aria-pressed="true"]{background:oklch(from #12616c l calc(c*1.25) var(--gh));border-color:oklch(from #12616c l calc(c*1.25) var(--gh));color:#fff}
+:where(html[data-guide]:not([data-theme=dark])) .discovery-results{color:oklch(from #315364 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #menu .menu-card .item-img .photo-source{color:white;background:oklch(from #082936df l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #menu .menu-info h4{color:oklch(from #123747 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #menu .menu-info .discovery-area,:where(html[data-guide]:not([data-theme=dark])) .discovery-area{color:oklch(from #17666f l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .discovery-card-actions button,:where(html[data-guide]:not([data-theme=dark])) .discovery-guide-links button{background:oklch(from #dff4ef l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #discoveryAsk,:where(html[data-guide]:not([data-theme=dark])) #discoveryQuestion button{border:0;background:oklch(from #075b69 l calc(c*1.25) var(--gh));color:#f7ffff}
+:where(html[data-guide]:not([data-theme=dark])) #discoveryAsk{box-shadow:0 3px 12px oklch(from #0d596b36 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #discoveryGuide{border:1px solid oklch(from #c9e5e8 l calc(c*1.25) var(--gh));color:oklch(from #183c4c l calc(c*1.25) var(--gh));background:#f7fcfd;box-shadow:0 16px 36px #07364e45}
+:where(html[data-guide]:not([data-theme=dark])) #discoveryGuide::backdrop{background:#071c2a75}
+:where(html[data-guide]:not([data-theme=dark])) #discoveryGuide header{background:oklch(from #dff3f1 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #discoveryGuide [data-guide-close]{border:0;background:transparent;color:oklch(from #134556 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .discovery-guide-actions button{border:1px solid oklch(from #abd4d7 l calc(c*1.25) var(--gh));color:oklch(from #075b69 l calc(c*1.25) var(--gh));background:oklch(from #eef8f7 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .discovery-guide-actions [data-guide-lodging]{border-color:oklch(from #075b69 l calc(c*1.25) var(--gh));background:oklch(from #075b69 l calc(c*1.25) var(--gh));color:white}
+:where(html[data-guide]:not([data-theme=dark])) #discoveryAnswer{background:white;border:1px solid oklch(from #d7e8eb l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #menu #discoveryAnswer h3{color:oklch(from #103b4e l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .hotel-tiers button,:where(html[data-guide]:not([data-theme=dark])) .hotel-entry button,:where(html[data-guide]:not([data-theme=dark])) .hotel-more,:where(html[data-guide]:not([data-theme=dark])) .hotel-card button,:where(html[data-guide]:not([data-theme=dark])) .hotel-plan-summary button,:where(html[data-guide]:not([data-theme=dark])) .hotel-quote button,:where(html[data-guide]:not([data-theme=dark])) .hotel-catalog [data-hotel-retry]{border:1px solid oklch(from #b6d9de l calc(c*1.25) var(--gh));background:#f7fcfc;color:oklch(from #075765 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .hotel-tiers button[aria-pressed="true"],:where(html[data-guide]:not([data-theme=dark])) .hotel-rooms button,:where(html[data-guide]:not([data-theme=dark])) .hotel-quote [type="submit"]{border-color:oklch(from #07687a l calc(c*1.25) var(--gh));background:oklch(from #07687a l calc(c*1.25) var(--gh));color:#fff}
+:where(html[data-guide]:not([data-theme=dark])) .hotel-filters select,:where(html[data-guide]:not([data-theme=dark])) .hotel-quote input{border:1px solid oklch(from #b6d9de l calc(c*1.25) var(--gh));background:#fff;color:oklch(from #153847 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .hotel-services{border:0}
+:where(html[data-guide]:not([data-theme=dark])) .hotel-source-note{color:oklch(from #486572 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .hotel-card{color:#12374c;background:#fff;border:1px solid oklch(from #cfe5e7 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .hotel-card header span,:where(html[data-guide]:not([data-theme=dark])) .hotel-service-list span{background:oklch(from #e4f4f3 l calc(c*1.25) var(--gh));color:oklch(from #105568 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .hotel-card header p{color:oklch(from #075765 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .hotel-address{color:oklch(from #486572 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .hotel-rooms li{border-bottom:1px solid oklch(from #deedef l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .hotel-rooms small{color:oklch(from #486572 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .hotel-card footer a{color:oklch(from #075765 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .hotel-plan-summary{background:oklch(from #eef7f7 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .hotel-quote{border:1px solid oklch(from #c8e2e4 l calc(c*1.25) var(--gh));color:#12374c;background:#fff}
+:where(html[data-guide]:not([data-theme=dark])) .hotel-quote::backdrop{background:oklch(from #07242b70 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .hotel-catalog [data-hotel-advice]{border:0;color:#fff;background:oklch(from #07687a l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .hotel-advice-results li + li{border-top:1px solid oklch(from #bcdbde l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .hotel-advice-results small{color:#375c70}
+:where(html[data-guide]:not([data-theme=dark])) .hotel-advice-results a{color:oklch(from #075765 l calc(c*1.25) var(--gh))}
+html[data-guide]:not([data-theme=dark]){--layout-gap:12px;--layout-surface:#faffffec;--layout-line:oklch(from #cce4e8 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #chat .messages{border:1px solid var(--layout-line)}
+:where(html[data-guide]:not([data-theme=dark])) .plan-toolbar{border:1px solid var(--layout-line);background:oklch(from #e7f8f5 l calc(c*1.25) var(--gh));box-shadow:0 3px 12px #0c486310}
+:where(html[data-guide]:not([data-theme=dark])) .plan-toolbar .sticky-total{border:0;background:none;box-shadow:none}
+:where(html[data-guide]:not([data-theme=dark])) .plan-toolbar label{color:oklch(from #285763 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .plan-toolbar select{border:1px solid oklch(from #b4d4db l calc(c*1.25) var(--gh));background:#fff;color:oklch(from #163e50 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .plan-cost-jump{border:1px solid oklch(from #b4d4db l calc(c*1.25) var(--gh));background:#fff;color:oklch(from #175160 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .plan-side .plan-options{background:#fff;border:1px solid var(--layout-line)}
+:where(html[data-guide]:not([data-theme=dark])) .plan-side summary{color:oklch(from #086377 l calc(c*1.25) var(--gh))}
+@media (max-width:999px){:where(html[data-guide]:not([data-theme=dark])) .app > .tabs{border:1px solid var(--layout-line);background:#fbffff}
+:where(html[data-guide]:not([data-theme=dark])) .app > .tabs .tab.active{background:oklch(from #d9f4ef l calc(c*1.25) var(--gh));color:oklch(from #085762 l calc(c*1.25) var(--gh));box-shadow:none}
+}@media (max-width:600px){html[data-guide]:not([data-theme=dark]){--layout-gap:10px}
+:where(html[data-guide]:not([data-theme=dark])) #overview .trip-dates[data-trip-dates-ready] [data-toggle-trip-dates]{background:#fff;color:oklch(from #086075 l calc(c*1.25) var(--gh))}
+}@media (min-width:1000px){html[data-guide]:not([data-theme=dark]){--layout-gap:16px}
+:where(html[data-guide]:not([data-theme=dark])) .app > .hero{border:1px solid var(--layout-line);background:var(--layout-surface)}
+:where(html[data-guide]:not([data-theme=dark])) .app > .tabs{border:1px solid var(--layout-line);background:var(--layout-surface)}
+:where(html[data-guide]:not([data-theme=dark])) .nav-brand{border-bottom:1px solid var(--layout-line);color:oklch(from #123e52 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .app > .tabs .tab.active{background:oklch(from #d8f2ee l calc(c*1.25) var(--gh));color:oklch(from #075763 l calc(c*1.25) var(--gh));box-shadow:none}
+:where(html[data-guide]:not([data-theme=dark])) #overview .trip-dates .trip-date-summary{border:0;border-left:1px solid var(--layout-line)}
+}:where(html[data-guide]:not([data-theme=dark])) #chat .composer .model-pick{color:oklch(from #07687a l calc(c*1.25) var(--gh));background:oklch(from #eaf7f8 l calc(c*1.25) var(--gh));border:1px solid oklch(from #cce4e8 l calc(c*1.25) var(--gh));box-shadow:none}
+:where(html[data-guide]:not([data-theme=dark])) #chat .composer .model-pick:hover,:where(html[data-guide]:not([data-theme=dark])) #chat .composer .model-pick[aria-expanded="true"]{background:oklch(from #d9f0f2 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .model-pick .mp-spark{color:#e0844d}
+:where(html[data-guide]:not([data-theme=dark])) .model-sheet{background:#fff;color:oklch(from #10303a l calc(c*1.25) var(--gh));border:1px solid oklch(from #cce4e8 l calc(c*1.25) var(--gh));box-shadow:0 14px 40px oklch(from #0a3c4a33 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .model-sheet .ms-close{border:0;background:none;color:#557}
+:where(html[data-guide]:not([data-theme=dark])) .model-sheet .ms-model{border:1px solid transparent;background:none;color:inherit}
+:where(html[data-guide]:not([data-theme=dark])) .model-sheet .ms-model:hover{background:#f3fafb}
+:where(html[data-guide]:not([data-theme=dark])) .model-sheet .ms-model.on{background:oklch(from #eaf7f8 l calc(c*1.25) var(--gh));border-color:oklch(from #b9e0e5 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .model-sheet .ms-desc{color:oklch(from #4d6870 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .model-sheet .ms-check{color:oklch(from #07687a l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .model-sheet .ms-sub{color:oklch(from #33545c l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .model-sheet .ms-effort{background:#eef5f6}
+:where(html[data-guide]:not([data-theme=dark])) .model-sheet .ms-effort button{border:0;background:none;color:oklch(from #33545c l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .model-sheet .ms-effort button.on{background:oklch(from #07687a l calc(c*1.25) var(--gh));color:#fff}
+:where(html[data-guide]:not([data-theme=dark])) .model-sheet .ms-note{color:oklch(from #4d6870 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .model-sheet .ms-foot{color:#789}
+:where(html[data-guide]:not([data-theme=dark])) #chat .composer .voice-btn{background:oklch(from #eaf6f7 l calc(c*1.25) var(--gh));color:oklch(from #07687a l calc(c*1.25) var(--gh));border:1px solid oklch(from #cce4e8 l calc(c*1.25) var(--gh));box-shadow:none}
+:where(html[data-guide]:not([data-theme=dark])) #chat .composer .voice-btn.on{background:oklch(from #07687a l calc(c*1.25) var(--gh));color:#fff}
+:where(html[data-guide]:not([data-theme=dark])) .fund-break .card-title small{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .fund-break .fb-grp{border-bottom:1px solid oklch(from #e3eef0 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .fund-break .fb-grp summary{color:oklch(from #10303a l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .fund-break .fb-grp summary::after{color:oklch(from #8aa4ab l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .fund-break .fb-row{color:oklch(from #28474f l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .fund-break .fb-row b{color:oklch(from #28474f l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .fund-break .fb-name small{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .fund-break .fb-plain{color:oklch(from #10303a l calc(c*1.25) var(--gh));border-bottom:1px solid oklch(from #e3eef0 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .fund-break .fb-plain b{color:oklch(from #10303a l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .fund-break .fb-free span{color:#2e7d4f}
+:where(html[data-guide]:not([data-theme=dark])) .fund-break .fb-free i{background:#eef7f1;color:#2f5d45}
+:where(html[data-guide]:not([data-theme=dark])) .fund-break details.fb-grp{background:none;box-shadow:none;border:0;border-bottom:1px solid oklch(from #e3eef0 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .fund-break details.fb-grp > summary{background:none;box-shadow:none;border:0}
+:where(html[data-guide]:not([data-theme=dark])) .bank-open{background:oklch(from #f1faf9 l calc(c*1.25) var(--gh));border:1px solid oklch(from #cfe9e6 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .bank-open label{color:oklch(from #285763 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .bank-open select{border:1px solid oklch(from #b4d4db l calc(c*1.25) var(--gh));background:#fff;color:oklch(from #163e50 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .bank-open .bank-go{background:oklch(from #07687a l calc(c*1.25) var(--gh));color:#fff}
+:where(html[data-guide]:not([data-theme=dark])) .bank-open .bank-go.off{background:oklch(from #b9d6db l calc(c*1.25) var(--gh));color:#f4fbfc}
+:where(html[data-guide]:not([data-theme=dark])) #chat .bubble b,:where(html[data-guide]:not([data-theme=dark])) #chat .bubble strong{color:oklch(from #0f3340 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #chat .bubble .hint{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #chat .bubble .hint.fine{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #chat .bubble small{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #chat .bubble li::marker{color:oklch(from #7fa9b1 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #chat .bubble hr.know-sep{border:0;border-top:1px solid oklch(from #d5e9eb l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #chat .bubble .hotel-advice-results > li{border:1px solid oklch(from #d3e8ea l calc(c*1.25) var(--gh));background:#fff}
+:where(html[data-guide]:not([data-theme=dark])) #chat .bubble .hotel-advice-results > li + li{border-top:1px solid oklch(from #d3e8ea l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .ha-card .ha-name small{color:#8a5a10}
+:where(html[data-guide]:not([data-theme=dark])) .ha-card .ha-price{color:oklch(from #07687a l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .ha-card .ha-price small{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .ha-card .ha-price.ask{color:#8a6d1f}
+:where(html[data-guide]:not([data-theme=dark])) .ha-card .ha-room{color:oklch(from #355561 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .ha-card .ha-total{color:oklch(from #355561 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .ha-card .ha-total b{color:oklch(from #0f3340 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .ha-card .ha-tags i{background:oklch(from #eef7f8 l calc(c*1.25) var(--gh));color:oklch(from #2f5d68 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .ha-card .ha-warn{color:#a0521a}
+:where(html[data-guide]:not([data-theme=dark])) .ha-card .ha-ok{color:#2e7d4f}
+:where(html[data-guide]:not([data-theme=dark])) #chat .bubble .ha-card .ha-links a{background:oklch(from #eaf6f7 l calc(c*1.25) var(--gh));color:oklch(from #07687a l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #chat .bubble .hotel-advice-results > li:not(.ha-card) a{color:oklch(from #07687a l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #chat .bubble .know-list.rows li{border-bottom:1px solid oklch(from #dcecee l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #chat .bubble .know-list.rows li:last-child{border-bottom:0}
+:where(html[data-guide]:not([data-theme=dark])) .know-list.rows .kl-price{color:oklch(from #07687a l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .slot-cost{color:oklch(from #07687a l calc(c*1.25) var(--gh)) !important}
+:where(html[data-guide]:not([data-theme=dark])) .slot-body p{color:oklch(from #4c6973 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .slot-body p.tip{color:#6a4fa0}
+:where(html[data-guide]:not([data-theme=dark])) .slot-time{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .day-head .day-total{color:oklch(from #07687a l calc(c*1.25) var(--gh)) !important}
+:where(html[data-guide]:not([data-theme=dark])) .leftover-list li{border-bottom:1px solid oklch(from #e3eef0 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .leftover-list li:last-child{border-bottom:0}
+:where(html[data-guide]:not([data-theme=dark])) .leftover-list b{color:oklch(from #07687a l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .leftover-list b.free{color:#2e7d4f}
+:where(html[data-guide]:not([data-theme=dark])) .lineitem small,:where(html[data-guide]:not([data-theme=dark])) .rowline small{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .season-card .season-sum{color:oklch(from #355561 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .fund-ledger{background:#f7fcfc;color:oklch(from #10303a l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .fund-ledger > summary::after{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .fund-ledger-body h4{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #overview .fund-ledger-body .actions button{background:oklch(from #eaf6f7 l calc(c*1.25) var(--gh));color:oklch(from #07687a l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .sched-row{border-bottom:1px solid oklch(from #e1eef0 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .sched-row:last-child,:where(html[data-guide]:not([data-theme=dark])) ul.hist li:last-child{border-bottom:0}
+:where(html[data-guide]:not([data-theme=dark])) .sched-row.now{background:oklch(from #effaf7 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .sched-main small{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .now-tag{color:oklch(from #07687a l calc(c*1.25) var(--gh));background:oklch(from #d9f2ee l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .sched-side > b{color:oklch(from #0f3340 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .sched-side .tag{background:#eef3f5;color:oklch(from #54707a l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .sched-side .tag.ok{background:#e3f5ea;color:#2e7d4f}
+:where(html[data-guide]:not([data-theme=dark])) .sched-side .tag.part{background:#fff4dc;color:#8a6110}
+:where(html[data-guide]:not([data-theme=dark])) .sched-side .tag.due{background:oklch(from #e2f3f6 l calc(c*1.25) var(--gh));color:oklch(from #07687a l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .sched-side .tag.warn{background:#fde9e4;color:#a8442a}
+:where(html[data-guide]:not([data-theme=dark])) .sched-side .mark,:where(html[data-guide]:not([data-theme=dark])) #overview .sched-side .mark{border:0;background:oklch(from #07687a l calc(c*1.25) var(--gh));color:#fff}
+:where(html[data-guide]:not([data-theme=dark])) ul.hist li{border-bottom:1px solid oklch(from #e1eef0 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) ul.hist li small{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) ul.hist li > b{color:#2e7d4f}
+:where(html[data-guide]:not([data-theme=dark])) ul.hist li.neg > b{color:#a8442a}
+:where(html[data-guide]:not([data-theme=dark])) .hist-total{border-top:1px solid oklch(from #cfe3e6 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .seg{background:oklch(from #e6f3f5 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .seg button{border:0;background:transparent;color:oklch(from #456778 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .seg button[aria-pressed=true]{background:#fff;color:oklch(from #065768 l calc(c*1.25) var(--gh));box-shadow:0 1px 5px oklch(from #09526f24 l calc(c*1.25) var(--gh))}
+@media (hover:none){:where(html[data-guide]:not([data-theme=dark])) .tabs .tab:not(.active):hover{background:transparent;color:inherit}
+}:where(html[data-guide]:not([data-theme=dark])) #tripDatesInOverview{border:1px solid oklch(from #cce4e8 l calc(c*1.25) var(--gh));background:#fff;color:oklch(from #065768 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #adminBody select{border:1px solid oklch(from #cce4e8 l calc(c*1.25) var(--gh));background:#fff;color:#12324a}
+:where(html[data-guide]:not([data-theme=dark])) #overview:has(.beach-hero) .trip-dates{border-top:0}
+:where(html[data-guide]:not([data-theme=dark])) #overview .trip-dates[data-trip-dates-ready] [data-toggle-trip-dates]{border:1px solid oklch(from #cce4e8 l calc(c*1.25) var(--gh));background:#fff;color:oklch(from #086075 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #overview .trip-dates .trip-date-summary{border:0;border-top:1px solid oklch(from #cfe6e4 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #overview .trip-dates[data-trip-dates-ready]:not([data-trip-dates-editing]) .trip-date-summary{border:0}
+:where(html[data-guide]:not([data-theme=dark])) #overview .trip-more{border:0;background:none;box-shadow:none}
+:where(html[data-guide]:not([data-theme=dark])) #overview .trip-more summary{background:none;box-shadow:none;color:oklch(from #075c69 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #overview .overview-details article:not(.fund-sea,.trip-card,.qr-card) button[data-go]{border:1px solid oklch(from #cce4e8 l calc(c*1.25) var(--gh));background:#fff;color:oklch(from #065768 l calc(c*1.25) var(--gh))}
+@media (min-width:1400px){:where(html[data-guide]:not([data-theme=dark])) #overview{--dates:112px}
+}:where(html[data-guide]:not([data-theme=dark])) .kit-list li{border-top:1px solid oklch(from #e3eff1 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .kit-list li:first-child{border-top:0}
+:where(html[data-guide]:not([data-theme=dark])) .kit-list :checked + span{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .kit-list li > button{border:0;background:none;color:oklch(from #54707a l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .kit-add input{border:1px solid oklch(from #cce4e8 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .kit-add button{border:0;background:oklch(from #006e6e l calc(c*1.25) var(--gh));color:#fff}
+:where(html[data-guide]:not([data-theme=dark])) .kit-sos a{background:#fff0ee;color:#a3261b}
+:where(html[data-guide]:not([data-theme=dark])) .kit-phrases{border-top:1px solid oklch(from #e3eff1 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .kit-phrases summary{color:oklch(from #075c69 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .kit-phrases small{color:oklch(from #547280 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .kit-phrases i{color:oklch(from #547280 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .kit-phrases button{border:0;background:oklch(from #e6f3f5 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .kit-dialect li{border-top:1px solid oklch(from #e3eff1 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .kit-money label{color:oklch(from #456778 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .kit-money input{border:1px solid oklch(from #cce4e8 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .kit-money select{border:1px solid oklch(from #cce4e8 l calc(c*1.25) var(--gh));background:#fff}
+:where(html[data-guide]:not([data-theme=dark])) #overview .kit-card button{border:1px solid oklch(from #cce4e8 l calc(c*1.25) var(--gh));background:#fff;color:oklch(from #065768 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .day-route{color:oklch(from #456778 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .day-route a,:where(html[data-guide]:not([data-theme=dark])) .slot-map{color:oklch(from #075c69 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .day-route a{border:1px solid oklch(from #cce4e8 l calc(c*1.25) var(--gh));background:#fff}
+:where(html[data-guide]:not([data-theme=dark])) .slot-note{color:#8a4b00}
+:where(html[data-guide]:not([data-theme=dark])) .plan-title button{border:1px solid oklch(from #cce4e8 l calc(c*1.25) var(--gh));background:#fff;color:oklch(from #075c69 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .day-free{background:oklch(from #eef8f8 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .day-free button{border:1px solid oklch(from #cce4e8 l calc(c*1.25) var(--gh));background:#fff;color:oklch(from #075c69 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #kitBody .hint a{color:oklch(from #075c69 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #journey h1{color:oklch(from #0c3c49 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #journey h2{color:oklch(from #0c3c49 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #journey h3{color:oklch(from #0c3c49 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #journey .hint{color:oklch(from #547280 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #journey :is(button,a,input,select):focus-visible{outline:3px solid oklch(from #0b8fa0 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #goAnywhere{border:1px solid oklch(from #bfe0e4 l calc(c*1.25) var(--gh));background:#fff;color:oklch(from #075c69 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vn-gear{border:0;background:oklch(from #e6f3f5 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vn-ask{border:2px solid oklch(from #0b8fa0 l calc(c*1.25) var(--gh));background:#fff}
+:where(html[data-guide]:not([data-theme=dark])) .vn-ask input{border:0;background:transparent;color:#12324a}
+:where(html[data-guide]:not([data-theme=dark])) #journey .vn-ask input:focus{outline:none}
+:where(html[data-guide]:not([data-theme=dark])) .vn-ask:focus-within{box-shadow:0 0 0 4px oklch(from #0b8fa026 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vn-ask button,:where(html[data-guide]:not([data-theme=dark])) .vn-go{border:0;background:oklch(from #006e6e l calc(c*1.25) var(--gh));color:#fff}
+:where(html[data-guide]:not([data-theme=dark])) .vn-samples button,:where(html[data-guide]:not([data-theme=dark])) .vn-alts button,:where(html[data-guide]:not([data-theme=dark])) .vn-quick button{border:1px solid oklch(from #cce4e8 l calc(c*1.25) var(--gh));background:#fff;color:oklch(from #075c69 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vn-guides button{border:2px solid transparent;background:var(--guide-soft);color:oklch(from #123e52 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vn-guides button[aria-pressed="true"]{border-color:var(--guide)}
+:where(html[data-guide]:not([data-theme=dark])) .vn-guides small{color:oklch(from #3d5b6a l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vn-mine .vn-drop{border:0;background:none;color:oklch(from #6b8793 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vn-mine button{border:1px solid oklch(from #d7e9ec l calc(c*1.25) var(--gh));background:#fff;color:oklch(from #123e52 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vn-mine small{color:oklch(from #547280 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vn-calc p{color:oklch(from #075c69 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vn-reveal{background:var(--guide-soft)}
+:where(html[data-guide]:not([data-theme=dark])) .vn-say{background:#fff}
+:where(html[data-guide]:not([data-theme=dark])) .vn-say b{color:var(--guide)}
+:where(html[data-guide]:not([data-theme=dark])) .vn-say::before{background:inherit}
+:where(html[data-guide]:not([data-theme=dark])) .vn-cover{background:linear-gradient(150deg,color-mix(in oklab,var(--guide) 62%,#fff),var(--guide) 55%,color-mix(in oklab,var(--guide) 62%,oklch(from #031c26 l calc(c*1.25) var(--gh))))}
+:where(html[data-guide]:not([data-theme=dark])) .vn-cover::after{background:linear-gradient(transparent 25%,oklch(from #02161fb8 l calc(c*1.25) var(--gh)))}
+:where(html[data-guide]:not([data-theme=dark])) #journey .vn-cover :is(h1,h2,p){color:#fff;text-shadow:0 1px 8px #0006}
+:where(html[data-guide]:not([data-theme=dark])) .vn-alt{color:oklch(from #3d5b6a l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vn-none{background:#fff6e4}
+:where(html[data-guide]:not([data-theme=dark])) .vn-scene{background:radial-gradient(circle at 50% 85%,color-mix(in oklab,var(--guide) 45%,#fff) 0,var(--guide) 45%,color-mix(in oklab,var(--guide) 45%,#04151e) 100%)}
+:where(html[data-guide]:not([data-theme=dark])) .vn-stay a{border:1px solid oklch(from #cce4e8 l calc(c*1.25) var(--gh));color:oklch(from #075c69 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) =======
+.app[data-trip="vn"] .discovery-hero{background:linear-gradient(transparent,oklch(from #02161f88 l calc(c*1.25) var(--gh))),linear-gradient(150deg,color-mix(in oklab,var(--guide) 62%,#fff),var(--guide) 60%)}
+:where(html[data-guide]:not([data-theme=dark])) .app[data-trip="vn"] .discovery-hero::before,:where(html[data-guide]:not([data-theme=dark])) .app[data-trip="vn"] .discovery-hero::after{background-image:none}
+:where(html[data-guide]:not([data-theme=dark])) .app[data-trip="vn"] .item-img.thumb:not([data-img]){background:var(--guide-soft)}
+:where(html[data-guide]:not([data-theme=dark])) #tripSheet{border:0;background:#fff;color:oklch(from #123e52 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #tripSheet::backdrop{background:oklch(from #04202a80 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #tripSheet [aria-current]{border-color:oklch(from #006e6e l calc(c*1.25) var(--gh));box-shadow:0 0 0 1px oklch(from #006e6e l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vn-sheet-foot button{border:1px solid oklch(from #cce4e8 l calc(c*1.25) var(--gh));background:#fff;color:oklch(from #075c69 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vn-sheet-foot .vn-go{border:0;background:oklch(from #006e6e l calc(c*1.25) var(--gh));color:#fff}
 html[data-guide]:not([data-theme=dark]){--font:"Be Vietnam Pro","Song Fallback","Song Fallback Android",system-ui,sans-serif;--fs-xs:.75rem;--fs-sm:.8125rem;--fs-md:.9375rem;--fs-input:1rem;--fs-lg:1.0625rem;--fs-xl:1.25rem;--fs-2xl:1.5rem;--fs-title:clamp(1.5rem,1.3rem + .9vw,1.875rem);--fs-nav:clamp(.6875rem,2.9vw,.8125rem);--lh-tight:1.3;--lh-body:1.5;--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--measure:60ch;--tap:44px}
 :where(html[data-guide]:not([data-theme=dark])) details.card > summary,:where(html[data-guide]:not([data-theme=dark])) .plan-side .card details > summary,:where(html[data-guide]:not([data-theme=dark])) .plan-side .plan-options > summary{background:none;box-shadow:none}
 }

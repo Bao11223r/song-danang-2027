@@ -4,10 +4,56 @@ const FundSea = (() => {
   let scene;
   let target;
   let party;
+  let world; // nơi và nhân vật đang vẽ: đổi chuyến thì dựng lại cả thẻ
   let visible = false;
   let sceneVisible = false;
   let targetVisible = false;
   let clock;
+  const SEA = `
+    <i class="fund-sea-sun"></i>
+    <div class="fund-sea-stars"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <i class="fund-sea-reflection"></i>
+    <div class="fund-sea-work">
+      <div class="fund-sea-desk">
+        <img data-sprite="media/song-fund-office.webp" width="450" height="340" alt="" decoding="async">
+        <i class="fund-sea-work-hand fund-sea-work-hand-near"></i>
+        <i class="fund-sea-work-hand fund-sea-work-hand-far"></i>
+        <span class="fund-sea-office-face">
+          <span class="fund-sea-office-eye near"><i></i></span>
+          <span class="fund-sea-office-eye far"><i></i></span>
+          <i class="fund-sea-office-nose"></i>
+          <span class="fund-sea-office-mouth"><i></i></span>
+        </span>
+        <i class="fund-sea-office-sleeve"></i>
+        <i class="fund-sea-office-reach"></i>
+        <i class="fund-sea-typing"></i>
+      </div>
+      <div class="fund-sea-dream"><span>🌊</span><span>🥥</span><span>👫</span></div>
+      <div class="fund-sea-payday"><span>📅</span> Mong tới ngày lương để góp tiếp!</div>
+    </div>
+    <div class="fund-sea-party">
+      <div class="fund-sea-sand-road"><i class="fund-sea-tracks"></i></div>
+      <div class="fund-sea-confetti"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="fund-sea-cheer"><img data-sprite="media/song-fund-cheer.webp" alt=""></div>
+      <div class="fund-sea-car">
+        <div class="fund-sea-racer">
+          <div class="fund-sea-dust"><i></i><i></i><i></i></div>
+          <img data-sprite="media/song-fund-convertible.webp" width="552" height="412" alt="">
+          <i class="fund-sea-wheel rear"></i>
+          <i class="fund-sea-wheel front"></i>
+        </div>
+      </div>
+      <div class="fund-sea-party-caption"><span>Đủ quỹ rồi! 🎉</span><span>Ra biển thôi! 🌊</span></div>
+    </div>`;
+  const MASCOT = `
+    <span class="fund-sea-mascot" aria-hidden="true">
+      <span class="fund-sea-mascot-pose">
+        <img src="media/song-fund-perch.webp" width="216" height="197" alt="" decoding="async">
+        <i class="fund-sea-eyelid fund-sea-eyelid-left"></i>
+        <i class="fund-sea-eyelid fund-sea-eyelid-right"></i>
+        <i class="fund-sea-grin"></i>
+      </span>
+    </span>`;
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const observer = "IntersectionObserver" in window
     ? new IntersectionObserver(entries => {
@@ -71,7 +117,11 @@ const FundSea = (() => {
   motion.addEventListener?.("change", sync);
 
   function render(host, {total, contributed, percent, completion, status, hasNextPayment, calendarText, personalTotal, tripTotal}) {
-    if (host !== card) {
+    const place = typeof SongTrip === "undefined" ? null : SongTrip.place();
+    const own = Boolean(place && typeof GuideScene !== "undefined" && GuideScene.has(place.guide)); // Mây, Phố, Đèn, Sen, Lá có cảnh riêng; Sóng dùng cảnh biển ở mọi nơi có biển
+    const nextWorld = own ? place.id : "sea";
+    if (host !== card || nextWorld !== world) {
+      world = nextWorld;
       if (card) observer?.unobserve(card);
       if (scene) observer?.unobserve(scene);
       if (target) observer?.unobserve(target);
@@ -79,41 +129,7 @@ const FundSea = (() => {
       visible = sceneVisible = targetVisible = !observer;
       card.innerHTML = `
         <div class="fund-sea-scene" aria-hidden="true">
-          <i class="fund-sea-sun"></i>
-          <div class="fund-sea-stars"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          <i class="fund-sea-reflection"></i>
-          <div class="fund-sea-work">
-            <div class="fund-sea-desk">
-              <img data-sprite="media/song-fund-office.webp" width="450" height="340" alt="" decoding="async">
-              <i class="fund-sea-work-hand fund-sea-work-hand-near"></i>
-              <i class="fund-sea-work-hand fund-sea-work-hand-far"></i>
-              <span class="fund-sea-office-face">
-                <span class="fund-sea-office-eye near"><i></i></span>
-                <span class="fund-sea-office-eye far"><i></i></span>
-                <i class="fund-sea-office-nose"></i>
-                <span class="fund-sea-office-mouth"><i></i></span>
-              </span>
-              <i class="fund-sea-office-sleeve"></i>
-              <i class="fund-sea-office-reach"></i>
-              <i class="fund-sea-typing"></i>
-            </div>
-            <div class="fund-sea-dream"><span>🌊</span><span>🥥</span><span>👫</span></div>
-            <div class="fund-sea-payday"><span>📅</span> Mong tới ngày lương để góp tiếp!</div>
-          </div>
-          <div class="fund-sea-party">
-            <div class="fund-sea-sand-road"><i class="fund-sea-tracks"></i></div>
-            <div class="fund-sea-confetti"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            <div class="fund-sea-cheer"><img data-sprite="media/song-fund-cheer.webp" alt=""></div>
-            <div class="fund-sea-car">
-              <div class="fund-sea-racer">
-                <div class="fund-sea-dust"><i></i><i></i><i></i></div>
-                <img data-sprite="media/song-fund-convertible.webp" width="552" height="412" alt="">
-                <i class="fund-sea-wheel rear"></i>
-                <i class="fund-sea-wheel front"></i>
-              </div>
-            </div>
-            <div class="fund-sea-party-caption"><span>Đủ quỹ rồi! 🎉</span><span>Ra biển thôi! 🌊</span></div>
-          </div>
+          ${own ? GuideScene.html(place) : SEA}
         </div>
         <div class="fund-sea-content">
           <div class="fundcopy">
@@ -129,15 +145,9 @@ const FundSea = (() => {
               <span>Còn thiếu</span>
               <strong class="fund-sea-value">
                 <span class="fund-sea-amount"></span>
-                <span class="fund-sea-mascot" aria-hidden="true">
-                  <span class="fund-sea-mascot-pose">
-                    <img src="media/song-fund-perch.webp" width="216" height="197" alt="" decoding="async">
-                    <i class="fund-sea-eyelid fund-sea-eyelid-left"></i>
-                    <i class="fund-sea-eyelid fund-sea-eyelid-right"></i>
-                    <i class="fund-sea-grin"></i>
-                  </span>
-                </span>
+                ${own ? "" : MASCOT}
               </strong>
+              ${own ? GuideScene.perch(place.guide) : ""}
             </div>
           </div>
           <div class="fund-sea-actions">
@@ -148,7 +158,7 @@ const FundSea = (() => {
         </div>`;
       scene = card.querySelector(".fund-sea-scene");
       target = card.querySelector(".fund-sea-target");
-      scene.querySelector(".fund-sea-desk img").addEventListener("load", () => {
+      scene.querySelector(".fund-sea-desk img")?.addEventListener("load", () => {
         scene.setAttribute("data-office-ready", "");
       }, { once:true });
       const stage = scene.querySelector(".fund-sea-party");
@@ -183,7 +193,7 @@ const FundSea = (() => {
     card.toggleAttribute("data-fund-complete", complete);
     card.toggleAttribute("data-fund-nearly", stage === "near");
     const office = scene.querySelector(".fund-sea-desk img");
-    if (!complete && !office.hasAttribute("src")) office.src = office.dataset.sprite;
+    if (office && !complete && !office.hasAttribute("src")) office.src = office.dataset.sprite;
     target.querySelector(".fund-sea-amount").textContent = fmt(remaining);
     const calendar = card.querySelector(".calendarLink");
     calendar.hidden = !hasNextPayment;
