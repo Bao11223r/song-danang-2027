@@ -70,3 +70,10 @@ test("Nhân vật từng nơi đến: máy chủ giữ lời dặn, máy khách 
   const m = buildMessages({ question: "ăn gì", context: { task_scope: "trip", place: "Sa Pa", name: "RIENG_TU", income: 1, system: "x" } });
   assert.ok(m[0].content.includes("Sa Pa") && !/RIENG_TU|"income"|"system"/.test(m[0].content));
 });
+
+test("không còn dấu xung đột khi gộp nhánh và mọi tệp trong trang đều có thật", async () => {
+  const { readdirSync, readFileSync, existsSync } = await import("node:fs");
+  for (const f of readdirSync("app").filter((x) => /\.(js|css|html)$/.test(x))) assert.ok(!/^(<{7}|>{7}|={7}$)/m.test(readFileSync("app/" + f, "utf8")), f);
+  const html = readFileSync("app/index.html", "utf8"), files = [...html.matchAll(/(?:src|href)="([\w.-]+\.(?:js|css))\?v=\d+"/g)].map((m) => m[1]);
+  assert.equal(new Set(files).size, files.length); for (const f of files) assert.ok(existsSync("app/" + f), f);
+});

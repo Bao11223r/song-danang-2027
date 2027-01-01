@@ -61,8 +61,8 @@ html[data-theme=dark] .item.picked{border-color:var(--sea)}
 html[data-theme=dark] .item-img{background:linear-gradient(135deg, #152a31, #2c2309)}
 html[data-theme=dark] .credit{color:#fff;background:rgba(0, 0, 0, 0.45)}
 html[data-theme=dark] .item-body p{color:var(--muted)}
-html[data-theme=dark] .price{color:var(--coral)}
-html[data-theme=dark] .src{color:#9aaab7}
+html[data-theme=dark] .price{color:#f69aa1}
+html[data-theme=dark] .src{color:#a5bdc6}
 html[data-theme=dark] .stepper{background:#132329}
 html[data-theme=dark] .stepper button{border:none;background:#112126;color:#79d5e0}
 html[data-theme=dark] .stay{background:var(--card);border:2px solid #38434b}
@@ -75,22 +75,22 @@ html[data-theme=dark] .filter{border:2px solid #2e4453;background:#112126;color:
 html[data-theme=dark] .filter.on{border-color:var(--sea);color:#79d5e0;background:#132329}
 html[data-theme=dark] .menu-card{background:var(--card);box-shadow:0 4px 16px #01020325}
 html[data-theme=dark] .menu-info p{color:var(--muted)}
-html[data-theme=dark] .menu-price{background:linear-gradient(120deg, #12252b, #17272d);color:var(--coral)}
+html[data-theme=dark] .menu-price{background:linear-gradient(120deg, #12252b, #17272d);color:#f69aa1}
 html[data-theme=dark] .menu-price small{color:var(--muted)}
-html[data-theme=dark] .mark{border:none;color:#fff;background:var(--ok)}
+html[data-theme=dark] .mark{border:none;color:#fff;background:#0d7a4c}
 html[data-theme=dark] .done-banner{color:#fff;background:linear-gradient(120deg, var(--ok), #26c6da);box-shadow:0 8px 24px #01020387}
 html[data-theme=dark] .auth-admin{color:var(--muted)}
 html[data-theme=dark] .day{background:var(--card);box-shadow:0 4px 16px #01020321}
 html[data-theme=dark] .day-head{border-bottom:2px solid #37434b}
 html[data-theme=dark] .day-head b{color:#79d5e0}
 html[data-theme=dark] .day-head span{color:var(--muted)}
-html[data-theme=dark] .day-head .day-total{color:var(--coral)}
+html[data-theme=dark] .day-head .day-total{color:#f69aa1}
 html[data-theme=dark] .slot{border-bottom:1px dashed #38434b}
 html[data-theme=dark] .slot:last-child{border-bottom:none}
 html[data-theme=dark] .slot-time{color:var(--ink)}
 html[data-theme=dark] .slot-body p{color:var(--muted)}
-html[data-theme=dark] .slot-cost{color:var(--coral)}
-html[data-theme=dark] .tip{color:#aea0ec !important}
+html[data-theme=dark] .slot-cost{color:#f69aa1}
+html[data-theme=dark] .tip{color:#c3aff7 !important}
 html[data-theme=dark] .leftovers{background:#122228}
 html[data-theme=dark] details summary{background:var(--card);box-shadow:0 2px 8px #01020321}
 html[data-theme=dark] .img-note{color:#fff;background:rgba(0,0,0,.45)}
@@ -175,27 +175,27 @@ html[data-theme=dark] .saved button{border:1px solid #27474d;background:#132328;
 html[data-theme=dark] .saved button:hover{background:#15252b}
 html[data-theme=dark] #authForm .field input{background:#112126}
 html[data-theme=dark] #authForm .field input:focus{border-color:#07687a;box-shadow:0 0 0 4px #0102033e;outline:none}
-html[data-theme=dark] .field label{color:#97b0b8}
+html[data-theme=dark] .field label{color:#a5bdc6}
 html[data-theme=dark] .field input:focus + label,html[data-theme=dark] .field input:not(:placeholder-shown) + label{color:#8ecbdb}
-html[data-theme=dark] .field .hint{color:#97b0b8}
-html[data-theme=dark] .field .hint.ok{color:#77c6a1}
+html[data-theme=dark] .field .hint{color:#a5bdc6}
+html[data-theme=dark] .field .hint.ok{color:#8bcfad}
 html[data-theme=dark] .pw .eye{border:0;background:none}
 html[data-theme=dark] .pw .eye:hover{background:#142429}
 html[data-theme=dark] .meter{background:#17272c}
-html[data-theme=dark] .match.ok{color:#77c6a1}
+html[data-theme=dark] .match.ok{color:#8bcfad}
 html[data-theme=dark] .match.bad{color:#ee9497}
 html[data-theme=dark] .leader{border:1px solid #30454b}
 html[data-theme=dark] .leader:has(input:checked){border-color:#f0b23c;background:#132328}
 html[data-theme=dark] #authForm :is(.leader, .drop) input{border:0}
-html[data-theme=dark] .leader small{color:#97b0b8}
+html[data-theme=dark] .leader small{color:#a5bdc6}
 html[data-theme=dark] .switch{background:#1b2c31}
 html[data-theme=dark] .switch::after{background:#112126;box-shadow:0 2px 4px #0102035e}
 html[data-theme=dark] .leader input:checked + .switch{background:#f0a92c}
 html[data-theme=dark] .leader input:focus-visible + .switch{outline:3px solid #07687a55}
 html[data-theme=dark] .drop{border:2px dashed #21474f;background:#122228}
 html[data-theme=dark] .drop:hover,html[data-theme=dark] .drop.over{border-color:#07687a;background:#15252a}
-html[data-theme=dark] .drop.has b{color:#77c6a1}
-html[data-theme=dark] .drop small{color:#97b0b8}
+html[data-theme=dark] .drop.has b{color:#8bcfad}
+html[data-theme=dark] .drop small{color:#a5bdc6}
 html[data-theme=dark] #openProfile{box-shadow:0 8px 20px #01020373}
 html[data-theme=dark] #openProfile:hover{box-shadow:0 12px 26px #0102038d}
 html[data-theme=dark] #openProfile::after{background:linear-gradient(100deg, transparent, #11212655, transparent)}
@@ -240,7 +240,7 @@ html[data-theme=dark] .fund-tank{border:2px solid #36444980;background:#104b64}
 html[data-theme=dark] .fund-tank .water{background:linear-gradient(#5ff0e0,#10a0b0)}
 html[data-theme=dark] .fund-tank b{color:#fff;text-shadow:0 1px 3px #01020399}
 html[data-theme=dark] .item-img .img-skel{background:#17272d}
-html[data-theme=dark] .item-img .no-photo{background:#14242a;color:#99b1bc}
+html[data-theme=dark] .item-img .no-photo{background:#14242a;color:#a5bdc6}
 html[data-theme=dark] #admin .card{background:#112126;box-shadow:0 6px 20px #0102032a}
 html[data-theme=dark] #admin h3{color:#c1def6}
 html[data-theme=dark] .inline-form input{border:1px solid #30454b}
@@ -259,12 +259,12 @@ html[data-theme=dark] .member{border-top:1px solid #364449}
 html[data-theme=dark] .member:first-of-type{border-top:0}
 html[data-theme=dark] .avatar{color:#fff;background:linear-gradient(135deg, #2ec4b6, #1769c7)}
 html[data-theme=dark] .m-main small{color:#a4bcca}
-html[data-theme=dark] .m-main small.upd{color:#93a9b4}
+html[data-theme=dark] .m-main small.upd{color:#a5bdc6}
 html[data-theme=dark] .st.late{color:#f49a8c}
-html[data-theme=dark] .st.done{color:#79c799}
+html[data-theme=dark] .st.done{color:#8acfa6}
 html[data-theme=dark] .st.ok{color:#8ecbdb}
-html[data-theme=dark] .st.soon{color:#d29e61}
-html[data-theme=dark] .st.wait{color:#9cabb3}
+html[data-theme=dark] .st.soon{color:#ddb280}
+html[data-theme=dark] .st.wait{color:#a5bdc6}
 html[data-theme=dark] .kick{border:0;background:#142429;color:#98a5ab}
 html[data-theme=dark] .tmsg{background:#142429}
 html[data-theme=dark] .tmsg.me{background:#07687a;color:#fff}
@@ -287,26 +287,26 @@ html[data-theme=dark] #installSheet ol{color:#b6d2e3}
 html[data-theme=dark] #installSheet .ios-share{border:1.5px solid currentColor}
 html[data-theme=dark] #installSheet .sheet-close{border:0;background:#07687a;color:#fff}
 html[data-theme=dark] .remember:has(input:checked){border-color:#21474f;background:#132329}
-html[data-theme=dark] .team-extra h3 small{color:#9cabb3}
-html[data-theme=dark] .team-extra .hint{color:#9cb1bc}
+html[data-theme=dark] .team-extra h3 small{color:#a5bdc6}
+html[data-theme=dark] .team-extra .hint{color:#a5bdc6}
 html[data-theme=dark] .stack-form input,html[data-theme=dark] .stack-form select{border:1px solid #344449;background:#112127}
 html[data-theme=dark] .stack-form label{color:#a4bcca}
 html[data-theme=dark] .stack-form button,html[data-theme=dark] .team-extra button.primary{border:0;background:#07687a;color:#fff}
 html[data-theme=dark] .team-extra button.ghost,html[data-theme=dark] .cf-row button.ghost{background:#14242a;color:#a4bcca}
-html[data-theme=dark] .cf-row button{border:0;background:#15252b;color:#79c799}
+html[data-theme=dark] .cf-row button{border:0;background:#15252b;color:#8acfa6}
 html[data-theme=dark] .cf-row,html[data-theme=dark] .ex-row,html[data-theme=dark] .vote-row{border-top:1px solid #364449}
-html[data-theme=dark] .ex-row small{color:#9cabb3}
+html[data-theme=dark] .ex-row small{color:#a5bdc6}
 html[data-theme=dark] .ex-row a{color:#8ecbdb}
 html[data-theme=dark] .vote-row .bar-wrap{background:#16262c}
 html[data-theme=dark] .vote-row .bar-wrap i{background:linear-gradient(90deg, #ff8fa3, #e5484d)}
 html[data-theme=dark] .vote-n{color:#f3989c}
 html[data-theme=dark] .settle{background:#132328;border:1px solid #4b4024}
 html[data-theme=dark] .task-row{border-top:1px solid #364449}
-html[data-theme=dark] .task-row small{color:#9cabb3}
-html[data-theme=dark] .task-row.done span{color:#93a9b4}
+html[data-theme=dark] .task-row small{color:#a5bdc6}
+html[data-theme=dark] .task-row.done span{color:#a5bdc6}
 html[data-theme=dark] details.sub summary{color:#8ecbdb}
 html[data-theme=dark] .team-settings summary{color:#b4cedb}
-html[data-theme=dark] .toggle small{color:#9cabb3}
+html[data-theme=dark] .toggle small{color:#a5bdc6}
 html[data-theme=dark] .vote-btn{border:0;background:#112126e6;box-shadow:0 3px 10px #0102035e;color:#f3989c}
 html[data-theme=dark] .vote-btn.on{background:#17272c}
 html[data-theme=dark] .trip-card{background:linear-gradient(135deg, #132329, #132329) !important;border:1px solid #22484d}
@@ -315,7 +315,7 @@ html[data-theme=dark] .trip-slots span{color:#8ecbdb}
 html[data-theme=dark] .sos a{background:#112126;border:1px solid #573738;color:#fba192}
 html[data-theme=dark] .acct-dialog{border:0;box-shadow:0 20px 60px #01020395}
 html[data-theme=dark] .acct-dialog::backdrop{background:#062a3a99}
-html[data-theme=dark] .acct-dialog .x button{border:0;background:none;color:#9cabb3}
+html[data-theme=dark] .acct-dialog .x button{border:0;background:none;color:#a5bdc6}
 html[data-theme=dark] .acct-dialog small{color:#8ecbdb}
 html[data-theme=dark] .acct-dialog p{color:#abc2cf}
 html[data-theme=dark] .rec-code{background:#132328;border:2px dashed #21484d;color:#b6dcf7}
@@ -332,13 +332,13 @@ html[data-theme=dark] .set-card p{color:#abc2cf}
 html[data-theme=dark] .set-row,html[data-theme=dark] .set-toggle{border-top:1px solid #364449}
 html[data-theme=dark] .set-card h3 + .set-row,html[data-theme=dark] .set-card h3 + .set-toggle{border-top:0}
 html[data-theme=dark] .set-row span,html[data-theme=dark] .set-toggle span{color:#b4cedb}
-html[data-theme=dark] .set-row small,html[data-theme=dark] .set-toggle small{color:#9cabb3}
+html[data-theme=dark] .set-row small,html[data-theme=dark] .set-toggle small{color:#a5bdc6}
 html[data-theme=dark] .set-row b{color:#8ecbdb}
-html[data-theme=dark] .set-row b.warn{color:#d29e61}
+html[data-theme=dark] .set-row b.warn{color:#ddb280}
 html[data-theme=dark] .set-actions button{border:0;background:#14242a;color:#8ecbdb}
 html[data-theme=dark] .set-actions button.primary{background:#07687a;color:#fff}
 html[data-theme=dark] .set-actions button.danger{background:#15252b;color:#fba192}
-html[data-theme=dark] .set-card .hint{color:#9cabb3}
+html[data-theme=dark] .set-card .hint{color:#a5bdc6}
 html[data-theme=dark] .settings{color:#c1def6}
 html[data-theme=dark] .settings h2{color:#c1def6}
 html[data-theme=dark] .set-card h3{color:#c1def6}
@@ -346,8 +346,8 @@ html[data-theme=dark] .set-row span,html[data-theme=dark] .set-toggle span,html[
 html[data-theme=dark] .set-row small,html[data-theme=dark] .set-toggle small,html[data-theme=dark] .set-card p,html[data-theme=dark] .set-card .hint{color:#afc8d5}
 html[data-theme=dark] .budget-detail .budget-group{border-top:1px solid #364449}
 html[data-theme=dark] .budget-detail .budget-group summary{color:#c1def6}
-html[data-theme=dark] .budget-detail .budget-group summary::after{color:#9cabb3}
-html[data-theme=dark] .budget-detail .lineitem small{color:#9cb1bc}
+html[data-theme=dark] .budget-detail .budget-group summary::after{color:#a5bdc6}
+html[data-theme=dark] .budget-detail .lineitem small{color:#a5bdc6}
 html[data-theme=dark] .budget-detail .budget-total{border-top:2px solid #354448}
 html[data-theme=dark] .wx-now{background:linear-gradient(120deg,#14242a,#132328)}
 html[data-theme=dark] .wx-current{color:#b6dcf7}
@@ -365,7 +365,7 @@ html[data-theme=dark] .season-card .lineitem small,html[data-theme=dark] .season
 html[data-theme=dark] .season-sum,html[data-theme=dark] .season-note{color:#b4cedb}
 html[data-theme=dark] .season-note{background:#132329}
 html[data-theme=dark] .season-warn{color:#e2ab75}
-html[data-theme=dark] .season-ok{color:#79c799}
+html[data-theme=dark] .season-ok{color:#8acfa6}
 html[data-theme=dark] .season-tag.good{background:#15252b;color:#86cda3}
 html[data-theme=dark] .season-tag.bad{background:#14242a;color:#e2ab75}
 html[data-theme=dark] .season-plan button#seasonFix{border:0;background:#07687a;color:#fff}
@@ -385,12 +385,12 @@ html[data-theme=dark] .kind-ask{border:0;box-shadow:0 24px 60px #01020395}
 html[data-theme=dark] .kind-ask::backdrop{background:#062a3a88}
 html[data-theme=dark] .kind-ask h2{color:#c1def6}
 html[data-theme=dark] .kind-ask p{color:#b4cedb}
-html[data-theme=dark] .kind-ask .hint{color:#9cb1bc}
+html[data-theme=dark] .kind-ask .hint{color:#a5bdc6}
 html[data-theme=dark] .kind-song .q{color:#8ecbdb}
 html[data-theme=dark] .kind-btns button{border:0}
 html[data-theme=dark] .kind-btns [data-k="couple"]{background:linear-gradient(135deg, #ff8fa3, #e5484d);color:#fff}
 html[data-theme=dark] .kind-btns [data-k="friends"]{background:#14242a;color:#8ecbdb}
-html[data-theme=dark] .kind-ask .later{border:0;background:none;color:#9cabb3}
+html[data-theme=dark] .kind-ask .later{border:0;background:none;color:#a5bdc6}
 html[data-theme=dark] .calm-ask .calm-text{color:#b4cedb}
 html[data-theme=dark] .calm-ask .kind-btns [data-x="talk"]{background:#14242a;color:#8ecbdb}
 html[data-theme=dark] .calm-ask .kind-btns [data-x="ok"]{background:#07687a;color:#fff}
@@ -481,13 +481,13 @@ html[data-theme=dark] .model-sheet .ms-note{color:#aac1c8}
 html[data-theme=dark] .model-sheet .ms-foot{color:#9eacbb}
 html[data-theme=dark] #chat .composer .voice-btn{background:#14242a;color:#8ecbdb;border:1px solid #314548;box-shadow:none}
 html[data-theme=dark] #chat .composer .voice-btn.on{background:#07687a;color:#fff}
-html[data-theme=dark] .fund-break .card-title small{color:#9ab1b9}
+html[data-theme=dark] .fund-break .card-title small{color:#a5bdc6}
 html[data-theme=dark] .fund-break .fb-grp{border-bottom:1px solid #354447}
 html[data-theme=dark] .fund-break .fb-grp summary{color:#c5e1ec}
 html[data-theme=dark] .fund-break .fb-grp summary::after{color:#8aa4ab}
 html[data-theme=dark] .fund-break .fb-row{color:#b9d4dc}
 html[data-theme=dark] .fund-break .fb-row b{color:#b9d4dc}
-html[data-theme=dark] .fund-break .fb-name small{color:#96aaaf}
+html[data-theme=dark] .fund-break .fb-name small{color:#a5bdc6}
 html[data-theme=dark] .fund-break .fb-plain{color:#c5e1ec;border-bottom:1px solid #354447}
 html[data-theme=dark] .fund-break .fb-plain b{color:#c5e1ec}
 html[data-theme=dark] .fund-break .fb-free span{color:#8cc8a0}
@@ -500,16 +500,16 @@ html[data-theme=dark] .bank-open select{border:1px solid #2a464c;background:#112
 html[data-theme=dark] .bank-open .bank-go{background:#07687a;color:#fff}
 html[data-theme=dark] .bank-open .bank-go.off{background:#1f3035;color:#f4fbfc}
 html[data-theme=dark] #chat .bubble b,html[data-theme=dark] #chat .bubble strong{color:#c1e0ed}
-html[data-theme=dark] #chat .bubble .hint{color:#9fb7bf}
-html[data-theme=dark] #chat .bubble .hint.fine{color:#96aab0}
-html[data-theme=dark] #chat .bubble small{color:#9ab1b9}
+html[data-theme=dark] #chat .bubble .hint{color:#a5bdc6}
+html[data-theme=dark] #chat .bubble .hint.fine{color:#a5bdc6}
+html[data-theme=dark] #chat .bubble small{color:#a5bdc6}
 html[data-theme=dark] #chat .bubble li::marker{color:#7fa9b1}
 html[data-theme=dark] #chat .bubble hr.know-sep{border:0;border-top:1px solid #344546}
 html[data-theme=dark] #chat .bubble .hotel-advice-results > li{border:1px solid #334546;background:#112126}
 html[data-theme=dark] #chat .bubble .hotel-advice-results > li + li{border-top:1px solid #334546}
-html[data-theme=dark] .ha-card .ha-name small{color:#c8994d}
+html[data-theme=dark] .ha-card .ha-name small{color:#ddb280}
 html[data-theme=dark] .ha-card .ha-price{color:#8ecbdb}
-html[data-theme=dark] .ha-card .ha-price small{color:#9ab1b9}
+html[data-theme=dark] .ha-card .ha-price small{color:#a5bdc6}
 html[data-theme=dark] .ha-card .ha-price.ask{color:#cbb279}
 html[data-theme=dark] .ha-card .ha-room{color:#b0ccd7}
 html[data-theme=dark] .ha-card .ha-total{color:#b0ccd7}
@@ -525,27 +525,27 @@ html[data-theme=dark] .know-list.rows .kl-price{color:#8ecbdb}
 html[data-theme=dark] .slot-cost{color:#8ecbdb !important}
 html[data-theme=dark] .slot-body p{color:#a8c1ca}
 html[data-theme=dark] .slot-body p.tip{color:#c3aff7}
-html[data-theme=dark] .slot-time{color:#9fb7bf}
+html[data-theme=dark] .slot-time{color:#a5bdc6}
 html[data-theme=dark] .day-head .day-total{color:#8ecbdb !important}
 html[data-theme=dark] .leftover-list li{border-bottom:1px solid #354447}
 html[data-theme=dark] .leftover-list li:last-child{border-bottom:0}
 html[data-theme=dark] .leftover-list b{color:#8ecbdb}
 html[data-theme=dark] .leftover-list b.free{color:#8cc8a0}
-html[data-theme=dark] .lineitem small,html[data-theme=dark] .rowline small{color:#9ab1b9}
+html[data-theme=dark] .lineitem small,html[data-theme=dark] .rowline small{color:#a5bdc6}
 html[data-theme=dark] .season-card .season-sum{color:#b0ccd7}
 html[data-theme=dark] .fund-ledger{background:#122228;color:#c5e1ec}
-html[data-theme=dark] .fund-ledger > summary::after{color:#9ab1b9}
-html[data-theme=dark] .fund-ledger-body h4{color:#9fb7bf}
+html[data-theme=dark] .fund-ledger > summary::after{color:#a5bdc6}
+html[data-theme=dark] .fund-ledger-body h4{color:#a5bdc6}
 html[data-theme=dark] #overview .fund-ledger-body .actions button{background:#14242a;color:#8ecbdb}
 html[data-theme=dark] .sched-row{border-bottom:1px solid #354447}
 html[data-theme=dark] .sched-row:last-child,html[data-theme=dark] ul.hist li:last-child{border-bottom:0}
 html[data-theme=dark] .sched-row.now{background:#132329}
-html[data-theme=dark] .sched-main small{color:#9ab1b9}
+html[data-theme=dark] .sched-main small{color:#a5bdc6}
 html[data-theme=dark] .now-tag{color:#8ecbdb;background:#17272c}
 html[data-theme=dark] .sched-side > b{color:#c1e0ed}
 html[data-theme=dark] .sched-side .mark,html[data-theme=dark] #overview .sched-side .mark{border:0;background:#07687a;color:#fff}
 html[data-theme=dark] ul.hist li{border-bottom:1px solid #354447}
-html[data-theme=dark] ul.hist li small{color:#9ab1b9}
+html[data-theme=dark] ul.hist li small{color:#a5bdc6}
 html[data-theme=dark] ul.hist li > b{color:#8cc8a0}
 html[data-theme=dark] ul.hist li.neg > b{color:#f7a089}
 html[data-theme=dark] .hist-total{border-top:1px solid #344447}
@@ -562,8 +562,8 @@ html[data-theme=dark] #overview .trip-more{border:0;background:none;box-shadow:n
 html[data-theme=dark] #overview .trip-more summary{background:none;box-shadow:none;color:#99d1dc}
 html[data-theme=dark] .kit-list li{border-top:1px solid #354447}
 html[data-theme=dark] .kit-list li:first-child{border-top:0}
-html[data-theme=dark] .kit-list :checked + span{color:#9ab1bb}
-html[data-theme=dark] .kit-list li > button{border:0;background:none;color:#9ab1bb}
+html[data-theme=dark] .kit-list :checked + span{color:#a5bdc6}
+html[data-theme=dark] .kit-list li > button{border:0;background:none;color:#a5bdc6}
 html[data-theme=dark] .kit-add input{border:1px solid #314548}
 html[data-theme=dark] .kit-add button{border:0;background:#006e6e;color:#fff}
 html[data-theme=dark] .kit-sos a{background:#14242a;color:#ffa597}
@@ -603,11 +603,10 @@ html[data-theme=dark] .vn-ask input{border:0;background:transparent;color:#c1def
 html[data-theme=dark] #journey .vn-ask input:focus{outline:none}
 html[data-theme=dark] .vn-ask:focus-within{box-shadow:0 0 0 4px #0102034a}
 html[data-theme=dark] .vn-ask button,html[data-theme=dark] .vn-go{border:0;background:#006e6e;color:#fff}
-html[data-theme=dark] .vn-samples button,html[data-theme=dark] .vn-alts button,html[data-theme=dark] .vn-quick button,html[data-theme=dark] .vn-list button{border:1px solid #314548;background:#112126;color:#99d1dc}
+html[data-theme=dark] .vn-samples button,html[data-theme=dark] .vn-alts button,html[data-theme=dark] .vn-quick button{border:1px solid #314548;background:#112126;color:#99d1dc}
 html[data-theme=dark] .vn-guides button{border:2px solid transparent;background:var(--guide-soft);color:#b6daee}
-html[data-theme=dark] .vn-guides button[aria-expanded="true"]{border-color:var(--guide)}
+html[data-theme=dark] .vn-guides button[aria-pressed="true"]{border-color:var(--guide)}
 html[data-theme=dark] .vn-guides small{color:#adc8d5}
-html[data-theme=dark] .vn-list{background:var(--guide-soft)}
 html[data-theme=dark] .vn-mine .vn-drop{border:0;background:none;color:#9ab1bb}
 html[data-theme=dark] .vn-mine button{border:1px solid #354447;background:#112126;color:#b6daee}
 html[data-theme=dark] .vn-mine small{color:#a2bcc8}
@@ -619,11 +618,8 @@ html[data-theme=dark] .vn-say::before{background:inherit}
 html[data-theme=dark] .vn-cover{background:linear-gradient(150deg,color-mix(in oklab,var(--guide) 62%,#112126),var(--guide) 55%,color-mix(in oklab,var(--guide) 62%,#031c26))}
 html[data-theme=dark] .vn-cover::after{background:linear-gradient(transparent 25%,#02161fb8)}
 html[data-theme=dark] #journey .vn-cover :is(h1,h2,p){color:#fff;text-shadow:0 1px 8px #01020399}
-html[data-theme=dark] .vn-cover a{color:#fff;text-shadow:0 1px 4px #01020399}
 html[data-theme=dark] .vn-alt{color:#adc8d5}
 html[data-theme=dark] .vn-none{background:#132329}
-html[data-theme=dark] .vn-scene{background:radial-gradient(circle at 50% 85%,color-mix(in oklab,var(--guide) 45%,#112126) 0,var(--guide) 45%,color-mix(in oklab,var(--guide) 45%,#04151e) 100%)}
-html[data-theme=dark] .vn-nophoto{background:var(--guide-soft)}
 html[data-theme=dark] .vn-stay a{border:1px solid #314548;color:#99d1dc}
 html[data-theme=dark] .app[data-trip="vn"] .item-img.thumb:not([data-img]){background:var(--guide-soft)}
 html[data-theme=dark] #tripSheet{border:0;background:#112126;color:#b6daee}
@@ -631,6 +627,62 @@ html[data-theme=dark] #tripSheet::backdrop{background:#04202a80}
 html[data-theme=dark] #tripSheet [aria-current]{border-color:#006e6e;box-shadow:0 0 0 1px #01020399}
 html[data-theme=dark] .vn-sheet-foot button{border:1px solid #314548;background:#112126;color:#99d1dc}
 html[data-theme=dark] .vn-sheet-foot .vn-go{border:0;background:#006e6e;color:#fff}
+html[data-theme=dark] .vx-pic{background:linear-gradient(150deg,color-mix(in oklab,var(--guide) 45%,#112126),var(--guide))}
+html[data-theme=dark] .vn-cover:not(.has-pic)::after{background:linear-gradient(transparent 30%,#02161f66)}
+html[data-theme=dark] :is(.vn-cover,.vx-pic) > a{color:#fff;text-shadow:0 0 3px #01020399,0 1px 5px #01020399}
+html[data-theme=dark] :is(.vn-cover,.vx-pic) > a:focus-visible{outline:3px solid #364449}
+html[data-theme=dark] .vx-pic.has-pic::after{background:linear-gradient(transparent,#02161f8c)}
+html[data-theme=dark] .vx-about{background:hsl(200 60% 8% / .74);color:#fff}
+html[data-theme=dark] .no-photo.vn-nophoto{background:linear-gradient(150deg,color-mix(in oklab,var(--guide) 30%,#112126),color-mix(in oklab,var(--guide) 75%,#112126))}
+html[data-theme=dark] #vxHead h2{color:#fff;text-shadow:0 1px 10px #01020399}
+html[data-theme=dark] .vx-intro{color:#b6d7e5}
+html[data-theme=dark] .vx-facts li{border:1px solid #334547;background:#122228;color:#b1d0dd}
+html[data-theme=dark] .vx-facts b{color:#b7ddea}
+html[data-theme=dark] .vx-facts:focus-visible,html[data-theme=dark] .vx-strip:focus-visible{outline:3px solid #0b8fa0}
+html[data-theme=dark] #menuBody .vx-filters{background:#12222899}
+html[data-theme=dark] #menuBody .vx-filters .filter{border:1px solid #314549;background:#112126;color:#b2d3e2}
+html[data-theme=dark] #menuBody .vx-filters .filter.on{border-color:#006e6e;background:#006e6e;color:#fff}
+html[data-theme=dark] .vx-tools button{border:0;background:none;color:#b6d7e5}
+html[data-theme=dark] .vx-tools button i{background:#26373c}
+html[data-theme=dark] .vx-tools button i::after{background:hsl(190 40% 98%)}
+html[data-theme=dark] .vx-tools button[aria-pressed="true"] i{background:#006e6e}
+html[data-theme=dark] .vx-tools label{color:#a2bcc8}
+html[data-theme=dark] .vx-tools select{border:1px solid #314549;background:#112126;color:#b2d3e2}
+html[data-theme=dark] .vx-note{background:#15252a;color:#b2d3e2}
+html[data-theme=dark] .vx-note button{border:0;background:#112126;color:#99d1dc}
+html[data-theme=dark] #menu .vx-sec > h3{color:#b7ddea}
+html[data-theme=dark] #menuBody .vx-card{border:1px solid #354447;box-shadow:none}
+html[data-theme=dark] #menu .vx-card .item-img{background:linear-gradient(150deg,color-mix(in oklab,var(--guide) 22%,#112126),color-mix(in oklab,var(--guide) 50%,#112126))}
+html[data-theme=dark] #menu .vx-card .menu-info p{color:#abc8d4}
+html[data-theme=dark] #menu .vx-card .menu-info p.vx-kind{color:#94ccd4}
+html[data-theme=dark] .vx-when b{color:#b2d3e2}
+html[data-theme=dark] #menu .vx-card .menu-info p.vx-price{color:#b2d3e2}
+html[data-theme=dark] .vx-price[data-tone="free"] b{color:#90d0a1}
+html[data-theme=dark] .vx-price[data-tone="real"] b{color:#b7ddea}
+html[data-theme=dark] .vx-price:is([data-tone="ask"],[data-tone="none"],[data-tone="wait"]) b{color:#a2bcc8}
+html[data-theme=dark] .vx-price small{color:#a2bcc8}
+html[data-theme=dark] .vx-price a,html[data-theme=dark] #discoveryAnswer .discovery-area + p a{color:#99d1dc}
+html[data-theme=dark] .vx-actions :is(button,a){border:1px solid #314549;background:#112126;color:#99d1dc}
+html[data-theme=dark] .vx-actions .vx-plan{border-color:#006e6e;background:#006e6e;color:#fff}
+html[data-theme=dark] .vx-actions .vx-plan[aria-pressed="true"]{border-color:#294745;background:#16262b;color:#9ed3d2}
+html[data-theme=dark] #menu .vx-video > summary{background:none;box-shadow:none;color:#a2bcc8}
+html[data-theme=dark] .vx-gifts a{border:1px solid #4d3f24;background:#122228;color:#dfd5c3}
+html[data-theme=dark] .vx-gifts small{color:#cab892}
+html[data-theme=dark] #menu :is(.vx-card,.vx-filters,.vx-tools,.vx-note,.vx-gifts,.vx-sec) :is(a,button,select,summary):focus-visible{outline:3px solid #0b8fa0}
+html[data-theme=dark] .vx-regions button{border:1px solid #314549;background:#112126;color:#b2d3e2}
+html[data-theme=dark] .vx-regions button[aria-pressed="true"]{border-color:#006e6e;background:#006e6e;color:#fff}
+html[data-theme=dark] .vx-count{color:#a2bcc8}
+html[data-theme=dark] .vx-place{border:1px solid #354447;background:#112126}
+html[data-theme=dark] #journey .vx-place button{border:0;background:none;color:#b7ddea}
+html[data-theme=dark] #journey .vx-place button:focus-visible{outline:none}
+html[data-theme=dark] .vx-place button:focus-visible::after{outline:3px solid #0b8fa0}
+html[data-theme=dark] .vx-place small{color:#a2bcc8}
+html[data-theme=dark] .vx-who::before{background:var(--guide)}
+html[data-theme=dark] #journey .vx-line{color:#abc8d4}
+html[data-theme=dark] .vx-back{border:0;background:#112126;color:#99d1dc}
+html[data-theme=dark] .vx-strip b{color:#b6daee}
+html[data-theme=dark] .vx-strip small{color:#a7c1cd}
+html[data-theme=dark] details.card > summary,html[data-theme=dark] .plan-side .card details > summary,html[data-theme=dark] .plan-side .plan-options > summary{background:none;box-shadow:none}
 
 html[data-theme=dark] .vn-say b{color:color-mix(in oklab,var(--guide) 50%,#fff)}
 /* ---------- chỉnh tay ---------- */

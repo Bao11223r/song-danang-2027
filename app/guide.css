@@ -36,8 +36,8 @@ html[data-guide]:not([data-theme=dark]){--sea:#1e88e5;--sea-light:oklch(from #6f
 :where(html[data-guide]:not([data-theme=dark])) .team-table small{color:var(--muted)}
 :where(html[data-guide]:not([data-theme=dark])) .mini-bar{background:#e3f0fa}
 :where(html[data-guide]:not([data-theme=dark])) .mini-bar i{background:var(--sea)}
-:where(html[data-guide]:not([data-theme=dark])) .tag.ok{background:oklch(from #dcf7ec l calc(c*1.25) var(--gh));color:var(--ok)}
-:where(html[data-guide]:not([data-theme=dark])) .tag.warn{background:#fff0db;color:var(--warn)}
+:where(html[data-guide]:not([data-theme=dark])) .tag.ok{background:oklch(from #dcf7ec l calc(c*1.25) var(--gh));color:#0d7548}
+:where(html[data-guide]:not([data-theme=dark])) .tag.warn{background:#fff0db;color:#96500a}
 :where(html[data-guide]:not([data-theme=dark])) .empty{color:var(--muted)}
 :where(html[data-guide]:not([data-theme=dark])) .actions button,:where(html[data-guide]:not([data-theme=dark])) .btn-like{border:none;background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgba(0, 0, 0, 0.06)}
 :where(html[data-guide]:not([data-theme=dark])) .actions .danger{color:#d62d4b}
@@ -56,8 +56,8 @@ html[data-guide]:not([data-theme=dark]){--sea:#1e88e5;--sea-light:oklch(from #6f
 :where(html[data-guide]:not([data-theme=dark])) .item-img{background:linear-gradient(135deg, oklch(from #b9ecff l calc(c*1.25) var(--gh)), #ffe9b0)}
 :where(html[data-guide]:not([data-theme=dark])) .credit{color:#fff;background:rgba(0, 0, 0, 0.45)}
 :where(html[data-guide]:not([data-theme=dark])) .item-body p{color:var(--muted)}
-:where(html[data-guide]:not([data-theme=dark])) .price{color:var(--coral)}
-:where(html[data-guide]:not([data-theme=dark])) .src{color:#9aaab7}
+:where(html[data-guide]:not([data-theme=dark])) .price{color:#b93049}
+:where(html[data-guide]:not([data-theme=dark])) .src{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .stepper{background:#eef8ff}
 :where(html[data-guide]:not([data-theme=dark])) .stepper button{border:none;background:#fff;color:var(--sea)}
 :where(html[data-guide]:not([data-theme=dark])) .stay{background:var(--card);border:2px solid #e3f0fa}
@@ -70,25 +70,25 @@ html[data-guide]:not([data-theme=dark]){--sea:#1e88e5;--sea-light:oklch(from #6f
 :where(html[data-guide]:not([data-theme=dark])) .filter.on{border-color:var(--sea);color:var(--sea);background:#eef8ff}
 :where(html[data-guide]:not([data-theme=dark])) .menu-card{background:var(--card);box-shadow:0 4px 16px rgba(0,0,0,.06)}
 :where(html[data-guide]:not([data-theme=dark])) .menu-info p{color:var(--muted)}
-:where(html[data-guide]:not([data-theme=dark])) .menu-price{background:linear-gradient(120deg, #fff3cd, #ffe0e6);color:var(--coral)}
+:where(html[data-guide]:not([data-theme=dark])) .menu-price{background:linear-gradient(120deg, #fff3cd, #ffe0e6);color:#b93049}
 :where(html[data-guide]:not([data-theme=dark])) .menu-price small{color:var(--muted)}
-:where(html[data-guide]:not([data-theme=dark])) .mark{border:none;color:#fff;background:var(--ok)}
+:where(html[data-guide]:not([data-theme=dark])) .mark{border:none;color:#fff;background:#0d7a4c}
 :where(html[data-guide]:not([data-theme=dark])) .tag{background:#eef2f6;color:var(--muted)}
-:where(html[data-guide]:not([data-theme=dark])) .tag.ok{background:oklch(from #dcf7ec l calc(c*1.25) var(--gh));color:var(--ok)}
-:where(html[data-guide]:not([data-theme=dark])) .tag.warn{background:#fff0db;color:var(--warn)}
+:where(html[data-guide]:not([data-theme=dark])) .tag.ok{background:oklch(from #dcf7ec l calc(c*1.25) var(--gh));color:#0d7548}
+:where(html[data-guide]:not([data-theme=dark])) .tag.warn{background:#fff0db;color:#96500a}
 :where(html[data-guide]:not([data-theme=dark])) .tag.bad{background:#ffe1e6;color:#d62d4b}
 :where(html[data-guide]:not([data-theme=dark])) .done-banner{color:#fff;background:linear-gradient(120deg, var(--ok), oklch(from #26c6da l calc(c*1.25) var(--gh)));box-shadow:0 8px 24px oklch(from rgba(25,169,116,.3) l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .day{background:var(--card);box-shadow:0 4px 16px rgba(0,0,0,.05)}
 :where(html[data-guide]:not([data-theme=dark])) .day-head{border-bottom:2px solid #eef8ff}
 :where(html[data-guide]:not([data-theme=dark])) .day-head b{color:var(--sea)}
 :where(html[data-guide]:not([data-theme=dark])) .day-head span{color:var(--muted)}
-:where(html[data-guide]:not([data-theme=dark])) .day-head .day-total{color:var(--coral)}
+:where(html[data-guide]:not([data-theme=dark])) .day-head .day-total{color:#b93049}
 :where(html[data-guide]:not([data-theme=dark])) .slot{border-bottom:1px dashed #e7f0f7}
 :where(html[data-guide]:not([data-theme=dark])) .slot:last-child{border-bottom:none}
 :where(html[data-guide]:not([data-theme=dark])) .slot-time{color:var(--ink)}
 :where(html[data-guide]:not([data-theme=dark])) .slot-body p{color:var(--muted)}
-:where(html[data-guide]:not([data-theme=dark])) .slot-cost{color:var(--coral)}
-:where(html[data-guide]:not([data-theme=dark])) .tip{color:#8a5cf6 !important}
+:where(html[data-guide]:not([data-theme=dark])) .slot-cost{color:#b93049}
+:where(html[data-guide]:not([data-theme=dark])) .tip{color:#6a4fa0 !important}
 :where(html[data-guide]:not([data-theme=dark])) .leftovers{background:#fffaf0}
 :where(html[data-guide]:not([data-theme=dark])) details summary{background:var(--card);box-shadow:0 2px 8px rgba(0,0,0,.05)}
 :where(html[data-guide]:not([data-theme=dark])) .img-note{color:#fff;background:rgba(0,0,0,.45)}
@@ -173,27 +173,27 @@ html[data-guide]:not([data-theme=dark]){--ink:#113954;--sea:oklch(from #006e81 l
 :where(html[data-guide]:not([data-theme=dark])) .saved button:hover{background:oklch(from #dff5f8 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) #authForm .field input{background:#fff}
 :where(html[data-guide]:not([data-theme=dark])) #authForm .field input:focus{border-color:oklch(from #07687a l calc(c*1.25) var(--gh));box-shadow:0 0 0 4px oklch(from #07687a1f l calc(c*1.25) var(--gh));outline:none}
-:where(html[data-guide]:not([data-theme=dark])) .field label{color:oklch(from #6b8a93 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .field label{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .field input:focus + label,:where(html[data-guide]:not([data-theme=dark])) .field input:not(:placeholder-shown) + label{color:oklch(from #07687a l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) .field .hint{color:oklch(from #6b8a93 l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) .field .hint.ok{color:oklch(from #0a8a5f l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .field .hint{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .field .hint.ok{color:oklch(from #08734f l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .pw .eye{border:0;background:none}
 :where(html[data-guide]:not([data-theme=dark])) .pw .eye:hover{background:oklch(from #eef7f8 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .meter{background:oklch(from #e3eef0 l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) .match.ok{color:oklch(from #0a8a5f l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .match.ok{color:oklch(from #08734f l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .match.bad{color:#d62d4b}
 :where(html[data-guide]:not([data-theme=dark])) .leader{border:1px solid oklch(from #c3dce4 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .leader:has(input:checked){border-color:#f0b23c;background:#fff8e6}
 :where(html[data-guide]:not([data-theme=dark])) #authForm :is(.leader, .drop) input{border:0}
-:where(html[data-guide]:not([data-theme=dark])) .leader small{color:oklch(from #6b8a93 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .leader small{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .switch{background:oklch(from #cfdfe3 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .switch::after{background:#fff;box-shadow:0 2px 4px #0003}
 :where(html[data-guide]:not([data-theme=dark])) .leader input:checked + .switch{background:#f0a92c}
 :where(html[data-guide]:not([data-theme=dark])) .leader input:focus-visible + .switch{outline:3px solid oklch(from #07687a55 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .drop{border:2px dashed oklch(from #9fd0da l calc(c*1.25) var(--gh));background:#f4fbfc}
 :where(html[data-guide]:not([data-theme=dark])) .drop:hover,:where(html[data-guide]:not([data-theme=dark])) .drop.over{border-color:oklch(from #07687a l calc(c*1.25) var(--gh));background:oklch(from #e6f6f8 l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) .drop.has b{color:oklch(from #0a8a5f l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) .drop small{color:oklch(from #6b8a93 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .drop.has b{color:oklch(from #08734f l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .drop small{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) #openProfile{box-shadow:0 8px 20px oklch(from #07687a40 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) #openProfile:hover{box-shadow:0 12px 26px oklch(from #07687a50 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) #openProfile::after{background:linear-gradient(100deg, transparent, #ffffff55, transparent)}
@@ -237,7 +237,7 @@ html[data-guide]:not([data-theme=dark]){--ink:#113954;--sea:oklch(from #006e81 l
 :where(html[data-guide]:not([data-theme=dark])) .fund-tank .water{background:linear-gradient(oklch(from #5ff0e0 l calc(c*1.25) var(--gh)),oklch(from #10a0b0 l calc(c*1.25) var(--gh)))}
 :where(html[data-guide]:not([data-theme=dark])) .fund-tank b{color:#fff;text-shadow:0 1px 3px oklch(from #052a36 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .item-img .img-skel{background:oklch(from #dceef2 l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) .item-img .no-photo{background:#eef5f7;color:oklch(from #6b8794 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .item-img .no-photo{background:#eef5f7;color:oklch(from #54707a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) #admin .card{background:#fff;box-shadow:0 6px 20px oklch(from #0a4d6612 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) #admin h3{color:#12324a}
 :where(html[data-guide]:not([data-theme=dark])) .inline-form input{border:1px solid oklch(from #c3dce4 l calc(c*1.25) var(--gh))}
@@ -256,12 +256,12 @@ html[data-guide]:not([data-theme=dark]){--ink:#113954;--sea:oklch(from #006e81 l
 :where(html[data-guide]:not([data-theme=dark])) .member:first-of-type{border-top:0}
 :where(html[data-guide]:not([data-theme=dark])) .avatar{color:#fff;background:linear-gradient(135deg, oklch(from #2ec4b6 l calc(c*1.25) var(--gh)), #1769c7)}
 :where(html[data-guide]:not([data-theme=dark])) .m-main small{color:#557080}
-:where(html[data-guide]:not([data-theme=dark])) .m-main small.upd{color:oklch(from #93a9b4 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .m-main small.upd{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .st.late{color:#c0392b}
-:where(html[data-guide]:not([data-theme=dark])) .st.done{color:#138a55}
+:where(html[data-guide]:not([data-theme=dark])) .st.done{color:#0d7548}
 :where(html[data-guide]:not([data-theme=dark])) .st.ok{color:oklch(from #07687a l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) .st.soon{color:#b7791f}
-:where(html[data-guide]:not([data-theme=dark])) .st.wait{color:oklch(from #7b8d96 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .st.soon{color:#8a5a10}
+:where(html[data-guide]:not([data-theme=dark])) .st.wait{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .kick{border:0;background:#f3f6f7;color:oklch(from #8a9aa2 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .tmsg{background:#f1f6f8}
 :where(html[data-guide]:not([data-theme=dark])) .tmsg.me{background:oklch(from #07687a l calc(c*1.25) var(--gh));color:#fff}
@@ -284,31 +284,31 @@ html[data-guide]:not([data-theme=dark]){--ink:#113954;--sea:oklch(from #006e81 l
 :where(html[data-guide]:not([data-theme=dark])) #installSheet .ios-share{border:1.5px solid currentColor}
 :where(html[data-guide]:not([data-theme=dark])) #installSheet .sheet-close{border:0;background:oklch(from #07687a l calc(c*1.25) var(--gh));color:#fff}
 :where(html[data-guide]:not([data-theme=dark])) .remember:has(input:checked){border-color:oklch(from #8fd0de l calc(c*1.25) var(--gh));background:oklch(from #eefafc l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) .team-extra h3 small{color:oklch(from #7b8d96 l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) .team-extra .hint{color:oklch(from #6c8592 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .team-extra h3 small{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .team-extra .hint{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .stack-form input,:where(html[data-guide]:not([data-theme=dark])) .stack-form select,:where(html[data-guide]:not([data-theme=dark])) .qr-amount input{border:1px solid oklch(from #cfe2e8 l calc(c*1.25) var(--gh));background:#fbfeff}
 :where(html[data-guide]:not([data-theme=dark])) .stack-form label{color:#557080}
 :where(html[data-guide]:not([data-theme=dark])) .stack-form button,:where(html[data-guide]:not([data-theme=dark])) .team-extra button.primary,:where(html[data-guide]:not([data-theme=dark])) #qrDone{border:0;background:oklch(from #07687a l calc(c*1.25) var(--gh));color:#fff}
 :where(html[data-guide]:not([data-theme=dark])) .team-extra button.ghost,:where(html[data-guide]:not([data-theme=dark])) .cf-row button.ghost{background:#f1f5f7;color:#557080}
-:where(html[data-guide]:not([data-theme=dark])) .cf-row button{border:0;background:oklch(from #e3f6ef l calc(c*1.25) var(--gh));color:#138a55}
+:where(html[data-guide]:not([data-theme=dark])) .cf-row button{border:0;background:oklch(from #e3f6ef l calc(c*1.25) var(--gh));color:#0d7548}
 :where(html[data-guide]:not([data-theme=dark])) .cf-row,:where(html[data-guide]:not([data-theme=dark])) .ex-row,:where(html[data-guide]:not([data-theme=dark])) .vote-row{border-top:1px solid #eef4f6}
-:where(html[data-guide]:not([data-theme=dark])) .ex-row small{color:oklch(from #7b8d96 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .ex-row small{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .ex-row a{color:oklch(from #07687a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .vote-row .bar-wrap{background:#f6e9ec}
 :where(html[data-guide]:not([data-theme=dark])) .vote-row .bar-wrap i{background:linear-gradient(90deg, #ff8fa3, #e5484d)}
 :where(html[data-guide]:not([data-theme=dark])) .vote-n{color:#c2334a}
 :where(html[data-guide]:not([data-theme=dark])) .settle{background:#fff8e6;border:1px solid #f6dfa6}
 :where(html[data-guide]:not([data-theme=dark])) .task-row{border-top:1px solid #eef4f6}
-:where(html[data-guide]:not([data-theme=dark])) .task-row small{color:oklch(from #7b8d96 l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) .task-row.done span{color:oklch(from #93a9b4 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .task-row small{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .task-row.done span{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) details.sub summary{color:oklch(from #07687a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .qr-box svg{background:#fff;box-shadow:0 4px 16px oklch(from #07687a22 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .qr-info b{color:oklch(from #07687a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .qr-info span{color:oklch(from #33505e l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) .qr-info small{color:oklch(from #7b8d96 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .qr-info small{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .qr-amount label{color:#557080}
 :where(html[data-guide]:not([data-theme=dark])) .team-settings summary{color:oklch(from #33505e l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) .toggle small{color:oklch(from #7b8d96 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .toggle small{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .vote-btn{border:0;background:#ffffffe6;box-shadow:0 3px 10px #0003;color:#c2334a}
 :where(html[data-guide]:not([data-theme=dark])) .vote-btn.on{background:#ffe3e8}
 :where(html[data-guide]:not([data-theme=dark])) .trip-card{background:linear-gradient(135deg, oklch(from #e6fbff l calc(c*1.25) var(--gh)), #fff7e0) !important;border:1px solid oklch(from #bfe9ef l calc(c*1.25) var(--gh))}
@@ -317,7 +317,7 @@ html[data-guide]:not([data-theme=dark]){--ink:#113954;--sea:oklch(from #006e81 l
 :where(html[data-guide]:not([data-theme=dark])) .sos a{background:#fff;border:1px solid #f3c4c4;color:#b42318}
 :where(html[data-guide]:not([data-theme=dark])) .acct-dialog{border:0;box-shadow:0 20px 60px #0a2a3a55}
 :where(html[data-guide]:not([data-theme=dark])) .acct-dialog::backdrop{background:#062a3a99}
-:where(html[data-guide]:not([data-theme=dark])) .acct-dialog .x button{border:0;background:none;color:oklch(from #7b8d96 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .acct-dialog .x button{border:0;background:none;color:oklch(from #54707a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .acct-dialog small{color:oklch(from #07687a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .acct-dialog p{color:#4a6472}
 :where(html[data-guide]:not([data-theme=dark])) .rec-code{background:oklch(from #f0fbfd l calc(c*1.25) var(--gh));border:2px dashed oklch(from #7fd3df l calc(c*1.25) var(--gh));color:#073954}
@@ -334,13 +334,13 @@ html[data-guide]:not([data-theme=dark]){--ink:#113954;--sea:oklch(from #006e81 l
 :where(html[data-guide]:not([data-theme=dark])) .set-row,:where(html[data-guide]:not([data-theme=dark])) .set-toggle{border-top:1px solid #eef4f6}
 :where(html[data-guide]:not([data-theme=dark])) .set-card h3 + .set-row,:where(html[data-guide]:not([data-theme=dark])) .set-card h3 + .set-toggle{border-top:0}
 :where(html[data-guide]:not([data-theme=dark])) .set-row span,:where(html[data-guide]:not([data-theme=dark])) .set-toggle span{color:oklch(from #33505e l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) .set-row small,:where(html[data-guide]:not([data-theme=dark])) .set-toggle small{color:oklch(from #7b8d96 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .set-row small,:where(html[data-guide]:not([data-theme=dark])) .set-toggle small{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .set-row b{color:oklch(from #07687a l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) .set-row b.warn{color:#b7791f}
+:where(html[data-guide]:not([data-theme=dark])) .set-row b.warn{color:#8a5a10}
 :where(html[data-guide]:not([data-theme=dark])) .set-actions button{border:0;background:oklch(from #e9f6f8 l calc(c*1.25) var(--gh));color:oklch(from #07687a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .set-actions button.primary{background:oklch(from #07687a l calc(c*1.25) var(--gh));color:#fff}
 :where(html[data-guide]:not([data-theme=dark])) .set-actions button.danger{background:#fdecec;color:#b42318}
-:where(html[data-guide]:not([data-theme=dark])) .set-card .hint{color:oklch(from #7b8d96 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .set-card .hint{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .settings{color:#12324a}
 :where(html[data-guide]:not([data-theme=dark])) .settings h2{color:#12324a}
 :where(html[data-guide]:not([data-theme=dark])) .set-card h3{color:#12324a}
@@ -348,8 +348,8 @@ html[data-guide]:not([data-theme=dark]){--ink:#113954;--sea:oklch(from #006e81 l
 :where(html[data-guide]:not([data-theme=dark])) .set-row small,:where(html[data-guide]:not([data-theme=dark])) .set-toggle small,:where(html[data-guide]:not([data-theme=dark])) .set-card p,:where(html[data-guide]:not([data-theme=dark])) .set-card .hint{color:oklch(from #3d5a68 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .budget-detail .budget-group{border-top:1px solid #eef4f6}
 :where(html[data-guide]:not([data-theme=dark])) .budget-detail .budget-group summary{color:#12324a}
-:where(html[data-guide]:not([data-theme=dark])) .budget-detail .budget-group summary::after{color:oklch(from #7b8d96 l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) .budget-detail .lineitem small{color:oklch(from #6c8592 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .budget-detail .budget-group summary::after{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .budget-detail .lineitem small{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .budget-detail .budget-total{border-top:2px solid oklch(from #d8e9ee l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .wx-now{background:linear-gradient(120deg,oklch(from #e8f7fc l calc(c*1.25) var(--gh)),#f4fbf8)}
 :where(html[data-guide]:not([data-theme=dark])) .wx-current{color:#073954}
@@ -368,7 +368,7 @@ html[data-guide]:not([data-theme=dark]){--ink:#113954;--sea:oklch(from #006e81 l
 :where(html[data-guide]:not([data-theme=dark])) .season-sum,:where(html[data-guide]:not([data-theme=dark])) .season-note{color:oklch(from #33505e l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .season-note{background:oklch(from #eef9fb l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .season-warn{color:#9a5b00}
-:where(html[data-guide]:not([data-theme=dark])) .season-ok{color:#138a55}
+:where(html[data-guide]:not([data-theme=dark])) .season-ok{color:#0d7548}
 :where(html[data-guide]:not([data-theme=dark])) .season-tag.good{background:oklch(from #e3f6ef l calc(c*1.25) var(--gh));color:#0f7a4b}
 :where(html[data-guide]:not([data-theme=dark])) .season-tag.bad{background:#fff1dc;color:#9a5b00}
 :where(html[data-guide]:not([data-theme=dark])) .season-plan button#seasonFix{border:0;background:oklch(from #07687a l calc(c*1.25) var(--gh));color:#fff}
@@ -388,12 +388,12 @@ html[data-guide]:not([data-theme=dark]){--ink:#113954;--sea:oklch(from #006e81 l
 :where(html[data-guide]:not([data-theme=dark])) .kind-ask::backdrop{background:#062a3a88}
 :where(html[data-guide]:not([data-theme=dark])) .kind-ask h2{color:#12324a}
 :where(html[data-guide]:not([data-theme=dark])) .kind-ask p{color:oklch(from #33505e l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) .kind-ask .hint{color:oklch(from #6c8592 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .kind-ask .hint{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .kind-song .q{color:oklch(from #07687a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .kind-btns button{border:0}
 :where(html[data-guide]:not([data-theme=dark])) .kind-btns [data-k="couple"]{background:linear-gradient(135deg, #ff8fa3, #e5484d);color:#fff}
 :where(html[data-guide]:not([data-theme=dark])) .kind-btns [data-k="friends"]{background:oklch(from #e9f6f8 l calc(c*1.25) var(--gh));color:oklch(from #07687a l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) .kind-ask .later{border:0;background:none;color:oklch(from #7b8d96 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .kind-ask .later{border:0;background:none;color:oklch(from #54707a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .calm-ask .calm-text{color:oklch(from #33505e l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .calm-ask .kind-btns [data-x="talk"]{background:oklch(from #e9f6f8 l calc(c*1.25) var(--gh));color:oklch(from #07687a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .calm-ask .kind-btns [data-x="ok"]{background:oklch(from #07687a l calc(c*1.25) var(--gh));color:#fff}
@@ -565,13 +565,13 @@ html[data-guide]:not([data-theme=dark]){--layout-gap:12px;--layout-surface:#faff
 :where(html[data-guide]:not([data-theme=dark])) .model-sheet .ms-foot{color:#789}
 :where(html[data-guide]:not([data-theme=dark])) #chat .composer .voice-btn{background:oklch(from #eaf6f7 l calc(c*1.25) var(--gh));color:oklch(from #07687a l calc(c*1.25) var(--gh));border:1px solid oklch(from #cce4e8 l calc(c*1.25) var(--gh));box-shadow:none}
 :where(html[data-guide]:not([data-theme=dark])) #chat .composer .voice-btn.on{background:oklch(from #07687a l calc(c*1.25) var(--gh));color:#fff}
-:where(html[data-guide]:not([data-theme=dark])) .fund-break .card-title small{color:oklch(from #6b8790 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .fund-break .card-title small{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .fund-break .fb-grp{border-bottom:1px solid oklch(from #e3eef0 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .fund-break .fb-grp summary{color:oklch(from #10303a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .fund-break .fb-grp summary::after{color:oklch(from #8aa4ab l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .fund-break .fb-row{color:oklch(from #28474f l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .fund-break .fb-row b{color:oklch(from #28474f l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) .fund-break .fb-name small{color:oklch(from #7b949a l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .fund-break .fb-name small{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .fund-break .fb-plain{color:oklch(from #10303a l calc(c*1.25) var(--gh));border-bottom:1px solid oklch(from #e3eef0 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .fund-break .fb-plain b{color:oklch(from #10303a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .fund-break .fb-free span{color:#2e7d4f}
@@ -584,16 +584,16 @@ html[data-guide]:not([data-theme=dark]){--layout-gap:12px;--layout-surface:#faff
 :where(html[data-guide]:not([data-theme=dark])) .bank-open .bank-go{background:oklch(from #07687a l calc(c*1.25) var(--gh));color:#fff}
 :where(html[data-guide]:not([data-theme=dark])) .bank-open .bank-go.off{background:oklch(from #b9d6db l calc(c*1.25) var(--gh));color:#f4fbfc}
 :where(html[data-guide]:not([data-theme=dark])) #chat .bubble b,:where(html[data-guide]:not([data-theme=dark])) #chat .bubble strong{color:oklch(from #0f3340 l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) #chat .bubble .hint{color:oklch(from #5f7c86 l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) #chat .bubble .hint.fine{color:oklch(from #7b949b l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) #chat .bubble small{color:oklch(from #6b8790 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #chat .bubble .hint{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #chat .bubble .hint.fine{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #chat .bubble small{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) #chat .bubble li::marker{color:oklch(from #7fa9b1 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) #chat .bubble hr.know-sep{border:0;border-top:1px solid oklch(from #d5e9eb l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) #chat .bubble .hotel-advice-results > li{border:1px solid oklch(from #d3e8ea l calc(c*1.25) var(--gh));background:#fff}
 :where(html[data-guide]:not([data-theme=dark])) #chat .bubble .hotel-advice-results > li + li{border-top:1px solid oklch(from #d3e8ea l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) .ha-card .ha-name small{color:#c58a14}
+:where(html[data-guide]:not([data-theme=dark])) .ha-card .ha-name small{color:#8a5a10}
 :where(html[data-guide]:not([data-theme=dark])) .ha-card .ha-price{color:oklch(from #07687a l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) .ha-card .ha-price small{color:oklch(from #6b8790 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .ha-card .ha-price small{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .ha-card .ha-price.ask{color:#8a6d1f}
 :where(html[data-guide]:not([data-theme=dark])) .ha-card .ha-room{color:oklch(from #355561 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .ha-card .ha-total{color:oklch(from #355561 l calc(c*1.25) var(--gh))}
@@ -609,32 +609,32 @@ html[data-guide]:not([data-theme=dark]){--layout-gap:12px;--layout-surface:#faff
 :where(html[data-guide]:not([data-theme=dark])) .slot-cost{color:oklch(from #07687a l calc(c*1.25) var(--gh)) !important}
 :where(html[data-guide]:not([data-theme=dark])) .slot-body p{color:oklch(from #4c6973 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .slot-body p.tip{color:#6a4fa0}
-:where(html[data-guide]:not([data-theme=dark])) .slot-time{color:oklch(from #5f7c86 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .slot-time{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .day-head .day-total{color:oklch(from #07687a l calc(c*1.25) var(--gh)) !important}
 :where(html[data-guide]:not([data-theme=dark])) .leftover-list li{border-bottom:1px solid oklch(from #e3eef0 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .leftover-list li:last-child{border-bottom:0}
 :where(html[data-guide]:not([data-theme=dark])) .leftover-list b{color:oklch(from #07687a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .leftover-list b.free{color:#2e7d4f}
-:where(html[data-guide]:not([data-theme=dark])) .lineitem small,:where(html[data-guide]:not([data-theme=dark])) .rowline small{color:oklch(from #6b8790 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .lineitem small,:where(html[data-guide]:not([data-theme=dark])) .rowline small{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .season-card .season-sum{color:oklch(from #355561 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .fund-ledger{background:#f7fcfc;color:oklch(from #10303a l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) .fund-ledger > summary::after{color:oklch(from #6b8790 l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) .fund-ledger-body h4{color:oklch(from #5f7c86 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .fund-ledger > summary::after{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .fund-ledger-body h4{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) #overview .fund-ledger-body .actions button{background:oklch(from #eaf6f7 l calc(c*1.25) var(--gh));color:oklch(from #07687a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .sched-row{border-bottom:1px solid oklch(from #e1eef0 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .sched-row:last-child,:where(html[data-guide]:not([data-theme=dark])) ul.hist li:last-child{border-bottom:0}
 :where(html[data-guide]:not([data-theme=dark])) .sched-row.now{background:oklch(from #effaf7 l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) .sched-main small{color:oklch(from #6b8790 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .sched-main small{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .now-tag{color:oklch(from #07687a l calc(c*1.25) var(--gh));background:oklch(from #d9f2ee l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .sched-side > b{color:oklch(from #0f3340 l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) .sched-side .tag{background:#eef3f5;color:oklch(from #5f7c86 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .sched-side .tag{background:#eef3f5;color:oklch(from #54707a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .sched-side .tag.ok{background:#e3f5ea;color:#2e7d4f}
 :where(html[data-guide]:not([data-theme=dark])) .sched-side .tag.part{background:#fff4dc;color:#8a6110}
 :where(html[data-guide]:not([data-theme=dark])) .sched-side .tag.due{background:oklch(from #e2f3f6 l calc(c*1.25) var(--gh));color:oklch(from #07687a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .sched-side .tag.warn{background:#fde9e4;color:#a8442a}
 :where(html[data-guide]:not([data-theme=dark])) .sched-side .mark,:where(html[data-guide]:not([data-theme=dark])) #overview .sched-side .mark{border:0;background:oklch(from #07687a l calc(c*1.25) var(--gh));color:#fff}
 :where(html[data-guide]:not([data-theme=dark])) ul.hist li{border-bottom:1px solid oklch(from #e1eef0 l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) ul.hist li small{color:oklch(from #6b8790 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) ul.hist li small{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) ul.hist li > b{color:#2e7d4f}
 :where(html[data-guide]:not([data-theme=dark])) ul.hist li.neg > b{color:#a8442a}
 :where(html[data-guide]:not([data-theme=dark])) .hist-total{border-top:1px solid oklch(from #cfe3e6 l calc(c*1.25) var(--gh))}
@@ -654,8 +654,8 @@ html[data-guide]:not([data-theme=dark]){--layout-gap:12px;--layout-surface:#faff
 @media (min-width:1400px){:where(html[data-guide]:not([data-theme=dark])) #overview{--dates:112px}
 }:where(html[data-guide]:not([data-theme=dark])) .kit-list li{border-top:1px solid oklch(from #e3eff1 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .kit-list li:first-child{border-top:0}
-:where(html[data-guide]:not([data-theme=dark])) .kit-list :checked + span{color:oklch(from #6b8793 l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) .kit-list li > button{border:0;background:none;color:oklch(from #6b8793 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .kit-list :checked + span{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .kit-list li > button{border:0;background:none;color:oklch(from #54707a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .kit-add input{border:1px solid oklch(from #cce4e8 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .kit-add button{border:0;background:oklch(from #006e6e l calc(c*1.25) var(--gh));color:#fff}
 :where(html[data-guide]:not([data-theme=dark])) .kit-sos a{background:#fff0ee;color:#a3261b}
@@ -689,11 +689,10 @@ html[data-guide]:not([data-theme=dark]){--layout-gap:12px;--layout-surface:#faff
 :where(html[data-guide]:not([data-theme=dark])) #journey .vn-ask input:focus{outline:none}
 :where(html[data-guide]:not([data-theme=dark])) .vn-ask:focus-within{box-shadow:0 0 0 4px oklch(from #0b8fa026 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .vn-ask button,:where(html[data-guide]:not([data-theme=dark])) .vn-go{border:0;background:oklch(from #006e6e l calc(c*1.25) var(--gh));color:#fff}
-:where(html[data-guide]:not([data-theme=dark])) .vn-samples button,:where(html[data-guide]:not([data-theme=dark])) .vn-alts button,:where(html[data-guide]:not([data-theme=dark])) .vn-quick button,:where(html[data-guide]:not([data-theme=dark])) .vn-list button{border:1px solid oklch(from #cce4e8 l calc(c*1.25) var(--gh));background:#fff;color:oklch(from #075c69 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vn-samples button,:where(html[data-guide]:not([data-theme=dark])) .vn-alts button,:where(html[data-guide]:not([data-theme=dark])) .vn-quick button{border:1px solid oklch(from #cce4e8 l calc(c*1.25) var(--gh));background:#fff;color:oklch(from #075c69 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .vn-guides button{border:2px solid transparent;background:var(--guide-soft);color:oklch(from #123e52 l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) .vn-guides button[aria-expanded="true"]{border-color:var(--guide)}
+:where(html[data-guide]:not([data-theme=dark])) .vn-guides button[aria-pressed="true"]{border-color:var(--guide)}
 :where(html[data-guide]:not([data-theme=dark])) .vn-guides small{color:oklch(from #3d5b6a l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) .vn-list{background:var(--guide-soft)}
 :where(html[data-guide]:not([data-theme=dark])) .vn-mine .vn-drop{border:0;background:none;color:oklch(from #6b8793 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .vn-mine button{border:1px solid oklch(from #d7e9ec l calc(c*1.25) var(--gh));background:#fff;color:oklch(from #123e52 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .vn-mine small{color:oklch(from #547280 l calc(c*1.25) var(--gh))}
@@ -705,18 +704,73 @@ html[data-guide]:not([data-theme=dark]){--layout-gap:12px;--layout-surface:#faff
 :where(html[data-guide]:not([data-theme=dark])) .vn-cover{background:linear-gradient(150deg,color-mix(in oklab,var(--guide) 62%,#fff),var(--guide) 55%,color-mix(in oklab,var(--guide) 62%,oklch(from #031c26 l calc(c*1.25) var(--gh))))}
 :where(html[data-guide]:not([data-theme=dark])) .vn-cover::after{background:linear-gradient(transparent 25%,oklch(from #02161fb8 l calc(c*1.25) var(--gh)))}
 :where(html[data-guide]:not([data-theme=dark])) #journey .vn-cover :is(h1,h2,p){color:#fff;text-shadow:0 1px 8px #0006}
-:where(html[data-guide]:not([data-theme=dark])) .vn-cover a{color:#fff;text-shadow:0 1px 4px #000}
 :where(html[data-guide]:not([data-theme=dark])) .vn-alt{color:oklch(from #3d5b6a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .vn-none{background:#fff6e4}
-:where(html[data-guide]:not([data-theme=dark])) .vn-scene{background:radial-gradient(circle at 50% 85%,color-mix(in oklab,var(--guide) 45%,#fff) 0,var(--guide) 45%,color-mix(in oklab,var(--guide) 45%,#04151e) 100%)}
-:where(html[data-guide]:not([data-theme=dark])) .vn-nophoto{background:var(--guide-soft)}
 :where(html[data-guide]:not([data-theme=dark])) .vn-stay a{border:1px solid oklch(from #cce4e8 l calc(c*1.25) var(--gh));color:oklch(from #075c69 l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) .app[data-trip="vn"] .discovery-hero{background:linear-gradient(transparent,oklch(from #02161f88 l calc(c*1.25) var(--gh))),linear-gradient(150deg,color-mix(in oklab,var(--guide) 62%,#fff),var(--guide) 60%)}
-:where(html[data-guide]:not([data-theme=dark])) .app[data-trip="vn"] .discovery-hero::before,:where(html[data-guide]:not([data-theme=dark])) .app[data-trip="vn"] .discovery-hero::after{background-image:none}
 :where(html[data-guide]:not([data-theme=dark])) .app[data-trip="vn"] .item-img.thumb:not([data-img]){background:var(--guide-soft)}
 :where(html[data-guide]:not([data-theme=dark])) #tripSheet{border:0;background:#fff;color:oklch(from #123e52 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) #tripSheet::backdrop{background:oklch(from #04202a80 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) #tripSheet [aria-current]{border-color:oklch(from #006e6e l calc(c*1.25) var(--gh));box-shadow:0 0 0 1px oklch(from #006e6e l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .vn-sheet-foot button{border:1px solid oklch(from #cce4e8 l calc(c*1.25) var(--gh));background:#fff;color:oklch(from #075c69 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .vn-sheet-foot .vn-go{border:0;background:oklch(from #006e6e l calc(c*1.25) var(--gh));color:#fff}
+:where(html[data-guide]:not([data-theme=dark])) .fund-sea-target-label > .gs-perch{text-shadow:none}
+:where(html[data-guide]:not([data-theme=dark])) .vx-pic{background:linear-gradient(150deg,color-mix(in oklab,var(--guide) 45%,#fff),var(--guide))}
+:where(html[data-guide]:not([data-theme=dark])) .vn-cover:not(.has-pic)::after{background:linear-gradient(transparent 30%,oklch(from #02161f66 l calc(c*1.25) var(--gh)))}
+:where(html[data-guide]:not([data-theme=dark])) :is(.vn-cover,.vx-pic) > a{color:#fff;text-shadow:0 0 3px #000,0 1px 5px #000}
+:where(html[data-guide]:not([data-theme=dark])) :is(.vn-cover,.vx-pic) > a:focus-visible{outline:3px solid #fff}
+:where(html[data-guide]:not([data-theme=dark])) .vx-pic.has-pic::after{background:linear-gradient(transparent,oklch(from #02161f8c l calc(c*1.25) var(--gh)))}
+:where(html[data-guide]:not([data-theme=dark])) .vx-about{background:hsl(200 60% 8% / .74);color:#fff}
+:where(html[data-guide]:not([data-theme=dark])) .no-photo.vn-nophoto{background:linear-gradient(150deg,color-mix(in oklab,var(--guide) 30%,#fff),color-mix(in oklab,var(--guide) 75%,#fff))}
+:where(html[data-guide]:not([data-theme=dark])) #vxHead h2{color:#fff;text-shadow:0 1px 10px #0008}
+:where(html[data-guide]:not([data-theme=dark])) .vx-intro{color:oklch(from #1d4352 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vx-facts li{border:1px solid oklch(from #d3e8eb l calc(c*1.25) var(--gh));background:#f4fbfb;color:oklch(from #2c4f5d l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vx-facts b{color:oklch(from #0c3c49 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vx-facts:focus-visible,:where(html[data-guide]:not([data-theme=dark])) .vx-strip:focus-visible{outline:3px solid oklch(from #0b8fa0 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #menuBody .vx-filters{background:#f4fbfc99}
+:where(html[data-guide]:not([data-theme=dark])) #menuBody .vx-filters .filter{border:1px solid oklch(from #c8e0e5 l calc(c*1.25) var(--gh));background:#fff;color:oklch(from #234a59 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #menuBody .vx-filters .filter.on{border-color:oklch(from #006e6e l calc(c*1.25) var(--gh));background:oklch(from #006e6e l calc(c*1.25) var(--gh));color:#fff}
+:where(html[data-guide]:not([data-theme=dark])) .vx-tools button{border:0;background:none;color:oklch(from #1d4352 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vx-tools button i{background:oklch(from #a9bfc7 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vx-tools button i::after{background:hsl(190 40% 98%)}
+:where(html[data-guide]:not([data-theme=dark])) .vx-tools button[aria-pressed="true"] i{background:oklch(from #006e6e l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vx-tools label{color:oklch(from #547280 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vx-tools select{border:1px solid oklch(from #c8e0e5 l calc(c*1.25) var(--gh));background:#fff;color:oklch(from #234a59 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vx-note{background:oklch(from #e9f5f6 l calc(c*1.25) var(--gh));color:oklch(from #234a59 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vx-note button{border:0;background:#fff;color:oklch(from #075c69 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #menu .vx-sec > h3{color:oklch(from #0c3c49 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #menuBody .vx-card{border:1px solid oklch(from #dcebee l calc(c*1.25) var(--gh));box-shadow:none}
+:where(html[data-guide]:not([data-theme=dark])) #menu .vx-card .item-img{background:linear-gradient(150deg,color-mix(in oklab,var(--guide) 22%,#fff),color-mix(in oklab,var(--guide) 50%,#fff))}
+:where(html[data-guide]:not([data-theme=dark])) #menu .vx-card .item-img .photo-source{background:none;text-shadow:0 0 3px #000,0 1px 5px #000}
+:where(html[data-guide]:not([data-theme=dark])) .vx-card .item-img:has(.photo-source)::after{background:linear-gradient(transparent,oklch(from #02161f8c l calc(c*1.25) var(--gh)))}
+:where(html[data-guide]:not([data-theme=dark])) #menu .vx-card .menu-info p{color:oklch(from #3c5d6b l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #menu .vx-card .menu-info p.vx-kind{color:oklch(from #17666f l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vx-when b{color:oklch(from #234a59 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #menu .vx-card .menu-info p.vx-price{color:oklch(from #234a59 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vx-price[data-tone="free"] b{color:#17713c}
+:where(html[data-guide]:not([data-theme=dark])) .vx-price[data-tone="real"] b{color:oklch(from #0c3c49 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vx-price:is([data-tone="ask"],[data-tone="none"],[data-tone="wait"]) b{color:oklch(from #547280 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vx-price small{color:oklch(from #547280 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vx-price a,:where(html[data-guide]:not([data-theme=dark])) #discoveryAnswer .discovery-area + p a{color:oklch(from #075c69 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vx-actions :is(button,a){border:1px solid oklch(from #c8e0e5 l calc(c*1.25) var(--gh));background:#fff;color:oklch(from #075c69 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vx-actions .vx-plan{border-color:oklch(from #006e6e l calc(c*1.25) var(--gh));background:oklch(from #006e6e l calc(c*1.25) var(--gh));color:#fff}
+:where(html[data-guide]:not([data-theme=dark])) .vx-actions .vx-plan[aria-pressed="true"]{border-color:oklch(from #b9dcd9 l calc(c*1.25) var(--gh));background:oklch(from #e2f3f1 l calc(c*1.25) var(--gh));color:oklch(from #0b5a5a l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #menu .vx-video > summary{background:none;box-shadow:none;color:oklch(from #547280 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vx-gifts a{border:1px solid #f0dfbf;background:#fffaf0;color:#3d3320}
+:where(html[data-guide]:not([data-theme=dark])) .vx-gifts small{color:#7a6537}
+:where(html[data-guide]:not([data-theme=dark])) #menu :is(.vx-card,.vx-filters,.vx-tools,.vx-note,.vx-gifts,.vx-sec) :is(a,button,select,summary):focus-visible{outline:3px solid oklch(from #0b8fa0 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vx-regions button{border:1px solid oklch(from #c8e0e5 l calc(c*1.25) var(--gh));background:#fff;color:oklch(from #234a59 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vx-regions button[aria-pressed="true"]{border-color:oklch(from #006e6e l calc(c*1.25) var(--gh));background:oklch(from #006e6e l calc(c*1.25) var(--gh));color:#fff}
+:where(html[data-guide]:not([data-theme=dark])) .vx-count{color:oklch(from #547280 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vx-place{border:1px solid oklch(from #dcebee l calc(c*1.25) var(--gh));background:#fff}
+:where(html[data-guide]:not([data-theme=dark])) #journey .vx-place button{border:0;background:none;color:oklch(from #0c3c49 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #journey .vx-place button:focus-visible{outline:none}
+:where(html[data-guide]:not([data-theme=dark])) .vx-place button:focus-visible::after{outline:3px solid oklch(from #0b8fa0 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vx-place small{color:oklch(from #547280 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vx-who::before{background:var(--guide)}
+:where(html[data-guide]:not([data-theme=dark])) #journey .vx-line{color:oklch(from #3c5d6b l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vx-back{border:0;background:#fff;color:oklch(from #075c69 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vx-strip b{color:oklch(from #123e52 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vx-strip small{color:oklch(from #4a6876 l calc(c*1.25) var(--gh))}
+html[data-guide]:not([data-theme=dark]){--font:"Be Vietnam Pro","Song Fallback","Song Fallback Android",system-ui,sans-serif;--fs-xs:.75rem;--fs-sm:.8125rem;--fs-md:.9375rem;--fs-input:1rem;--fs-lg:1.0625rem;--fs-xl:1.25rem;--fs-2xl:1.5rem;--fs-title:clamp(1.5rem,1.3rem + .9vw,1.875rem);--fs-nav:clamp(.6875rem,2.9vw,.8125rem);--lh-tight:1.3;--lh-body:1.5;--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--measure:60ch;--tap:44px}
+:where(html[data-guide]:not([data-theme=dark])) details.card > summary,:where(html[data-guide]:not([data-theme=dark])) .plan-side .card details > summary,:where(html[data-guide]:not([data-theme=dark])) .plan-side .plan-options > summary{background:none;box-shadow:none}
 }

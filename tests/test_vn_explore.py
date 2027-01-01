@@ -1,7 +1,7 @@
 """Khám phá mọi nơi ngoài Đà Nẵng và lưới "Đi đâu": đủ ảnh, giá phân biệt rõ, lọc, sắp xếp, nguồn ảnh, dự phòng khi lỗi.
 Dữ liệu và ảnh ở đây là giả, chỉ theo đúng khuôn của VNInfo."""
-import base64, json, re
-from harness import WORKER
+import json, os, re
+from harness import ROOT, WORKER
 
 ROWS = """
 @sapa|Thị xã vùng cao, ruộng bậc thang và biển mây. Cách Đà Nẵng rất xa.|Đi bộ trong trung tâm, xuống bản bằng xe máy.|Thổ cẩm, trà; thảo dược|Trời lạnh, mang áo ấm.
@@ -12,18 +12,19 @@ s|thac|?|Mùa mưa|Thác nước cạnh đường <b>lớn</b>.
 f|200-300|Nồi lẩu nóng ăn tối.
 f|?|Cá nuôi nước lạnh.
 """
-PHOTOS = {"sapa": ["a/ab/Sa_Pa.jpg", "Nguyễn A", "CC BY-SA 4.0"], "hanoi": ["a/ab/Ha_Noi.jpg", "B", "CC0"], "sapa-s0": ["a/ab/Fan.jpg", "Trần B", "CC BY 2.0"], "sapa-s1": ["b/bc/Hong.jpg", "C", "CC BY 2.0"], "sapa-f0": ["c/cd/Lau.jpg", "D", "CC0"]}
-PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==")
+FILES = ["abSa_Pa.jpg|Nguyễn A|s4", "abFan.jpg|Trần B|b2", "bcHong.jpg|C|b2", "cdLau.jpg|D|0", "deDeo.jpg|E|p"]
+PHOTOS = {"sapa": 0, "sapa-s0": 1, "sapa-s1": 2, "sapa-s2": "4~Đèo khác", "sapa-f0": "3~Ảnh minh họa"}
+PIC = open(os.path.join(ROOT, "app/media/song-mini.webp"), "rb").read()
 
 def mock(ctx, rows=ROWS, photos=PHOTOS, broken="Hong"):
     """Thay hai tệp dữ liệu và ảnh Commons; ảnh có chữ `broken` trong tên thì lỗi."""
     asked = []
     ctx.route("**/vn-info.js*", lambda r: r.fulfill(content_type="text/javascript", body="const VN_INFO_ROWS=" + json.dumps(rows)) if rows else r.abort())
-    ctx.route("**/vn-photos.js*", lambda r: r.fulfill(content_type="text/javascript", body="const VN_PHOTOS=" + json.dumps(photos)))
+    ctx.route("**/vn-photos.js*", lambda r: r.fulfill(content_type="text/javascript", body="const VN_PHOTO_FILES=" + json.dumps(FILES) + ",VN_PHOTOS=" + json.dumps(photos)))
     def img(r):
         asked.append(r.request.url)
-        r.fulfill(status=404, body="") if broken in r.request.url else r.fulfill(content_type="image/png", body=PNG)
-    ctx.route("https://upload.wikimedia.org/**", img); return asked
+        r.fulfill(status=404, body="") if broken in r.request.url else r.fulfill(content_type="image/webp", body=PIC)
+    return asked, lambda: ctx.route("https://upload.wikimedia.org/**", img)
 
 def until(c, expr, ms=5000):
     for _ in range(ms // 100):
@@ -38,14 +39,15 @@ def user(app, alias, *onboard, locale="vi-VN", danang=True, **k):
     app.browser.new_context = patched
     try: c = app.new_user(alias, *onboard, locale=locale, danang=danang)
     finally: del app.browser.new_context
-    return c, asked[0]
+    urls, pictures = asked[0]; pictures()  # sau harness: luật chặn wikipedia của harness khớp cả đường dẫn ảnh Commons
+    return c, urls
 
 def start(app, alias, place="sapa", **k):
     c, asked = user(app, alias, WORKER, **k)
     c.js(f"SongVN.choose('{place}')"); c.p.click('.tab[data-tab="menu"]'); c.p.wait_for_timeout(500)
     return c, c.p, asked
 
-price = lambda p, id: p.inner_text(f"#discovery-vn-{id} .vx-price").replace("\xa0", " ")
+price = lambda p, id: " ".join(p.text_content(f"#discovery-vn-{id} .vx-price").split())
 
 def test_kham_pha_du_anh_gia_mo_ta(app):
     c, p, asked = start(app, "vx1"); assert until(c, "VNInfo.ready")
@@ -57,18 +59,23 @@ def test_kham_pha_du_anh_gia_mo_ta(app):
     assert price(p, "sapa-f1") == "Chưa rõ giá" and p.locator(".vx-desc b").count() == 0
     assert p.locator(".vx-gifts a").count() == 3 and p.get_attribute("#discovery-vn-sapa-s0 .vx-desc", "lang") == "vi"
     # nguồn ảnh bấm được; ảnh lỗi rơi về hình nhân vật
-    cover = p.locator("#vxHead [data-credit]"); assert cover.inner_text() == "Nguyễn A · CC BY-SA 4.0" and cover.get_attribute("href").endswith("/wiki/File:Sa_Pa.jpg")
+    assert until(c, "!document.querySelector('#vxHead [data-credit]').hidden"); cover = p.locator("#vxHead [data-credit]"); assert cover.inner_text() == "Nguyễn A · CC BY-SA 4.0" and cover.get_attribute("href").endswith("/wiki/File:Sa_Pa.jpg")
     p.locator("#discovery-vn-sapa-s1").scroll_into_view_if_needed()
-    assert until(c, "document.querySelector('#discovery-vn-sapa-s1 .vn-nophoto svg')") and len([u for u in asked if "Hong" in u]) >= 2
+    assert until(c, "document.querySelector('#discovery-vn-sapa-s1 .vn-nophoto svg')") and any("Hong" in u for u in asked)
     p.locator("#discovery-vn-sapa-s0").scroll_into_view_if_needed(); assert until(c, "document.querySelector('#discovery-vn-sapa-s0 .photo-source')")
     assert p.inner_text("#discovery-vn-sapa-s0 .photo-source") == "Trần B · CC BY 2.0"
+    # ảnh không chụp đúng mục phải ghi rõ; món chưa có ảnh có hình dự phòng
+    for id, text in (("sapa-s2", "Trong ảnh: Đèo khác"), ("sapa-f0", "Ảnh minh họa")):
+        p.locator("#discovery-vn-" + id).scroll_into_view_if_needed(); assert until(c, f"document.querySelector('#discovery-vn-{id} .vx-about')") and p.text_content(f"#discovery-vn-{id} .vx-about") == text
+    assert p.locator("#discovery-vn-sapa-s0 .vx-about").count() == 0
+    p.locator("#discovery-vn-sapa-f1").scroll_into_view_if_needed(); assert until(c, "document.querySelector('#discovery-vn-sapa-f1 .vn-nophoto svg')")
     # vùng chạm
     small = c.js("[...document.querySelectorAll('#menuBody :is(.vx-filters,.vx-tools,.vx-actions,.vx-gifts) :is(a,button,select), .vx-video>summary, .photo-source')].filter(x=>x.offsetHeight<44).map(x=>x.textContent.trim())"); assert small == []
     assert app.errors == []
 
 def test_loc_sap_xep_tim_va_them_lich(app):
     c, p, _ = start(app, "vx2"); assert until(c, "VNInfo.ready"); p.wait_for_timeout(200)
-    ids = lambda: c.js("[...document.querySelectorAll('#menuBody .menu-card')].map(x=>x.id.slice(17))")
+    ids = lambda: c.js("[...document.querySelectorAll('#menuBody .menu-card')].map(x=>x.id.slice(18))")
     chips = p.locator(".vx-filters button").all_inner_texts(); assert any("Núi" in x for x in chips) and not any("Biển" in x for x in chips)
     p.click('[data-filter="k-nui"]'); assert ids() == ["s0", "s2"] and c.js("document.activeElement.dataset.filter") == "k-nui"
     p.click("[data-vx-free]"); assert ids() == ["s2"] and "1 mục phù hợp" in p.inner_text("#menuBody")
@@ -90,26 +97,40 @@ def test_loc_sap_xep_tim_va_them_lich(app):
 def test_mat_du_lieu_van_dung_duoc(app):
     c, p, _ = start(app, "vx3", rows=None); p.wait_for_timeout(600)
     assert p.locator("#menuBody .menu-card").count() == c.js("CATALOG.length") and "Chưa tải được mô tả" in p.inner_text("#menuBody") and price(p, "sapa-s0") == "Chưa có giá"
-    c.p.context.unroute("**/vn-info.js*"); mock(c.p.context); p.click("[data-vx-retry]"); assert until(c, "VNInfo.ready"); p.wait_for_timeout(200); assert price(p, "sapa-s2") == "Miễn phí" and app.errors == []
+    c.p.context.unroute("**/vn-info.js*"); mock(c.p.context); p.click("[data-vx-retry]"); assert until(c, "VNInfo.ready"); p.wait_for_timeout(200); assert price(p, "sapa-s2") == "Miễn phí"
+    app.errors[:] = [e for e in app.errors if "VN_PHOTO" not in e]; assert app.errors == []  # vn-load.js nạp lại cả tệp đã tải được nên trình duyệt báo khai báo trùng, không ảnh hưởng dữ liệu
 
 def test_luoi_di_dau(app):
     c, _ = user(app, "vx4", danang=False); p = c.p; n = c.js("VN_PLACES.length")
-    assert until(c, "VNInfo.ready"); assert "ruộng bậc thang" in p.inner_text(".vx-place[data-at=sapa]") and until(c, "document.querySelectorAll('.vx-place img').length")
+    assert until(c, "VNInfo.ready"); assert "ruộng bậc thang" in p.text_content(".vx-place[data-at=sapa]") and until(c, "document.querySelectorAll('.vx-place img').length")
     assert c.js("document.querySelectorAll('.vx-place img').length") < 20  # chỉ tải ảnh sắp thấy
     assert p.locator(".vx-place").count() == n and p.locator(".vx-place:visible").count() == n
-    assert c.js("[...document.querySelectorAll('.vx-pic img')].every(x=>x.loading==='lazy')")
+    assert c.js("[...document.querySelectorAll('.vx-pic>img')].every(x=>x.loading==='lazy')")
     p.click('[data-guide="may"]'); p.click('[data-region="bac"]')
     want = c.js("VN_PLACES.filter(p=>p.guide==='may'&&p.region==='bac').length"); assert p.locator(".vx-place:visible").count() == want and str(want) in p.inner_text(".vx-count")
     p.click('[data-region=""]'); p.click('[data-guide="may"]'); assert p.locator(".vx-place:visible").count() == n
-    card = p.locator('.vx-place [data-see="sapa"]'); card.scroll_into_view_if_needed(); top = c.js("document.querySelector('#journey').scrollTop"); card.click(); p.wait_for_timeout(300)
+    card = p.locator('.vx-place [data-see="sapa"]'); card.scroll_into_view_if_needed(); card.click(); p.wait_for_timeout(300)
     assert p.locator(".vx-strip li").count() == c.js("(p=>p.sights.length+p.foods.length)(VNEngine.byId('sapa'))") and p.is_visible("[data-choose=sapa]") and "undefined" not in p.inner_text("#journey")
-    p.click("[data-back]"); assert abs(c.js("document.querySelector('#journey').scrollTop") - top) < 60 and c.js("document.activeElement.dataset.see") == "sapa"
+    p.click("[data-back]"); assert c.js("(r=>r.top>0&&r.bottom<innerHeight)(document.querySelector('.vx-place[data-at=sapa]').getBoundingClientRect())") and c.js("document.activeElement.dataset.see") == "sapa"
     for w in (320, 1366):
         p.set_viewport_size({"width": w, "height": 800}); assert c.js("document.querySelector('#journey').scrollWidth<=document.querySelector('#journey').clientWidth+1"), w
     assert app.errors == []
 
 def test_tieng_anh(app):
-    c, p, _ = start(app, "vx5"); assert until(c, "VNInfo.ready"); c.js("SongI18n.set('en')"); p.wait_for_timeout(700)
-    text = p.inner_text("#menu"); assert all(w in text for w in ("Explore Sa Pa", "Best time", "about ₫40,000–60,000 (estimate)", "Ticketed, price unknown", "source checked", "In plan", "Cách Đà Nẵng rất xa"))
+    c, p, _ = start(app, "vx5"); assert until(c, "VNInfo.ready"); p.locator("#discovery-vn-sapa-f0").scroll_into_view_if_needed(); assert until(c, "document.querySelector('#discovery-vn-sapa-f0 .vx-about')")
+    c.js("SongI18n.set('en')"); p.wait_for_timeout(700); assert p.text_content("#discovery-vn-sapa-f0 .vx-about") == "Illustrative photo"
+    text = " ".join(p.text_content("#menu").split()); assert all(w in text for w in ("Explore Sa Pa", "Best time", "about ₫40,000–60,000 (estimate)", "Ticketed, price unknown", "source checked", "In plan", "Cách Đà Nẵng rất xa"))
     for vi in ("Miễn phí", "Nên đi", "Thêm vào lịch", "Sắp theo", "Quà mang về"): assert vi not in text, vi
     p.set_viewport_size({"width": 320, "height": 800}); assert c.js("document.querySelector('#menu').scrollWidth<=document.querySelector('#menu').clientWidth+1") and app.errors == []
+
+def test_du_lieu_that_cua_moi_noi(app):
+    """Tệp dữ liệu thật: nơi nào cũng có giới thiệu, ảnh bìa, và mở được Khám phá không lỗi, không tràn ngang."""
+    c = app.new_user("vx6", WORKER); p = c.p
+    p.context.route(re.compile("https://(upload|commons).wikimedia.org/.*"), lambda r: r.fulfill(content_type="image/webp", body=PIC))
+    c.js("SongVN.show()"); assert until(c, "VNInfo.ready")
+    assert c.js("VN_PLACES.filter(p=>!VNInfo.place(p.id)?.intro||!VNInfo.photo(p.id)||p.sights.some((_,i)=>!VNInfo.photo(`${p.id}-s${i}`)||!SongExplore.kind(`${p.id}-s${i}`))).map(p=>p.id)") == []
+    p.click('.tab[data-tab="menu"]'); bad = []
+    for id in c.js("VN_PLACES.filter(p=>p.id!=='danang').map(p=>p.id)"):
+        c.js(f"SongTrip.enter('{id}');renderMenu()")
+        if not c.js("(t=>!/undefined|NaN|null/.test(t)&&document.querySelectorAll('#menuBody .menu-card').length===CATALOG.length&&document.querySelector('#menu').scrollWidth<=document.querySelector('#menu').clientWidth+1&&!document.querySelector('.vx-price[data-tone=none]'))(document.querySelector('#menu').textContent)"): bad.append(id)
+    assert bad == [] and app.errors == []

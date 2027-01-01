@@ -12,7 +12,7 @@
   flex-wrap: wrap;
   gap: 8px;
 }
-.custom-places-header h2 { margin: 0; color: #123a4c; font-size: 17px; }
+.custom-places-header h2 { margin: 0; color: #123a4c; font-size: var(--fs-lg); }
 .place-primary {
   background: #07687a;
   color: #fff;
@@ -20,16 +20,16 @@
   border-radius: 12px;
   padding: 10px 12px;
   font: inherit;
-  font-size: 14px;
+  font-size: var(--fs-md);
   font-weight: 700;
   cursor: pointer;
 }
 .custom-places-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 224px), 1fr)); gap: 8px; }
 .custom-place-card { padding: 10px 12px; min-width: 0; border-radius: 13px; background: white; overflow-wrap: anywhere; }
 .custom-places-list:has(.custom-place-card) { margin-top: 10px; }
-#menu .custom-place-card h3 { margin: 0 0 4px; font-size: 15px; }
-.custom-place-card p { margin: 2px 0 6px; color: #4a6472; font-size: 14px; white-space: pre-wrap; }
-.custom-place-price { display: block; color: #07687a; font-size: 14px; }
+#menu .custom-place-card h3 { margin: 0 0 4px; font-size: var(--fs-md); }
+.custom-place-card p { margin: 2px 0 6px; color: #4a6472; font-size: var(--fs-md); white-space: pre-wrap; }
+.custom-place-price { display: block; color: #07687a; font-size: var(--fs-md); }
 .custom-place-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
 .custom-place-actions :is(button,a) {
   border: 0;
@@ -38,7 +38,7 @@
   color: #07687a;
   background: #ebf7f8;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   text-decoration: none;
   cursor: pointer;
 }
@@ -48,7 +48,7 @@ dialog.place-dialog { box-sizing: border-box; max-height: 90dvh; overflow: auto;
 .place-dialog h2 { padding-right: 28px; }
 .place-form,.place-form label { display: grid; gap: 6px; }
 .place-form { gap: 10px; }
-.place-form label { color: #123a4c; font-size: 14px; font-weight: 700; }
+.place-form label { color: #123a4c; font-size: var(--fs-md); font-weight: 700; }
 .place-form :is(input,textarea,select) {
   box-sizing: border-box;
   min-width: 0;
@@ -59,13 +59,13 @@ dialog.place-dialog { box-sizing: border-box; max-height: 90dvh; overflow: auto;
   color: #15394b;
   background: #fff;
   font: inherit;
-  font-size: 16px;
+  font-size: var(--fs-input);
   font-weight: 400;
 }
 .place-form textarea { resize: vertical; }
 .place-dialog .place-form-error { color: #a52332; margin: 0; }
 
 .custom-places-group { margin-top: 12px; border-top: 1px solid #d3e6ea; }
-#menu .custom-places-group h3 { margin: 10px 0 6px; font-size: 14px; }
+#menu .custom-places-group h3 { margin: 10px 0 6px; font-size: var(--fs-md); }
 .custom-place-card small { display: block; color: #4a6472; margin-top: 5px; }
 .place-form .place-scope-note { margin: 0; }
