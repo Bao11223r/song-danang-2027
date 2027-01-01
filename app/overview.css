@@ -65,5 +65,5 @@
   #overview.active:has(.beach-hero):has([data-trip-dates-ready]:not([data-trip-dates-editing]) .trip-more:not([open])) { grid-template-rows:auto var(--dates,136px); }
   #overview.active:has(.trip-card):has([data-trip-dates-ready]:not([data-trip-dates-editing]) .trip-more:not([open])) { grid-template-rows:max-content auto var(--dates,136px); }
 }
-@media (min-width:1200px) { #overview { --dates:112px; } }
+@media (min-width:1400px) { #overview { --dates:112px; } }
 html[lang=en] #overview .fund-sea-total::after { content:" ⓘ details"; }
