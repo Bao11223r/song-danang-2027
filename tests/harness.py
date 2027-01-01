@@ -55,7 +55,7 @@ class App:
         self.contexts = []
         self.ai_calls = []
         self.profiles = {}   # hồ sơ đã làm quen bằng chat, dùng lại cho các bài khác cho nhanh
-    def new_user(self, alias, onboard=None, ai=None, init=None, locale="vi-VN"):
+    def new_user(self, alias, onboard=None, ai=None, init=None, locale="vi-VN", danang=True):
         """ai: hàm nhận nội dung gửi lên máy chủ AI giả, trả về câu trả lời (None = AI tắt)."""
         c = self.browser.new_context(viewport={"width": 390, "height": 844}, locale=locale)
         # Máy chủ AI thật không bao giờ được gọi khi kiểm tra
@@ -94,6 +94,9 @@ class App:
             raise AssertionError("Không tạo được tài khoản: " + pg.evaluate("(document.getElementById('authError')||{}).innerText||''") +
                                  " | auth hidden=" + str(pg.evaluate("document.getElementById('auth').hidden")))
         pg.check("#recOk"); pg.click('[data-a="done"]')
+        # Người mới phải chọn nơi đi trước; phần lớn bài kiểm tra dành cho chuyến Đà Nẵng
+        if not danang: return Chat(pg)
+        pg.evaluate("P().trip==='danang'||SongVN.choose('danang')")
         pg.click('.tab[data-tab="chat"]'); pg.wait_for_timeout(500)
         chat = Chat(pg)
         key = tuple(onboard or [])

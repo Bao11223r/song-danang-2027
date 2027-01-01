@@ -23,6 +23,7 @@ Quy tắc luôn xử lý tiền (ghi, xóa khoản góp). AI chỉ trả lời c
 
 ## Lịch trình và đồ dùng chuyến đi
 - `functions/budget.js`: `scheduleTripVisits` xếp điểm vào khung giờ. `TRIP_AREAS` gom điểm cùng khu, `TRIP_OPEN` tránh giờ đóng cửa (khớp với `hours.js`), Cầu Rồng ưu tiên tối thứ Sáu–Chủ nhật. Thêm địa điểm mới phải khai báo khu, `tests/schedule.test.mjs` sẽ báo nếu quên.
+- `vn-data.js`, `vn-engine.js`, `vn.js`, `vn.css`: đi đâu cũng được ở Việt Nam. `vn-data.js` là danh mục nơi đến và sáu nhân vật (Sóng biển, Mây núi, Phố thành phố, Đèn di sản, Sen miền Tây, Lá rừng); thêm nơi mới là thêm một dòng. `vn-engine.js` hiểu câu hỏi, chấm điểm, ước chi phí, chia lịch, không dùng DOM hay mạng. `vn.js` là màn hình. `P().trip` là chuyến đang mở (`danang` = app đầy đủ cũ), `P().trips` là các chuyến khác. Lời dặn cho AI của từng nhân vật nằm ở `GUIDES` trong `worker/song-ai.js`; máy khách chỉ gửi mã. Nơi khác Đà Nẵng chưa có quỹ nhóm, giá thật và danh sách khách sạn.
 - `trip-kit.js`: ba thẻ con của tab Kế hoạch (Lịch, Chuẩn bị, Sổ tay). Danh sách lưu ở `P().kit`. Tỷ giá lấy từ open.er-api.com, giữ bản gần nhất trên máy để dùng khi mất mạng; phải giữ dòng ghi nguồn.
 
 ## Ngôn ngữ và giao diện

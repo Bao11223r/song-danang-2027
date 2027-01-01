@@ -585,7 +585,71 @@ html[data-theme=dark] .plan-title button{border:1px solid #314548;background:#11
 html[data-theme=dark] .day-free{background:#142429}
 html[data-theme=dark] .day-free button{border:1px solid #314548;background:#112126;color:#99d1dc}
 html[data-theme=dark] #kitBody .hint a{color:#99d1dc}
+html[data-theme=dark] [data-g="song"]{--guide:#2c4f55;--guide-soft:#15252b}
+html[data-theme=dark] [data-g="may"]{--guide:#5b73c9;--guide-soft:#16262c}
+html[data-theme=dark] [data-g="pho"]{--guide:#d9622b;--guide-soft:#16262b}
+html[data-theme=dark] [data-g="den"]{--guide:#b8342f;--guide-soft:#17272c}
+html[data-theme=dark] [data-g="sen"]{--guide:#c04a86;--guide-soft:#16262c}
+html[data-theme=dark] [data-g="la"]{--guide:#2f8a4c;--guide-soft:#16262b}
+html[data-theme=dark] #journey h1{color:#b7ddea}
+html[data-theme=dark] #journey h2{color:#b7ddea}
+html[data-theme=dark] #journey h3{color:#b7ddea}
+html[data-theme=dark] #journey .hint{color:#a2bcc8}
+html[data-theme=dark] #journey :is(button,a,input,select):focus-visible{outline:3px solid #0b8fa0}
+html[data-theme=dark] #goAnywhere{border:1px solid #2a474a;background:#112126;color:#99d1dc}
+html[data-theme=dark] .vn-gear{border:0;background:#15252b}
+html[data-theme=dark] .vn-ask{border:2px solid #0b8fa0;background:#112126}
+html[data-theme=dark] .vn-ask input{border:0;background:transparent;color:#c1def6}
+html[data-theme=dark] #journey .vn-ask input:focus{outline:none}
+html[data-theme=dark] .vn-ask:focus-within{box-shadow:0 0 0 4px #0102034a}
+html[data-theme=dark] .vn-ask button,html[data-theme=dark] .vn-go,html[data-theme=dark] .vn-send button,html[data-theme=dark] #vnPay button{border:0;background:#006e6e;color:#fff}
+html[data-theme=dark] .vn-samples button,html[data-theme=dark] .vn-alts button,html[data-theme=dark] .vn-quick button,html[data-theme=dark] .vn-list button{border:1px solid #314548;background:#112126;color:#99d1dc}
+html[data-theme=dark] .vn-guides button{border:2px solid transparent;background:var(--guide-soft);color:#b6daee}
+html[data-theme=dark] .vn-guides button[aria-expanded="true"]{border-color:var(--guide)}
+html[data-theme=dark] .vn-guides small{color:#adc8d5}
+html[data-theme=dark] .vn-list{background:var(--guide-soft)}
+html[data-theme=dark] .vn-mine button{border:1px solid #354447;background:#112126;color:#b6daee}
+html[data-theme=dark] .vn-mine small{color:#a2bcc8}
+html[data-theme=dark] .vn-calc p{color:#99d1dc}
+html[data-theme=dark] .vn-reveal{background:var(--guide-soft)}
+html[data-theme=dark] .vn-say{background:#112126}
+html[data-theme=dark] .vn-say b{color:var(--guide)}
+html[data-theme=dark] .vn-say::before{background:inherit}
+html[data-theme=dark] .vn-stage.is-small{background:var(--guide-soft)}
+html[data-theme=dark] .vn-cover{background:linear-gradient(150deg,color-mix(in oklab,var(--guide) 62%,#112126),var(--guide) 55%,color-mix(in oklab,var(--guide) 62%,#031c26))}
+html[data-theme=dark] .vn-cover::after{background:linear-gradient(transparent 25%,#02161fb8)}
+html[data-theme=dark] #journey .vn-cover :is(h1,h2,p){color:#fff;text-shadow:0 1px 8px #01020399}
+html[data-theme=dark] .vn-cover a{color:#fff;text-shadow:0 1px 4px #01020399}
+html[data-theme=dark] .vn-alt{color:#adc8d5}
+html[data-theme=dark] .vn-none{background:#132329}
+html[data-theme=dark] .vn-form label{color:#a5c2d1}
+html[data-theme=dark] .vn-form :is(input,select),html[data-theme=dark] .vn-lines input,html[data-theme=dark] #vnPay input,html[data-theme=dark] .vn-send input{border:1px solid #314548;background:#112126;color:#c1def6}
+html[data-theme=dark] .vn-money{color:#b6daee;border:1px solid #314548}
+html[data-theme=dark] .vn-money b{color:#99d1dc}
+html[data-theme=dark] .vn-money small{color:#a5c2d1}
+html[data-theme=dark] .vn-wx div{color:#a5c2d1}
+html[data-theme=dark] .vn-wx b{color:#c1def6}
+html[data-theme=dark] .vn-days li{border-left:2px solid var(--guide)}
+html[data-theme=dark] .vn-days li::before{background:var(--guide)}
+html[data-theme=dark] .vn-days small{color:#a2bcc8}
+html[data-theme=dark] .vn-days a{background:var(--guide-soft);color:#b6daee}
+html[data-theme=dark] .vn-days p{color:#a5c2d1}
+html[data-theme=dark] .vn-tags span{background:#14242a;color:#e6c195}
+html[data-theme=dark] .vn-foot button{border:1px solid #314548;background:#112126;color:#99d1dc}
+html[data-theme=dark] .vn-foot button:first-child{border:0;background:#006e6e;color:#fff}
+html[data-theme=dark] .vn-foot [data-drop]{color:#ffa597}
+html[data-theme=dark] .vn-lines .vn-total{border-top:1px solid #354447}
+html[data-theme=dark] .vn-total b{color:#99d1dc}
+html[data-theme=dark] #journey .vn-lines .is-group{border:0}
+html[data-theme=dark] .vn-link{border:0;background:none;color:#99d1dc}
+html[data-theme=dark] .vn-err{color:#ffa597}
+html[data-theme=dark] .vn-paid li{border-top:1px solid #354447}
+html[data-theme=dark] .vn-paid button{border:0;background:none;color:#9ab1bb}
+html[data-theme=dark] .vn-msg > div{background:var(--guide-soft)}
+html[data-theme=dark] .vn-msg.is-user > div{background:#006e6e;color:#fff}
+html[data-theme=dark] .vn-msg small{color:#a2bcc8}
 
+html[data-theme=dark] .vn-say b{color:color-mix(in oklab,var(--guide) 50%,#fff)}
 /* ---------- chỉnh tay ---------- */
 html[data-theme=dark]{color-scheme:dark;background:#08151c}
 html[data-theme=dark] :is(body,.auth){background:radial-gradient(ellipse at 12% 0%,#0c2c38,transparent 58%),#08151c}

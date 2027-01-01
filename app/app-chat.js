@@ -110,6 +110,7 @@ function reply(text) {
     saveDb();
     refreshPanels("overview");
   }
+  if (!scope && !flow && !editing && typeof SongVN !== "undefined" && SongVN.fromChat(text)) return;
   route(typeof Agent !== "undefined" ? Agent.clean(text) : text);
 }
 

@@ -97,6 +97,22 @@ const SongAI = (() => {
       return {reply,tier,effort,model};
     }finally{clearTimeout(timeout);}
   }
+  // Nhân vật của từng nơi đến (vn.js): gửi mã nhân vật và dữ liệu nơi đó, không gửi tên, quỹ hay hồ sơ của người dùng.
+  async function askGuide(text,hist,guide,context,controller=new AbortController()){
+    if(!enabled())throw new Error("off");
+    const owner=U(),uid=Cloud.uid?.(),timeout=setTimeout(()=>controller.abort(),22000);
+    try{
+      const token=await Cloud.idToken();
+      if(U()!==owner||Cloud.uid?.()!==uid)throw new Error("stale session");
+      const r=await fetch(SONG_AI_URL,{method:"POST",signal:controller.signal,headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},
+        body:JSON.stringify({groupCode:U()?.group?.pending?null:U()?.group?.code,guide,question:String(text).slice(0,600),history:hist,context:{task_scope:"trip",...context},...pref(),lang:typeof SongI18n!=="undefined"&&SongI18n.on()?SongI18n.lang():undefined})});
+      if(!r.ok)throw new Error(r.status===429?"limit":"http "+r.status);
+      const {reply,tier}=await r.json();
+      if(typeof reply!=="string"||!reply.trim())throw new Error("empty");
+      if(U()!==owner||Cloud.uid?.()!==uid)throw new Error("stale session");
+      return {reply:tidy(reply),tier};
+    }finally{clearTimeout(timeout);}
+  }
   async function ask(text,hist=null){return (await request(text,hist)).reply;}
   async function askGroup(text,hist=[]){
     const plan=typeof SongBrain!=="undefined"?SongBrain.analyze(text):{domain:"general"};
@@ -182,7 +198,7 @@ const SongAI = (() => {
     if (!enabled() || !aiFirst(text)) return false;
     return answer(text, () => { skipOnce = String(text); rest(text); });
   }
-  return { answer, answerFirst, aiFirst, ask, askGroup, newTurn, tidy, enabled, looksLikeQuestion, isSideQuestion, MODELS, EFFORTS, pref, setPref, labelOf };
+  return { answer, answerFirst, aiFirst, ask, askGroup, askGuide, newTurn, tidy, enabled, looksLikeQuestion, isSideQuestion, MODELS, EFFORTS, pref, setPref, labelOf };
 })();
 
 // Khi quy tắc không hiểu: hỏi AI trước, AI lỗi thì quay về câu "chưa bắt được ý"

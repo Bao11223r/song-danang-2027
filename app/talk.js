@@ -199,16 +199,18 @@ const Talk = (() => {
 
   /* ---------- an toàn trước hết ---------- */
   const CRISIS = / (muon chet|khong muon song|chang muon song|tu tu|tu sat|ket thuc cuoc doi|ket lieu|chet di cho xong|chet quach|tu lam hai|tu hai|cat tay|rach tay|khong thiet song|song lam gi nua|song de lam gi|bien mat mai mai|khong con ly do de song|nhay cau|uong thuoc ngu) /;
-  function crisis(text) {
-    if (!CRISIS.test(N(text))) return false;
-    setCtx("crisis"); remember("crisis");
-    bot(`${nm()} ơi, cảm ơn bạn đã nói với Sóng. Nghe bạn nói vậy, Sóng thật sự lo cho bạn 💙 Bạn không phải một mình chịu đựng chuyện này.<br><br>
+  const isCrisis = (text) => CRISIS.test(N(text));
+  const crisisHtml = () => `${nm()} ơi, cảm ơn bạn đã nói với Sóng. Nghe bạn nói vậy, Sóng thật sự lo cho bạn 💙 Bạn không phải một mình chịu đựng chuyện này.<br><br>
       <b>Nếu bạn đang có ý định làm hại bản thân hoặc đang gặp nguy hiểm, hãy gọi ngay 115 (cấp cứu)</b> hoặc nhờ một người ở gần ở bên bạn lúc này.<br><br>
       Bạn có thể gọi để được lắng nghe:<br>
       • <b>Đường dây nóng Ngày Mai</b>: <a href="tel:0963061414">096 306 1414</a> (13:00–20:30, thứ Tư đến Chủ nhật)<br>
       • <b>Hy Vọng Sống (HOPE)</b>: <a href="tel:0865044400">086 50 444 00</a> (16:30–20:30 hằng ngày)<br>
       • Dưới 18 tuổi: <b>Tổng đài 111</b> (miễn phí, 24/7)<br><br>
-      Bây giờ bạn đang ở đâu, có ai ở cạnh bạn không? Sóng vẫn ở đây nghe bạn kể.`,
+      Bây giờ bạn đang ở đâu, có ai ở cạnh bạn không? Sóng vẫn ở đây nghe bạn kể.`;
+  function crisis(text) {
+    if (!isCrisis(text)) return false;
+    setCtx("crisis"); remember("crisis");
+    bot(crisisHtml(),
       [{ label: "📞 Gọi 115", value: "__call115" }, { label: "Mình muốn kể thêm", value: "mình muốn kể thêm" }]);
     return true;
   }
@@ -466,5 +468,5 @@ const Talk = (() => {
     return `<br>💙 Hôm trước bạn kể là đang ${word}, nay bạn thấy đỡ hơn chưa?`;
   }
   function reset() { ctx = null; greeted = ""; }
-  return { early, reply, fallback, open, welcome, tripChip, progressNote, crisis, reset };
+  return { early, reply, fallback, open, welcome, tripChip, progressNote, crisis, isCrisis, crisisHtml, reset };
 })();

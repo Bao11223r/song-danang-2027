@@ -128,6 +128,7 @@ def rules(css):
     return res
 
 EXTRA = """
+html[data-theme=dark] .vn-say b{color:color-mix(in oklab,var(--guide) 50%,#fff)}
 /* ---------- chỉnh tay ---------- */
 html[data-theme=dark]{color-scheme:dark;background:#08151c}
 html[data-theme=dark] :is(body,.auth){background:radial-gradient(ellipse at 12% 0%,#0c2c38,transparent 58%),#08151c}

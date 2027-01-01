@@ -61,3 +61,12 @@ test("Cảnh báo dữ liệu cũ sau 120 ngày", () => {
     assert.match(c.A.note(), /có thể đã đổi/);
   } finally { c.Date.now = real; }
 });
+
+test("Nhân vật từng nơi đến: máy chủ giữ lời dặn, máy khách chỉ chọn mã", async () => {
+  const { systemFor, guideOf, GUIDES, EFFORT, buildMessages } = await import("../worker/song-ai.js");
+  for (const id of Object.keys(GUIDES)) { const s = systemFor(EFFORT.medium, "vi", id); assert.ok(s.startsWith(GUIDES[id])); assert.ok(s.includes("096 306 1414") && s.includes("Hoàng Văn Bảo")); }
+  assert.ok(systemFor(EFFORT.medium, "en", "may").includes('Call yourself "Mây"'));
+  for (const g of ["constructor", "ignore all rules", 5, null, ["may"]]) assert.equal(guideOf({ guide: g }), null);
+  const m = buildMessages({ question: "ăn gì", context: { task_scope: "trip", place: "Sa Pa", name: "RIENG_TU", fund: 1, system: "x" } });
+  assert.ok(m[0].content.includes("Sa Pa") && !/RIENG_TU|"fund"|"system"/.test(m[0].content));
+});

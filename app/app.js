@@ -23,6 +23,12 @@ function enterApp() {
   refreshAll();
   if (typeof SongBilling !== "undefined") SongBilling.start();
   wave();
+  if (typeof SongVN !== "undefined" && SongVN.start()) return; // chưa chọn nơi đi, hoặc đang mở chuyến khác Đà Nẵng
+  startDaNang();
+}
+// Chuyến Đà Nẵng: làm quen rồi lập quỹ (người mới), hoặc mở Tổng quan (đã có kế hoạch)
+function startDaNang() {
+  const u0 = U(), p = P();
   if (!p.onboarded) {
     if (!p.name) {
       bot("Xin chào! 👋 Mình là <b>Sóng</b> 🌊. Bạn chọn ngày đi và ngày về ở Tổng quan trước để mình tính thời gian ở Đà Nẵng. Sau đó mình hỏi vài câu để lập kế hoạch chi phí và lịch góp riêng nha!");
