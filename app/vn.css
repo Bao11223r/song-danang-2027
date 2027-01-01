@@ -87,7 +87,7 @@
 @media (min-width:700px) { .vn-guides { grid-template-columns:repeat(6,minmax(0,1fr)); } .vn-mine { grid-template-columns:repeat(2,minmax(0,1fr)); } .vn-cover { min-height:200px; } }
 
 /* Nhân vật khác Sóng trong khung chung: thay ảnh Sóng bằng ảnh nhân vật, giữ nguyên bố cục */
-.app[data-own-guide] img[src*="song-mini"], .app[data-own-guide] .fund-sea-mascot img { content:var(--guide-img); object-fit:contain; }
+.app[data-own-guide] img[src*="song-mini"]:not(#journey *), .app[data-own-guide] .fund-sea-mascot img { content:var(--guide-img); object-fit:contain; }
 .app[data-own-guide] .song-hand, .app[data-own-guide] .song-lid, .app[data-own-guide] .fund-sea-eyelid, .app[data-own-guide] .fund-sea-grin { display:none; }
 .app[data-trip="vn"] .fund-sea-scene > :not(.vn-scene) { display:none; }
 .vn-scene { position:absolute; inset:0; display:grid; place-items:center; background:radial-gradient(circle at 50% 85%,color-mix(in oklab,var(--guide) 45%,#fff) 0,var(--guide) 45%,color-mix(in oklab,var(--guide) 45%,#04151e) 100%); }

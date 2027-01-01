@@ -4,7 +4,8 @@
 const VNInfo = (() => {
   const FILES = ["vn-info.js?v=1", "vn-photos.js?v=1"], places = new Map(), items = new Map();
   let wait = null, ok = false;
-  const script = (src) => new Promise((done, fail) => { const s = document.createElement("script"); s.src = src; s.onload = done; s.onerror = () => { s.remove(); fail(Error(src)); }; document.head.append(s); });
+  const have = new Map(); // tệp đã tải xong thì không nạp lại khi thử lần hai
+  const script = (src) => { if (!have.has(src)) have.set(src, new Promise((done, fail) => { const s = document.createElement("script"); s.src = src; s.onload = done; s.onerror = () => { s.remove(); have.delete(src); fail(Error(src)); }; document.head.append(s); })); return have.get(src); };
   // Giá: "free" miễn phí · "?" có phí nhưng chưa rõ · "20-40" nghìn đồng, ước tính · thêm " <url>" nếu đã tra ở nguồn đó
   function price(raw) {
     const [v, url = ""] = String(raw || "").trim().split(/\s+/), m = /^(\d+)(?:-(\d+))?$/.exec(v);
