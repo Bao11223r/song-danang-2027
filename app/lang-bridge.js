@@ -48,6 +48,7 @@ const LangBridge = (() => {
     [/^(?:help|what can you do|how (?:do i|to) use (?:this|song|sóng|the app))\W*$/i, "__help"], [/^(?:edit|change|update) (?:my )?(?:details|info|information|profile|answers)\W*$/i, "__edit"],
     [/^(?:change|switch) (?:my |the )?hotel\W*$/i, "đổi khách sạn"], [/^(?:find|show|suggest|recommend|search|look for)(?: me| us)? (?:a |some |the )?(?:good |cheap )?hotels?\W*$|^hotels?\W*$/i, "__advice:start"],
     [/^(?:change|switch) (?:my |the )?(?:transport|flight|airline)\W*$/i, "__edit:travel"], [/^(?:add (?:it |this )?to (?:my )?calendar|(?:set )?reminders?|remind me)\W*$/i, "liên kết lịch"],
+    [/^(?:show |open |my |the |a )*(?:packing(?: list)?|checklist|what (?:should|do) i (?:pack|bring))\W*$/i, "__kit:prep"], [/^(?:show |open |my |the |a )*(?:phrase ?book|handbook|useful phrases|currency(?: converter)?|exchange rates?|emergency numbers?)\W*$/i, "__kit:book"],
     [/^(?:open )?settings\W*$/i, "__settings"], [/^(?:sign|log) ?out\W*$/i, "__settings"], [/^join (?:the |a )?group\s*:?\s*([a-z0-9]{6})\W*$/i, (h) => "vào nhóm " + h[1].toUpperCase()],
     [/^(?:hi|hello|hey|good (?:morning|afternoon|evening))(?: (?:there|song|sóng))?\W*$/i, "xin chào"], [/^(?:thanks?|thank you|thx|cheers)(?: (?:so|very) much| a lot)?\W*$/i, "cảm ơn"],
   ];

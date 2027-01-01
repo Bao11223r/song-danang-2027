@@ -50,8 +50,9 @@ function itineraryHtml({days,leftovers,unscheduledTotal,contingency,fund,trip}) 
       const total = sum(d, (x) => x.cost);
       return `<div class="day" id="itinerary-day-${i + 1}">
         <div class="day-head"><b>Ngày ${i + 1} · ${phase}</b><span>${date}</span><span class="day-total">${fmt(total)}</span></div>
+        ${SongKit.dayBar(d, trip, trip.firstDay + i * TRIP_DAY)}
         ${d.map((x) => `<div class="slot"><div class="slot-time">${x.label || x.time}</div><div class="item-img thumb" ${x.img ? `data-img="${x.img}"` : ""}><span>${x.emoji}</span></div>
-          <div class="slot-body"><b>${x.title}</b>${x.detail ? `<p>${esc(x.detail)}</p>` : ""}${x.tip ? `<p class="tip">📸 Gợi ý chụp nhóm: ${x.tip}</p>` : ""}</div>
+          <div class="slot-body"><b>${x.title}</b>${x.detail ? `<p>${esc(x.detail)}</p>` : ""}${x.tip ? `<p class="tip">📸 Gợi ý chụp nhóm: ${x.tip}</p>` : ""}${SongKit.slotExtra(x, trip)}</div>
           <div class="slot-cost${x.cost ? "" : " free"}">${x.cost ? fmt(x.cost) : x.kind === "move" || x.kind === "stay" ? "" : ""}</div></div>`).join("")}
       </div>`;
     })
@@ -122,7 +123,7 @@ function renderExplore() {
       </label>` : ""}
       <button class="plan-cost-jump" type="button" data-plan-costs>Chi phí</button>
     </div>
-    <h3>🗓️ Lịch ở Đà Nẵng của ${esc(p.name)}</h3>
+    <div class="plan-title"><h3>🗓️ Lịch ở Đà Nẵng của ${esc(p.name)}</h3><button type="button" data-kit-share>Chia sẻ lịch</button></div>
     ${trip.confirmed ? "" : '<p class="hint">Lịch dự kiến. <button type="button" class="link-btn" id="tripDatesInOverview">Chọn ngày trong Tổng quan</button></p>'}
     ${itineraryHtml(itinerary)}`, true);
   const costs = box.querySelector(".plan-costs");

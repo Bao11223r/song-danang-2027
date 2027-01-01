@@ -21,6 +21,10 @@ tiền góp → `Talk.early` → `understand()` → `Agent.handle` (địa đi�
 
 Quy tắc luôn xử lý tiền (ghi, xóa khoản góp). AI chỉ trả lời câu quy tắc không hiểu, không đụng vào sổ quỹ.
 
+## Lịch trình và đồ dùng chuyến đi
+- `functions/budget.js`: `scheduleTripVisits` xếp điểm vào khung giờ. `TRIP_AREAS` gom điểm cùng khu, `TRIP_OPEN` tránh giờ đóng cửa (khớp với `hours.js`), Cầu Rồng ưu tiên tối thứ Sáu–Chủ nhật. Thêm địa điểm mới phải khai báo khu, `tests/schedule.test.mjs` sẽ báo nếu quên.
+- `trip-kit.js`: ba thẻ con của tab Kế hoạch (Lịch, Chuẩn bị, Sổ tay). Danh sách lưu ở `P().kit`. Tỷ giá lấy từ open.er-api.com, giữ bản gần nhất trên máy để dùng khi mất mạng; phải giữ dòng ghi nguồn.
+
 ## Ngôn ngữ và giao diện
 - Tiếng Việt là bản gốc trong mã. `i18n.js` dịch chữ ngay trên DOM theo từ điển `i18n-en.js` (chỉ tải khi cần). Đổi một câu tiếng Việt thì sửa khóa tương ứng; câu chưa dịch xem bằng `SongI18n.missing()` trong Console.
 - `lang-bridge.js` đổi lệnh tiếng Anh ("add 200k") thành câu tiếng Việt rồi chạy qua luật cũ. Không ghi tiền theo đường riêng.

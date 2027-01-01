@@ -57,7 +57,7 @@ const SongI18n = (() => {
   /* ---------- áp lên trang ---------- */
   function textNode(node) {
     const old = done.get(node);
-    if (old && node.data === old.out) return;
+    if (!node.isConnected || old && node.data === old.out) return;
     if (node.parentElement?.closest(SKIP)) return;
     const src = node.data, out = packs[lang]?.context?.(node) ?? t(src);
     done.set(node, { src, out });

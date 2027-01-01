@@ -52,6 +52,20 @@ const MEAL_CHOICES = {
   dinner: ["haisan", "bethui", "goica", "banhxeo", "banhtrang", "comga", "bunchaca", "oc"],
   snack: ["chelien", "xoaxoa", "kembo", "cafe", "marinacafe", "nuocdua", "banhbeo"],
 };
+// Khu của từng điểm, để xếp các điểm gần nhau vào cùng buổi, đỡ chạy qua lại.
+const TRIP_AREAS = {};
+for (const [area, ids] of Object.entries({
+  center: ["danangmuseum","finearts","cham","chohan","chocon","conga","apec","helio","songhan","dragon","cruise","thuanphuoc"],
+  beach: ["mykhe","phamvandong","loveb","chodemst","art3d","tranthily","rooftop","nuocdua"],
+  sontra: ["sontra","baibut","banco","obama","tiensa","stmarina","dongdinh","ghenhbang","muinghe","sontranight","hoangsa","marinacafe"],
+  south: ["marble","nguhanhvillage"],
+  north: ["namo","haivan","suoiluong","mikazuki","goica"],
+  west: ["bana","thantai","hoaphuthanh"],
+})) for (const id of ids) TRIP_AREAS[id] = area;
+// Giờ mở, đóng cửa (phút trong ngày) của nơi có giờ cố định, khớp với HOURS trong hours.js.
+const TRIP_OPEN = {marble:[420,1050], cham:[420,1020], finearts:[480,1020], art3d:[540,1200], chohan:[360,1140], helio:[1020,1350], chodemst:[1080,1440]};
+const fireNight = day => [0,5,6].includes(new Date(day).getUTCDay());
+
 // Dùng giá tham khảo theo thứ nếu danh mục có đủ hai mức giá.
 function tripVisitPrice(item, day) {
   const weekday = day === null ? 0 : new Date(day).getUTCDay();
@@ -61,8 +75,11 @@ function tripVisitPrice(item, day) {
 function scheduleTripVisits(trip, catalog, plan) {
   const quantities = {...plan};
   const items = new Map(catalog.map(item => [item.id, item]));
-  const take = ids => {
-    const id = ids.find(id => quantities[id] > 0 && items.has(id));
+  let area = "";
+  // Ưu tiên điểm cùng khu với điểm vừa đi; không có thì theo thứ tự gợi ý.
+  const take = (ids, open = () => true) => {
+    const ready = ids.filter(id => quantities[id] > 0 && items.has(id) && open(id));
+    const id = (area && ready.find(id => TRIP_AREAS[id] === area)) || ready[0];
     if (!id) return null;
     quantities[id]--;
     return items.get(id);
@@ -73,16 +90,28 @@ function scheduleTripVisits(trip, catalog, plan) {
   const general = catalog.filter(item => ["place","photo"].includes(item.cat) &&
     !long.has(item.id) && !VISIT_SLOTS.sunrise.includes(item.id) &&
     !VISIT_SLOTS.evening.includes(item.id) && item.id !== "mykhe").map(item => item.id);
+  // Cầu Rồng chỉ phun lửa tối thứ Sáu, thứ Bảy, Chủ nhật: để dành cho đêm đó nếu chuyến đi có.
+  const evenings = [];
+  if (trip.confirmed) for (let day = trip.firstDay; day <= trip.lastDay; day += TRIP_DAY)
+    if (fireNight(day) && tripDaySlots(trip, day).fits(20 * 60, 90)) evenings.push(day);
   const days = [];
   for (let day = trip.firstDay; day <= trip.lastDay; day += TRIP_DAY) {
     const {fits, meals} = tripDaySlots(trip, day);
     const visits = [];
+    area = "";
     const put = (minute, length, item, label = "", meal = "") => {
       if (item || meal) visits.push({minute,length,item,label,meal,
         price:item ? tripVisitPrice(item, trip.confirmed ? day : null) : (trip.confirmed ? MEAL_ESTIMATES[meal] : 0)});
     };
     const activity = (minute, length, ids) => {
-      if (fits(minute, length)) put(minute, length, take(ids));
+      if (!fits(minute, length)) return;
+      const item = take(ids, id => {
+        const hours = TRIP_OPEN[id];
+        if (hours && (minute < hours[0] || minute + length > hours[1])) return false;
+        return id !== "dragon" || !evenings.length || evenings.includes(day) || !trip.confirmed;
+      });
+      if (item && TRIP_AREAS[item.id]) area = TRIP_AREAS[item.id];
+      put(minute, length, item);
     };
     const full = fits(8 * 60, 8 * 60 + 30) && take(fullDay);
     const waterPark = !full && fits(9 * 60, 7 * 60 + 30) && take(["mikazuki"]);

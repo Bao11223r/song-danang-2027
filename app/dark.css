@@ -560,6 +560,31 @@ html[data-theme=dark] #overview .trip-dates .trip-date-summary{border:0;border-t
 html[data-theme=dark] #overview .trip-dates[data-trip-dates-ready]:not([data-trip-dates-editing]) .trip-date-summary{border:0}
 html[data-theme=dark] #overview .trip-more{border:0;background:none;box-shadow:none}
 html[data-theme=dark] #overview .trip-more summary{background:none;box-shadow:none;color:#99d1dc}
+html[data-theme=dark] .kit-list li{border-top:1px solid #354447}
+html[data-theme=dark] .kit-list li:first-child{border-top:0}
+html[data-theme=dark] .kit-list :checked + span{color:#9ab1bb}
+html[data-theme=dark] .kit-list li > button{border:0;background:none;color:#9ab1bb}
+html[data-theme=dark] .kit-add input{border:1px solid #314548}
+html[data-theme=dark] .kit-add button{border:0;background:#006e6e;color:#fff}
+html[data-theme=dark] .kit-sos a{background:#14242a;color:#ffa597}
+html[data-theme=dark] .kit-phrases{border-top:1px solid #354447}
+html[data-theme=dark] .kit-phrases summary{color:#99d1dc}
+html[data-theme=dark] .kit-phrases small{color:#a2bcc8}
+html[data-theme=dark] .kit-phrases i{color:#a2bcc8}
+html[data-theme=dark] .kit-phrases button{border:0;background:#15252b}
+html[data-theme=dark] .kit-dialect li{border-top:1px solid #354447}
+html[data-theme=dark] .kit-money label{color:#a5c2d1}
+html[data-theme=dark] .kit-money input{border:1px solid #314548}
+html[data-theme=dark] .kit-money select{border:1px solid #314548;background:#112126}
+html[data-theme=dark] #overview .kit-card button{border:1px solid #314548;background:#112126;color:#9dd2e1}
+html[data-theme=dark] .day-route{color:#a5c2d1}
+html[data-theme=dark] .day-route a,html[data-theme=dark] .slot-map{color:#99d1dc}
+html[data-theme=dark] .day-route a{border:1px solid #314548;background:#112126}
+html[data-theme=dark] .slot-note{color:#ebb284}
+html[data-theme=dark] .plan-title button{border:1px solid #314548;background:#112126;color:#99d1dc}
+html[data-theme=dark] .day-free{background:#142429}
+html[data-theme=dark] .day-free button{border:1px solid #314548;background:#112126;color:#99d1dc}
+html[data-theme=dark] #kitBody .hint a{color:#99d1dc}
 
 /* ---------- chỉnh tay ---------- */
 html[data-theme=dark]{color-scheme:dark;background:#08151c}

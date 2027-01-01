@@ -1,0 +1,59 @@
+/* Kế hoạch: thanh chuyển Lịch / Chuẩn bị / Sổ tay và nội dung của chúng (trip-kit.js) */
+#kitNav { position:relative; margin-bottom:var(--layout-gap); }
+#kitNav[hidden], #kitBody[hidden], #exploreBody[hidden] { display:none; }
+#kitBody { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--layout-gap); }
+#kitBody .card { margin:0; }
+#kitBody h3 { margin:0 0 8px; font-size:16px; }
+.kit-progress { display:grid; gap:6px; }
+.kit-progress progress { width:100%; height:10px; accent-color:#0b8a8a; }
+.kit-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--layout-gap); align-items:start; }
+.kit-list { list-style:none; margin:0; padding:0; }
+.kit-list li { display:flex; align-items:center; border-top:1px solid #e3eff1; }
+.kit-list li:first-child { border-top:0; }
+.kit-list label { flex:1; display:flex; align-items:center; gap:12px; min-height:44px; padding:6px 0; cursor:pointer; line-height:1.35; }
+.kit-list input { flex:none; width:22px; height:22px; margin:0; accent-color:#0b8a8a; }
+.kit-list :checked + span { color:#6b8793; text-decoration:line-through; }
+.kit-list li > button { width:44px; height:44px; border:0; background:none; color:#6b8793; font-size:20px; cursor:pointer; }
+.kit-add { display:flex; gap:8px; margin-top:8px; }
+.kit-add input { flex:1; min-width:0; min-height:44px; padding:8px 12px; border:1px solid #cce4e8; border-radius:12px; font-size:16px; }
+.kit-add button { min-height:44px; padding:8px 16px; border:0; border-radius:12px; background:#006e6e; color:#fff; font-weight:600; cursor:pointer; }
+.kit-sos { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.kit-sos a { display:grid; gap:2px; padding:12px 8px; border-radius:14px; background:#fff0ee; color:#a3261b; text-align:center; text-decoration:none; }
+.kit-sos a:last-child { grid-column:1/-1; }
+.kit-sos b { font-size:18px; }
+.kit-sos span { font-size:13px; }
+.kit-phrases { border-top:1px solid #e3eff1; }
+.kit-phrases summary { min-height:44px; display:flex; align-items:center; font-weight:600; color:#075c69; cursor:pointer; }
+.kit-phrases ul, .kit-dialect { list-style:none; margin:0; padding:0; }
+.kit-phrases li { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:6px 0; }
+.kit-phrases li span { display:grid; }
+.kit-phrases small { color:#547280; font-size:13px; }
+.kit-phrases b { font-size:17px; }
+.kit-phrases i { color:#547280; font-size:13px; }
+.kit-phrases button { flex:none; width:44px; height:44px; border:0; border-radius:50%; background:#e6f3f5; font-size:18px; cursor:pointer; }
+.kit-dialect { display:grid; grid-template-columns:1fr 1fr; gap:0 20px; }
+.kit-dialect li { display:flex; justify-content:space-between; gap:8px; padding:7px 0; border-top:1px solid #e3eff1; }
+.kit-tips { margin:0; padding-left:20px; line-height:1.5; }
+.kit-tips li + li { margin-top:6px; }
+.kit-money { display:grid; gap:10px; }
+.kit-money label { display:grid; grid-template-columns:minmax(0,1fr); gap:4px; font-size:13px; color:#456778; }
+.kit-money label span { display:flex; align-items:center; gap:8px; }
+.kit-money input { flex:1 1 0; width:0; min-width:0; min-height:46px; padding:8px 12px; border:1px solid #cce4e8; border-radius:12px; font-size:18px; font-weight:600; }
+.kit-money select { flex:none; width:auto; min-height:46px; padding:8px; border:1px solid #cce4e8; border-radius:12px; background:#fff; font-size:16px; }
+.kit-card { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 12px; align-items:center; }
+#overview .kit-card :is(h3,p) { margin:0; }
+#overview .kit-card button { grid-area:1/2/3; margin:0; min-height:44px; padding:8px 16px; border:1px solid #cce4e8; border-radius:12px; background:#fff; color:#065768; font-weight:600; cursor:pointer; }
+.day-route { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 12px; padding:8px 0; font-size:14px; color:#456778; }
+.day-route a, .slot-map { display:inline-flex; align-items:center; color:#075c69; font-weight:600; text-decoration:none; }
+.day-route a { min-height:36px; padding:4px 12px; border:1px solid #cce4e8; border-radius:12px; background:#fff; }
+.slot-map { display:inline-flex; min-height:28px; font-size:13px; }
+.slot-note { margin:4px 0 0; font-size:13px; font-weight:600; color:#8a4b00; }
+.plan-title { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
+.plan-title button { min-height:36px; padding:4px 12px; border:1px solid #cce4e8; border-radius:12px; background:#fff; color:#075c69; font-weight:600; cursor:pointer; }
+.day-free { padding:8px 12px; margin:0 0 4px; border-radius:12px; background:#eef8f8; font-size:14px; }
+.day-free p { margin:0 0 6px; }
+.day-free div { display:flex; flex-wrap:wrap; gap:6px; }
+.day-free button { min-height:36px; padding:4px 12px; border:1px solid #cce4e8; border-radius:12px; background:#fff; color:#075c69; font-weight:600; font-size:13px; cursor:pointer; }
+@media (min-width:700px) { .kit-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (min-width:1000px) { #overview .board .kit-card { grid-column:1/-1; } }
+#kitBody .hint a { color:#075c69; }
