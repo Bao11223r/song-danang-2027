@@ -5,7 +5,7 @@ import re, subprocess, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 BASE = next((a for a in sys.argv[1:] if not a.startswith("-")), "origin/main"); CHECK = "--check" in sys.argv
-HOLD = ["app/index.html", "app/prefs.js", "app/vn-load.js", "app/i18n.js", "sw.js"]  # các tệp có ghi địa chỉ kèm phiên bản
+HOLD = ["app/index.html", "app/vote.html", "app/prefs.js", "app/vn-load.js", "app/i18n.js", "sw.js"]  # các tệp có ghi địa chỉ kèm phiên bản
 def old(path):
     r = subprocess.run(["git", "show", f"{BASE}:{path}"], cwd=ROOT, capture_output=True); return r.stdout if r.returncode == 0 else None
 REF = re.compile(r"((?:[\w./-]+/)?[\w.-]+\.(?:js|css|webp|jpg|png|svg))\?v=(\d+)")

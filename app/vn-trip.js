@@ -12,7 +12,7 @@ const SongTrip = (() => {
   const gname = () => VN_GUIDES[guide()].name;
   const home = () => E.origin(P().from)?.name || (place() ? L("nơi xuất phát", "your starting city") : "Hà Nội");
   const spot = () => { const p = place(); return p ? { lat: p.lat, lon: p.lon } : { lat: 16.0544, lon: 108.2022 }; };
-  const goodMonths = (p) => { const s = new Set(p.months), runs = []; for (let m = 1; m <= 12; m++) if (s.has(m) && !s.has((m + 10) % 12 + 1)) { let e = m; while (s.has(e % 12 + 1) && e % 12 + 1 !== m) e = e % 12 + 1; runs.push(m === e ? `tháng ${m}` : `tháng ${m}–${e}`); } return runs.join(" và ") || "quanh năm"; };
+  const goodMonths = E.goodMonths;
 
   /* ---------- cất và lấy chuyến ---------- */
   const pack = () => { const u = U(), p = P(), o = { u: {}, p: {} }; for (const k of U_KEYS) if (u[k] !== undefined) o.u[k] = u[k]; for (const k of P_KEYS) if (p[k] !== undefined) o.p[k] = p[k]; return o; };

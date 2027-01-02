@@ -3,8 +3,12 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() {
+    // Khách vào bình chọn bằng link có phiên ẩn danh: chỉ dùng được phần polls, mọi chỗ khác coi như chưa đăng nhập.
+    function guest() {
       return request.auth != null;
+    }
+    function signedIn() {
+      return guest() && request.auth.token.firebase.sign_in_provider != 'anonymous';
     }
     function grp(code) {
       return get(/databases/$(database)/documents/groups/$(code)).data;
@@ -59,6 +63,47 @@ service cloud.firestore {
       match /approved/{uid} {
         allow get: if signedIn() && (request.auth.uid == uid || owner(code));
         allow create, update, delete: if signedIn() && owner(code);
+      }
+    }
+    // Bình chọn nơi và ngày đi (app/vote.js). Mã 12 ký tự trong link là thứ duy nhất cho phép vào.
+    match /polls/{code} {
+      function poll() {
+        return get(/databases/$(database)/documents/polls/$(code)).data;
+      }
+      function inPoll() {
+        return guest() && exists(/databases/$(database)/documents/polls/$(code)/people/$(request.auth.uid));
+      }
+      function pollOwner() {
+        return signedIn() && poll().ownerUid == request.auth.uid;
+      }
+      function okPoll(d) {
+        return d.keys().hasOnly(['ownerUid','ownerName','name','from','days','status','locked','place','start','end','group','createdAt'])
+          && d.name is string && d.name.size() > 0 && d.name.size() <= 40 && d.ownerName is string && d.ownerName.size() <= 30
+          && d.from is string && d.from.size() <= 20 && d.days is int && d.days >= 1 && d.days <= 10
+          && d.locked is bool && d.status in ['open','done'] && d.createdAt is int
+          && d.place is string && d.place.size() <= 30 && d.start is string && d.start.size() <= 10 && d.end is string && d.end.size() <= 10
+          && d.group is string && d.group.matches('^([A-Z0-9]{6})?$');
+      }
+      function okPerson(d) {
+        return d.keys().hasOnly(['name','picks','up']) && d.name is string && d.name.size() > 0 && d.name.size() <= 30
+          && d.picks is string && d.picks.size() <= 2000 && d.up is int;
+      }
+      allow get: if guest();
+      allow create: if signedIn() && code.matches('^[A-Z0-9]{12}$') && request.resource.data.ownerUid == request.auth.uid && request.resource.data.status == 'open' && okPoll(request.resource.data);
+      allow update: if signedIn() && resource.data.ownerUid == request.auth.uid && request.resource.data.ownerUid == resource.data.ownerUid && request.resource.data.createdAt == resource.data.createdAt && okPoll(request.resource.data);
+      match /people/{uid} {
+        allow read: if inPoll();
+        allow create: if guest() && request.auth.uid == uid && poll().status == 'open' && (poll().locked == false || poll().ownerUid == uid) && okPerson(request.resource.data);
+        allow update: if guest() && request.auth.uid == uid && poll().status == 'open' && okPerson(request.resource.data);
+        allow delete: if guest() && (request.auth.uid == uid || pollOwner());
+      }
+      // kind: thêm loại bình chọn mới (ví dụ món ăn) thì thêm vào đây và vào KINDS ở vote.js
+      match /options/{id} {
+        allow read: if inPoll();
+        allow create: if inPoll() && poll().status == 'open' && id.matches('^(p-[a-z0-9]{2,20}|d-[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{4}-[0-9]{2}-[0-9]{2})$')
+          && request.resource.data.keys().hasOnly(['kind','by','byName','cost','at']) && request.resource.data.kind in ['place','date'] && request.resource.data.by == request.auth.uid
+          && request.resource.data.byName is string && request.resource.data.byName.size() <= 30 && request.resource.data.cost is int && request.resource.data.cost >= 0 && request.resource.data.cost < 1000000000 && request.resource.data.at is int;
+        allow delete: if inPoll() && poll().status == 'open' && (pollOwner() || resource.data.by == request.auth.uid);
       }
     }
     match /legacy/{key} {

@@ -226,7 +226,8 @@ const VNEngine = (() => {
     return { visits: out, left: list.map((_, i) => i).filter((i) => !where.has(i)) };
   }
   const monthly = (total, paid, start, today = new Date()) => { const left = Math.max(0, total - paid), d = start ? Math.ceil((new Date(start + "T00:00:00") - today) / 864e5) : 0, months = Math.max(1, Math.floor(d / 30)); return { left, days: d, months, each: Math.ceil(left / months / 1e4) * 1e4 }; };
-  return { norm, parse, find, cost, travel, options, best, ride, tickets, charges, visit, times, remember, arrange, monthly, byId, origin, km, LEVELS };
+  const goodMonths = (p) => { const s = new Set(p.months), runs = []; for (let m = 1; m <= 12; m++) if (s.has(m) && !s.has((m + 10) % 12 + 1)) { let e = m; while (s.has(e % 12 + 1) && e % 12 + 1 !== m) e = e % 12 + 1; runs.push(m === e ? `tháng ${m}` : `tháng ${m}–${e}`); } return runs.join(" và ") || "quanh năm"; };
+  return { norm, parse, find, goodMonths, cost, travel, options, best, ride, tickets, charges, visit, times, remember, arrange, monthly, byId, origin, km, LEVELS };
 })();
 
 /* VNPlan: ngày đi, dự toán và lịch của chuyến ngoài Đà Nẵng, trả về đúng khuôn của tripWindow và calculateBudget (functions/budget.js),

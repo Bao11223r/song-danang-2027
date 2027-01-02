@@ -61,7 +61,7 @@ const SONG_SYSTEM = {
   keys: {
     person: ["name", "age", "ageAnswer", "occupation", "sources", "income", "incomeAnswer", "freq", "payday", "paydayAnswer", "gender", "styles", "budget", "stay", "noSeafood", "from", "trip", "trips", "groupNotify", "diagOn", "theme", "lang", "wish"],
     trip: ["departDate", "returnDate", "departTime", "returnTime", "travel", "carrier", "lodging", "room", "roomAnswer", "transport", "bana", "gear", "gearAmt", "gearAmtAnswer", "shopping", "shopAmt", "shopAmtAnswer", "months", "monthsAnswer", "kit", "onboarded", "edits", "days", "people", "watchAck", "hotelNudgeAt"],
-    personData: ["profile", "tripBox", "dialog", "feedback", "tiktok", "talk", "logins", "calendarId", "exec"],
+    personData: ["profile", "tripBox", "dialog", "feedback", "tiktok", "talk", "logins", "calendarId", "exec", "polls"],
     tripData: ["role", "contributions", "plan", "shifts", "expenses", "group", "groupSeen", "votes", "vote", "fundArchive", "customPlaces", "createdAt", "calendarLink", "tripMoment"],
   },
   // Việc người dùng nhờ được bằng lời. vn: chỉ dùng ở nơi chưa có bảng giá (ngoài Đà Nẵng).
