@@ -55,7 +55,7 @@ def test_kham_pha_du_anh_gia_mo_ta(app):
     p.wait_for_timeout(400); assert p.locator("#menuBody .menu-card").count() == c.js("CATALOG.length")
     head = p.inner_text("#vxHead"); assert "Khám phá Sa Pa" in head and "Cách Đà Nẵng rất xa" in head  # mô tả không bị đổi tên nơi khác
     for w in ("Mùa đẹp", "Chi một ngày", "Đi lại tại chỗ", "Quà mang về", "Lưu ý", "ước tính"): assert w in head, w
-    assert price(p, "sapa-s0") == "70.000đ đã tra nguồn ↗" and p.get_attribute("#discovery-vn-sapa-s0 .vx-price a", "href") == "https://example.com/gia-ve"
+    assert price(p, "sapa-s0") == "70.000đ (đã tra)" and p.locator(".vx-price a").count() == 0
     assert price(p, "sapa-s1") == "khoảng 40.000–60.000đ (ước tính)" and price(p, "sapa-s2") == "Miễn phí" and price(p, "sapa-s3") == "Có vé, chưa rõ giá"
     assert price(p, "sapa-f1") == "Chưa rõ giá" and p.locator(".vx-desc b").count() == 0
     assert p.locator(".vx-gifts a").count() == 3 and p.get_attribute("#discovery-vn-sapa-s0 .vx-desc", "lang") == "vi"
@@ -120,7 +120,7 @@ def test_luoi_di_dau(app):
 def test_tieng_anh(app):
     c, p, _ = start(app, "vx5"); assert until(c, "VNInfo.ready"); p.locator("#discovery-vn-sapa-f0").scroll_into_view_if_needed(); assert until(c, "document.querySelector('#discovery-vn-sapa-f0 .vx-about')")
     c.js("SongI18n.set('en')"); p.wait_for_timeout(700); assert p.text_content("#discovery-vn-sapa-f0 .vx-about") == "Illustrative photo"
-    text = " ".join(p.text_content("#menu").split()); assert all(w in text for w in ("Explore Sa Pa", "Best time", "about ₫40,000–60,000 (estimate)", "Ticketed, price unknown", "source checked", "In plan", "Cách Đà Nẵng rất xa"))
+    text = " ".join(p.text_content("#menu").split()); assert all(w in text for w in ("Explore Sa Pa", "Best time", "about ₫40,000–60,000 (estimate)", "Ticketed, price unknown", "checked", "In plan", "Cách Đà Nẵng rất xa"))
     for vi in ("Miễn phí", "Nên đi", "Thêm vào lịch", "Sắp theo", "Quà mang về"): assert vi not in text, vi
     p.set_viewport_size({"width": 320, "height": 800}); assert c.js("document.querySelector('#menu').scrollWidth<=document.querySelector('#menu').clientWidth+1") and app.errors == []
 

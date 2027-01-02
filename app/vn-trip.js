@@ -203,7 +203,6 @@ const SongTrip = (() => {
   const NEAR = ["hoian", "hue", "bachma"]; // đi trong ngày từ Đà Nẵng được
   let goal = null;
   function elsewhere(raw) {
-    if (SongPrice.command(raw)) return true;
     const m = /^__(near|open):([a-z]+)$/.exec(raw), to = m ? E.byId(m[2]) : raw.startsWith("__") || !P().onboarded ? null : other(raw); if (!to) return false;
     if (m?.[1] === "open") { SongVN.choose(to.id, goal?.id === to.id ? goal.q : null, { stay: true }); goal = null; return true; }
     if (m) { goal = null; bot(L(`Ừ, giữ nguyên chuyến ${name()}. Nếu muốn ghé ${to.name}, bạn mở Khám phá để thêm điểm, hoặc nhắn tên điểm kèm chữ “thêm”.`, `OK, your ${name()} trip stays as it is. To visit ${to.name}, add a place under Explore.`), menuChips()); return true; }

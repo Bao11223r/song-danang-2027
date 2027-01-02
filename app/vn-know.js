@@ -185,7 +185,7 @@ const VNKnow = (() => {
       if (keys.length > 1) return lead(want.has("compare") ? versus(keys, en) : want.has("price") || want.has("free") ? "\n" + keys.map((x) => `• ${x.name}: ${priceText(x, en)}.`).join("\n") : "\n" + keys.slice(0, 4).map((x) => "• " + tell(x, en)).join("\n"));
       const x = keys[0], d = info(x), out = [];
       if (want.has("hours")) out.push(L(`Mình chưa có giờ mở cửa đã kiểm tra của ${x.name}, bạn xem lại ở trang chính thức trước khi đi.`, `I don't have checked opening hours for ${x.name}. Please look at its official page before you go.`));
-      if (want.has("price") || want.has("free")) out.push(`${x.name}: ${priceText(x, en)}.` + (basis(x) && d.price.lo != null && !d.price.free ? " " + dot(viNote(basis(x), en, d)) : "") + (d?.price?.url ? " " + L("Giá có thể đổi, bạn xem lại trước khi đi.", "Prices change, so check before you go.") : ""));
+      if (want.has("price") || want.has("free")) out.push(`${x.name}: ${priceText(x, en)}.` + (basis(x) && d.price.lo != null && !d.price.free ? " " + dot(viNote(basis(x), en, d)) : "") + (d?.price?.url ? " " + L("Giá có thể đổi theo thời điểm.", "Prices can change over time.") : ""));
       if (want.has("when") || want.has("hours") || want.has("season")) { if (d?.when) out.push(L(`Nên đi ${x.short}: ${low1(dot(d.when))}`, `Best time for ${x.short}: ${q2(d)}.`)); else if (want.has("when") && !want.has("hours")) out.push(L(`Mình chưa có ghi chú về giờ đẹp của ${x.name}.`, `I don't have a note on the best time for ${x.name}.`)); if (want.has("season") && o.season) out.push(o.season(text)); }
       if (!out.length) { out.push(tell(x, en)); if (want.has("where")) out.push(L(...TRY_MAP)); }
       return lead(out.join(" "));

@@ -66,6 +66,9 @@ class App:
                 if r.request.method == "OPTIONS":
                     return r.fulfill(status=204, headers={"access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*"})
                 body = json.loads(r.request.post_data)
+                # App tự tra giá ở chế độ nền: bài nào không kiểm việc đó thì trả "không thấy"
+                if body.get("action") == "price" and not getattr(ai, "price", False):
+                    return r.fulfill(status=200, content_type="application/json", headers={"access-control-allow-origin": "*"}, body='{"none":true}')
                 self.ai_calls.append({"body": body, "auth": r.request.headers.get("authorization")})
                 out = ai(body)
                 if out is None: return r.fulfill(status=502, headers={"access-control-allow-origin": "*"}, body="{}")

@@ -173,7 +173,7 @@ Trả lời bằng tiếng Việt, xưng "${GUIDES[id].name}", gọi người d�
 ${COMMON}
 Dùng dữ liệu trong Bối cảnh trước, rồi mới tới hiểu biết chung về du lịch Việt Nam:
 - "details": mô tả, giá, lúc nên đi của các mục liên quan. "about_place": giới thiệu, đi lại, quà, lưu ý. "sights", "foods": danh sách có trong app. "talking_about": điều đang nói tới, dùng để hiểu "cái đó", "giá bao nhiêu".
-- Giá ghi "đã tra" thì nói là giá đã tra và nên xem lại trước khi đi; ghi "ước tính" thì phải nói là ước tính; "chưa rõ", "chưa có giá" hoặc không có trong Bối cảnh thì nói chưa có giá, không đoán số.
+- Giá ghi "đã tra" thì nói là giá đã tra; ghi "ước tính" thì phải nói là ước tính; "chưa rõ", "chưa có giá" hoặc không có trong Bối cảnh thì nói chưa có giá, không đoán số.
 - "plan", "fund", "paid", "estimate" (ước tính của app) là trạng thái chuyến đang mở: nói về tiền và lịch thì dùng đúng các số này. "other_trips" là chuyến khác của người dùng.`;
 export const systemFor = (effort, lang, guide = null, map = true) => (guide ? guideSystem(guide) : SYSTEM) + (map ? "\n" + SONG_SYSTEM.describe(guide || "song", Boolean(guide)) : "") + "\n" + effort.style + (typeof lang === "string" && lang && lang !== "vi" ? "\n" + (guide ? FOREIGN.replace('"Sóng"', `"${GUIDES[guide].name}"`) : FOREIGN) : "");
 async function ask(env, messages, p = plan({}), lang, guide = null, map = true) {
@@ -337,7 +337,7 @@ export async function findPrice(env, uid, input, now = new Date()) {
   if (!name || !place || !/^[a-z]+-[sf]\d{1,2}$/.test(key)) return [{ error: "body" }, 400];
   const cache = typeof caches !== "undefined" ? caches.default : null, url = `https://song-price.invalid/v1/${key}?n=${encodeURIComponent(name)}&p=${encodeURIComponent(place)}`;
   const hit = await cache?.match(url).catch(() => null); if (hit) return [await hit.json(), 200];
-  const day = now.toISOString().slice(0, 10), k = uid + day, n = priceCount.get(k) || 0; if (n >= (+env.PRICE_LIMIT || 20)) return [{ error: "limit" }, 429];
+  const day = now.toISOString().slice(0, 10), k = uid + day, n = priceCount.get(k) || 0; if (n >= (+env.PRICE_LIMIT || 40)) return [{ error: "limit" }, 429];
   if (priceCount.size > 5000) priceCount.clear(); priceCount.set(k, n + 1);
   const r = await fetch("https://api.tavily.com/search", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + env.TAVILY_API_KEY },
     body: JSON.stringify({ query: food ? `giá ${name} ở ${place} bao nhiêu một phần ${now.getFullYear()}` : `giá vé ${name} ${place} ${now.getFullYear()} người lớn khách Việt Nam`, search_depth: "basic", max_results: 8, country: "vietnam", topic: "general" }) });
@@ -353,7 +353,7 @@ Cần: ${food ? `giá một phần món "${name}" ở ${place}` : `giá vé vào
     }
   }
   out = out ? { ...out, at: day } : { none: true, at: day };
-  try { await cache?.put(url, new Response(JSON.stringify(out), { headers: { "Content-Type": "application/json", "Cache-Control": `max-age=${out.none ? 86400 : 604800}` } })); } catch {}
+  try { await cache?.put(url, new Response(JSON.stringify(out), { headers: { "Content-Type": "application/json", "Cache-Control": `max-age=${out.none ? 86400 : 2592000}` } })); } catch {}
   return [out, 200];
 }
 

@@ -20,7 +20,7 @@ const SongExplore = (() => {
     if (url(x.url)) return { tone: "real", text: range(x.lo, x.hi), note: "", url: url(x.url) };
     return { tone: "guess", text: L("khoảng ", "about ") + range(x.lo, x.hi), note: L("ước tính", "estimate"), url: "" };
   }
-  const priceHtml = (key) => { const x = price(key); return `<b>${x.text}</b>${x.note ? ` <small>(${x.note})</small>` : ""}${x.url ? ` <a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${L("đã tra nguồn", "source checked")} ↗</a>` : ""}`; };
+  const priceHtml = (key) => { const x = price(key); return `<b>${x.text}</b>${x.note ? ` <small>(${x.note})</small>` : ""}${x.url ? ` <small>(${L("đã tra", "checked")})</small>` : SongPrice.waiting(key.replace(/^vn-/, "")) ? ` <small role="status">${L("AI đang tra giá…", "AI is checking the price…")}</small>` : ""}`; };
   const kind = (key) => KINDS[VNInfo.item(key)?.kind];
   const gifts = (p) => (VNInfo.place(p.id)?.gifts || "").split(/[,;]\s*/).map((x) => x.trim().replace(/\.$/, "")).filter(Boolean);
   const mapOf = (text) => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(text);
@@ -73,8 +73,6 @@ const SongExplore = (() => {
         ${i?.desc ? `<p class="vx-desc" lang="${i.lang}">${esc(i.desc)}</p>` : ""}
         ${i?.when ? `<p class="vx-when"><b>🕒 ${L("Nên đi", "Go")}:</b> <span lang="${i.lang}">${esc(i.when)}</span></p>` : ""}
         ${VNInfo.ready || !asking ? `<p class="vx-price" data-tone="${pr.tone}">${priceHtml(x.id)}</p>` : `<p class="vx-price" data-tone="wait">${L("Đang tải giá…", "Loading price…")}</p>`}
-        ${SongPrice.cardHtml(x.id)}
-        ${VNInfo.photoLink(x.id) ? `<a class="vx-src" href="${esc(VNInfo.photoLink(x.id))}" target="_blank" rel="noopener noreferrer">📷 ${L("Xem ảnh tại nguồn", "See photos at source")}<span class="discovery-visually-hidden">: ${name}</span></a>` : ""}
       </div>
       <div class="vx-actions" ${NOTE}>${planBtn(x.id)}
         <button type="button" data-ask-place="${x.id}">${L("Hỏi", "Ask")} ${SongTrip.gname()}<span class="discovery-visually-hidden"> ${L("về", "about")} ${name}</span></button>
