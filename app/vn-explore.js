@@ -73,6 +73,7 @@ const SongExplore = (() => {
         ${i?.desc ? `<p class="vx-desc" ${VI}>${esc(i.desc)}</p>` : ""}
         ${i?.when ? `<p class="vx-when"><b>🕒 ${L("Nên đi", "Go")}:</b> <span ${VI}>${esc(i.when)}</span></p>` : ""}
         ${VNInfo.ready || !asking ? `<p class="vx-price" data-tone="${pr.tone}">${priceHtml(x.id)}</p>` : `<p class="vx-price" data-tone="wait">${L("Đang tải giá…", "Loading price…")}</p>`}
+        ${VNInfo.photoLink(x.id) ? `<a class="vx-src" href="${esc(VNInfo.photoLink(x.id))}" target="_blank" rel="noopener noreferrer">📷 ${L("Xem ảnh tại nguồn", "See photos at source")}<span class="discovery-visually-hidden">: ${name}</span></a>` : ""}
       </div>
       <div class="vx-actions" ${NOTE}>${planBtn(x.id)}
         <button type="button" data-ask-place="${x.id}">${L("Hỏi", "Ask")} ${SongTrip.gname()}<span class="discovery-visually-hidden"> ${L("về", "about")} ${name}</span></button>

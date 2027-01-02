@@ -771,6 +771,7 @@ html[data-guide]:not([data-theme=dark]){--layout-gap:12px;--layout-surface:#faff
 :where(html[data-guide]:not([data-theme=dark])) .vx-back{border:0;background:#fff;color:oklch(from #075c69 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .vx-strip b{color:oklch(from #123e52 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .vx-strip small{color:oklch(from #4a6876 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vx-src{color:oklch(from #00677a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) #journey .vt-bar button{border:1px solid oklch(from #c8e0e5 l calc(c*1.25) var(--gh));background:#fff;color:oklch(from #123e52 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) :is(.vt-bar,.vt-row,.vt-empty,.vt-heart,.vt-nav) svg{fill:none;stroke:currentColor}
 :where(html[data-guide]:not([data-theme=dark])) .vt-count{background:oklch(from #006e6e l calc(c*1.25) var(--gh));color:#fff}

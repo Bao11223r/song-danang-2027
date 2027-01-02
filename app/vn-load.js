@@ -49,5 +49,7 @@ const VNInfo = (() => {
     const src = name.endsWith(".webp") ? `https://commons.wikimedia.org/wiki/Special:FilePath/${e}?width=${w}` : `https://upload.wikimedia.org/wikipedia/commons/thumb/${h[0]}/${h}/${e}/${w}px-${e}`;
     return { src, page: "https://commons.wikimedia.org/wiki/File:" + e, by, license: LICENSE[license], about };
   }
-  return { load, get ready() { return ok; }, place: (id) => localize(places.get(id), enPlaces.get(id)), item: (id) => localize(items.get(key(id)), enItems.get(key(id))), photo, price, parse, parseEn };
+  // Trang có ảnh đúng nơi đó: chỉ dùng khi chưa có ảnh đúng
+  const photoLink = (id) => { if (!ok || typeof VN_PHOTO_LINKS === "undefined") return ""; const x = photo(id, 250); return x && !x.about ? "" : VN_PHOTO_LINKS[key(id)] || ""; };
+  return { load, get ready() { return ok; }, place: (id) => localize(places.get(id), enPlaces.get(id)), item: (id) => localize(items.get(key(id)), enItems.get(key(id))), photo, photoLink, price, parse, parseEn };
 })();
