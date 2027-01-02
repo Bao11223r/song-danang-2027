@@ -682,6 +682,59 @@ html[data-theme=dark] #journey .vx-line{color:#abc8d4}
 html[data-theme=dark] .vx-back{border:0;background:#112126;color:#99d1dc}
 html[data-theme=dark] .vx-strip b{color:#b6daee}
 html[data-theme=dark] .vx-strip small{color:#a7c1cd}
+html[data-theme=dark] #journey .vt-bar button{border:1px solid #314549;background:#112126;color:#b6daee}
+html[data-theme=dark] :is(.vt-bar,.vt-row,.vt-empty,.vt-heart,.vt-nav) svg{fill:none;stroke:currentColor}
+html[data-theme=dark] .vt-count{background:#006e6e;color:#fff}
+html[data-theme=dark] #journey .vt-row button{border:1px solid #314549;background:#112126;color:#b6daee}
+html[data-theme=dark] :is(.vt-row [aria-pressed="true"],.vt-heart[aria-pressed="true"]) svg{fill:hsl(352 73% 58%);stroke:hsl(352 73% 58%)}
+html[data-theme=dark] :is(#journey .vx-place,#vnTools) .vt-heart{border:0;background:none;color:#fff}
+html[data-theme=dark] .vt-heart::before{background:#04202a8c}
+html[data-theme=dark] .vt-heart[aria-pressed="true"]::before{background:hsl(0 0% 100% / .95)}
+html[data-theme=dark] #journey .vx-place .vt-heart:focus-visible,html[data-theme=dark] #vnTools .vt-heart:focus-visible{outline:3px solid #0b8fa0}
+html[data-theme=dark] #vnTools{border:0;background:#122228;color:#b6daee}
+html[data-theme=dark] #vnTools::backdrop{background:#04202a80}
+html[data-theme=dark] #vnTools :is(button,a,select,summary):focus-visible{outline:3px solid #0b8fa0}
+html[data-theme=dark] #vnTools > header{border-bottom:1px solid #354447}
+html[data-theme=dark] #vnTools nav button{border:0;background:none;color:#adc8d5}
+html[data-theme=dark] #vnTools nav [aria-current]{background:#006e6e;color:#fff}
+html[data-theme=dark] .vt-x{border:0;background:none;color:#adc8d5}
+html[data-theme=dark] .vt-months button{border:1px solid #314549;background:#112126;color:#b2d3e2}
+html[data-theme=dark] .vt-months button[aria-pressed="true"]{border-color:#006e6e;background:#006e6e;color:#fff}
+html[data-theme=dark] .vt-set label,html[data-theme=dark] .vt-add{color:#a7c1cd}
+html[data-theme=dark] .vt-set select,html[data-theme=dark] .vt-add select{border:1px solid #314549;background:#112126;color:#b6daee}
+html[data-theme=dark] #vnTools h3{color:#b7ddea}
+html[data-theme=dark] .vt-basis{color:#a7c1cd}
+html[data-theme=dark] .vt-none,html[data-theme=dark] .vt-undo{background:#15252a}
+html[data-theme=dark] .vt-undo button{border:0;background:none;color:#99d1dc}
+html[data-theme=dark] .vt-card{border:1px solid #354447;background:#112126}
+html[data-theme=dark] #vnTools .vt-name{border:0;background:none;color:#b7ddea}
+html[data-theme=dark] #vnTools .vt-name:focus-visible{outline:none}
+html[data-theme=dark] .vt-name:focus-visible::after{outline:3px solid #0b8fa0}
+html[data-theme=dark] .vt-card p{color:#a7c1cd}
+html[data-theme=dark] .vt-cost b{color:#b7ddea}
+html[data-theme=dark] .vt-pick{border:0;border-top:1px solid #354447;background:none;color:#99d1dc}
+html[data-theme=dark] .vt-pick i{border:2px solid #254750}
+html[data-theme=dark] .vt-pick[aria-pressed="true"] i{border-color:#006e6e;background:#006e6e}
+html[data-theme=dark] .vt-pick[aria-pressed="true"] i::after{border-left:2px solid hsl(0 0% 100%);border-bottom:2px solid hsl(0 0% 100%)}
+html[data-theme=dark] .vt-over > summary{color:#99d1dc}
+html[data-theme=dark] .vt-empty svg{color:#6cbcca}
+html[data-theme=dark] .vt-empty p{color:#a7c1cd}
+html[data-theme=dark] .vt-empty button,html[data-theme=dark] #vnTools footer button{border:0;background:#006e6e;color:#fff}
+html[data-theme=dark] .vt-say{background:#14242a;color:#e3d0b0}
+html[data-theme=dark] #vnTools footer{border-top:1px solid #354447;background:#112126}
+html[data-theme=dark] #vnTools footer button:disabled{background:#18282e;color:#a7c1cd}
+html[data-theme=dark] .vt-heads th{background:#122228}
+html[data-theme=dark] .vt-heads th > span{color:#b7ddea}
+html[data-theme=dark] .vt-drop{border:0;background:radial-gradient(circle,#04202ab3 0 15px,transparent 16px);color:#fff}
+html[data-theme=dark] #vnTools .vt-lab th{border-top:1px solid #354447;color:#94ccd4}
+html[data-theme=dark] .vt-big{color:#b7ddea}
+html[data-theme=dark] .vt-table em{background:#16262c;color:#9ed5b0}
+html[data-theme=dark] .vt-table dl{color:#a7c1cd}
+html[data-theme=dark] .vt-table dd{color:#b6daee}
+html[data-theme=dark] .vt-dim{color:#a7c1cd}
+html[data-theme=dark] .vt-year i{background:#1a2a30}
+html[data-theme=dark] .vt-year .on{background:#007878}
+html[data-theme=dark] .vt-look{border:1px solid #314549;background:#112126;color:#99d1dc}
 html[data-theme=dark] details.card > summary,html[data-theme=dark] .plan-side .card details > summary,html[data-theme=dark] .plan-side .plan-options > summary{background:none;box-shadow:none}
 
 html[data-theme=dark] .vn-say b{color:color-mix(in oklab,var(--guide) 50%,#fff)}

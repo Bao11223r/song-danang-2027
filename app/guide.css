@@ -771,6 +771,59 @@ html[data-guide]:not([data-theme=dark]){--layout-gap:12px;--layout-surface:#faff
 :where(html[data-guide]:not([data-theme=dark])) .vx-back{border:0;background:#fff;color:oklch(from #075c69 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .vx-strip b{color:oklch(from #123e52 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .vx-strip small{color:oklch(from #4a6876 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #journey .vt-bar button{border:1px solid oklch(from #c8e0e5 l calc(c*1.25) var(--gh));background:#fff;color:oklch(from #123e52 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) :is(.vt-bar,.vt-row,.vt-empty,.vt-heart,.vt-nav) svg{fill:none;stroke:currentColor}
+:where(html[data-guide]:not([data-theme=dark])) .vt-count{background:oklch(from #006e6e l calc(c*1.25) var(--gh));color:#fff}
+:where(html[data-guide]:not([data-theme=dark])) #journey .vt-row button{border:1px solid oklch(from #c8e0e5 l calc(c*1.25) var(--gh));background:#fff;color:oklch(from #123e52 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) :is(.vt-row [aria-pressed="true"],.vt-heart[aria-pressed="true"]) svg{fill:hsl(352 73% 58%);stroke:hsl(352 73% 58%)}
+:where(html[data-guide]:not([data-theme=dark])) :is(#journey .vx-place,#vnTools) .vt-heart{border:0;background:none;color:#fff}
+:where(html[data-guide]:not([data-theme=dark])) .vt-heart::before{background:oklch(from #04202a8c l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vt-heart[aria-pressed="true"]::before{background:hsl(0 0% 100% / .95)}
+:where(html[data-guide]:not([data-theme=dark])) #journey .vx-place .vt-heart:focus-visible,:where(html[data-guide]:not([data-theme=dark])) #vnTools .vt-heart:focus-visible{outline:3px solid oklch(from #0b8fa0 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #vnTools{border:0;background:#f7fbfc;color:oklch(from #123e52 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #vnTools::backdrop{background:oklch(from #04202a80 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #vnTools :is(button,a,select,summary):focus-visible{outline:3px solid oklch(from #0b8fa0 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #vnTools > header{border-bottom:1px solid oklch(from #d7e9ec l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #vnTools nav button{border:0;background:none;color:oklch(from #3d5b6a l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #vnTools nav [aria-current]{background:oklch(from #006e6e l calc(c*1.25) var(--gh));color:#fff}
+:where(html[data-guide]:not([data-theme=dark])) .vt-x{border:0;background:none;color:oklch(from #3d5b6a l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vt-months button{border:1px solid oklch(from #c8e0e5 l calc(c*1.25) var(--gh));background:#fff;color:oklch(from #234a59 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vt-months button[aria-pressed="true"]{border-color:oklch(from #006e6e l calc(c*1.25) var(--gh));background:oklch(from #006e6e l calc(c*1.25) var(--gh));color:#fff}
+:where(html[data-guide]:not([data-theme=dark])) .vt-set label,:where(html[data-guide]:not([data-theme=dark])) .vt-add{color:oklch(from #4a6876 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vt-set select,:where(html[data-guide]:not([data-theme=dark])) .vt-add select{border:1px solid oklch(from #c8e0e5 l calc(c*1.25) var(--gh));background:#fff;color:oklch(from #123e52 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #vnTools h3{color:oklch(from #0c3c49 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vt-basis{color:oklch(from #4a6876 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vt-none,:where(html[data-guide]:not([data-theme=dark])) .vt-undo{background:oklch(from #e9f5f6 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vt-undo button{border:0;background:none;color:oklch(from #075c69 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vt-card{border:1px solid oklch(from #dcebee l calc(c*1.25) var(--gh));background:#fff}
+:where(html[data-guide]:not([data-theme=dark])) #vnTools .vt-name{border:0;background:none;color:oklch(from #0c3c49 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #vnTools .vt-name:focus-visible{outline:none}
+:where(html[data-guide]:not([data-theme=dark])) .vt-name:focus-visible::after{outline:3px solid oklch(from #0b8fa0 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vt-card p{color:oklch(from #4a6876 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vt-cost b{color:oklch(from #0c3c49 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vt-pick{border:0;border-top:1px solid oklch(from #e3eff1 l calc(c*1.25) var(--gh));background:none;color:oklch(from #075c69 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vt-pick i{border:2px solid oklch(from #7fa3ae l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vt-pick[aria-pressed="true"] i{border-color:oklch(from #006e6e l calc(c*1.25) var(--gh));background:oklch(from #006e6e l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vt-pick[aria-pressed="true"] i::after{border-left:2px solid hsl(0 0% 100%);border-bottom:2px solid hsl(0 0% 100%)}
+:where(html[data-guide]:not([data-theme=dark])) .vt-over > summary{color:oklch(from #075c69 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vt-empty svg{color:oklch(from #0b8fa0 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vt-empty p{color:oklch(from #4a6876 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vt-empty button,:where(html[data-guide]:not([data-theme=dark])) #vnTools footer button{border:0;background:oklch(from #006e6e l calc(c*1.25) var(--gh));color:#fff}
+:where(html[data-guide]:not([data-theme=dark])) .vt-say{background:#fff3d6;color:#4a3710}
+:where(html[data-guide]:not([data-theme=dark])) #vnTools footer{border-top:1px solid oklch(from #d7e9ec l calc(c*1.25) var(--gh));background:#fff}
+:where(html[data-guide]:not([data-theme=dark])) #vnTools footer button:disabled{background:oklch(from #dbe9ec l calc(c*1.25) var(--gh));color:oklch(from #4a6876 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vt-heads th{background:#f7fbfc}
+:where(html[data-guide]:not([data-theme=dark])) .vt-heads th > span{color:oklch(from #0c3c49 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vt-drop{border:0;background:radial-gradient(circle,oklch(from #04202ab3 l calc(c*1.25) var(--gh)) 0 15px,transparent 16px);color:#fff}
+:where(html[data-guide]:not([data-theme=dark])) #vnTools .vt-lab th{border-top:1px solid oklch(from #d7e9ec l calc(c*1.25) var(--gh));color:oklch(from #17666f l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vt-big{color:oklch(from #0c3c49 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vt-table em{background:#dff3e4;color:#17613a}
+:where(html[data-guide]:not([data-theme=dark])) .vt-table dl{color:oklch(from #4a6876 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vt-table dd{color:oklch(from #123e52 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vt-dim{color:oklch(from #4a6876 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vt-year i{background:oklch(from #d3e3e7 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vt-year .on{background:oklch(from #007878 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vt-look{border:1px solid oklch(from #c8e0e5 l calc(c*1.25) var(--gh));background:#fff;color:oklch(from #075c69 l calc(c*1.25) var(--gh))}
 html[data-guide]:not([data-theme=dark]){--font:"Be Vietnam Pro","Song Fallback","Song Fallback Android",system-ui,sans-serif;--fs-xs:.75rem;--fs-sm:.8125rem;--fs-md:.9375rem;--fs-input:1rem;--fs-lg:1.0625rem;--fs-xl:1.25rem;--fs-2xl:1.5rem;--fs-title:clamp(1.5rem,1.3rem + .9vw,1.875rem);--fs-nav:clamp(.6875rem,2.9vw,.8125rem);--lh-tight:1.3;--lh-body:1.5;--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--measure:60ch;--tap:44px}
 :where(html[data-guide]:not([data-theme=dark])) details.card > summary,:where(html[data-guide]:not([data-theme=dark])) .plan-side .card details > summary,:where(html[data-guide]:not([data-theme=dark])) .plan-side .plan-options > summary{background:none;box-shadow:none}
 }
