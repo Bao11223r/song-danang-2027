@@ -81,7 +81,7 @@ f|40-80|Thân cây tỏi non chần rồi trộn đậu phộng, rau thơm, vị
 f|40-80|Rong tươi giòn trộn chua ngọt với đậu phộng, có khi thêm tôm thịt.
 f|600-1500|Cua vỏ đỏ nhiều gai, thịt chắc, hấp hoặc nấu cháo. Bán theo cân và giá cao, hỏi trước khi gọi.
 f|100-250|Ốc lớn vỏ xoắn, thịt giòn, thái lát nướng hoặc trộn gỏi.
-@quynhon|Thành phố biển yên, gần nhiều bãi đá đẹp và tháp Chăm. Hải sản và bún cá ngon, giá vừa phải.|Xe máy hoặc taxi. Ra Kỳ Co, Eo Gió khoảng nửa giờ xe qua cầu Thị Nại.|Nem chợ Huyện, tré, rượu Bàu Đá, bánh ít lá gai|Mưa bão nhiều từ tháng 9 đến tháng 12, khi đó ca nô ra đảo thường nghỉ. Mùa hè nắng gắt.
+@quynhon|Thành phố biển yên, gần nhiều bãi đá đẹp và tháp Chăm. Hải sản và bún cá ngon, giá vừa phải. Nay thuộc Gia Lai.|Xe máy hoặc taxi. Ra Kỳ Co, Eo Gió khoảng nửa giờ xe qua cầu Thị Nại.|Nem chợ Huyện, tré, rượu Bàu Đá, bánh ít lá gai|Mưa bão nhiều từ tháng 9 đến tháng 12, khi đó ca nô ra đảo thường nghỉ. Mùa hè nắng gắt.
 s|bien|100-400|Sáng, tháng 3–8|Bãi cát vàng có vách đá ôm lấy, nước trong nhiều màu xanh. Đi ca nô hoặc xe trung chuyển, giá tùy gói.
 s|checkin|20-50|Hoàng hôn|Eo biển kẹp giữa hai vách đá, có lối đi bộ men sườn núi. Gió mạnh, giữ chặt mũ nón.
 s|bien|free|Chiều|Khu đồi và ghềnh đá sát thành phố, có bãi đá tròn và mộ nhà thơ Hàn Mặc Tử. Đi bộ nhẹ.
@@ -93,7 +93,7 @@ f|30-60|Bánh xèo nhỏ đổ tôm đất tươi, cuốn bánh tráng và rau, 
 f|30-50|Nước dùng cá trong và thanh, chả cá dai, ăn kèm rau sống thái nhỏ.
 f|25-50|Tôm tươi giã, chan nước sôi lên bún làm tại chỗ, vị ngọt tự nhiên, ăn với bánh tráng nướng.
 f|30-60|Thịt lợn giã trộn bì, gói lá ổi, để chua hoặc nướng than ăn với rau. Giá cho một phần nhỏ.
-@phuyen|Vùng biển có gành đá lục giác xếp như tổ ong và nhiều bãi còn vắng. Từng là bối cảnh phim Tôi thấy hoa vàng trên cỏ xanh.|Các điểm nằm rải rác quanh Tuy Hòa, nên thuê xe máy hoặc ô tô theo ngày.|Cá ngừ, mực một nắng, nước mắm Gành Đỏ, bánh tráng Hòa Đa|Mưa lũ thường vào tháng 10–12. Gành đá trơn và sóng mạnh, không đứng sát mép nước.
+@phuyen|Vùng biển có gành đá lục giác xếp như tổ ong và nhiều bãi còn vắng. Từng là bối cảnh phim Tôi thấy hoa vàng trên cỏ xanh. Nay thuộc Đắk Lắk.|Các điểm nằm rải rác quanh Tuy Hòa, nên thuê xe máy hoặc ô tô theo ngày.|Cá ngừ, mực một nắng, nước mắm Gành Đỏ, bánh tráng Hòa Đa|Mưa lũ thường vào tháng 10–12. Gành đá trơn và sóng mạnh, không đứng sát mép nước.
 s|bien|20-40|Sáng sớm|Cột đá bazan hình lăng trụ xếp sát nhau vươn ra biển, tạo thành từ dung nham nguội. Mang giày chống trơn.
 s|bien|20-40|Chiều mát|Bãi cát và đồi cỏ sát biển, quen mặt vì lên phim. Có lối đi bộ dọc mỏm đá.
 s|checkin|20-40|Bình minh|Một trong những nơi đón nắng sớm nhất đất liền, có hải đăng. Dưới chân là Bãi Môn cát mịn.
@@ -117,7 +117,7 @@ f|40-80|Thịt lợn quết nướng than, cuốn bánh tráng, ram giòn và ra
 f|35-60|Sứa giòn mát trong nước dùng cá thanh, thêm chả cá và rau sống.
 f|30-70|Bột gạo đổ khuôn đất, nhân tôm, mực hoặc trứng, ăn nóng với nước mắm và xoài bào.
 f|80-180|Bò thái miếng ướp đậm, tự nướng trên bếp than tại bàn, ăn với bánh mì hoặc rau.
-@phanrang|Vùng đất nắng gió ít mưa, có biển xanh, đồi cát, vườn nho và văn hóa Chăm. Ít đông hơn Nha Trang và Mũi Né.|Các điểm cách nhau xa, nên thuê ô tô hoặc xe máy. Đường ven biển lên Vĩnh Hy đẹp và vắng.|Nho, táo, mật nho, tỏi Phan Rang, gốm Bàu Trúc|Nắng rất gắt, mang đủ nước. Cuối năm gió mạnh, hợp lướt ván diều hơn là tắm biển.
+@phanrang|Vùng đất nắng gió ít mưa, có biển xanh, đồi cát, vườn nho và văn hóa Chăm. Ít đông hơn Nha Trang và Mũi Né. Nay thuộc Khánh Hòa.|Các điểm cách nhau xa, nên thuê ô tô hoặc xe máy. Đường ven biển lên Vĩnh Hy đẹp và vắng.|Nho, táo, mật nho, tỏi Phan Rang, gốm Bàu Trúc|Nắng rất gắt, mang đủ nước. Cuối năm gió mạnh, hợp lướt ván diều hơn là tắm biển.
 s|bien|100-300|Tháng 4–8|Vịnh nhỏ kín gió bên núi Chúa, đi tàu đáy kính ngắm san hô và ăn hải sản. Giá ước tính theo tàu ghép.
 s|bien|20-40|Bình minh, lúc có sóng tràn|Bãi đá san hô cổ nằm sát biển, sóng tràn qua tạo thành thác nhỏ. Không đứng ở mép khi sóng lớn.
 s|ditich|20-40|Sáng sớm hoặc chiều|Cụm tháp Chăm trên đồi Trầu, còn khá nguyên vẹn. Lễ hội Katê của người Chăm diễn ra khoảng tháng 10.
@@ -129,7 +129,7 @@ f|30-60|Bánh bột gạo đổ khuôn đất, chấm mắm nêm, mắm đậu p
 f|150-300|Dê chăn trên núi đá, thịt chắc, nướng, tái chanh hoặc nấu lẩu.
 f|40-100|Nho đỏ, nho xanh hái tại vườn, ăn tươi hoặc làm mật và rượu. Giá mỗi cân, đổi theo mùa.
 f|30-70|Vỏ bánh giòn, mực tươi nguyên con nhỏ, ăn kèm rau và nước mắm pha.
-@phanthiet|Dải biển có đồi cát, gió đều và nắng nhiều, gần TP. Hồ Chí Minh. Hợp nghỉ cuối tuần và chơi lướt ván.|Khách sạn nằm dọc đường ven biển, đi taxi hoặc xe máy. Ra Bàu Trắng nên đi xe jeep theo tour.|Nước mắm Phan Thiết, thanh long, mực một nắng, bánh rế|Gió mạnh từ khoảng tháng 11 đến tháng 3, biển có sóng. Chốt giá trò chơi trên cát trước khi chơi.
+@phanthiet|Dải biển có đồi cát, gió đều và nắng nhiều, gần TP. Hồ Chí Minh. Hợp nghỉ cuối tuần và chơi lướt ván. Nay thuộc Lâm Đồng.|Khách sạn nằm dọc đường ven biển, đi taxi hoặc xe máy. Ra Bàu Trắng nên đi xe jeep theo tour.|Nước mắm Phan Thiết, thanh long, mực một nắng, bánh rế|Gió mạnh từ khoảng tháng 11 đến tháng 3, biển có sóng. Chốt giá trò chơi trên cát trước khi chơi.
 s|checkin|free|Bình minh hoặc hoàng hôn|Đồi cát đỏ ngay cạnh đường, thuê ván trượt cát. Trưa cát rất nóng.
 s|ho|0-50|Bình minh|Hồ nước ngọt nằm giữa đồi cát trắng, mùa hè có sen. Xe địa hình tính phí riêng và khá đắt.
 s|thac|15-30|Sáng hoặc chiều|Dòng suối cạn chảy giữa vách cát đỏ và trắng bị nước bào mòn. Đi chân trần lội dọc suối.
@@ -140,18 +140,18 @@ f|150-350|Cá mai hoặc cá suốt tươi xếp trong bắp chuối cùng rau, 
 f|30-50|Sợi bánh canh mềm, nước cá ngọt, chả cá chiên và hấp, thường ăn kèm bánh mì.
 f|40-80|Phần miệng mực giòn dai, xiên que nướng muối ớt, chấm tương hoặc muối chanh.
 f|80-200|Thịt con dông sống ở vùng cát, nướng muối ớt thơm và dai. Nên chọn quán dùng dông nuôi.
-@phuquy|Đảo xa bờ của vùng Phan Thiết, nước xanh, đá đen và nhịp sống chài lưới. Hợp người thích chỗ ít khách.|Thuê xe máy đi quanh đảo. Tàu cao tốc từ cảng Phan Thiết.|Cá khô, mực khô, hải sản đông lạnh|Gió mùa từ khoảng tháng 11 đến tháng 1 biển động, tàu dễ hủy. Chừa ngày dự phòng và mang tiền mặt.
+@phuquy|Đảo xa bờ của vùng Phan Thiết, nước xanh, đá đen và nhịp sống chài lưới. Hợp người thích chỗ ít khách. Nay thuộc Lâm Đồng.|Thuê xe máy đi quanh đảo. Tàu cao tốc từ cảng Phan Thiết.|Cá khô, mực khô, hải sản đông lạnh|Gió mùa từ khoảng tháng 11 đến tháng 2 biển động, tàu dễ hủy. Chừa ngày dự phòng và mang tiền mặt.
 s|checkin|free|Chiều|Hải đăng trên núi Cấm, đường lên có bậc thang. Từ đây thấy trọn đảo và các tua-bin gió.
 s|checkin|free|Hoàng hôn|Đoạn đường dốc nhìn thẳng ra biển, được khách trẻ đặt tên khi chụp ảnh. Xe máy chạy chậm vì dốc.
 s|bien|free|Sáng|Bãi cát nhỏ nằm dưới vách đá, cạnh đó có hồ nước biển tự nhiên giữa gành. Xem sóng trước khi xuống tắm.
 s|bien|100-300|Tháng 3–6|Đảo nhỏ gần cảng, lặn ngắm san hô và đi bộ trên bãi đá. Giá ước tính theo tour ca nô.
 s|tamlinh|free|Sáng sớm|Chùa trên núi Cao Cát, leo bậc đá lên có các khối đá gió bào mòn và tượng Phật bà nhìn ra biển.
-s|bien|free|Tháng 1–6|Bãi cát êm gần khu dân cư, nước nông và trong, dễ tắm nhất đảo khi lặng gió.
+s|bien|free|Tháng 3–6|Bãi cát êm gần khu dân cư, nước nông và trong, dễ tắm nhất đảo khi lặng gió.
 f|400-1000|Cua có các chấm tròn đỏ trên mai, thịt chắc ngọt, hấp là ngon nhất. Tính tiền theo cân.
 f|150-350|Ốc hình nón bám ghềnh đá, nướng mỡ hành hoặc trộn gỏi, thịt giòn.
 f|250-600|Cá nuôi lồng ngoài đảo, hấp xì dầu hoặc nấu cháo, thịt trắng và dai.
 f|25-50|Bánh canh với cá biển tươi và chả cá, nước thanh, hợp ăn sáng.
-@vungtau|Biển gần TP. Hồ Chí Minh nhất để đi trong ngày. Có núi, hải đăng, tượng Chúa và rất nhiều món ăn.|Đi bộ, xe máy hoặc taxi trong phố. Từ TP. Hồ Chí Minh đi ô tô hoặc tàu cao tốc.|Bánh bông lan trứng muối, mực một nắng, mắm ruốc|Cuối tuần và lễ rất đông. Bãi Sau có dòng chảy xa bờ nguy hiểm, chỉ tắm nơi có cứu hộ.
+@vungtau|Bãi tắm quen thuộc của người TP. Hồ Chí Minh, đi trong ngày được. Có núi, hải đăng, tượng Chúa và rất nhiều món ăn. Nay thuộc TP. Hồ Chí Minh.|Đi bộ, xe máy hoặc taxi trong phố. Từ TP. Hồ Chí Minh đi ô tô hoặc tàu cao tốc.|Bánh bông lan trứng muối, mực một nắng, mắm ruốc|Cuối tuần và lễ rất đông. Bãi Sau có dòng chảy xa bờ nguy hiểm, chỉ tắm nơi có cứu hộ.
 s|tamlinh|free|Sáng sớm|Tượng lớn trên núi Nhỏ, leo bậc thang lên rồi vào trong tượng ra tới vai. Cần mặc đồ kín vai và gối.
 s|bien|free|Sáng sớm hoặc chiều|Bãi tắm dài nhất thành phố, sóng khá mạnh, nhiều dịch vụ. Chú ý cờ báo nguy hiểm.
 s|checkin|free|Hoàng hôn|Ngọn hải đăng trắng trên núi Nhỏ, đường lên thoáng, nhìn hai bãi biển và thành phố.
@@ -163,7 +163,7 @@ f|40-80|Bánh bột gạo nhỏ chiên trong khuôn, mặt có tôm, cuốn cả
 f|150-300|Cá đuối nấu măng chua cay, ăn với bún và rau, mỗi nồi cho 2–3 người.
 f|40-90|Bánh bông lan nướng khuôn nhỏ có trứng muối và phô mai, mặn ngọt. Giá theo hộp.
 f|150-500|Cua, ghẹ, hàu, ốc tươi mua ở chợ rồi nhờ làm hoặc ăn tại quán. Xem bảng giá trước.
-@condao|Quần đảo có biển trong, rừng quốc gia và di tích nhà tù nặng lịch sử. Vắng và yên, hợp đi chậm.|Thuê xe máy, taxi ít. Đến bằng máy bay hoặc tàu cao tốc.|Mứt hạt bàng, mắm nhum, hải sản khô|Gió chướng khoảng tháng 11–2 làm biển động. Viếng nghĩa trang mặc kín đáo, giữ yên lặng. Vé bay nên đặt sớm.
+@condao|Quần đảo có biển trong, rừng quốc gia và di tích nhà tù nặng lịch sử. Vắng và yên, hợp đi chậm. Nay thuộc TP. Hồ Chí Minh.|Thuê xe máy, taxi ít. Đến bằng máy bay hoặc tàu cao tốc.|Mứt hạt bàng, mắm nhum, hải sản khô|Gió chướng khoảng tháng 11–2 làm biển động. Viếng nghĩa trang mặc kín đáo, giữ yên lặng. Vé bay nên đặt sớm.
 s|bien|free|Chiều, tháng 3–9|Bãi cát cong gần sân bay, nước trong, có thể nhìn máy bay hạ cánh. Ít bóng mát nên mang mũ.
 s|ditich|50-100|Sáng|Hệ thống trại giam thời Pháp và Mỹ, có khu chuồng cọp. Nên đi cùng thuyết minh để hiểu câu chuyện.
 s|tamlinh|free|Chiều tối|Nơi yên nghỉ của nhiều tù nhân Côn Đảo, trong đó có mộ chị Võ Thị Sáu. Nhiều người viếng vào ban đêm.
@@ -174,7 +174,7 @@ f|150-400|Ốc hình chóp ở ghềnh đá quanh đảo, nướng hoặc luộc
 f|50-150|Nhân hạt bàng rang với đường hoặc muối, bùi và giòn. Giá mỗi túi nhỏ.
 f|40-80|Cháo nóng với hàu tươi, hành và tiêu, ngọt nhẹ, dễ ăn buổi tối.
 f|400-1000|Loại cua biển có đốm tròn trên mai, hay hấp bia hoặc rang muối, nên hỏi cân trước.
-@phuquoc|Đảo lớn nhất nước với bãi tắm, rừng và nhiều khu vui chơi. Mùa khô biển phía tây rất êm.|Xe máy hoặc taxi, có xe buýt ở một số tuyến. Bắc đảo và nam đảo cách nhau xa nên gom điểm theo khu.|Nước mắm, hồ tiêu, rượu sim, cá trích khô|Mưa nhiều tháng 6–10, biển phía tây có sóng. Chỉ mua ngọc trai ở nơi có giấy kiểm định.
+@phuquoc|Đảo lớn nhất nước với bãi tắm, rừng và nhiều khu vui chơi. Mùa khô biển phía tây rất êm. Nay thuộc An Giang.|Xe máy hoặc taxi, có xe buýt ở một số tuyến. Bắc đảo và nam đảo cách nhau xa nên gom điểm theo khu.|Nước mắm, hồ tiêu, rượu sim, cá trích khô|Mưa nhiều tháng 6–10, biển phía tây có sóng. Chỉ mua ngọc trai ở nơi có giấy kiểm định.
 s|bien|free|Sáng, tháng 11–4|Bãi cát trắng mịn phía đông nam, nước nông. Một số đoạn thuộc khu nghỉ nên có thu phí dịch vụ.
 s|vuichoi|850 https://sunparadiseland.com/SunParadiseLandPhuQuoc/tin-tuc/cap-nhat-gia-ve-sun-world-hon-thom-moi-va-day-du-nhat-2026-18758|Sáng, ngày ít gió|Cáp treo vượt biển dài từ An Thới ra Hòn Thơm, bên đảo có công viên nước và bãi tắm. Nên dành trọn ngày.
 s|rung|free|Mùa khô, buổi sáng|Rừng nguyên sinh ở bắc đảo với lối đi bộ dưới tán cây. Mang giày kín và thuốc chống muỗi.
@@ -186,7 +186,7 @@ f|80-150|Cá trích tươi lạng mỏng trộn dừa nạo, hành, cuốn bánh
 f|40-80|Bún tươi ép tại chỗ, chả tôm chả mực quết trong tô, tự pha nước chấm muối ớt tắc.
 f|30-80|Nhím biển nướng mỡ hành và đậu phộng, béo ngậy. Giá mỗi con.
 f|250-500|Ghẹ tươi ở làng chài Hàm Ninh, luộc chấm muối tiêu chanh, thịt chắc.
-@namdu|Cụm đảo nhỏ ngoài khơi Rạch Giá, biển trong và dịch vụ còn đơn giản. Hợp đi 2–3 ngày với nhóm bạn.|Xe máy trên Hòn Lớn, thuê tàu đi các hòn khác. Tàu cao tốc từ Rạch Giá.|Mực khô, cá khô, mắm nhum|Tháng 5–10 có gió mùa, tàu hay hoãn. Điện nước có lúc yếu, mang tiền mặt và ít rác nhựa.
+@namdu|Cụm đảo nhỏ ngoài khơi Rạch Giá, biển trong và dịch vụ còn đơn giản. Hợp đi 2–3 ngày với nhóm bạn. Nay thuộc An Giang.|Xe máy trên Hòn Lớn, thuê tàu đi các hòn khác. Tàu cao tốc từ Rạch Giá.|Mực khô, cá khô, mắm nhum|Tháng 6–10 có gió mùa, tàu hay hoãn. Điện nước có lúc yếu, mang tiền mặt và ít rác nhựa.
 s|nui|free|Sáng|Đảo chính có bến tàu và chỗ nghỉ, đường vòng quanh đảo lên xuống dốc nhìn biển liên tục.
 s|bien|free|Chiều, mùa khô|Bãi cong nhiều dừa nghiêng, nước nông và êm, hợp tắm và nằm nghỉ.
 s|bien|150-400|Tháng 12–4|Đảo nhỏ có bãi cát trắng và bãi đá cuội, thường ghé trong tour tàu quanh đảo. Giá ước tính cả tour.
@@ -196,6 +196,17 @@ f|30-70|Nhím biển nướng than với mỡ hành, múc bằng thìa khi còn 
 f|40-80|Cháo trắng nấu với trứng nhum, béo nhẹ, rắc hành tiêu.
 f|150-300|Mực câu trong đêm, hấp gừng hoặc nướng sa tế ngay tại nhà nghỉ.
 f|80-200|Nhiều loại ốc biển bắt quanh đảo, nướng tiêu hoặc xào bơ tỏi.
+@hatinh|Dải đất miền Trung có biển Thiên Cầm, quê đại thi hào Nguyễn Du và Ngã ba Đồng Lộc. Khách đến để tắm biển, viếng di tích và đi chùa.|Các điểm cách nhau xa nên thuê ô tô hoặc xe máy. Gần nhất là sân bay Vinh và các ga dọc đường sắt Bắc Nam.|Kẹo cu đơ, bưởi Phúc Trạch, cam, nước mắm|Hè có gió Lào nóng gắt, bão lũ hay về khoảng tháng 8–10. Vào khu tưởng niệm mặc trang nghiêm.
+s|bien|free|Sáng sớm hoặc chiều, tháng 5–8|Bãi biển cong giữa các mỏm núi, sóng vừa phải, có quán hải sản. Tên gọi nghĩa là đàn trời.
+s|ditich|free|Sáng hoặc chiều mát|Nơi mười cô gái thanh niên xung phong hy sinh năm 1968, có khu mộ, tượng đài và nhà trưng bày.
+s|ditich|?|Buổi sáng|Khu nhà thờ, mộ và bảo tàng về tác giả Truyện Kiều ở Nghi Xuân, có bản sách cổ và hiện vật dòng họ.
+s|tamlinh|?|Mùa xuân, sáng sớm|Chùa cổ trên núi Hồng Lĩnh, đi thuyền qua hồ rồi leo bộ hoặc lên cáp treo. Hội chùa vào đầu năm.
+s|ho|0-50|Mùa khô, buổi sáng|Hồ thủy lợi lớn giữa rừng, nhiều đảo nhỏ, hợp đi thuyền và dã ngoại. Giá là tiền thuyền ước tính.
+s|nui|free|Chiều, trời quang|Đèo nối Hà Tĩnh với Quảng Bình cũ, có cổng Hoành Sơn Quan xây bằng đá và từng vào thơ Bà Huyện Thanh Quan.
+f|20-50|Kẹo mật mía nấu lạc, gừng, kẹp giữa hai miếng bánh tráng giòn, hay dùng với chè xanh. Giá mỗi gói.
+f|25-45|Nem rán nhỏ cuốn trong bánh mướt mềm, vừa giòn vừa dẻo, chấm nước mắm chua ngọt.
+f|200-400|Mực còn sống vớt từ bè ở Vũng Áng, hấp hoặc nhúng nước sôi, thịt giòn ngọt.
+f|30-80|Bưởi vỏ mỏng, tép giòn, ngọt thanh hơi the, mùa vào khoảng tháng 8–9. Giá mỗi quả.
 @sapa|Thị xã vùng cao ở Lào Cai, có ruộng bậc thang, biển mây và đỉnh Fansipan. Quanh thị xã là bản của người Mông, Dao, Giáy.|Trung tâm nhỏ nên đi bộ được, xuống bản thì đi xe máy hoặc taxi.|Thổ cẩm, trà, thảo dược, hoa quả sấy|Trời lạnh và hay có sương mù, mang áo ấm và giày chống trơn. Mùa mưa tháng 6–8 dễ sạt lở.
 s|nui|800-1100|Sáng sớm, ngày trời quang|Đỉnh cao nhất Việt Nam, ở dãy Hoàng Liên Sơn. Có thể leo bộ cùng người dẫn đường hoặc đi cáp treo, giá ước tính cho cáp treo khứ hồi.
 s|lang|100-200|Sáng sớm|Bản người Mông dưới chân thị xã, có nhà gỗ, guồng nước, thác nhỏ và hàng dệt. Đường về là dốc, có xe đón.
@@ -208,7 +219,7 @@ f|80-200|Thịt và nội tạng ngựa, trâu hoặc bò nấu với thảo qu�
 f|150-300|Cá hồi nuôi nước lạnh nấu lẩu chua với rau cải mèo, hợp buổi tối lạnh. Giá mỗi người.
 f|120-250|Lợn nhỏ nuôi thả, nướng hoặc quay, da giòn và ít mỡ.
 f|10-60|Thịt cuốn rau, trứng, khoai, ngô nướng than ở quán vỉa hè. Giá mỗi xiên hoặc mỗi món.
-@hagiang|Cao nguyên đá cực bắc với đèo lớn, hẻm vực và phiên chợ vùng cao. Là cung đường phượt được đi nhiều nhất phía bắc.|Xe máy tự lái hoặc có người chở, hoặc ô tô theo đoàn. Nên đi tối thiểu 3 ngày.|Mật ong bạc hà, chè Shan tuyết, bánh tam giác mạch, thổ cẩm|Đường đèo cua gấp, chỉ tự lái khi có bằng phù hợp và tay lái vững. Mùa mưa tháng 6–8 hay sạt lở. Khu vực biên giới cần mang giấy tờ.
+@hagiang|Cao nguyên đá cực bắc với đèo lớn, hẻm vực và phiên chợ vùng cao. Là cung đường phượt được đi nhiều nhất phía bắc. Nay thuộc Tuyên Quang.|Xe máy tự lái hoặc có người chở, hoặc ô tô theo đoàn. Nên đi tối thiểu 3 ngày.|Mật ong bạc hà, chè Shan tuyết, bánh tam giác mạch, thổ cẩm|Đường đèo cua gấp, chỉ tự lái khi có bằng phù hợp và tay lái vững. Mùa mưa tháng 6–8 hay sạt lở. Khu vực biên giới cần mang giấy tờ.
 s|checkin|20-50|Sáng, ngày quang|Cột cờ trên núi Rồng ở gần điểm cực bắc, leo bậc thang lên nhìn bản làng và biên giới.
 s|nui|free|Trưa tới chiều, ngày ráo|Đèo men vách đá giữa Đồng Văn và Mèo Vạc, nhìn thẳng xuống hẻm Tu Sản. Chỉ dừng ở chỗ rộng.
 s|vuichoi|100-200|Sáng, mùa khô nước xanh|Đi thuyền giữa hẻm Tu Sản, hai bên là vách đá dựng đứng. Giá ước tính vé thuyền, chưa gồm xe xuống bến.
@@ -231,7 +242,7 @@ f|120-220|Thịt bê non chao nhanh trong dầu nóng, mềm và có lớp bì g
 f|50-120|Cá suối ướp mắc khén, kẹp tre nướng than, xương mềm.
 f|10-40|Sữa tươi, sữa chua, bánh sữa từ các trang trại bò trên cao nguyên.
 f|70-150|Món người Thái nấu từ nội tạng bò hoặc dê, vị đắng và mùi mạnh, không phải ai cũng quen.
-@mucangchai|Vùng núi cao với ruộng bậc thang dày và đẹp nhất nhì miền Bắc. Đẹp nhất lúc nước đổ và lúa chín.|Xe máy, hoặc xe ôm bản địa cho các đường dốc lên đồi. Ô tô chạy được trục đường chính.|Gạo nếp Tú Lệ, cốm, mật ong, táo mèo|Đường đèo dốc và đường bản rất trơn sau mưa. Mùa lúa chín đông nghịt, đặt phòng sớm. Không giẫm lúa.
+@mucangchai|Vùng núi cao với ruộng bậc thang dày và đẹp nhất nhì miền Bắc. Đẹp nhất lúc nước đổ và lúa chín. Nay thuộc Lào Cai.|Xe máy, hoặc xe ôm bản địa cho các đường dốc lên đồi. Ô tô chạy được trục đường chính.|Gạo nếp Tú Lệ, cốm, mật ong, táo mèo|Đường đèo dốc và đường bản rất trơn sau mưa. Mùa lúa chín đông nghịt, đặt phòng sớm. Không giẫm lúa.
 s|nui|0-50|Cuối tháng 9 đến đầu tháng 10|Ruộng bậc thang tròn đồng tâm ôm quả đồi ở La Pán Tẩn. Đường lên dốc, nên đi xe ôm.
 s|nui|free|Sáng sớm có mây|Đèo dài nối Tú Lệ với Mù Cang Chải, nhìn xuống thung lũng lúa. Mùa lúa hay có dù lượn.
 s|nui|free|Tháng 5–6 và 9–10|Khu ruộng bậc thang được xếp hạng danh thắng quốc gia, do người Mông làm qua nhiều đời.
@@ -246,7 +257,7 @@ f|50-120|Châu chấu bắt mùa gặt, rang giòn với lá chanh và ớt, nh�
 s|nui|0-50|Bình minh, tháng 12–3|Sống núi hẹp uốn lượn, hai bên là vực và mây. Gió to, đi chậm và không đùa nghịch.
 s|checkin|free|Hoàng hôn|Một cây đứng riêng trên triền cỏ nhìn ra thung lũng, điểm chụp ảnh gần trung tâm xã.
 s|checkin|free|Bình minh|Mỏm đá nhô ra như đầu cá heo, hay có biển mây phía dưới. Chỗ đứng hẹp, không ra sát mép.
-s|nui|200-800|Tháng 11–3, trời khô|Cung leo trong rừng rêu và trúc, thường mất hai ngày. Cần người dẫn đường, giá ước tính tùy gói.
+s|checkin|free|Sáng sớm hoặc cuối chiều, tháng 10–4|Khe núi giữa hai vách đá mở ra thung lũng mây, cách trung tâm xã khoảng 3 km. Mép vực không có lan can.
 s|lang|free|Sáng|Xã xa hơn của người Mông, đường đi men sườn núi, có bản nhỏ và ruộng bậc thang.
 f|20-50|Trà từ cây chè cổ thụ, búp có lông trắng, nước vàng, chát nhẹ rồi ngọt. Giá mỗi ấm.
 f|150-350|Gà xương đen nuôi thả, nấu lẩu hoặc nướng mắc khén, thường đặt trước tại homestay.
@@ -263,7 +274,7 @@ f|25-45|Bánh cuốn nóng chan nước xương ngọt, thêm trứng, thịt b�
 f|120-250|Vịt nhồi gia vị kiểu người Tày rồi quay than, da giòn, thịt thơm. Giá cho nửa con.
 f|35-60|Bánh phở trộn thịt vịt quay, khoai sợi, lạc và nước sốt chua ngọt sánh.
 f|80-180|Hạt dẻ to, vỏ có lông tơ, luộc hoặc rang, bùi và ngọt. Mùa vào khoảng tháng 9–10, giá theo cân.
-@tamdao|Thị trấn nhỏ trên núi gần Hà Nội, mát mẻ và hay có sương. Hợp đi cuối tuần một đêm.|Đi bộ trong thị trấn, lên các điểm cao bằng xe máy hoặc taxi.|Ngọn su su, mật ong, trà, rau rừng|Đường đèo cua gấp, sương dày về đêm. Cuối tuần giá phòng cao hơn ngày thường nhiều.
+@tamdao|Thị trấn nhỏ trên núi gần Hà Nội, mát mẻ và hay có sương. Hợp đi cuối tuần một đêm. Nay thuộc Phú Thọ.|Đi bộ trong thị trấn, lên các điểm cao bằng xe máy hoặc taxi.|Ngọn su su, mật ong, trà, rau rừng|Đường đèo cua gấp, sương dày về đêm. Cuối tuần giá phòng cao hơn ngày thường nhiều.
 s|checkin|free|Sáng sớm có sương|Nhà thờ xây bằng đá thời Pháp nằm giữa thị trấn, sân trước nhìn xuống thung lũng.
 s|thac|10-30|Tháng 5–9|Thác nước trong khe núi, đi xuống bằng nhiều bậc thang. Giữ sức để leo ngược lên.
 s|checkin|0-60|Chiều, ngày quang|Cổng đá chụp ảnh với nền trời và thung lũng, cạnh quán cà phê nên có thể phải mua vé hoặc đồ uống.
@@ -273,7 +284,7 @@ f|40-80|Ngọn su su non xào tỏi hoặc luộc chấm trứng, giòn ngọt.
 f|150-300|Gà thả vườn nướng hoặc hấp, da vàng, chấm muối chanh. Giá nửa con.
 f|120-250|Thịt lợn nuôi đồi, hấp, nướng hoặc xào lăn, bì giòn.
 f|120-220|Bê, bò non thui tái chấm tương có hạt kiến đốt nồng thơm, ăn với lá sung.
-@maichau|Thung lũng lúa của người Thái gần Hà Nội, hợp ngủ nhà sàn và đạp xe. Nhịp chậm, đi 2 ngày là vừa.|Thuê xe đạp đi quanh các bản, đi xa hơn thì xe máy hoặc ô tô.|Khăn thổ cẩm, rượu cần, cơm lam, gạo nếp|Đèo Thung Khe hay có sương mù và xe tải. Giữ yên lặng ban đêm vì nhà sàn liền nhau.
+@maichau|Thung lũng lúa của người Thái gần Hà Nội, hợp ngủ nhà sàn và đạp xe. Nhịp chậm, đi 2 ngày là vừa. Nay thuộc Phú Thọ.|Thuê xe đạp đi quanh các bản, đi xa hơn thì xe máy hoặc ô tô.|Khăn thổ cẩm, rượu cần, cơm lam, gạo nếp|Đèo Thung Khe hay có sương mù và xe tải. Giữ yên lặng ban đêm vì nhà sàn liền nhau.
 s|lang|0-30|Sáng sớm hoặc chiều|Bản người Thái với nhà sàn sạch sẽ, khung dệt và ruộng lúa kề bên. Tối có múa xòe nếu đặt trước.
 s|hang|0-30|Buổi chiều|Hang trên núi gần thị trấn, leo hơn nghìn bậc đá để tới. Nhìn từ cửa hang thấy cả thung lũng.
 s|nui|free|Sáng, trời ráo|Đèo trên quốc lộ 6 với vách đá trắng, có chòi bán ngô, trứng nướng. Nhìn xuống thung lũng Mai Châu.
@@ -307,7 +318,7 @@ f|120-220|Gà ta nấu với lá é, măng và nấm, cay thơm nhẹ. Giá mỗ
 f|20-40|Bánh tráng nướng than phủ trứng, hành, thịt khô, phô mai, giòn và ăn liền.
 f|35-60|Bánh đổ khuôn đất, chấm nước mắm xíu mại và hành, ăn buổi sáng lạnh rất hợp.
 f|10-20|Sữa đậu xay nóng, thường ăn cùng bánh ngọt ở quán vỉa hè buổi tối.
-@mangden|Thị trấn nhỏ giữa rừng thông ở Kon Tum cũ, mát và yên hơn Đà Lạt. Có hồ, thác và chùa trên đồi.|Xe máy hoặc taxi. Từ sân bay Pleiku đi ô tô lên.|Sim rừng, rượu sim, mật ong, sâm dây, măng khô|Trời lạnh và hay mưa phùn, đêm xuống sâu. Đường đèo Violắc có sương, lái chậm.
+@mangden|Thị trấn nhỏ giữa rừng thông ở Kon Tum cũ, mát và yên hơn Đà Lạt. Có hồ, thác và chùa trên đồi. Nay thuộc Quảng Ngãi.|Xe máy hoặc taxi. Từ sân bay Pleiku đi ô tô lên.|Sim rừng, rượu sim, mật ong, sâm dây, măng khô|Trời lạnh và hay mưa phùn, đêm xuống sâu. Đường đèo Violắc có sương, lái chậm.
 s|ho|free|Sáng sớm có sương|Hồ giữa thị trấn, xung quanh là thông và hoa, có lối đi bộ và cà phê.
 s|thac|20-40|Sáng, mùa khô đi dễ hơn|Thác đổ giữa rừng, có cầu treo và bậc thang xuống gần. Đá ướt dễ trượt.
 s|tamlinh|free|Buổi sáng|Tượng Đức Mẹ không có bàn tay ở giữa rừng, nhiều người hành hương tới cầu nguyện. Giữ yên lặng.
@@ -340,7 +351,7 @@ f|40-60|Phở hai tô, một tô bánh khô trộn thịt băm, một tô nướ
 f|25-45|Bún với nước cua đồng ủ lên men, mùi rất nồng, kèm măng, bì giòn và trứng.
 f|150-300|Thịt bò phơi một nắng, nướng rồi chấm muối làm từ kiến vàng rang, chua cay.
 f|150-300|Gà nướng da giòn cùng ống cơm nếp nướng, kiểu Gia Rai, chấm muối é. Giá cho một con nhỏ.
-@daknong|Vùng đất bazan có hồ Tà Đùng nhiều đảo và công viên địa chất núi lửa. Ít khách, cảnh còn hoang sơ.|Ô tô hoặc xe máy vì điểm chơi cách nhau xa, xe khách không tiện.|Bơ, tiêu, cà phê, mắc ca, khoai lang Nhật|Mùa mưa tháng 5–10 đường đất trơn và thác chảy mạnh. Hang núi lửa chỉ vào cùng người hướng dẫn.
+@daknong|Vùng đất bazan có hồ Tà Đùng nhiều đảo và công viên địa chất núi lửa. Ít khách, cảnh còn hoang sơ. Nay thuộc Lâm Đồng.|Ô tô hoặc xe máy vì điểm chơi cách nhau xa, xe khách không tiện.|Bơ, tiêu, cà phê, mắc ca, khoai lang Nhật|Mùa mưa tháng 5–10 đường đất trơn và thác chảy mạnh. Hang núi lửa chỉ vào cùng người hướng dẫn.
 s|ho|0-100|Sáng sớm, tháng 9–12|Hồ thủy điện có hàng chục đảo nhỏ, ngắm từ các đồi cao hoặc đi thuyền. Giá tùy điểm ngắm và thuyền.
 s|thac|0-30|Cuối mùa mưa, trời ráo|Thác đổ từ vách đá bazan cột, gần Gia Nghĩa. Lối xuống nhiều bậc, đá ẩm.
 s|hang|?|Mùa khô, đặt trước|Hệ thống hang hình thành từ dung nham, có dấu tích người tiền sử. Phải đăng ký tham quan với công viên địa chất.
@@ -359,6 +370,39 @@ f|15-40|Bánh tráng phơi sương mềm dẻo, cuốn thịt luộc và rau r�
 f|40-70|Sợi bánh canh gạo, nước giò heo trong, ăn kèm rau rừng và bánh tráng.
 f|20-60|Muối rang với tôm và ớt, chấm trái cây hoặc trộn bánh tráng. Giá mỗi hũ.
 f|120-250|Thịt bò non mềm, hấp, nướng hoặc nhúng giấm, cuốn bánh tráng rau rừng.
+@langson|Cửa ngõ biên giới phía bắc với núi Mẫu Sơn, hang chùa ngay trong phố và các chợ hàng hóa. Gần Hà Nội, đi 2 ngày là vừa.|Trong thành phố đi xe máy, taxi. Lên Mẫu Sơn cần ô tô khỏe hoặc tay lái vững.|Vịt quay, lạp sườn, hoa hồi, rượu Mẫu Sơn, na|Mẫu Sơn mùa đông rất rét, có năm băng giá, đường trơn. Gần biên giới mang giấy tờ và chỉ qua lại ở cửa khẩu.
+s|nui|free|Mùa đông ngắm mây, hè tránh nóng|Dãy núi cao có biệt thự Pháp cũ, bản người Dao và nhiều đoạn nhìn ra biển mây. Đường lên nhiều cua.
+s|hang|20-50|Sáng|Hang có chùa bên trong, tượng Phật tạc vào vách đá và hồ nước nhỏ. Từ đây nhìn được núi Nàng Tô Thị.
+s|hang|20-50|Sáng hoặc chiều|Hang có suối Ngọc Tuyền chảy qua, thờ Tam giáo, vách còn bia khắc của Ngô Thì Sĩ. Gần động Tam Thanh.
+s|ditich|free|Chiều|Đoạn tường đá cũ trên núi cạnh phố, leo bậc thang lên nhìn thành phố. Nên đi cùng Tam Thanh.
+s|ditich|free|Trên đường từ Hà Nội lên|Thung lũng hẹp giữa núi đá, nơi nghĩa quân Lam Sơn chém tướng Liễu Thăng năm 1427. Có tượng đài và nhà trưng bày.
+s|cho|free|Sáng|Chợ nhiều tầng bán đồ gia dụng, quần áo, đồ điện tử. Nên trả giá và kiểm tra hàng trước khi lấy.
+s|tamlinh|free|Ngày thường, buổi sáng|Ngôi đền thờ Mẫu gần cửa khẩu, đông nhất đầu năm. Giữ đồ cá nhân cẩn thận.
+f|150-280|Vịt nhồi lá mắc mật, phết mật ong rồi quay than, da giòn, thơm đặc trưng. Giá nửa con.
+f|80-180|Thịt ba chỉ hấp cách thủy rất lâu với khoai môn và gia vị, mềm tan, ăn với xôi hoặc cơm.
+f|20-45|Bột nếp nhân thịt vịt chiên phồng, ăn nóng với nước chấm và đu đủ, hợp ngày lạnh.
+f|40-90|Na trồng trên núi đá, quả to, ngọt, mùa khoảng tháng 7–9. Giá mỗi cân.
+@laichau|Vùng núi cao Tây Bắc còn ít khách, có bản người Mông làm du lịch, đỉnh núi để leo và đồi chè rộng.|Ô tô hoặc xe máy, các điểm cách nhau vài chục cây số đường đèo. Hay đi tiếp từ Sa Pa qua đèo Ô Quy Hồ.|Chè, mắc ca, gạo Séng Cù, thịt gác bếp|Mưa nhiều tháng 6–8, dễ sạt lở. Leo núi cao phải có người dẫn đường và đăng ký.
+s|lang|0-30|Mùa xuân có hoa địa lan, hoa đào|Bản người Mông sạch sẽ trên sườn núi, có nhà nghỉ trong dân, chợ phiên và lối đi bộ lên thác.
+s|nui|free|Tháng 9–3, sáng sớm|Cao nguyên mát lạnh cách thành phố Lai Châu khoảng 60 km, có chợ phiên và bản người Dao, Mông.
+s|hang|20-60|Mùa khô, buổi sáng|Cụm hang gần thành phố với các động Thiên Môn, Thiên Đường nhiều nhũ đá. Đường vào quanh co.
+s|nui|?|Tháng 10–4, hoa đỗ quyên mùa xuân|Đỉnh cao trên 3.000 m, leo xuyên rừng thường mất vài ngày. Đi theo đoàn có người dẫn đường bản địa.
+s|checkin|free|Sáng sớm|Đồi chè trải dài hai bên quốc lộ 32, dễ dừng chụp ảnh. Hỏi chủ vườn trước khi vào luống.
+s|checkin|free|Tháng 9–10 khi lúa chín|Một trong những cánh đồng rộng nhất Tây Bắc, bằng phẳng giữa núi, gần Than Uyên.
+f|25-50|Nếp nương nhuộm tím bằng lá khẩu cắm, đồ chõ gỗ, dẻo thơm, chấm muối vừng.
+f|60-130|Cá bống suối ướp gia vị, gói lá dong vùi tro nóng, thịt chắc và thơm khói.
+f|80-160|Thịt trâu hoặc bò thái mỏng trộn gia vị, nướng trong ống tre, món của người Thái.
+f|40-80|Rau dớn mọc ven suối chần rồi trộn lạc, rau thơm, chanh, giòn và hơi chua.
+@thainguyen|Vùng chè nổi tiếng nhất miền Bắc, có hồ Núi Cốc và chiến khu Định Hóa. Gần Hà Nội, hợp đi 1–2 ngày.|Xe máy, taxi hoặc ô tô. Từ Hà Nội có xe khách và đường cao tốc.|Chè Tân Cương, bánh chưng Bờ Đậu, miến Việt Cường|Mùa mưa tháng 6–8 có thể ngập và sạt lở vùng núi. Mua chè nên thử trước vì giá chênh nhau nhiều.
+s|ho|50-150|Mùa thu, buổi sáng|Hồ nhân tạo nhiều đảo, gắn với truyện nàng Công chàng Cốc, có thuyền và khu vui chơi. Giá tùy dịch vụ.
+s|checkin|free|Sáng sớm|Những nương chè phía tây thành phố, xem hái và sao chè, ngồi uống tại nhà vườn.
+s|baotang|10-30|Sáng, ngày mưa cũng hợp|Bảo tàng về 54 dân tộc với nhà cửa, trang phục, nhạc cụ, nằm ngay trung tâm thành phố.
+s|ditich|free|Mùa khô, buổi sáng|Chiến khu thời chống Pháp, nơi Chủ tịch Hồ Chí Minh từng ở và làm việc, có lán, rừng và nhà trưng bày.
+s|hang|20-50|Mùa hè|Hang đá trên núi ở Võ Nhai, leo bậc thang dốc, dưới chân là dòng suối trong để ngâm chân.
+f|20-50|Trà xanh búp cong, hương cốm, vị chát nhẹ rồi ngọt sâu. Giá mỗi ấm, chè gói bán theo lạng.
+f|40-80|Bánh chưng làng nghề gói tay, nếp dẻo, nhân đậu thịt, dùng gạo nếp vùng cao. Giá mỗi chiếc.
+f|15-30|Cơm nếp nướng ống nứa của người Tày ở Định Hóa, thơm dẻo, chấm muối lạc. Giá mỗi ống.
+f|30-60|Nem thịt lợn trộn bì và thính gói lá, lên men chua nhẹ, ăn kèm lá đinh lăng.
 @hanoi|Thủ đô nghìn năm với phố cổ, hồ, chùa và bảo tàng nằm gần nhau. Ăn vặt ngon và rẻ.|Đi bộ trong phố cổ, đi xe buýt, đường sắt trên cao hoặc xe công nghệ cho chỗ xa.|Ô mai, cốm, trà sen, lụa Vạn Phúc|Mùa hè nóng ẩm, mùa đông rét và có ngày không khí kém. Khi qua đường đi đều bước. Hỏi giá trước khi đi xích lô.
 s|ho|free|Sáng sớm, tối cuối tuần|Hồ giữa trung tâm với Tháp Rùa và cầu Thê Húc. Cuối tuần quanh hồ thành phố đi bộ. Vào đền Ngọc Sơn mua vé riêng.
 s|pho|free|Sáng sớm hoặc tối|Khu phố buôn bán cũ, mỗi phố từng gắn với một nghề. Đi bộ ngắm nhà ống, ăn vặt, uống bia hơi.
@@ -409,14 +453,14 @@ f|35-70|Sợi bún to, nước hầm bò với sả và mắm ruốc, kèm giò 
 f|15-35|Cơm nguội trộn hến xào, tóp mỡ, rau thơm, đậu phộng, mắm ruốc, chan nước hến cay.
 f|30-70|Ba loại bánh bột nhỏ với tôm cháy, chấm nước mắm ngọt. Giá cho một phần thập cẩm.
 f|10-30|Nhiều loại chè nấu từ hạt sen, bắp, đậu, khoai môn, có cả chè bột lọc bọc heo quay.
-@hoian|Phố cổ bên sông Hoài với nhà gỗ, hội quán và đèn lồng. Gần đó có biển, làng rau và rừng dừa nước.|Đi bộ trong phố cổ, đạp xe ra biển và làng rau. Xe máy không được vào phố cổ theo khung giờ.|Đèn lồng, đồ may đo, bánh đậu xanh, tương ớt|Mưa lũ thường vào tháng 10–11, phố thấp có thể ngập. Tối và ngày rằm rất đông.
+@hoian|Phố cổ bên sông Hoài với nhà gỗ, hội quán và đèn lồng. Gần đó có biển, làng rau và rừng dừa nước. Nay thuộc Đà Nẵng.|Đi bộ trong phố cổ, đạp xe ra biển và làng rau. Xe máy không được vào phố cổ theo khung giờ.|Đèn lồng, đồ may đo, bánh đậu xanh, tương ớt|Mưa lũ thường vào tháng 10–11, phố thấp có thể ngập. Tối và ngày rằm rất đông.
 s|ditich|80-120|Sáng sớm|Cây cầu gỗ có mái và miếu nhỏ, do người Nhật góp tiền dựng từ mấy thế kỷ trước. Vào bên trong dùng vé phố cổ.
 s|pho|80-120|Sáng sớm và buổi tối|Những dãy nhà gỗ, tường vàng, hội quán và xưởng thủ công. Vé cho vào một số nhà cổ, giá là ước tính.
 s|ditich|80-120|Sáng|Hội quán người Hoa với cổng nhiều màu, thờ bà Thiên Hậu, trong có mô hình thuyền và vòng hương lớn. Dùng vé phố cổ.
 s|rung|100-250|Sáng sớm hoặc chiều|Ngồi thúng len trong rừng dừa nước ở Cẩm Thanh, xem múa thúng và câu cua. Giá ước tính mỗi người.
 s|bien|free|Sáng hoặc chiều, tháng 4–8|Bãi biển cách phố cổ vài cây số, có ghế nằm và quán ăn sát cát. Đạp xe ra được.
 s|lang|0-50|Sáng sớm|Làng trồng rau thơm bằng rong biển, có thể xem tưới rau hoặc học nấu ăn. Lớp nấu ăn tính tiền riêng.
-s|ditich|100-150 https://vnexpress.net/tang-gia-ve-tham-quan-thanh-dia-my-son-5161568.html|Sáng sớm|Cụm đền tháp Chăm giữa thung lũng, di sản thế giới. Vé 100 nghìn, tăng lên 150 nghìn từ ngày 2/4/2027.
+s|ditich|100-150 https://vnexpress.net/tang-gia-ve-tham-quan-thanh-dia-my-son-5161568.html|Sáng sớm|Cụm đền tháp Chăm giữa thung lũng, di sản thế giới. Giá cho khách Việt Nam: vé 100 nghìn, tăng lên 150 nghìn từ ngày 2/4/2027.
 f|35-60|Sợi mì vàng dai, thịt xá xíu, tóp mì giòn, ít nước sốt và rau Trà Quế.
 f|25-50|Bánh giòn, pa-tê, thịt, trứng, rau thơm và nước sốt riêng từng quán.
 f|40-70|Cơm vàng nấu nước luộc gà, gà xé trộn hành và rau răm, kèm đu đủ bào.
@@ -465,7 +509,39 @@ f|30-50|Sợi cháo cắt tay như bánh canh, cá lóc xào nghệ, hành tăm,
 f|25-50|Bánh ướt mỏng cuốn thịt heo luộc và rau thơm, chấm mắm pha của làng Phương Lang.
 f|15-35|Bún trộn hến xào, lạc và rau, chan nước hến ngọt, món quê của làng Mai Xá.
 f|120-250|Thịt trâu xào hoặc nướng với lá trơng cay thơm như tiêu, ăn cùng bánh tráng.
-@phongnha|Vùng hang động di sản ở Quảng Bình cũ, có cả hang dễ đi bộ lẫn tour thám hiểm. Cách Đồng Hới khoảng một giờ xe.|Thuê xe máy hoặc ô tô, đường tới các hang đẹp nhưng vắng cây xăng.|Khoai deo, nấm tràm, mực khô, rượu Võ Xá|Lũ lớn thường vào tháng 9–11, nhiều hang đóng cửa. Chỉ đi hang mạo hiểm với đơn vị được cấp phép.
+@namdinh|Đất phát tích nhà Trần, nhiều đền, phủ, chùa và nhà thờ lớn. Thành phố nổi tiếng về phở bò, gần đó có bãi biển và vườn chim. Nay thuộc Ninh Bình.|Xe máy hoặc ô tô vì điểm chơi rải khắp các xã. Tàu hỏa từ Hà Nội dừng ở ga Nam Định.|Kẹo Sìu Châu, bánh nhãn Hải Hậu, nước mắm Sa Châu|Lễ khai ấn đền Trần rằm tháng giêng và hội Phủ Dầy tháng ba âm lịch rất đông. Mặc kín đáo ở đền, nhà thờ.
+s|tamlinh|free|Ngày thường, buổi sáng|Khu đền thờ các vua Trần và Trần Hưng Đạo, gần đó có tháp Phổ Minh. Lễ khai ấn mở vào đêm rằm tháng giêng.
+s|tamlinh|free|Tháng ba âm lịch|Quần thể thờ Mẫu Liễu Hạnh, trung tâm của tín ngưỡng thờ Mẫu được UNESCO ghi danh, có hát chầu văn.
+s|tamlinh|free|Sáng|Chùa có tháp Cửu Phẩm đặt trên lưng rùa, dáng hơi giống nhà thờ, trong chùa có quả chuông rất lớn.
+s|tamlinh|free|Sáng hoặc chiều|Chùa gỗ cổ ở làng Hành Thiện với gác chuông và hành lang dài, hội vào tháng chín âm lịch.
+s|checkin|free|Bình minh|Phế tích nhà thờ bỏ lại khi biển lấn ở Hải Hậu, đứng trên bãi cát. Không trèo lên tường vì dễ đổ.
+s|rung|30-200|Tháng 11–3 mùa chim di cư|Rừng ngập mặn cửa sông Hồng, đi thuyền xem chim nước, có cò mỏ thìa. Nên đặt trước, giá gồm thuyền.
+f|35-60|Bánh phở sợi nhỏ, thịt bò xào hoặc tái, nước dùng đậm mùi bò và nước mắm.
+f|7-15|Bánh nướng nhỏ vỏ nhiều lớp, nhân thịt xá xíu, trứng, mỡ, ăn nóng. Giá mỗi chiếc.
+f|40-90|Bì và thịt lợn thái nhỏ trộn thính, nắm thành quả, xé ra ăn với lá sung.
+f|25-60|Kẹo lạc, vừng, mạch nha giòn thơm, áo bột nếp, uống cùng chè xanh. Giá mỗi gói.
+@bacgiang|Vùng trung du có chùa cổ lưu mộc bản, sườn tây Yên Tử và vải thiều mùa hè. Đi trong ngày từ Hà Nội được. Nay thuộc Bắc Ninh.|Ô tô hoặc xe máy, các điểm cách nhau xa.|Vải thiều, mì Chũ, bánh đa Kế, rượu làng Vân|Mùa vải tháng 6–7 xe tải rất đông trên đường Lục Ngạn. Mặc kín vai, kín gối khi vào chùa.
+s|tamlinh|free|Sáng|Trung tâm Phật giáo Trúc Lâm, giữ kho mộc bản kinh Phật được UNESCO ghi danh. Chùa gỗ nằm giữa làng.
+s|tamlinh|free|Buổi sáng|Chùa tường đất, cổng ngói cổ giữa đồi, có vườn tháp mộ sư nhiều hàng bằng gạch và đá ong.
+s|nui|?|Mùa thu và đầu xuân|Sườn phía tây núi Yên Tử với đường lên chùa Đồng, có cáp treo và khu chùa mới. Vắng hơn phía Quảng Ninh.
+s|lang|free|Sáng, trời nắng|Làng bên sông Cầu với tường gạch nung, ngõ hẹp, trước làm gốm nay phơi bánh đa nem.
+s|thac|20-50|Mùa hè|Suối nhiều bậc đá giữa rừng ở Lục Nam, có chỗ tắm và các đền thờ dọc suối.
+s|vuichoi|0-60|Giữa tháng 6 đến đầu tháng 7|Đồi vải chín đỏ, vào vườn hái và ăn tại chỗ. Hỏi chủ vườn trước, có nơi thu vé.
+f|20-70|Quả đỏ, hạt nhỏ, cùi dày và ngọt, chỉ có chừng một tháng mỗi hè. Giá mỗi cân.
+f|30-50|Sợi mì gạo dai, không dễ nát, xào, trộn hoặc nấu nước xương. Giá mỗi bát.
+f|10-30|Bánh tráng gạo dày nhiều vừng, lạc, nướng than phồng giòn, chấm tương. Giá mỗi chiếc.
+f|150-300|Gà nuôi thả trên đồi, thịt săn, luộc hoặc nướng, chấm muối chanh ớt. Giá nửa con.
+@thaibinh|Đồng lúa ven biển với chùa Keo bằng gỗ, di tích nhà Trần và các làng nghề. Ít khách, hợp đi trong ngày. Nay thuộc Hưng Yên.|Xe máy hoặc ô tô, đường phẳng và vắng. Xe khách từ Hà Nội tới thành phố Thái Bình.|Bánh cáy, đồ bạc Đồng Xâm, nước mắm Diêm Điền|Bão thường vào tháng 7–9. Biển ở đây nhiều phù sa, hợp ngắm cảnh hơn là tắm.
+s|tamlinh|free|Sáng, hội tháng chín âm lịch|Chùa gỗ thế kỷ 17 ở Vũ Thư với gác chuông ba tầng lắp mộng, là kiến trúc gỗ tiêu biểu của đồng bằng Bắc Bộ.
+s|tamlinh|free|Ngày thường, buổi sáng|Nơi có đền và lăng mộ các vua Trần ở Hưng Hà, hội lớn vào tháng giêng âm lịch.
+s|bien|free|Bình minh|Bãi bùn có nhiều chòi canh nuôi ngao đứng trên nước, cảnh lạ khi mặt trời lên. Không phải bãi tắm.
+s|bien|0-50|Tháng 5–8|Cồn cát ngoài cửa biển Thái Thụy, có rừng ngập mặn và bãi cát sẫm, còn hoang sơ.
+s|lang|free|Sáng ngày thường|Làng nghề chạm bạc lâu đời ở Kiến Xương, xem thợ gò, khắc hoa văn và mua trang sức.
+f|30-70|Bánh nếp trộn gấc, dừa, lạc, vừng, mỡ, gừng, dẻo và cay nhẹ, dùng với trà. Giá mỗi hộp.
+f|30-50|Bánh đa với cá rô đồng rán giòn, rau cần, nước xương cá ngọt và thơm gừng.
+f|150-300|Cá nhệch lạng mỏng bóp giấm, trộn thính, cuốn lá và chấm nước chẻo.
+f|25-45|Bún với sườn, dọc mùng, hoa chuối và nghệ, nước chua dịu, món nhà của vùng lúa.
+@phongnha|Vùng hang động di sản ở Quảng Bình cũ, có cả hang dễ đi bộ lẫn tour thám hiểm. Cách Đồng Hới khoảng một giờ xe. Nay thuộc Quảng Trị.|Thuê xe máy hoặc ô tô, đường tới các hang đẹp nhưng vắng cây xăng.|Khoai deo, nấm tràm, mực khô, rượu Võ Xá|Lũ lớn thường vào tháng 9–11, nhiều hang đóng cửa. Chỉ đi hang mạo hiểm với đơn vị được cấp phép.
 s|hang|150 https://junglebosstours.com/vi/kham-pha/blog-du-lich/kinh-nghiem-du-lich-phong-nha-ke-bang|Sáng, tháng 3–8|Ngồi thuyền trên sông Son vào hang nước nhiều nhũ đá. Thuyền thuê cả chiếc nên ghép nhóm cho rẻ.
 s|hang|250 https://junglebosstours.com/vi/kham-pha/blog-du-lich/kinh-nghiem-du-lich-phong-nha-ke-bang|Sáng sớm|Hang khô rất rộng với cầu gỗ dài và nhũ đá cao. Phải leo bậc thang lên cửa hang, xe điện tính riêng.
 s|hang|270-450 https://junglebosstours.com/vi/kham-pha/blog-du-lich/kinh-nghiem-du-lich-phong-nha-ke-bang|Tháng 4–8, trời nóng|Đu dây, bơi và tắm bùn trong hang tối, chèo kayak trên dòng nước xanh. Cần biết bơi và mang đồ thay.
@@ -477,7 +553,7 @@ f|25-50|Sợi bột gạo hoặc mì cắt to, nước cá lóc hoặc tôm, ăn
 f|20-40|Bánh bột sắn trong dai, nhân tôm thịt hoặc mộc nhĩ, chấm nước mắm ớt.
 f|150-350|Cá khoai mềm như tan, nấu chua với cải và cà chua, có vào mùa lạnh.
 f|120-250|Gà thả đồi ướp lá chanh, nướng than, chấm muối lạc hoặc muối ớt. Giá nửa con.
-@babe|Hồ nước ngọt lớn giữa núi đá vôi và rừng, quanh hồ có bản người Tày. Yên tĩnh, hợp đi thuyền và ngủ nhà sàn.|Thuyền trên hồ, xe máy hoặc đi bộ tới hang và bản.|Miến dong, hồng không hạt, bí thơm, tôm chua|Mùa mưa tháng 6–8 đường núi dễ sạt và nước đục. Mặc áo phao khi đi thuyền.
+@babe|Hồ nước ngọt lớn giữa núi đá vôi và rừng, quanh hồ có bản người Tày. Yên tĩnh, hợp đi thuyền và ngủ nhà sàn. Nay thuộc Thái Nguyên.|Thuyền trên hồ, xe máy hoặc đi bộ tới hang và bản.|Miến dong, hồng không hạt, bí thơm, tôm chua|Mùa mưa tháng 6–8 đường núi dễ sạt và nước đục. Mặc áo phao khi đi thuyền.
 s|ho|50-250|Sáng sớm, tháng 4–10|Hồ tự nhiên giữa vườn quốc gia, đi thuyền ghé đảo Bà Góa, đền An Mã. Giá ước tính vé và thuyền ghép.
 s|hang|50-200|Sáng, mùa khô|Sông Năng chảy xuyên qua lòng núi, thuyền đi dưới trần hang cao có nhiều dơi. Thường ghép tuyến thuyền hồ.
 s|ho|0-50|Buổi sáng|Ao nhỏ nước trong giữa rừng, tách khỏi hồ lớn, gắn với truyện tiên xuống tắm.
@@ -519,6 +595,39 @@ f|150-500|Tôm, mực, ghẹ bắt ở đầm và biển, hấp hoặc nướng,
 f|60-150|Hàu sống trong đầm, nướng mỡ hành, phô mai hoặc ăn với mù tạt.
 f|25-50|Bánh canh bột gạo, cua hoặc cá, nước sánh, thêm hành và ớt màu.
 f|35-70|Cháo hàu tươi nấu sệt, rắc hành, ngò, tiêu, hợp sau khi leo núi.
+@tuyenquang|Vùng rừng núi có hồ Na Hang, thủ đô kháng chiến Tân Trào và suối khoáng nóng. Trung thu có lễ rước đèn khổng lồ.|Ô tô hoặc xe máy, từ thành phố lên Na Hang khoảng hơn hai giờ.|Cam Hàm Yên, chè, bánh gai, rượu ngô Na Hang|Mưa lũ tháng 6–8 dễ sạt lở, hỏi trước khi đi thuyền. Lễ hội Trung thu phải đặt phòng sớm.
+s|ho|100-300|Mùa thu, buổi sáng|Hồ rộng giữa núi đá và rừng, đi thuyền ngắm cọc Vài Phạ, thác và bản ven hồ. Giá ước tính theo thuyền ghép.
+s|thac|100-300|Tháng 5–10|Thác nhiều tầng đổ xuống hồ Na Hang, có vũng nước cho cá nhỏ rỉa chân. Đi chung tuyến thuyền trên hồ.
+s|ditich|free|Sáng|Nơi chuẩn bị Tổng khởi nghĩa 1945, có lán Nà Nưa, đình Tân Trào, cây đa. Đường rợp cây, đi bộ nhẹ.
+s|vuichoi|50-300|Mùa lạnh|Vùng nước khoáng nóng gần thành phố, ngâm bồn hoặc hồ chung. Giá tùy cơ sở.
+s|hang|10-40|Trời ráo, buổi sáng|Hang nhiều ngăn trên núi đá ở Hàm Yên, có bậc thang và nhũ đá, hội vào đầu xuân.
+s|ditich|free|Chiều|Cổng và đoạn tường thành gạch còn lại ngay trong phố, xem nhanh khi dạo bờ sông Lô.
+f|20-50|Cam vỏ dày sần, mọng và ngọt, mùa khoảng tháng 11–1. Giá mỗi cân.
+f|10-20|Bánh nếp nhuộm đen bằng lá gai, nhân đậu xanh, dừa, gói lá chuối. Giá mỗi chiếc.
+f|120-250|Lợn đen nuôi thả của người Tày, Dao, hấp, nướng hoặc xào, mỡ giòn.
+f|80-200|Cá bắt trong hồ kẹp tre nướng than, chấm muối ớt và rau rừng.
+@binhphuoc|Vùng đất đỏ giáp Campuchia với rừng Bù Gia Mập, núi Bà Rá và văn hóa S'Tiêng. Còn hoang sơ, ít dịch vụ. Nay thuộc Đồng Nai.|Ô tô hoặc xe máy từ TP. Hồ Chí Minh, trong vùng ít taxi.|Hạt điều, tiêu, mật ong, sầu riêng|Mùa mưa tháng 5–10 nhiều vắt và đường trơn. Vào rừng phải đăng ký và có người dẫn.
+s|rung|?|Tháng 12–4|Rừng nguyên sinh với thác, suối, voọc và chim, có chỗ cắm trại. Liên hệ ban quản lý trước khi vào.
+s|nui|0-200|Sáng sớm|Núi cao nổi lên giữa vùng bằng ở Phước Long, leo bậc thang hoặc đi cáp treo nếu đang chạy.
+s|ho|free|Chiều|Hồ thủy điện dưới chân núi Bà Rá, nhiều đảo nhỏ, hợp ngắm hoàng hôn và ăn cá.
+s|lang|free|Sáng|Làng của người S'Tiêng gắn với bài hát giã gạo nuôi quân, có khu bảo tồn, đàn đá và nhà dài.
+s|checkin|free|Mùa khô, sáng sớm|Trảng cỏ rộng xen hồ nước giữa rừng ở Bù Đăng, hợp dã ngoại. Mang đồ ăn và dọn rác về.
+s|ditich|free|Sáng|Căn cứ chỉ huy quân giải phóng trong rừng ở Lộc Ninh, còn hầm, nhà làm việc và đường hào.
+f|80-200|Hạt điều rang củi còn vỏ lụa, bùi và mặn nhẹ. Giá mỗi hộp hoặc nửa cân.
+f|60-120|Lá nhíp, cà đắng, đọt mây, cá khô nấu và thụt trong ống lồ ô, món của người S'Tiêng, M'Nông.
+f|40-90|Đọt mây rừng nướng cả vỏ rồi bóc lõi, đắng nhẹ, chấm muối ớt.
+f|150-300|Gà thả vườn nướng than, ăn với cơm nếp ống tre và muối lá é. Giá mỗi con nhỏ.
+@cangio|Khu dự trữ sinh quyển rừng ngập mặn của TP. Hồ Chí Minh, có khỉ, kênh rạch và hải sản. Đi về trong ngày bằng xe máy được.|Qua phà Bình Khánh rồi chạy đường Rừng Sác. Trong rừng đi ca nô hoặc thuyền.|Khô cá dứa, xoài cát, muối, yến|Muỗi và nắng nhiều, mang thuốc và mũ. Nước biển đục, bùn, hợp đi dạo hơn là tắm. Cuối tuần phà đông.
+s|rung|50-250|Mùa khô, buổi sáng|Rừng đước trồng lại sau chiến tranh, đi thuyền qua kênh xem dơi, chim và cá sấu. Giá ước tính gồm thuyền.
+s|rung|40-100|Sáng|Khu rừng có đàn khỉ sống tự do. Khỉ hay giật kính, túi và đồ ăn nên cất kỹ.
+s|ditich|40-200|Sáng, kết hợp Đảo Khỉ|Căn cứ đặc công dựng lại trong rừng ngập mặn, tới bằng ca nô hoặc cầu gỗ. Có mô hình sinh hoạt thời chiến.
+s|bien|free|Chiều|Bãi cát sẫm ven biển, gió mát, nhiều chỗ thuê ghế và quán hải sản. Nước đục do phù sa.
+s|cho|free|Trưa hoặc chiều|Chợ bán tôm, cua, ốc tươi, mua xong nhờ quán bên cạnh chế biến. Hỏi giá theo cân.
+s|lang|20-50|Mùa khô, buổi sáng|Xã đảo chài lưới và làm muối, tới bằng đò, đi bộ hoặc đạp xe một vòng. Giá ước tính tiền đò.
+f|60-150|Hàu nuôi ở cửa sông, nướng mỡ hành hoặc phô mai, béo ngọt.
+f|80-200|Cá dứa phơi một nắng, chiên vàng, ăn với cơm hoặc gỏi xoài. Chọn nơi ghi rõ nguồn cá.
+f|40-100|Xoài trồng trên đất giồng cát, thơm, ngọt đậm, mùa khoảng tháng 3–5. Giá mỗi cân.
+f|70-150|Con ốc dài như móng tay, xào rau muống hoặc nướng mỡ hành, giòn và ngọt.
 @cantho|Trung tâm miền Tây bên sông Hậu, có chợ nổi, nhà cổ và vườn trái cây. Dễ đi tiếp các tỉnh xung quanh.|Xe công nghệ, xe máy, ghe ra chợ nổi từ bến Ninh Kiều. Đường thành phố bằng phẳng.|Bánh tét lá cẩm, rượu mận, trái cây, nem nướng|Tháng 9–11 nước lên, triều cường có thể ngập vài đường. Mặc áo phao trên ghe và chốt giá trước.
 s|cho|100-250|Sáng sớm|Ghe bán rau trái và đồ ăn sáng trên sông, ngày càng ít ghe hơn xưa. Giá ước tính đi ghe khứ hồi.
 s|checkin|free|Chiều tối|Bến sông trung tâm có lối đi bộ, cầu đi bộ sáng đèn và nhà hàng nổi.
@@ -573,7 +682,7 @@ f|35-60|Sợi hủ tiếu gạo dai, nước xương trong, sườn, tôm, trứ
 f|100-200|Cá tai tượng chiên vàng giòn cả vảy, gỡ thịt cuốn bánh tráng và rau thơm.
 f|25-50|Bánh chiên bột gạo nhân giá, tôm và gan, giòn, cuốn rau chấm nước mắm.
 f|30-80|Quả vú sữa mỏng vỏ, cắt ngang ăn bằng thìa, ngọt mát, mùa khoảng tháng 11–3. Giá mỗi cân.
-@soctrang|Vùng đất nhiều chùa Khmer, lễ Oóc Om Bóc đua ghe ngo và bánh pía. Kinh, Khmer, Hoa sống cùng nhau.|Xe máy hoặc taxi, các chùa gần nội ô nên gom trong một buổi.|Bánh pía, lạp xưởng, hành tím Vĩnh Châu, bò khô|Vào chùa Khmer bỏ giày, mặc kín đáo. Lễ đua ghe ngo khoảng tháng 11 rất đông, đặt phòng sớm.
+@soctrang|Vùng đất nhiều chùa Khmer, lễ Oóc Om Bóc đua ghe ngo và bánh pía. Kinh, Khmer, Hoa sống cùng nhau. Nay thuộc Cần Thơ.|Xe máy hoặc taxi, các chùa gần nội ô nên gom trong một buổi.|Bánh pía, lạp xưởng, hành tím Vĩnh Châu, bò khô|Vào chùa Khmer bỏ giày, mặc kín đáo. Lễ đua ghe ngo khoảng tháng 11 rất đông, đặt phòng sớm.
 s|tamlinh|free|Chiều tối|Chùa Khmer có đàn dơi quạ treo trên cây. Chiều tối dơi bay ra kiếm ăn, không gõ hay làm ồn.
 s|tamlinh|free|Sáng|Chùa Khmer ốp nhiều mảnh chén đĩa vỡ thành hoa văn, gần quốc lộ nên dễ ghé.
 s|tamlinh|free|Chiều|Chùa Khmer có tượng Phật nằm lớn ngoài trời và tháp nhiều màu. Ngắm yên lặng khi có lễ.
@@ -616,15 +725,36 @@ f|30-55|Bún với bò kho cay, sa tế, rau và bánh mì, nước màu đỏ c
 f|25-45|Sợi bánh tằm gạo, xíu mại, bì, sốt cay và nước cốt dừa, lạ miệng.
 f|40-90|Ba khía rang me hoặc trộn gỏi, mặn cay, càng giòn chắc.
 f|90-180|Lẩu mắm cá sặc nấu sả, thêm tôm, mực và cà tím, mùi dậy, ăn với bún.
-@hatien|Thị trấn cửa khẩu sát biển, núi đá và đầm, nhiều chuyện về dòng họ Mạc. Hợp ghép với Phú Quốc.|Xe máy, taxi trong phố, tàu cao tốc ra Phú Quốc và quần đảo Hải Tặc.|Khô biển, hồ tiêu, nước mắm|Biển êm khoảng tháng 11–5. Ngoài mùa này tàu có thể nghỉ. Gần đường biên nên mang giấy tờ tùy thân.
+@hatien|Vùng cửa khẩu sát biển, có núi đá và đầm, nhiều chuyện về dòng họ Mạc. Hợp ghép với Phú Quốc. Nay thuộc An Giang.|Xe máy, taxi trong phố, tàu cao tốc ra Phú Quốc và quần đảo Hải Tặc.|Khô biển, hồ tiêu, nước mắm|Biển êm khoảng tháng 11–5. Ngoài mùa này tàu có thể nghỉ. Gần đường biên nên mang giấy tờ tùy thân.
 s|hang|10-30|Chiều muộn|Hang trong khối đá đứng giữa đồng, có ngôi chùa nhỏ, từ cửa hang nhìn sang Campuchia.
 s|bien|10-30|Hoàng hôn|Bãi biển cát nâu và nước nông, có quán ghẹ và ghế nghỉ, khá đông cuối tuần.
 s|ditich|free|Sáng|Khu mộ dòng họ Mạc trên núi Bình San, bên dưới có đền thờ và ao sen.
 s|hang|10-30|Sáng, trời ráo|Núi đá vôi với nhiều hang nối nhau bằng bậc thang, đi một vòng mất khoảng một giờ.
-s|ho|50-200|Sáng sớm hoặc hoàng hôn|Đầm nước lợ cạnh thị xã, đi thuyền ngắm rừng dừa nước và làng nuôi trồng. Giá ước tính theo thuyền.
+s|ho|50-200|Sáng sớm hoặc hoàng hôn|Đầm nước lợ cạnh trung tâm, đi thuyền ngắm rừng dừa nước và làng nuôi trồng. Giá ước tính theo thuyền.
 s|bien|200-500|Tháng 12–4|Nhóm đảo nhỏ nước trong, ngủ nhà dân, lặn ngắm san hô và ăn hải sản. Giá ước tính tàu và tour.
 f|30-50|Bún với nước cá xay, nước cốt dừa và cà ri, rau ghém, béo thơm.
 f|20-40|Xôi nếp dẻo kiểu Thái, phủ lòng đỏ trứng sầu riêng hoặc dừa, ngọt béo.
 f|200-450|Ghẹ xanh mới bắt, luộc hoặc hấp bia, chấm muối ớt chanh. Giá mỗi cân.
 f|40-70|Bánh canh sánh với chả ghẹ giòn và thịt ghẹ, nước ngọt, thêm tiêu.
+@vinhlong|Vùng đất giữa sông Tiền và sông Hậu, có cù lao vườn trái cây và hàng trăm lò gạch cũ. Yên và mộc mạc.|Đò sang cù lao, trên đó đạp xe hoặc đi xuồng. Các điểm khác đi xe máy, ô tô.|Bưởi Năm Roi, gốm đỏ, tàu hũ ky, khoai lang|Triều cường tháng 9–11 có thể ngập đường thấp. Chốt giá đò, xuồng trước khi đi.
+s|vuichoi|30-200|Tháng 6–8 mùa trái cây|Cù lao trên sông Tiền với vườn chôm chôm, nhãn, nhà cổ và homestay. Giá tùy vườn và xuồng.
+s|lang|free|Sáng sớm hoặc chiều|Hàng trăm lò gạch tròn đỏ dọc kênh Thầy Cai, nhiều lò đã nguội. Xem bằng xe hoặc thuyền.
+s|ditich|free|Sáng|Một trong số ít văn miếu ở Nam Bộ, thờ Khổng Tử, có hàng sao cao và văn bia cổ.
+s|tamlinh|free|Sáng|Chùa cổ trên cù lao An Bình, mái ngói rêu, vườn cây, gắn với tên bãi Tiên.
+s|ditich|free|Buổi sáng|Khu tưởng niệm cố Thủ tướng Võ Văn Kiệt ở Vũng Liêm, có nhà trưng bày và vườn cây.
+s|checkin|free|Hoàng hôn|Cầu dây văng lớn đầu tiên ở miền Tây, ngắm từ công viên ven sông hoặc trên thuyền.
+f|30-70|Bưởi hình quả lê, ráo nước, ngọt chua nhẹ, không hoặc ít hạt. Giá mỗi quả.
+f|40-100|Váng đậu nành phơi khô của làng nghề Mỹ Hòa, chiên giòn, cuốn hoặc nấu món chay.
+f|100-200|Cá tai tượng chiên đứng trên đĩa, gắp thịt cuốn rau và bánh tráng, chấm mắm me.
+f|15-40|Khoai tím, khoai sữa trồng ở Bình Tân, luộc hoặc nướng, bở và ngọt. Giá mỗi cân.
+@longan|Cửa ngõ miền Tây sát TP. Hồ Chí Minh, phía trong là rừng tràm Đồng Tháp Mười và đất ngập nước. Nay thuộc Tây Ninh.|Ô tô hoặc xe máy, rừng tràm cách TP. Hồ Chí Minh khoảng hai giờ xe. Trong rừng đi xuồng.|Lạp xưởng, rượu đế Gò Đen, thanh long, gạo Nàng Thơm|Đẹp nhất mùa nước nổi tháng 9–11. Mang thuốc chống muỗi, mặc áo phao khi đi xuồng.
+s|rung|50-200|Tháng 9–11, buổi sáng|Rừng tràm có lối đi bộ dài giữa cây, tháp ngắm và xuồng chèo qua kênh bông súng. Giá tùy gói.
+s|rung|?|Tháng 9–12|Đất ngập nước được quốc tế công nhận, nhiều chim và sen súng. Liên hệ ban quản lý trước khi tới.
+s|ditich|0-30|Sáng|Nhà gỗ đầu thế kỷ 20 ở Cần Đước với hơn trăm cột và chạm khắc tinh xảo theo lối Huế.
+s|tamlinh|free|Buổi sáng|Chùa cổ ở Cần Giuộc, nơi nhà thơ Nguyễn Đình Chiểu từng sống và dạy học.
+s|rung|30-150|Mùa khô, buổi sáng|Khu rừng tràm trồng và nghiên cứu cây thuốc, có lối đi trên kênh, xông hơi thảo dược. Nên đặt trước.
+f|40-100|Lạp xưởng tươi heo trộn rượu, tiêu, tôm, nướng hoặc chiên nước dừa, ăn với bún, rau.
+f|80-150|Cá chốt nhỏ nấu chua với bông so đũa, điên điển, ngọt và béo, hợp mùa nước nổi.
+f|15-50|Quả ruột trắng hoặc đỏ, mát và ngọt nhẹ, trồng nhiều ở Châu Thành. Giá mỗi cân.
+f|25-45|Bún nước cá lóc, nghệ, mắm và nước cốt dừa, gốc Khmer, phổ biến vùng Mộc Hóa.
 `;

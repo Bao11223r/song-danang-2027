@@ -301,7 +301,7 @@ const SongTrip = (() => {
     if (menuFilter === "stay") { const f = document.querySelector("#menuBody .filters")?.outerHTML || ""; $("#menuBody").innerHTML = f + stayHtml(p); }
   };
   const stayHtml = (p) => { const q = encodeURIComponent("khách sạn " + p.name); return `<h3>🏨 ${L("Khách sạn ở ", "Hotels in ")}${p.name}</h3><div class="card vn-stay"><p>${L("Mình chưa có danh sách phòng đã kiểm chứng ở đây. Bạn xem giá và đánh giá mới nhất ở:", "I don't have a verified room list here yet. See current prices and reviews on:")}</p><div class="actions"><a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Google Maps ↗</a><a href="https://www.booking.com/searchresults.vi.html?ss=${encodeURIComponent(p.name + ", Việt Nam")}" target="_blank" rel="noopener">Booking.com ↗</a></div></div>`; };
-  const tips = () => VN_GUIDES[guide()].tips;
+  const tips = () => VN_GUIDES[guide()].tips.map((x) => SongI18n.t(x)); // ô hiện mẹo không tự dịch, bản tiếng Anh nằm ở i18n-en.js
   const packList = () => L(...VN_GUIDES[guide()].pack).replace(/\.$/, "").split(/, |; /).map((x) => up1(x.replace(/^and /, "")));
   return { forAI, place, guide, name, gname, home, spot, enter, drop, list, migrate, apply, allows, nextStep, ask, answer, prefill, hi, tips, packList, touched, seasonText };
 })();

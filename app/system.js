@@ -59,10 +59,10 @@ const SONG_SYSTEM = {
     admin: ["Nhóm", "mã nhóm, tiến độ từng người, duyệt khoản góp, trò chuyện nhóm"],
   },
   keys: {
-    person: ["name", "age", "ageAnswer", "occupation", "sources", "income", "incomeAnswer", "freq", "payday", "paydayAnswer", "gender", "styles", "budget", "stay", "noSeafood", "from", "trip", "trips", "groupNotify", "diagOn", "theme", "lang"],
+    person: ["name", "age", "ageAnswer", "occupation", "sources", "income", "incomeAnswer", "freq", "payday", "paydayAnswer", "gender", "styles", "budget", "stay", "noSeafood", "from", "trip", "trips", "groupNotify", "diagOn", "theme", "lang", "wish"],
     trip: ["departDate", "returnDate", "departTime", "returnTime", "travel", "carrier", "lodging", "room", "roomAnswer", "transport", "bana", "gear", "gearAmt", "gearAmtAnswer", "shopping", "shopAmt", "shopAmtAnswer", "months", "monthsAnswer", "kit", "onboarded", "edits", "days", "people", "watchAck", "hotelNudgeAt"],
-    personData: ["profile", "tripBox", "role", "dialog", "feedback", "tiktok", "talk", "logins", "calendarId", "exec"],
-    tripData: ["contributions", "plan", "shifts", "expenses", "group", "groupSeen", "votes", "vote", "fundArchive", "customPlaces", "createdAt", "calendarLink", "tripMoment"],
+    personData: ["profile", "tripBox", "dialog", "feedback", "tiktok", "talk", "logins", "calendarId", "exec"],
+    tripData: ["role", "contributions", "plan", "shifts", "expenses", "group", "groupSeen", "votes", "vote", "fundArchive", "customPlaces", "createdAt", "calendarLink", "tripMoment"],
   },
   // Việc người dùng nhờ được bằng lời. vn: chỉ dùng ở nơi chưa có bảng giá (ngoài Đà Nẵng).
   actions: {

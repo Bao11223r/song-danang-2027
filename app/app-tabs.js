@@ -78,11 +78,19 @@ function costSummaryHtml(u, pl) {
     ${VNPlan.away(p) ? "" : `<details class="fare-more"><summary>Giá vé và nguồn</summary><div class="bubble-like">${travelInfo(p.travel, null, p.carrier)}</div></details>`}
   </section>`;
 }
+// Chưa làm quen xong: nói rõ còn thiếu gì, có nút đi tiếp, và cho xem những điểm đã có sẵn trong lịch
+function emptyPanel(title, text) {
+  const picked = U() && SongTrip.place() ? CATALOG.filter((x) => x.cat === "place" && U().plan?.[x.id] > 0) : [];
+  return `<section class="card empty-panel"><h3>${title}</h3><p>${text}</p>
+    ${picked.length ? `<p><b>Đang có trong lịch</b></p><ul data-keep data-no-i18n lang="vi">${picked.map((x) => `<li>${esc(x.name)}</li>`).join("")}</ul>` : ""}
+    <div class="empty-actions"><button type="button" data-empty-go="chat">Trả lời vài câu với Sóng</button><button type="button" data-empty-go="menu">Xem Khám phá</button></div></section>`;
+}
+document.addEventListener("click", (e) => { const go = e.target.closest?.("[data-empty-go]")?.dataset.emptyGo; if (go) switchTab(go); });
 function renderExplore() {
   const u = U();
   const box = $("#exploreBody");
   if (!u || !P().onboarded) {
-    replaceImageMarkup(box, '<p class="empty">Nhắn Sóng để lập kế hoạch 💬</p>');
+    replaceImageMarkup(box, u ? emptyPanel("Kế hoạch sắp xong rồi", "Sóng cần biết bạn đi từ đâu, mấy ngày và mức chi để xếp lịch từng ngày và tính chi phí.") : "");
     return;
   }
   const p = P(), pl = computePlan(u);
@@ -203,7 +211,7 @@ function renderProfile() {
   const u = U();
   const box = $("#profileBody");
   if (!u || !P().onboarded) {
-    box.innerHTML = '<p class="empty">Hồ sơ sẽ hiện ở đây sau khi bạn trò chuyện với Sóng 💬</p>';
+    box.innerHTML = u ? emptyPanel("Hồ sơ của bạn còn trống", "Trả lời vài câu để Sóng tính quỹ và lịch góp hợp với bạn. Lúc nào cũng sửa lại được.") : "";
     return;
   }
   const p = P();

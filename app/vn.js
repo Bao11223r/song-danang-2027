@@ -47,7 +47,7 @@ const SongVN = (() => {
       const quick = id !== "danang" && SongTrip.prefill();
       startTrip(keep, back);
       if (quick) bot(L(`Mình dùng lại thông tin bạn đã cho để tính quỹ: <b>${fmt(computePlan(U()).fund)}</b> một người. Chọn ngày đi ở Tổng quan, hoặc nhắn mình kiểu “đi 4 ngày”, “đi từ Sài Gòn” nhé.`, `I reused your details to estimate the fund: <b>${fmt(computePlan(U()).fund)}</b> per person. Pick dates on Overview, or just tell me “4 days” or “from Hanoi”.`), menuChips());
-      else if (back && keep === "chat") bot(L(`Mình đây! Tiếp tục chuyến ${to.name} nhé.`, `I'm back! Let's continue with ${to.name}.`), menuChips());
+      else if (back && keep === "chat") { msgs.querySelectorAll("[data-back-line]").forEach((x) => x.remove()); bot(L(`Mình đây! Tiếp tục chuyến ${to.name} nhé.`, `I'm back! Let's continue with ${to.name}.`), menuChips()); msgs.lastElementChild?.setAttribute("data-back-line", ""); } // chỉ giữ một dòng, quay lại nhiều lần không chồng lên nhau
     });
   }
   // Bảng đổi chuyến: một chạm là sang chuyến khác
@@ -102,9 +102,11 @@ const SongVN = (() => {
   }
   const coverWiki = (p) => () => wiki(p.id, TITLE[p.id] || p.name, p, 120);
   const sightWiki = (p, i) => () => wiki(`vn-${p.id}-s${i}`, p.sights[i].replace(/ \(.*\)/, ""), p, 90);
-  function photo(p) { document.querySelectorAll(`[data-vn-photo="${p.id}"]`).forEach((el) => fill(el, p.id, p, p.name, coverWiki(p))); }
+  // Ảnh bìa vẽ lúc mục đang ẩn thì chưa biết bề rộng: đợi hiện ra mới chọn cỡ ảnh, không thì máy tính nhận bản 330px bị mờ
+  function photo(p) { document.querySelectorAll(`[data-vn-photo="${p.id}"]`).forEach((el) => el.clientWidth || !seen ? fill(el, p.id, p, p.name, coverWiki(p)) : seen.observe(el)); }
   // Ảnh trong lưới và dải: data-pic="<nơi>" hoặc "<nơi>-s0", "<nơi>-f0"; chỉ bắt đầu khi sắp cuộn tới
   function startPic(el) {
+    if (el.dataset.vnPhoto) { const p = E.byId(el.dataset.vnPhoto); return p && fill(el, p.id, p, p.name, coverWiki(p)); }
     const m = /^([a-z0-9]+)(?:-([sf])(\d+))?$/.exec(el.dataset.pic), p = m && E.byId(m[1]); if (!p) return;
     fill(el, el.dataset.pic, p, el.dataset.alt || "", !m[2] ? coverWiki(p) : m[2] === "s" ? sightWiki(p, +m[3]) : async () => null);
   }
@@ -132,7 +134,7 @@ const SongVN = (() => {
       <div class="vx-places">${VN_PLACES.map(placeCard).join("")}</div>`;
   }
   // Một dòng giới thiệu: của VNInfo khi đã tải, chưa có thì ghép từ đặc điểm trong danh mục
-  const line = (p) => { const i = VNInfo.place(p.id)?.intro; return i ? `<span lang="vi">${esc(i)}</span>` : esc(up1(p.tags.filter((t) => TAG[t]).slice(0, 3).map((t) => L(...TAG[t])).join(", "))); };
+  const line = (p) => { const i = VNInfo.place(p.id); return i?.intro ? `<span lang="${i.lang}">${esc(i.intro)}</span>` : esc(up1(p.tags.filter((t) => TAG[t]).slice(0, 3).map((t) => L(...TAG[t])).join(", "))); };
   const placeCard = (p) => `<article class="vx-place" data-at="${p.id}" data-g="${p.guide}">${pic(p.id, p)}<div><button type="button" data-see="${p.id}" lang="vi">${p.name}</button><small class="vx-who">${gname(p.guide)}</small><p class="vx-line">${line(p)}</p><small class="vx-month">📅 <span class="vx-months">${goodMonths(p).replace(L(" và ", " and "), L(" và ", " and ") + '</span> <span class="vx-months">')}</span></small></div></article>`;
   // Lọc ngay trên lưới có sẵn, không vẽ lại nên ảnh không nháy
   function filter() {
@@ -145,7 +147,7 @@ const SongVN = (() => {
   // Phần xem trước một nơi: giới thiệu, điểm chơi, món ăn. Cập nhật tại chỗ khi dữ liệu tải xong.
   function moreHtml(p) {
     const i = VNInfo.place(p.id), strip = (title, names, t) => `<h3>${title}</h3><ul class="vx-strip" tabindex="0" aria-label="${title}">${names.map((n, k) => { const key = `${p.id}-${t}${k}`, x = SongExplore.price(key); return `<li>${pic(key, p, n)}<b lang="vi">${esc(n)}</b>${x.tone === "none" ? "" : `<small>${x.text}${x.note ? ` (${x.note})` : ""}</small>`}</li>`; }).join("")}</ul>`;
-    return `${i?.intro ? `<p lang="vi">${esc(i.intro)}</p>` : ""}${strip("📍 " + L("Chơi gì", "Things to see"), p.sights, "s")}${strip("🍜 " + L("Ăn gì", "What to eat"), p.foods, "f")}`;
+    return `${i?.intro ? `<p lang="${i.lang}">${esc(i.intro)}</p>` : ""}${strip("📍 " + L("Chơi gì", "Things to see"), p.sights, "s")}${strip("🍜 " + L("Ăn gì", "What to eat"), p.foods, "f")}`;
   }
   const dateVn = (s) => `${+s.slice(8)}/${+s.slice(5, 7)}/${s.slice(0, 4)}`;
   function reasons(r) {

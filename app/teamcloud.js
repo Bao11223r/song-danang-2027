@@ -51,6 +51,9 @@ const Team = (() => {
       contribs: JSON.stringify((u.contributions || []).slice(-40).map((c) => ({ d: c.date, a: c.amount }))),
       votes: JSON.stringify((u.votes || []).slice(0, 40)) };
   }
+  // Đồng hồ các máy lệch nhau: hỏi lùi lại một đoạn để không sót tin nhắn, khoản chi của máy chạy chậm
+  const SKEW = 60e3;
+  const addMsgs = (old, x) => [...new Map([...old, ...x].map((m) => [m.id, m])).values()].sort((a, b) => a.at - b.at).slice(-120);
   const J = (t, d) => { try { return JSON.parse(t); } catch { return d; } };
   /* ---------- dữ liệu chung của nhóm (xác nhận góp, chi tiêu, phân công, link) ---------- */
   // Mỗi mục có "up" = lúc sửa gần nhất; chỉ tải các mục mới sửa nên rất ít lượt đọc. Xoá = đánh dấu del.
@@ -265,14 +268,14 @@ const Team = (() => {
       const [group, members, msgs] = await Promise.all([
         Cloud.db.get("groups/" + gr.code),
         Cloud.db.list(`groups/${gr.code}/members`),
-        previous?.msgs?.length ? Cloud.db.since("groups/" + gr.code, "messages", "at", previous.msgs.at(-1).at).then((x) => previous.msgs.concat(x).slice(-120))
+        previous?.msgs?.length ? Cloud.db.since("groups/" + gr.code, "messages", "at", previous.msgs.at(-1).at - SKEW).then((x) => addMsgs(previous.msgs, x))
           : Cloud.db.list(`groups/${gr.code}/messages`, "orderBy=at%20desc&pageSize=50").then((x) => x.reverse()),
       ]);
       if (!sameGroup()) return;
       if (!group) { st = { error: "Nhóm không còn tồn tại." }; return; }
       if (!members.some((m) => m.id === uid)) { st = { error: "Bạn đã được mời ra khỏi nhóm này." }; return; }
       let up = previous?.itemsUp || 0;
-      const newItems = await Cloud.db.since("groups/" + gr.code, "items", "up", up, 300).catch(() => null);
+      const newItems = await Cloud.db.since("groups/" + gr.code, "items", "up", Math.max(0, up - SKEW), 300).catch(() => null);
       if (!sameGroup()) return;
       const map = previous?.items || new Map();
       for (const x of newItems || []) {
@@ -313,26 +316,30 @@ const Team = (() => {
     if (!gr || gr.pending || !Cloud.active() || busy || !st || !st.msgs) return load();
     busy = true;
     try {
-      const after = st.msgs.length ? st.msgs[st.msgs.length - 1].at : 0;
-      const x = await Cloud.db.since("groups/" + gr.code, "messages", "at", after);
-      if (!x.length) return;
-      st.msgs = st.msgs.concat(x).slice(-120);
+      const now = st, after = now.msgs.length ? now.msgs[now.msgs.length - 1].at - SKEW : 0, seen = new Set(now.msgs.map((m) => m.id));
+      const x = (await Cloud.db.since("groups/" + gr.code, "messages", "at", after)).filter((m) => !seen.has(m.id));
+      if (!x.length || st !== now) return;
+      st.msgs = addMsgs(st.msgs, x);
       try { checkCalm(); } catch {}
       // có người vừa góp hoặc vào nhóm thì cập nhật luôn danh sách
       if (x.some((m) => m.kind === "auto")) { busy = false; return load(); }
     } catch { st.offline = true; }
     finally { busy = false; render(); }
   }
-  function pushMe(force) {
+  // Người đã bị mời ra không được tự ghi lại tên mình: chỉ lúc vào nhóm mới tạo mới (joining), còn lại chỉ cập nhật
+  function pushMe(force, joining) {
     const gr = g(), uid = Cloud.uid();
     if (!gr || gr.pending || !Cloud.active()) return Promise.resolve(false);
     memberWrites = memberWrites.then(async () => {
-      if (g()?.code !== gr.code || Cloud.uid() !== uid) return false;
+      const here = () => g()?.code === gr.code && Cloud.uid() === uid;
+      // Khoản góp ghi ở máy khác phải có mặt trước, nếu không nhóm sẽ thấy số cũ đè lên số mới
+      if (!here() || !(await freshSync()) && !joining || !here()) return false;
       const me = mySummary(), path = `groups/${gr.code}/members/${uid}`;
       const sig = JSON.stringify([path, {...me,updatedAt:0}]);
       if (!force && sig === lastPushed) return true;
       try {
-        await Cloud.db.set(path, {...me, role:gr.leader ? "leader" : "member"});
+        const ok = await Cloud.db.set(path, {...me, role:gr.leader ? "leader" : "member"}, joining || gr.leader ? {} : { mustExist: true });
+        if (!ok) return false;
         lastPushed = sig;
         return true;
       } catch { return false; }
@@ -364,7 +371,7 @@ const Team = (() => {
         U().group = { code, name, leader: true };
         U().role = "admin";
         saveDb();
-        await pushMe(true);
+        await pushMe(true, true);
         await post(Tone.say(kind, "create", { me: esc(P().name || "Bạn"), name: esc(name), code }), "auto");
 
         return code;
@@ -390,7 +397,7 @@ const Team = (() => {
     }
     U().group = { code, name: group.name, leader: group.ownerUid === Cloud.uid() };
     saveDb();
-    await pushMe(true);
+    if (!(await pushMe(true, true))) { delete U().group; saveDb(); throw Error("Chưa kết nối được máy chủ, thử lại sau nhé."); }
     const members = await Cloud.db.list(`groups/${code}/members`).catch(() => []);
     await post(Tone.say(couple(group) ? "couple" : "friends", "join", { me: P().name || Cloud.alias(), n: members.length, size: group.size ? "/" + group.size : "" }), "auto");
 
@@ -408,6 +415,7 @@ const Team = (() => {
     if (!ok) return;
     delete U().group;
     const r = await join(gr.code).catch(() => null);
+    if (!r && !g()) { U().group = gr; saveDb(); } // mạng chập chờn: giữ yêu cầu để lần sau hỏi lại
     if (r && !r.pending) { bot(`🎉 Trưởng nhóm đã duyệt, bạn đã vào nhóm <b>${esc(r.name)}</b>!`); Cloud.db.del(`groups/${gr.code}/requests/${Cloud.uid()}`).catch(() => {}); }
   }
   async function decide(uid, name, yes) {
@@ -557,13 +565,17 @@ const Team = (() => {
   }
   // Báo cho nhóm khi mình vừa góp tiền
   let lastPaid = null;
+  // Khoản vừa nhận từ máy khác của chính mình: máy kia đã báo nhóm rồi, không báo lại
+  function merged(delta) { if (lastPaid !== null) lastPaid += delta; pushMe(); }
   async function onSave() {
     if (!g() || !Cloud.active()) return;
-    const u = U(), uid = Cloud.uid(), code = g().code, now = paid(u);
+    const u = U(), uid = Cloud.uid(), code = g().code;
+    let now = paid(u);
     if (lastPaid === null) lastPaid = now;
+    if (!(await pushMe()) || U() !== u || g()?.code !== code || Cloud.uid() !== uid) return; // mất mạng: lần gửi được sau sẽ báo
+    now = paid(u);
     const added = now - lastPaid;
     lastPaid = now;
-    if (!(await pushMe()) || U() !== u || g()?.code !== code || Cloud.uid() !== uid) return;
     if (added > 0 && P().onboarded) {
       const fund = computePlan(u).fund;
       await post(Tone.say((couple() ? "couple" : "friends"), now >= fund ? "paidFull" : "pay", { me: P().name, amt: fmt(added), pct: pct(now, fund), partner: partnerOf(Cloud.uid()) }) + (now >= fund ? "" : couple() ? " <small>(chờ người giữ quỹ xác nhận)</small>" : " <small>(chờ trưởng nhóm duyệt)</small>"), "auto").catch(() => {});
@@ -899,7 +911,7 @@ const Team = (() => {
       if (g().pending) { if (tick % 2 === 0) checkApproved(); return; }
       const open = !!document.querySelector("#admin.active");
       if (open && tick % 4 !== 0) loadNew();
-      else if (open || tick % 8 === 0) { pushMe(); load(); }
+      else if (open || tick % 8 === 0) { onSave().catch(() => {}); load(); }
     }, 15000);
   }
   function summaryForOverview() {
@@ -934,7 +946,7 @@ const Team = (() => {
   function topVotes(n) { return Object.entries(voteCounts()).map(([k, v]) => [k, v.length]).sort((a, b) => b[1] - a[1]).slice(0, n); }
   const isCouple = () => couple();
   const reset = () => { st = null; busy = false; lastPushed = ""; badge(0); if (Cloud.active() && U()) start(); else render(); };
-  return { reset, placeGroup, savePlace, isCouple, topVotes, start, render, load, join, joinText, create, onSave, summaryForOverview, mine: g, botReply, bank, qrBlock, myNote, tripInfo, toggleVote, votesFor };
+  return { reset, merged, placeGroup, savePlace, isCouple, topVotes, start, render, load, join, joinText, create, onSave, summaryForOverview, mine: g, botReply, bank, qrBlock, myNote, tripInfo, toggleVote, votesFor };
 })();
 
 // Mỗi lần lưu hồ sơ: cập nhật tiến độ của mình lên nhóm (và báo nhóm nếu vừa góp tiền)

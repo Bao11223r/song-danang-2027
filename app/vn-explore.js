@@ -1,7 +1,7 @@
 /* SongExplore: mục Khám phá của mọi nơi ngoài Đà Nẵng. Bọc renderMenu (sau vn-trip.js); trang Đà Nẵng giữ nguyên.
    - Chữ, giá, loại điểm chơi lấy từ VNInfo; chưa tải, tải lỗi hoặc thiếu mục thì chỉ ẩn phần đó đi.
    - Khối đầu trang nằm trước ô tìm kiếm và chỉ vẽ lại khi nội dung đổi, nên bấm lọc không làm ảnh bìa nháy.
-   - Mô tả chỉ có tiếng Việt: gắn lang="vi". Chữ khung có hai thứ tiếng qua L(). data-keep để tên nơi khác trong mô tả không bị đổi. */
+   - Mô tả có thể vẫn là tiếng Việt khi xem tiếng Anh: gắn lang theo trường lang của VNInfo. Chữ khung có hai thứ tiếng qua L(). data-keep để tên nơi khác trong mô tả không bị đổi. */
 const SongExplore = (() => {
   const L = (vi, e) => typeof SongI18n !== "undefined" && SongI18n.lang() !== "vi" ? e : vi;
   const KINDS = { bien: ["🏖️", "Biển", "Beaches"], nui: ["⛰️", "Núi", "Mountains"], thac: ["💦", "Thác", "Waterfalls"], ho: ["🛶", "Sông hồ", "Lakes & rivers"], hang: ["🦇", "Hang động", "Caves"], rung: ["🌳", "Rừng", "Forests"], ditich: ["🏯", "Di tích", "Historic sites"], tamlinh: ["🛕", "Đền chùa", "Temples"], baotang: ["🏛️", "Bảo tàng", "Museums"], lang: ["🏡", "Làng bản", "Villages"], pho: ["🏙️", "Phố xá", "City streets"], cho: ["🧺", "Chợ", "Markets"], vuichoi: ["🎡", "Vui chơi", "Fun"], checkin: ["📸", "Chụp ảnh", "Photo spots"] };
@@ -48,16 +48,16 @@ const SongExplore = (() => {
   function head() {
     const el = headNode(), p = U() && SongTrip.place(); el.hidden = !p; if (!p) { el.replaceChildren(); el.dataset.sig = ""; return; }
     const i = VNInfo.place(p.id), pl = computePlan(U()), n = pl.trip.nights, day = Math.round((pl.foodTotal + pl.activityTotal) / (n + 1) / 1e4) * 1e4, room = n ? Math.round(pl.stayTotal / n / 1e4) * 1e4 : 0;
-    const sig = [p.id, VNInfo.ready, day, room, L("vi", "en")].join(); if (el.dataset.sig === sig) return; el.dataset.sig = sig;
-    const fact = (icon, label, text, vi = true) => text ? `<li><b><i aria-hidden="true">${icon}</i>${label}</b><span${vi ? " " + VI : ""}>${esc(text)}</span></li>` : "";
+    const sig = [p.id, VNInfo.ready, i?.lang, day, room, L("vi", "en")].join(); if (el.dataset.sig === sig) return; el.dataset.sig = sig;
+    const fact = (icon, label, text, lang = i?.lang) => text ? `<li><b><i aria-hidden="true">${icon}</i>${label}</b><span${lang ? ` lang="${lang}"` : ""}>${esc(text)}</span></li>` : "";
     const facts = [
-      fact("📅", L("Mùa đẹp", "Best time"), up1(SongVN.goodMonths(p)), false),
-      fact("💰", L("Chi một ngày", "Cost per day"), L(`Ăn, vé, đi lại: khoảng ${money(day)}${room ? `. Chỗ ở: khoảng ${money(room)} một đêm` : ""} (ước tính cho một người)`, `Food, tickets, getting around: about ${money(day)}${room ? `. Stay: about ${money(room)} a night` : ""} (estimate per person)`), false),
+      fact("📅", L("Mùa đẹp", "Best time"), up1(SongVN.goodMonths(p)), ""),
+      fact("💰", L("Chi một ngày", "Cost per day"), L(`Ăn, vé, đi lại: khoảng ${money(day)}${room ? `. Chỗ ở: khoảng ${money(room)} một đêm` : ""} (ước tính cho một người)`, `Food, tickets, getting around: about ${money(day)}${room ? `. Stay: about ${money(room)} a night` : ""} (estimate per person)`), ""),
       fact("🛵", L("Đi lại tại chỗ", "Getting around"), i?.around), fact("⚠️", L("Lưu ý", "Good to know"), i?.note), fact("🎁", L("Quà mang về", "What to bring home"), i?.gifts),
     ].join("");
     const old = el.querySelector(`.vn-cover[data-vn-photo="${p.id}"]`); // giữ ảnh bìa đã tải
     el.innerHTML = `<div class="vn-cover" data-vn-photo="${p.id}" data-g="${p.guide}"><h2>${L("Khám phá", "Explore")} <span ${VI}>${p.name}</span></h2><a data-credit hidden target="_blank" rel="noopener noreferrer"></a></div>
-      ${i?.intro ? `<p class="vx-intro" ${VI}>${esc(i.intro)}</p>` : ""}<ul class="vx-facts" tabindex="0" aria-label="${L("Thông tin nhanh", "Quick facts")}">${facts}</ul>`;
+      ${i?.intro ? `<p class="vx-intro" lang="${i.lang}">${esc(i.intro)}</p>` : ""}<ul class="vx-facts" tabindex="0" aria-label="${L("Thông tin nhanh", "Quick facts")}">${facts}</ul>`;
     if (old) { old.querySelector("h2").replaceWith(el.querySelector("h2")); el.querySelector(".vn-cover").replaceWith(old); } else SongVN.photo(p);
   }
 
@@ -70,9 +70,10 @@ const SongExplore = (() => {
       <div class="item-img" data-img="${x.id}"><span>${x.emoji}</span></div>
       <div class="menu-info" ${NOTE}>
         ${k ? `<p class="vx-kind">${k[0]} ${L(k[1], k[2])}</p>` : ""}<h4 ${VI}>${name}</h4>
-        ${i?.desc ? `<p class="vx-desc" ${VI}>${esc(i.desc)}</p>` : ""}
-        ${i?.when ? `<p class="vx-when"><b>🕒 ${L("Nên đi", "Go")}:</b> <span ${VI}>${esc(i.when)}</span></p>` : ""}
+        ${i?.desc ? `<p class="vx-desc" lang="${i.lang}">${esc(i.desc)}</p>` : ""}
+        ${i?.when ? `<p class="vx-when"><b>🕒 ${L("Nên đi", "Go")}:</b> <span lang="${i.lang}">${esc(i.when)}</span></p>` : ""}
         ${VNInfo.ready || !asking ? `<p class="vx-price" data-tone="${pr.tone}">${priceHtml(x.id)}</p>` : `<p class="vx-price" data-tone="wait">${L("Đang tải giá…", "Loading price…")}</p>`}
+        ${VNInfo.photoLink(x.id) ? `<a class="vx-src" href="${esc(VNInfo.photoLink(x.id))}" target="_blank" rel="noopener noreferrer">📷 ${L("Xem ảnh tại nguồn", "See photos at source")}<span class="discovery-visually-hidden">: ${name}</span></a>` : ""}
       </div>
       <div class="vx-actions" ${NOTE}>${planBtn(x.id)}
         <button type="button" data-ask-place="${x.id}">${L("Hỏi", "Ask")} ${SongTrip.gname()}<span class="discovery-visually-hidden"> ${L("về", "about")} ${name}</span></button>
@@ -82,7 +83,7 @@ const SongExplore = (() => {
   }
   function giftHtml(p) {
     const list = gifts(p); if (!list.length) return "";
-    return `<section class="vx-sec" ${NOTE}><h3>🎁 ${L("Quà mang về", "What to bring home")}</h3><div class="vx-gifts">${list.map((g) => `<a href="${esc(mapOf(`mua ${g} ở ${p.name}`))}" target="_blank" rel="noopener noreferrer"><span ${VI}>${esc(up1(g))}</span><small>${L("Tìm chỗ mua", "Find shops")} ↗</small></a>`).join("")}</div></section>`;
+    return `<section class="vx-sec" ${NOTE}><h3>🎁 ${L("Quà mang về", "What to bring home")}</h3><div class="vx-gifts">${list.map((g) => `<a href="${esc(mapOf(`mua ${g} ở ${p.name}`))}" target="_blank" rel="noopener noreferrer"><span lang="${VNInfo.place(p.id).lang}">${esc(up1(g))}</span><small>${L("Tìm chỗ mua", "Find shops")} ↗</small></a>`).join("")}</div></section>`;
   }
   function filterHtml(list, now) {
     const count = {}; for (const x of list) { const k = VNInfo.item(x.id)?.kind; if (x.cat === "place" && KINDS[k]) count[k] = (count[k] || 0) + 1; }
