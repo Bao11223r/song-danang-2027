@@ -34,7 +34,7 @@ const VNInfo = (() => {
     }
   }
   const loadEn = () => english() ? enWait ||= script(EN).then(() => { parseEn(VN_INFO_EN_ROWS); document.dispatchEvent(new Event("song-info")); }).catch(() => { enWait = null; }) : null;
-  document.addEventListener?.("song-lang", () => { if (ok) loadEn(); });
+  if (typeof document !== "undefined") document.addEventListener?.("song-lang", () => { if (ok) loadEn(); });
   // lang: "en" khi chữ đã là tiếng Anh, để giao diện gắn đúng thuộc tính lang
   const localize = (base, en) => base && english() && en ? { ...base, ...Object.fromEntries(Object.entries(en).filter(([, v]) => v)), lang: "en" } : base ? { ...base, lang: "vi" } : null;
   const load = () => wait ||= Promise.all(FILES.map(script)).then(() => { parse(VN_INFO_ROWS); ok = true; loadEn(); document.dispatchEvent(new Event("song-info")); return true; }).catch(() => { wait = null; return false; });
