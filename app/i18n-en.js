@@ -290,12 +290,14 @@
      vn-trip.js đổi "Đà Nẵng", "Sóng" trong khung chung thành nơi đến và nhân vật đang mở, nên khóa từ điển không còn khớp.
      Luật đầu tiên đổi ngược về chữ gốc, dịch bằng từ điển sẵn có, rồi trả tên đúng vào bản dịch: thêm nơi mới không phải thêm khóa. */
   const NAME = "(?<![\\p{L}])", END = "(?![\\p{L}])";
+  let backing = false; // đang đổi ngược: không tự gọi lại chính luật này
   const BACK = { exec(body) {
+    if (backing) return null;
     const p = typeof SongTrip === "undefined" ? null : SongTrip.place(); if (!p) return null;
     const g = SongTrip.gname(), src = body.split(p.name).join("Đà Nẵng").replace(new RegExp(NAME + g + END, "gu"), "Sóng").replace(/lên đường/g, "đi biển").replace(/Lên đường/g, "Ra biển");
     for (const c of new Set([src, src.replace(/đi biển/g, "lên đường")])) {
       if (c === body) continue;
-      const out = SongI18n.t(c); if (out === c || out === format(c)) continue;
+      let out; backing = true; try { out = SongI18n.t(c); } finally { backing = false; } if (out === c || out === format(c)) continue;
       return [out.replace(/Da Nang|Đà Nẵng/g, p.name).replace(/Sóng/g, g).replace(/until the beach/g, "until you leave")];
     }
     return null;
