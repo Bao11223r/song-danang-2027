@@ -58,7 +58,7 @@ def test_ai_hieu_he_thong_va_de_xuat_viec(app):
 
 def test_doi_chuyen_la_doi_giao_dien_ngay(app):
     c = app.new_user("sysgo", WORKER); p = c.p
-    color = lambda: c.js("getComputedStyle(document.querySelector('#composer button[type=submit]')).backgroundColor")
+    color = lambda: c.js("getComputedStyle(document.querySelector('.app > .tabs')).backgroundColor")
     sea = color(); c.say("góp 300k"); c.say("__yes")
     c.say("chuyển sang Sa Pa"); p.wait_for_timeout(600); assert c.js("P().trip") == "sapa" and p.is_visible("#chat") and "Sa Pa" in p.inner_text(".trip-tag") and color() != sea
     n = p.locator("#messages .msg.bot").count(); p.wait_for_timeout(1200); assert p.locator("#messages .msg.bot").count() == n  # không có câu trả lời lạc từ nhân vật cũ

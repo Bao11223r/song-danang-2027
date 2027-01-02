@@ -74,5 +74,5 @@ def test_overview_reminder_only_when_near(kit):
     kit.js("""void (() => { const d = n => new Date(Date.now() + n * 864e5 + 7 * 36e5).toISOString().slice(0, 10);
       P().departDate = d(20); P().returnDate = d(23); saveDb(); refreshAll(); switchTab('overview'); })()""")
     kit.p.wait_for_timeout(400)
-    kit.p.click("#overview .kit-card button"); kit.p.wait_for_timeout(300)
+    kit.p.click("#overview .ov-next [data-kit-open=prep] >> nth=0"); kit.p.wait_for_timeout(300)
     assert kit.p.is_visible(".kit-progress")
