@@ -2,7 +2,7 @@
    vn-info.js (chữ, VN_INFO_ROWS) và vn-photos.js (ảnh, VN_PHOTOS). Mọi trang và AI đọc qua đây, không đọc thẳng hai tệp đó.
    Khóa của một mục: "<nơi>-s<thứ tự>" cho điểm chơi, "<nơi>-f<thứ tự>" cho món ăn, đúng thứ tự trong vn-data.js. Mã trong CATALOG là "vn-" + khóa. */
 const VNInfo = (() => {
-  const FILES = ["vn-info.js?v=2", "vn-photos.js?v=2"], places = new Map(), items = new Map();
+  const FILES = ["vn-info.js?v=2", "vn-photos.js?v=3"], places = new Map(), items = new Map();
   let wait = null, ok = false;
   const have = new Map(); // tệp đã tải xong thì không nạp lại khi thử lần hai
   const script = (src) => { if (!have.has(src)) have.set(src, new Promise((done, fail) => { const s = document.createElement("script"); s.src = src; s.onload = done; s.onerror = () => { s.remove(); have.delete(src); fail(Error(src)); }; document.head.append(s); })); return have.get(src); };
