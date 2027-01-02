@@ -694,7 +694,8 @@ html[data-guide]:not([data-theme=dark]){--layout-gap:12px;--layout-surface:#faff
 :where(html[data-guide]:not([data-theme=dark])) .vn-samples button,:where(html[data-guide]:not([data-theme=dark])) .vn-alts button,:where(html[data-guide]:not([data-theme=dark])) .vn-quick button{border:1px solid oklch(from #cce4e8 l calc(c*1.25) var(--gh));background:#fff;color:oklch(from #075c69 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .vn-guides button{border:2px solid transparent;background:var(--guide-soft);color:oklch(from #123e52 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .vn-guides button[aria-pressed="true"]{border-color:var(--guide)}
-:where(html[data-guide]:not([data-theme=dark])) .vn-guides small{color:oklch(from #3d5b6a l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vn-kind{color:var(--guide)}
+:where(html[data-guide]:not([data-theme=dark])) :is(.vx-noart,.vn-nophoto) .vn-kind{color:#fff}
 :where(html[data-guide]:not([data-theme=dark])) .vn-mine .vn-drop{border:0;background:none;color:oklch(from #6b8793 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .vn-mine button{border:1px solid oklch(from #d7e9ec l calc(c*1.25) var(--gh));background:#fff;color:oklch(from #123e52 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .vn-mine small{color:oklch(from #547280 l calc(c*1.25) var(--gh))}

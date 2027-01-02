@@ -61,7 +61,7 @@
   font:inherit; font-weight:700; cursor:pointer;
 }
 #discoveryAsk { min-height:44px; box-shadow:0 3px 12px #0d596b36; }
-#discoveryAsk img { object-fit:contain; }
+#discoveryAsk i { font-style:normal; }
 #discoveryGuide {
   width:min(540px,calc(100% - 24px)); max-width:none; box-sizing:border-box;
   max-height:calc(100dvh - 28px); overflow:auto; padding:0;

@@ -80,6 +80,19 @@ const VN_PLACES = VN_ROWS.trim().split("\n").map((line) => {
 });
 const VN_ORIGINS = { hanoi: ["Hà Nội", 21.03, 105.85, 1], hcm: ["TP. Hồ Chí Minh", 10.78, 106.70, 1], danang: ["Đà Nẵng", 16.06, 108.22, 1], haiphong: ["Hải Phòng", 20.86, 106.68, 1], cantho: ["Cần Thơ", 10.03, 105.78, 1], vinh: ["Vinh", 18.68, 105.68, 1], hue: ["Huế", 16.46, 107.59, 1], nhatrang: ["Nha Trang", 12.24, 109.19, 1], dalat: ["Đà Lạt", 11.94, 108.44, 1], buonmathuot: ["Buôn Ma Thuột", 12.67, 108.04, 1] };
 
+/* Hình cho kiểu nơi đến (biển, núi, phố, di sản, sông nước, rừng hang). Dùng ở chỗ liệt kê hay lọc nơi: nhân vật AI chỉ hiện khi người dùng đã chọn nơi đó. */
+function vnKindArt(id, size = 48) {
+  const art = {
+    song: '<circle cx="33" cy="14" r="5"/><path d="M5 27q5-5 9.500 0t9.500 0 9.500 0 9.500 0M5 35q5-5 9.500 0t9.500 0 9.500 0 9.500 0M10 20l9-12v12zM19 20h6"/>',
+    may: '<path d="M4 39l14-25 9 15 5-8 12 18zM13 23l5 4 4-5"/><path d="M29 12h9a4 4 0 0 0 0-8 6 6 0 0 0-11 2 3 3 0 0 0 2 6z"/>',
+    pho: '<path d="M6 41V20h11v21M17 41V8h13v33M30 41V16h12v25M4 41h40M22 14h3M22 21h3M22 28h3M35 23h2M35 30h2M11 27h1M11 34h1"/>',
+    den: '<path d="M4 20q10-2 20-13 10 11 20 13M10 20v8M38 20v8M5 30q10-1 13-5h12q3 4 13 5M11 30v11M37 30v11M20 41v-8h8v8M6 41h36"/>',
+    sen: '<path d="M5 29q19 9 38 0-4 10-14 10H19Q9 39 5 29zM14 28q0-13 10-15 10 2 10 15M9 44q4-3 8 0t8 0 8 0 8 0M39 9L29 31"/>',
+    la: '<path d="M4 41q1-30 20-31 19 1 20 31zM17 41q0-15 7-15t7 15M24 10V5M19 7q5-5 10 0M11 24l3 3M35 20l-3 3"/>',
+  }[id];
+  return `<svg class="vn-art vn-kind" viewBox="0 0 48 48" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${art}</svg>`;
+}
+
 /* Năm nhân vật vẽ bằng SVG, tự thiết kế; Sóng dùng ảnh sẵn có của app. */
 let vnArtCount = 0;
 function vnGuideArt(id, size = 120) {

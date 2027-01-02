@@ -156,7 +156,7 @@ function hydrateImages(root) {
     };
     const wiki = () => SongVN.itemPhoto(key).then((x) => x ? show(x.s, nameOf(key), noPhoto, { url: x.u, label: "Wikipedia" }) : noPhoto()).catch(noPhoto);
     const noPhoto = () => {
-      if (current() && key.startsWith("vn-")) { box.querySelector(".img-skel")?.replaceWith(Object.assign(document.createElement("div"), { className: "no-photo vn-nophoto", innerHTML: small ? vnGuideArt(SongTrip.guide(), 34) : SongVN.fallback(key, SongTrip.guide(), 96) })); return; }
+      if (current() && key.startsWith("vn-")) { box.querySelector(".img-skel")?.replaceWith(Object.assign(document.createElement("div"), { className: "no-photo vn-nophoto", innerHTML: small ? vnKindArt(SongTrip.guide(), 28) : SongVN.fallback(key, SongTrip.guide(), 96) })); return; }
       if (current()) box.querySelector(".img-skel")?.replaceWith(
         Object.assign(document.createElement("div"), {
           className:"no-photo", textContent:small ? "📷" : video ? "Ảnh bìa video chưa khả dụng" : "Chưa có ảnh thật"

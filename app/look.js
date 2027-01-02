@@ -1,4 +1,5 @@
-/* Giao diện chung mọi cỡ màn hình: tiêu đề lớn từng mục, chuyến đang mở ở thanh bên, số liệu và việc tiếp theo ở Tổng quan, đội AI, mục lục của Nhóm.
+/* Giao diện chung mọi cỡ màn hình: tiêu đề lớn từng mục, chuyến đang mở ở thanh bên, số liệu và việc tiếp theo ở Tổng quan, mục lục của Nhóm.
+   Mỗi màn hình chỉ có một nhân vật: bạn đường của chuyến đang mở. Chưa chọn nơi đi thì không có nhân vật nào.
    Nhân vật ở mỗi mục làm đúng việc của mục đó (ACTS). Kiểu dáng ở look.css, cử chỉ ở guide-act.js. Mọi số lấy từ computePlan, schedule và SongKit. */
 const SongLook = (() => {
   const app = document.querySelector(".app"), hero = app.querySelector(".hero");
@@ -12,23 +13,23 @@ const SongLook = (() => {
 
   function headers() {
     const g = guide(), tab = app.querySelector(".panel.active")?.id || "", name = SongTrip.name(), who = SongTrip.gname(), ready = P().trip && P().onboarded, days = ready ? computePlan(U()).days?.length : 0, team = typeof Team !== "undefined" && Team.mine?.();
-    put(pick, `<span class="tp-pal">${act(g, "idle")}</span><span><small>${L("Chuyến đang mở", "Current trip")}</small><b>${esc(name)}</b></span><i aria-hidden="true">⌄</i>`);
+    put(pick, `<span class="tp-kind">${app.dataset.trip === "none" ? "🧭" : vnKindArt(g, 26)}</span><span><small>${L("Chuyến đang mở", "Current trip")}</small><b>${esc(name)}</b></span><i aria-hidden="true">⌄</i>`);
     const T = {
       chat: [L(`Trợ lý ${who}`, `${who}, your guide`), L("Trò chuyện", "Chat"), L(`Hỏi về ${name}: chỗ ở, món ăn, lịch trình, chi phí.`, `Ask about ${name}: stays, food, plans, costs.`)],
-      menu: [`${name} · ${L("điểm chơi và món ăn", "sights and food")}`, L("Khám phá", "Explore"), L(`Chọn nơi bạn thích, ${who} tự đưa vào lịch và tính tiền.`, `Pick what you like; ${who} plans and prices it.`)],
+      menu: [`${P().trip === "danang" ? name + " · " : ""}${L("Điểm chơi và món ăn", "Sights and food")}`, L("Khám phá", "Explore"), L(`Chọn nơi bạn thích, ${who} tự đưa vào lịch và tính tiền.`, `Pick what you like; ${who} plans and prices it.`)],
       explore: [P().departDate ? `${name} · ${date(P().departDate)}${P().returnDate ? " → " + date(P().returnDate) : ""}` : name, days ? L(`Kế hoạch ${days} ngày`, `${days}-day plan`) : L("Kế hoạch", "Plan"), ""],
       admin: [team ? L("Nhóm bạn", "Your group") + " · " + name : name, team ? L("Cả nhóm cùng đi", "Going together") : L("Đi cùng nhau", "Travel together"), ""],
       profile: [L("Tài khoản", "Account"), L("Hồ sơ", "Profile"), L("Thông tin của bạn và tiền đóng vào quỹ.", "Your details and fund breakdown.")],
       settings: [L("Tài khoản", "Account"), L("Cài đặt", "Settings"), ""],
     }[tab];
     if (app.dataset.tab !== tab) app.dataset.tab = tab; if (!T) return;
-    put(head, `<div><small>${esc(T[0])}</small><strong>${esc(T[1])}</strong>${T[2] ? `<p>${esc(T[2])}</p>` : ""}</div><span class="ph-pal" data-pal="${tab}">${act(g, ACTS[tab], tab === "chat" ? ["talk", "think", "idle"] : undefined)}</span>`);
+    put(head, `<div><small>${esc(T[0])}</small><strong>${esc(T[1])}</strong>${T[2] ? `<p>${esc(T[2])}</p>` : ""}</div>${app.dataset.trip === "none" ? "" : `<span class="ph-pal" data-pal="${tab}">${act(g, ACTS[tab], tab === "chat" ? ["talk", "think", "idle"] : undefined)}</span>`}`);
   }
 
   /* ---------- Tổng quan ---------- */
   function overview() {
     const box = document.getElementById("overview"), u = U(), card = box.querySelector(".fund-sea"); if (!card || !P().onboarded) return;
-    const g = guide(), who = esc(SongTrip.gname()), name = esc(SongTrip.name()), pl = computePlan(u), dated = hasDates(u), left = dated ? daysLeft() : 0, kit = SongKit.progress(), done = P().kit?.done || {}, n = pl.days?.length;
+    const who = esc(SongTrip.gname()), name = esc(SongTrip.name()), pl = computePlan(u), dated = hasDates(u), left = dated ? daysLeft() : 0, kit = SongKit.progress(), done = P().kit?.done || {}, n = pl.days?.length;
     const copy = box.querySelector(".beach-hero .hero-copy"); let big = copy?.querySelector(".ov-name");
     if (copy && !big) { big = document.createElement("div"); big.className = "ov-name"; big.setAttribute("data-no-i18n", ""); big.setAttribute("data-keep", ""); copy.append(big); }
     put(big, `<strong>${name}</strong><p>${n ? L(`${who} đã xếp lịch ${n} ngày và tính giá từng mục cho bạn.`, `${who} planned ${n} day${n > 1 ? "s" : ""} and priced every item for you.`) : L(`${who} sẵn sàng lên lịch cùng bạn.`, `${who} is ready to plan with you.`)}</p>`);
@@ -41,12 +42,6 @@ const SongLook = (() => {
     put(card.querySelector(".ov-next"), `<small>${L("Việc tiếp theo", "Up next")}</small><h3>${jobs.length ? L(`Còn ${jobs.length} việc nữa`, `${jobs.length} thing${jobs.length === 1 ? "" : "s"} to do`) : L("Xong hết rồi!", "All done!")}</h3>${jobs.slice(0, 3).map((x) => `<button type="button" ${x.k ? 'data-kit-open="prep"' : 'data-look="dates"'}><i></i>${esc(x.t)}<span>›</span></button>`).join("") || `<p>${L("Chỉ cần xách ba lô lên và đi thôi.", "Just grab your bag and go.")}</p>`}`);
     const row = schedule(u, pl).find((r) => !r.done), full = paid(u) >= pl.fund;
     put(card.querySelector(".ov-tip"), `<small>${full ? L(`${who} vui lắm`, `${who} is thrilled`) : L(`${who} nhắc bạn`, `${who}'s reminder`)}</small><h3>${full ? L("Đủ quỹ rồi! 🎉", "Fully funded! 🎉") : row ? L(`Kỳ góp ${two(row.date.getDate())}/${two(row.date.getMonth() + 1)}`, `Next saving ${row.date.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`) : L("Góp dần từ hôm nay", "Start saving today")}</h3><p>${full ? L("Giờ chỉ chờ ngày lên đường.", "Now just wait for the day.") : row ? L(`Góp ${fmt(row.amount)} kỳ này là kịp trước ngày đi.`, `Save ${fmt(row.amount)} this time to stay on track.`) : L("Chọn ngày đi để mình chia kỳ góp cho vừa sức.", "Pick your dates and I'll split the savings.")}</p>`);
-    put(card.querySelector(".ov-pal"), act(g, full ? "dance" : "coin"));
-    let squad = box.querySelector("#squad");
-    if (!squad) { squad = make("div", "squad", box.querySelector(".board"), "append"); squad.setAttribute("role", "group"); }
-    squad.setAttribute("aria-label", L("Đội AI", "AI guides"));
-    put(squad, [["song", "Sóng", L("Biển, đảo", "Sea, islands")], ["may", "Mây", L("Núi", "Mountains")], ["pho", "Phố", L("Thành phố", "Cities")], ["den", "Đèn", L("Di sản", "Heritage")], ["sen", "Sen", L("Miền Tây", "Delta")], ["la", "Lá", L("Rừng, hang", "Jungle, caves")]]
-      .map(([k, t, d]) => `<button type="button" data-squad="${k}"${k === g ? ' class="on"' : ""}>${act(k, k === g ? "hi" : "idle")}<span><b>${t}</b><small>${d}</small></span></button>`).join(""));
   }
 
   /* ---------- Trò chuyện: nghĩ khi đang chờ, nói khi trả lời ---------- */
@@ -68,10 +63,9 @@ const SongLook = (() => {
   }
 
   document.addEventListener("click", (e) => {
-    const t = e.target.closest?.("#tripPick,[data-look=dates],[data-squad],#teamNav [data-to],.ph-pal,.ov-pal,#railFace"); if (!t) return;
+    const t = e.target.closest?.("#tripPick,[data-look=dates],#teamNav [data-to],.ph-pal,#railFace"); if (!t) return;
     if (t.id === "tripPick") return document.getElementById("goAnywhere").click();
     if (t.dataset.look) { const f = document.querySelector("#overview [name=departDate]"); if (!f?.offsetParent) document.querySelector("#overview [data-toggle-trip-dates]")?.click(); f?.scrollIntoView({ block: "center", behavior: "smooth" }); return f?.focus({ preventScroll: true }); }
-    if (t.dataset.squad) { switchTab("journey"); return setTimeout(() => document.querySelector(`.vn-guides [data-guide="${t.dataset.squad}"]`)?.click(), 60); }
     if (t.dataset.to) { for (const b of t.parentNode.children) b === t ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current"); return document.getElementById("adminBody").querySelector(t.dataset.to)?.scrollIntoView({ behavior: "smooth", block: "start" }); }
     const a = t.querySelector(".actor"); if (!a || a.classList.contains("is-poked")) return; // chạm nhân vật: nhún một cái rồi làm tiếp
     a.classList.add("is-poked"); setTimeout(() => a.classList.remove("is-poked"), 1300);

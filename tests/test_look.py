@@ -1,5 +1,5 @@
-"""Giao diện mới: nhân vật có nhiều cử chỉ, tiêu đề từng mục, đội AI, mục lục nhóm, không tràn ở mọi cỡ."""
-import pytest
+"""Giao diện mới: nhân vật có nhiều cử chỉ, tiêu đề từng mục, mỗi màn hình một nhân vật, mục lục nhóm, không tràn ở mọi cỡ."""
+import re, pytest
 from harness import WORKER
 DAY = "()=>{const g=Date.prototype.getHours;Date.prototype.getHours=function(){return Math.abs(this-Date.now())<5000?11:g.call(this)};document.dispatchEvent(new Event('visibilitychange'))}"
 CARD = "document.querySelector('#overview .fund-sea')"
@@ -45,12 +45,25 @@ def test_moi_muc_co_tieu_de_va_nhan_vat(app):
         p.set_viewport_size({"width": w, "height": h})
         for t, (title, act) in want.items():
             p.click(f'.tab[data-tab="{t}"]'); p.wait_for_timeout(80)
-            assert p.text_content("#pageHead strong") == title and p.is_visible("#pageHead strong") and p.is_visible(".ph-pal .actor") == (w >= 360), (w, t)
+            assert p.text_content("#pageHead strong") == title and p.is_visible("#pageHead strong") and p.is_visible(".ph-pal .actor") == (w >= 360 and not (t == "chat" and w >= 1240)), (w, t)  # trò chuyện màn rộng: nhân vật nằm ở cột phải
             assert c.js("document.documentElement.scrollWidth<=innerWidth") and c.js(f"(e=>e.scrollWidth<=e.clientWidth+1)(document.querySelector('#{t}'))"), (w, t)
             assert c.js("(()=>{const r=document.createRange();r.selectNodeContents(document.querySelector('#pageHead strong'));const a=r.getBoundingClientRect();return [...document.querySelectorAll('.ph-pal,.hero-top')].filter((e)=>e.offsetWidth).every((e)=>a.right<=e.getBoundingClientRect().left+2)})()"), (w, t, "tiêu đề đè nhân vật hay nút")
             if t != "chat": assert p.locator(".ph-pal .actor").get_attribute("data-act") == act
-    p.click('.tab[data-tab="overview"]'); p.wait_for_timeout(200); assert p.locator("#squad button").count() == 6 and p.locator("#squad .on b").inner_text() == "Đèn"
-    p.click('#squad [data-squad="la"]'); p.wait_for_timeout(400); assert c.js("document.querySelector('.panel.active').id") == "journey" and app.errors == []
+    assert app.errors == []
+
+# Nhân vật đang thấy trên màn hình, trừ ảnh đại diện nhỏ cạnh tin nhắn
+SHOWN = "(()=>{const on=(e)=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden'};return [...document.querySelectorAll('.app .actor, .app .vn-art:not(.vn-kind), .app img[src*=song-mini]:not(.mini-avatar), .app .fund-sea-scene')].filter((e)=>on(e)&&!e.parentElement.closest('.actor,.fund-sea-scene')).length})()"
+
+@pytest.mark.parametrize("trip,name", [("sapa", "Mây"), ("danang", "Sóng")])
+def test_moi_man_hinh_chi_mot_nhan_vat(app, trip, name):
+    c = app.new_user("lookone" + trip, WORKER); p = c.p; c.js(f"SongVN.choose('{trip}')")
+    for w, h in ((390, 844), (1440, 860)):
+        p.set_viewport_size({"width": w, "height": h})
+        for t in ("overview", "chat", "menu", "explore", "admin", "profile"):
+            p.click(f'.tab[data-tab="{t}"]'); p.wait_for_timeout(250); assert c.js(SHOWN) == 1, (w, t, c.js(SHOWN))
+    text = p.inner_text("#overview") if p.click('.tab[data-tab="overview"]') is None else ""; assert not [x for x in {"Mây", "Sóng", "Phố", "Đèn", "Lá"} - {name} if re.search(rf"\b{x}\b", text)]
+    c.js("SongVN.show()"); p.wait_for_timeout(200); assert p.locator("#journey .vn-art:not(.vn-kind)").count() == len(c.js("SongTrip.list()"))  # chỉ ở chuyến của mình
+    c.js("SongVN.find('Cần Thơ')"); p.wait_for_timeout(400); assert p.locator("#vnResult .vn-stage .vn-art").count() == 1 and p.inner_text("#vnResult .vn-say b") == "Sen" and app.errors == []  # nói nơi muốn đến thì nhân vật nơi đó mới ra
 
 def test_chon_ngay_tu_so_lieu_va_hai_thu_tieng(app):
     c = app.new_user("lookdate", WORKER); p = c.p; c.js("SongVN.choose('sapa')"); p.click('.tab[data-tab="overview"]'); p.wait_for_timeout(300)

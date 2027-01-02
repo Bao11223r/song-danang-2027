@@ -32,6 +32,10 @@ def test_tu_chuyen_canh_khong_co_nut(app):
     p.wait_for_timeout(600); assert "thổi mây" in p.inner_text("#loginAgentSpeech")
     until(p, "LoginScenes.now==='pho'", timeout=12000); assert p.errs == []  # đi tiếp, không cần bấm gì
 
+def test_da_co_chuyen_thi_chi_mot_nhan_vat(app):
+    p = page(app); p.evaluate("localStorage.setItem('song.guide','den')"); p.reload(); until(p, "typeof LoginScenes!=='undefined'")
+    assert scene(p) == "den" and p.evaluate("LoginScenes.order") == ["den"]; p.wait_for_timeout(8000); assert scene(p) == "den" and p.errs == []
+
 @pytest.mark.parametrize("w,h", [(320, 640), (390, 844), (820, 1180), (1366, 800)])
 def test_moi_nhan_vat_mot_viec_va_nam_trong_khung(app, w, h):
     p = page(app, w, h); work = {"may": ".lc-gust", "pho": ".ls-wheel", "den": ".lc-lit", "sen": ".ls-oar", "la": ".lc-hike"}

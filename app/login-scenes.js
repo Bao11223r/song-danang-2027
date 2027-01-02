@@ -1,9 +1,10 @@
 /* Màn hình đăng nhập: con sóng quét ngang để tự chuyển cảnh, mỗi nhân vật làm một việc đúng vai của mình trên video thật của vùng đó.
    Hình vẽ và video nằm ở login-cast.js; tên, lời thoại lấy từ system.js (VN_GUIDES[..].login). Sóng dùng cảnh biển Đà Nẵng có sẵn.
+   Máy nhớ đăng nhập và đã có chuyến thì chỉ hiện nhân vật của chuyến đó, không chuyển cảnh.
    Chỉ cảnh đang xem được dựng, chỉ video của cảnh đang xem và cảnh kế tiếp được tải. Video hỏng hay mạng yếu thì cảnh vẽ vẫn đứng nguyên. */
 const LoginScenes = (() => {
   const auth = document.getElementById("auth"), card = auth.querySelector(".postcard"), agent = document.getElementById("authMascot"), speech = document.getElementById("loginAgentSpeech");
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)"), order = Object.keys(VN_GUIDES), CDN = "https://cdn.pixabay.com/video/";
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)"), mine = (() => { try { return Object.keys(VN_GUIDES).find((g) => g === localStorage.getItem("song.guide")); } catch {} })(), order = mine ? [mine] : Object.keys(VN_GUIDES), CDN = "https://cdn.pixabay.com/video/";
   const L = (pair) => pair[typeof SongI18n !== "undefined" && SongI18n.lang() !== "vi" ? 1 : 0];
   const make = (tag, className) => Object.assign(document.createElement(tag), { className });
   const stage = make("div", "login-stage"), wave = make("div", "login-wave"), credit = make("a", "login-credit");
@@ -52,7 +53,7 @@ const LoginScenes = (() => {
     }
     keep([id, after(id)]); say(id);
   }
-  function next() { clearTimeout(timer); if (!reduced.matches && live()) timer = setTimeout(() => go(after(now)), 7000); }
+  function next() { clearTimeout(timer); if (order.length > 1 && !reduced.matches && live()) timer = setTimeout(() => go(after(now)), 7000); }
   // Con sóng che kín khung ở giữa đường, đúng lúc đó mới thay cảnh
   function go(id) {
     clearTimeout(timer); if (moving || !LoginCast[id] || !order.includes(id)) return;
@@ -73,6 +74,7 @@ const LoginScenes = (() => {
     if (auth.hidden) { clearTimeout(timer); clearTimeout(talk); clearTimeout(pose); keep([]); stage.replaceChildren(); delete card.dataset.scene; delete card.dataset.video; credit.hidden = true; now = "song"; }
     else next();
   }).observe(auth, { attributes: true, attributeFilter: ["hidden"] });
+  if (mine && mine !== "song") draw(mine);
   next(); setTimeout(() => { if (live()) clip(after(now)); }, 2500);
   return { go, draw: (id) => { draw(id); next(); }, order, get now() { return now; } };
 })();

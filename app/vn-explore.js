@@ -56,7 +56,7 @@ const SongExplore = (() => {
       fact("🛵", L("Đi lại tại chỗ", "Getting around"), i?.around), fact("⚠️", L("Lưu ý", "Good to know"), i?.note), fact("🎁", L("Quà mang về", "What to bring home"), i?.gifts),
     ].join("");
     const old = el.querySelector(`.vn-cover[data-vn-photo="${p.id}"]`); // giữ ảnh bìa đã tải
-    el.innerHTML = `<div class="vn-cover" data-vn-photo="${p.id}" data-g="${p.guide}"><h2>${L("Khám phá", "Explore")} <span ${VI}>${p.name}</span></h2><a data-credit hidden target="_blank" rel="noopener noreferrer"></a></div>
+    el.innerHTML = `<div class="vn-cover" data-vn-photo="${p.id}" data-g="${p.guide}"><h2><span class="discovery-visually-hidden">${L("Khám phá", "Explore")} </span><span ${VI}>${p.name}</span></h2><a data-credit hidden target="_blank" rel="noopener noreferrer"></a></div>
       ${i?.intro ? `<p class="vx-intro" lang="${i.lang}">${esc(i.intro)}</p>` : ""}<ul class="vx-facts" tabindex="0" aria-label="${L("Thông tin nhanh", "Quick facts")}">${facts}</ul>`;
     if (old) { old.querySelector("h2").replaceWith(el.querySelector("h2")); el.querySelector(".vn-cover").replaceWith(old); } else SongVN.photo(p);
   }

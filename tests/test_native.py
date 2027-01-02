@@ -25,9 +25,11 @@ def test_man_hinh_mo_app_va_trinh_duyet_thuong(app):
     c = app.new_user("nat2", WORKER); p = c.p
     assert not c.js("document.documentElement.classList.contains('is-app')") and p.locator("#launch,#appScene,#appQuick").count() == 0
     assert "Việt Nam" in p.title() and p.text_content(".nav-brand span") == "Việt Nam"
-    q = p.context.new_page(); q.add_init_script(APP + "Object.defineProperty(window,'__songFast',{get:()=>false,set(){}})"); q.goto(app.url, wait_until="commit")
+    q = p.context.new_page(); q.add_init_script(APP + "Object.defineProperty(window,'__songFast',{get:()=>false,set(){}})"); p.evaluate("localStorage.removeItem('song.guide')"); q.goto(app.url, wait_until="commit")
     q.wait_for_selector("#launch .la-cast img", timeout=5000); assert q.text_content("#launch b") == "Việt Nam" and q.locator(".la-cast img").count() == 6
-    q.wait_for_selector("#launch", state="detached", timeout=9000); q.close(); assert app.errors == []
+    q.wait_for_selector("#launch", state="detached", timeout=9000); q.evaluate("localStorage.setItem('song.guide','may')"); q.reload(wait_until="commit")
+    q.wait_for_selector("#launch .la-cast img", timeout=5000); assert q.locator(".la-cast img").count() == 1 and "may.svg" in q.get_attribute(".la-cast img", "src")  # đã có chuyến: chỉ bạn đường của chuyến đó
+    q.close(); assert app.errors == []
 
 def test_ten_app_va_bieu_tuong():
     m = json.load(open(os.path.join(ROOT, "manifest.webmanifest"), encoding="utf8")); assert m["short_name"] == "Việt Nam" and "Sóng" not in json.dumps(m, ensure_ascii=False)

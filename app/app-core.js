@@ -104,12 +104,14 @@ const nextTrip = (() => {
   const KEY = "song.nexttrip";
   const read = () => { try { const t = JSON.parse(localStorage.getItem(KEY)); return t && /^\d{4}-\d\d-\d\d$/.test(t.date) && VNEngine.byId(t.id) ? { name: VNEngine.byId(t.id).name, date: t.date } : null; } catch { return null; } };
   const clear = () => { try { localStorage.removeItem(KEY); } catch {} };
+  // Nhân vật của chuyến đang mở, để màn hình mở app (launch.js, chạy trước dữ liệu) và trang đăng nhập chỉ hiện đúng bạn đường đó
+  const pal = (g) => { try { g ? localStorage.setItem("song.guide", g) : localStorage.removeItem("song.guide"); } catch {} };
   function save() {
-    const u = U(); if (!u) return; if (!remembered) return clear(); // chưa mở hồ sơ thì giữ nguyên
+    const u = U(); if (!u) return; pal(remembered && VNEngine.byId(P().trip)?.guide); if (!remembered) return clear(); // chưa mở hồ sơ thì giữ nguyên
     const today = vietnamDay.format(), all = [[P().trip, P().departDate], ...Object.entries(u.tripBox || {}).map(([id, b]) => [id, b?.p?.departDate])].filter(([id, d]) => id && d && d >= today).sort((a, b) => a[1] < b[1] ? -1 : 1);
     if (!all.length) return clear(); try { localStorage.setItem(KEY, JSON.stringify({ id: all[0][0], date: all[0][1] })); } catch {}
   }
-  return { read, save, clear };
+  return { read, save, clear: () => { clear(); pal(); } };
 })();
 const paid = u => sum(u.contributions || []);
 const remaining = (u, plan = computePlan(u)) => Math.max(0, plan.fund - paid(u));

@@ -41,8 +41,10 @@ const AppScene = (() => {
   /* ---------- màn hình mở app ---------- */
   const box = document.createElement("div"), en = (() => { try { return localStorage.getItem("song.lang") === "en"; } catch { return false; } })();
   box.id = "launch"; box.setAttribute("role", "status"); box.setAttribute("aria-label", en ? "Opening Việt Nam" : "Đang mở app Việt Nam"); box.setAttribute("data-no-i18n", "");
-  box.innerHTML = `<div class="sc">${AppScene.html("all")}<i class="la-deep"></i></div><div class="la-name"><b>Việt Nam</b><span>${en ? "Six companions, every road" : "Sáu bạn đường, khắp mọi miền"}</span></div>
-    <div class="la-cast" aria-hidden="true">${["may", "la", "pho", "den", "sen"].map((g, i) => `<img src="media/cast/${g}.svg" alt="" style="--i:${i + 1}">`).join("")}<img src="media/song-mini.webp" alt="" style="--i:0" class="la-song"></div>`;
+  // Đã có chuyến (máy nhớ đăng nhập): chỉ cảnh và nhân vật của chuyến đó. Chưa có thì giới thiệu cả sáu.
+  const all = ["may", "la", "pho", "den", "sen", "song"], mine = (() => { try { return all.find((g) => g === localStorage.getItem("song.guide")); } catch {} })(), cast = mine ? [mine] : all;
+  box.innerHTML = `<div class="sc">${AppScene.html(mine || "all")}<i class="la-deep"></i></div><div class="la-name"><b>Việt Nam</b><span>${mine ? (en ? "Your trip is waiting" : "Chuyến của bạn đang chờ") : en ? "Six companions, every road" : "Sáu bạn đường, khắp mọi miền"}</span></div>
+    <div class="la-cast" aria-hidden="true">${cast.map((g, i) => g === "song" ? `<img src="media/song-mini.webp" alt="" style="--i:0" class="la-song">` : `<img src="media/cast/${g}.svg" alt="" style="--i:${i + 1}">`).join("")}</div>`;
   document.body.prepend(box);
   const born = performance.now(), least = window.__songFast ? 0 : 1900;
   const close = () => { if (!box.isConnected) return; box.classList.add("la-out"); setTimeout(() => box.remove(), window.__songFast ? 0 : 520); };

@@ -579,7 +579,8 @@ html[data-guide][data-theme=dark] .vn-ask button,html[data-guide][data-theme=dar
 html[data-guide][data-theme=dark] .vn-samples button,html[data-guide][data-theme=dark] .vn-alts button,html[data-guide][data-theme=dark] .vn-quick button{border:1px solid oklch(from #314548 l calc(c*1.25) var(--gh));background:oklch(from #112126 l calc(c*1.25) var(--gh));color:oklch(from #99d1dc l calc(c*1.25) var(--gh))}
 html[data-guide][data-theme=dark] .vn-guides button{border:2px solid transparent;background:var(--guide-soft);color:#b6daee}
 html[data-guide][data-theme=dark] .vn-guides button[aria-pressed="true"]{border-color:var(--guide)}
-html[data-guide][data-theme=dark] .vn-guides small{color:oklch(from #adc8d5 l calc(c*1.25) var(--gh))}
+html[data-guide][data-theme=dark] .vn-kind{color:var(--guide)}
+html[data-guide][data-theme=dark] :is(.vx-noart,.vn-nophoto) .vn-kind{color:#fff}
 html[data-guide][data-theme=dark] .vn-mine .vn-drop{border:0;background:none;color:oklch(from #9ab1bb l calc(c*1.25) var(--gh))}
 html[data-guide][data-theme=dark] .vn-mine button{border:1px solid oklch(from #354447 l calc(c*1.25) var(--gh));background:oklch(from #112126 l calc(c*1.25) var(--gh));color:#b6daee}
 html[data-guide][data-theme=dark] .vn-mine small{color:oklch(from #a2bcc8 l calc(c*1.25) var(--gh))}

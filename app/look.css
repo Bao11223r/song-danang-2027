@@ -17,7 +17,7 @@ body:has(> .app:not([inert])) { background:var(--page)!important; }
 .app[data-tab]:not([data-tab=journey],[data-tab=overview],[data-tab=""]) > .hero #pageHead { display:flex; align-items:flex-end; gap:14px; flex:1; min-width:0; }
 #pageHead > div { flex:1; min-width:0; } #pageHead small { display:block; color:var(--mute); font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
 #pageHead strong { display:block; color:var(--n-ink); font-size:clamp(30px,4.4vw,50px); } #pageHead p { margin:0; color:var(--mute); font-size:14px; }
-.ph-pal, .ov-pal, .tp-pal { display:block; flex:none; } .ph-pal, .ov-pal { cursor:pointer; } .ph-pal { width:clamp(74px,9vw,118px); } .actor.is-poked { animation:lk-poke .62s cubic-bezier(.3,1.5,.5,1) 2; }
+.ph-pal { display:block; flex:none; width:clamp(74px,9vw,118px); cursor:pointer; } .actor.is-poked { animation:lk-poke .62s cubic-bezier(.3,1.5,.5,1) 2; }
 @keyframes lk-poke { 30% { transform:translateY(-12px) rotate(-6deg) scale(1.06); } 60% { transform:translateY(0) rotate(5deg) scale(1.04,.95); } }
 .app[data-tab]:not([data-tab=journey],[data-tab=""]) > .hero :is(#mascot,#heroTitle,.trip-tag,.countdown,.progress,.progress-label:not([data-warn])) { display:none; }
 .app[data-tab]:not([data-tab=journey],[data-tab=""]) > .hero { border:0; background:none; box-shadow:none; }
@@ -64,17 +64,11 @@ body:has(> .app:not([inert])) { background:var(--page)!important; }
 .app .ov-next h3:not(#x), .app .ov-tip h3:not(#x) { margin:0; color:inherit; font-size:25px; }
 #overview .ov-next button:not(#x) { display:flex; align-items:center; gap:12px; width:100%; min-height:45px; margin:0; padding:8px 0; border:0; border-top:1px solid var(--n-line); border-radius:0; background:none; color:var(--n-ink); font-size:14.5px; font-weight:600; text-align:left; box-shadow:none; } .ov-next button i { flex:none; width:12px; height:12px; border:2.5px solid var(--n-main); border-radius:50%; } .ov-next button span { margin-left:auto; color:var(--mute); font-size:20px; } #overview .ov-next button:not(#x):hover { color:var(--n-main); }
 .ov-deep { position:relative; display:flex; flex-direction:column; min-height:212px; padding:18px 22px; border-radius:22px; overflow:hidden; background:var(--deep); color:#fff; box-shadow:var(--lift); }
-.ov-tip { max-width:calc(100% - 138px); } .ov-deep .ov-tip > small { color:#ffffffd9; } .ov-tip p { margin:2px 0 8px; font-size:14.5px; line-height:1.45; }
-.ov-pal { position:absolute; right:14px; bottom:10px; width:136px; } .ov-pal .actor { filter:drop-shadow(0 6px 8px #0003); }
+.ov-deep .ov-tip > small { color:#ffffffd9; } .ov-tip p { margin:2px 0 8px; font-size:14.5px; line-height:1.45; }
 #overview .fund-sea .fund-sea-target.fund-sea-target { position:static; margin:0 0 10px; } #overview .fund-sea .fund-sea-target-label.fund-sea-target-label { display:inline-flex; align-items:baseline; gap:8px; width:auto; min-width:0; padding:5px 12px; border:0; border-radius:10px; background:#ffffff24; box-shadow:none; color:#fff; } #overview .fund-sea-target-label > span { margin:0; color:#fffffff0; font-size:13px; } #overview .fund-sea .fund-sea-value { font-size:17px; color:#fff; text-shadow:none; }
-#overview .fund-sea .fund-sea-actions.fund-sea-actions { display:flex; flex-wrap:wrap; justify-content:flex-start; gap:8px; margin-top:auto; max-width:calc(100% - 132px); } #overview .fund-sea .fund-sea-actions button:not(.fund-sea-pay):not(#x) { min-height:40px; padding:8px 14px; border:0; border-radius:99px; background:#ffffff2b; color:#fff; font-size:13px; font-weight:600; }
+#overview .fund-sea .fund-sea-actions.fund-sea-actions { display:flex; flex-wrap:wrap; justify-content:flex-start; gap:8px; margin-top:auto; } #overview .fund-sea .fund-sea-actions button:not(.fund-sea-pay):not(#x) { min-height:40px; padding:8px 14px; border:0; border-radius:99px; background:#ffffff2b; color:#fff; font-size:13px; font-weight:600; }
 #overview .fund-sea .fund-ledger.fund-ledger { margin-top:var(--layout-gap); border:1px solid var(--n-line); border-radius:18px; background:var(--n-sheet); color:var(--n-ink); }
 #overview .kit-card { display:none; }
-
-/* ---------- đội AI ---------- */
-#squad { order:-1; grid-column:1/-1; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px; }
-#overview #squad button:not(#x) { display:flex; align-items:center; gap:8px; min-width:0; min-height:70px; margin:0; padding:6px 10px; border:1px solid var(--n-line); border-radius:18px; background:var(--n-sheet); color:var(--n-ink); text-align:left; box-shadow:none; transition:transform .16s,border-color .16s; } #overview #squad button.on:not(#x) { border:2px solid var(--n-main); background:var(--n-soft); } #overview #squad button:not(#x):hover { transform:translateY(-3px); border-color:var(--n-main); }
-#squad .actor { flex:none; width:58px; } #squad span > b { display:block; font-size:15px; line-height:1.3; } #squad small { display:block; color:var(--mute); font-size:12px; line-height:1.3; } #squad button > span:last-child { min-width:0; }
 
 /* ---------- lưới Tổng quan ---------- */
 #overview.active:has(.beach-hero):not(#x) { grid-template-columns:repeat(12,minmax(0,1fr)); grid-template-rows:none; gap:var(--layout-gap); }
@@ -113,17 +107,16 @@ body > .app { position:relative; z-index:1; }
   .ov-hero .ga-say { right:calc(740px - 50vw); top:44%; max-width:126px; padding:7px 11px; font-size:13px; border-radius:14px 14px 4px 14px; } .ov-hero .fund-sea-dream { display:none; }
   #overview .board .beach-hero.beach-hero { max-width:100%; padding:58px 18px 0; } #overview .ov-name strong:not(#x):not(#y) { font-size:clamp(44px,15vw,70px); } .ov-name p { font-size:14.5px; max-width:30ch!important; }
   .ov-stats { grid-template-columns:1fr 1fr; margin:-96px 10px 0; } .ov-stats > * { padding:13px 15px; } .ov-fund.ov-fund { grid-column:1/-1; border-bottom:1px solid var(--n-line); gap:14px; } .ov-stats > .ov-days { border-left:0; } #overview .ov-fund .fund-tank { width:84px; height:84px; } #overview .ov-fund .fund-tank b { font-size:21px; } #overview .fund-sea-paid.fund-sea-paid { font-size:28px; } #overview .ov-stat > strong:not(#x) { font-size:32px; } .ov-stat > strong i { font-size:16px; } #overview .ov-stat > strong.is-text:not(#x) { font-size:21px; }
-  .ov-row { grid-template-columns:minmax(0,1fr); } .ov-deep { order:-1; }
-  #squad { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; } #overview #squad button:not(#x) { flex-direction:column; gap:0; padding:7px 4px 9px; text-align:center; }
+  .ov-row { grid-template-columns:minmax(0,1fr); } .ov-deep { order:-1; min-height:0; }
   #explore .day.day { padding:14px 14px 6px; } #explore .plan-summary .slot.slot { grid-template-columns:46px minmax(0,1fr) auto; gap:2px 9px; padding-left:16px; }
 }
 @media (max-width:359px) { #pageHead strong { font-size:24px; } .ph-pal { display:none; } }
-@media (min-width:600px) and (max-width:999px) { .ov-hero .fund-sea-scene.fund-sea-scene { left:auto; right:0; margin:0; width:max(1040px,100%); } .ov-stats { margin-inline:20px; } .ov-row { grid-template-columns:1fr 1fr; } .ov-deep { order:0; } #squad { grid-template-columns:repeat(6,minmax(0,1fr)); } .ov-hero .ga-say { right:70%; top:12%; max-width:230px; } }
+@media (min-width:600px) and (max-width:999px) { .ov-hero .fund-sea-scene.fund-sea-scene { left:auto; right:0; margin:0; width:max(1040px,100%); } .ov-stats { margin-inline:20px; } .ov-row { grid-template-columns:1fr 1fr; } .ov-deep { order:0; min-height:212px; } .ov-hero .ga-say { right:70%; top:12%; max-width:230px; } }
 @media (min-width:1000px) {
   .app.app { max-width:none; gap:0; padding:0; grid-template-columns:252px minmax(0,1fr); }
   .app[data-trip] > .tabs.tabs { border-radius:0; padding:24px 16px 16px; gap:5px; } .app > .tabs .nav-brand.nav-brand { padding:0 6px 12px; border:0; color:#fff; } .app > .tabs .nav-brand span:not(#x) { color:#fff; font-size:27px; } .app > .tabs .nav-brand img { width:40px; height:40px; border-radius:11px; }
   .app[data-trip] > .tabs .tab:not([hidden]) { min-height:43px; padding:9px 14px; border-radius:13px; font-size:15px; } .app[data-trip] > .tabs .tab:not(.active):not(#x):hover { background:var(--side2); color:#fff; transform:none; }
-  #tripPick { display:flex; flex:none; align-items:center; gap:8px; margin-bottom:10px; padding:7px 12px 7px 8px; border:1px solid #ffffff26; border-radius:16px; background:var(--side2); color:#fff; font:inherit; text-align:left; cursor:pointer; } #tripPick:hover { border-color:#ffffff66; } #tripPick .tp-pal { width:50px; } #tripPick small { display:block; color:#ffffffbd; font-size:11px; } #tripPick b { display:block; font-size:15.5px; line-height:1.25; } #tripPick i { margin-left:auto; font-style:normal; opacity:.7; }
+  #tripPick { display:flex; flex:none; align-items:center; gap:8px; margin-bottom:10px; padding:7px 12px 7px 8px; border:1px solid #ffffff26; border-radius:16px; background:var(--side2); color:#fff; font:inherit; text-align:left; cursor:pointer; } #tripPick:hover { border-color:#ffffff66; } #tripPick .tp-kind { display:grid; place-items:center; flex:none; width:40px; height:40px; border-radius:12px; background:#ffffff1f; font-size:20px; } #tripPick .tp-kind .vn-art { width:26px; height:26px; color:#fff; } #tripPick small { display:block; color:#ffffffbd; font-size:11px; } #tripPick b { display:block; font-size:15.5px; line-height:1.25; } #tripPick i { margin-left:auto; font-style:normal; opacity:.7; }
   .app > .tabs #deskFoot { flex:none; grid-template-columns:minmax(0,1fr); padding:12px; background:var(--side2); color:#fff; } #deskFoot .dk-bar { background:#ffffff2b; } #deskFoot .dk-bar i { background:#ff8d6b; } #deskFoot kbd { border-color:#ffffff3b; background:#ffffff1a; } #deskFoot .dk-keys { color:#ffffffc9; font-size:12px; }
   #deskFoot .dk-me { display:flex; align-items:center; gap:10px; min-height:48px; padding:6px 4px 0; border:0; border-top:1px solid #ffffff26; border-radius:0; background:none; color:#fff; } .dk-me > i { display:grid; place-items:center; flex:none; width:36px; height:36px; border-radius:50%; background:var(--sand); color:#3b2c12; font:400 16px/1 var(--disp); } .dk-me > span { min-width:0; } .dk-me small { display:block; overflow:hidden; color:#ffffffbd; font-size:12px; font-weight:400; text-overflow:ellipsis; white-space:nowrap; } .dk-me em { margin-left:auto; font-style:normal; }
   .app[data-tab]:not([data-tab=journey],[data-tab=overview],[data-tab=""]) > .hero { display:flex; align-items:flex-end; min-height:0; margin:0; padding:18px 34px 12px; } .app[data-tab]:not([data-tab=journey],[data-tab=""]) > .hero .hero-text { display:none; } .app[data-tab]:not([data-tab=overview]) > .hero:has(.progress-label[data-warn]) .hero-text { display:block; } .app[data-tab] > .hero .hero-text .hero-top { display:none; }
@@ -133,7 +126,7 @@ body > .app { position:relative; z-index:1; }
   .app.app:has(> #chat.active) { grid-template-columns:252px minmax(0,1fr) 318px; } .app:has(> #chat.active) > #deskRail { padding-right:28px; padding-bottom:16px; } .app > #chat.active:not(#x):not(#y) { padding-right:18px; }
   #exploreBody, #adminBody, #kitNav, #teamNav, #kitBody { max-width:1180px; margin-inline:auto; width:100%; box-sizing:border-box; } .app:is([data-tab=explore],[data-tab=admin]) #pageHead { max-width:1180px; margin-inline:auto; }
 }
-@media (min-width:1000px) and (max-width:1239px) { .app.app, .app.app:has(> #chat.active) { grid-template-columns:216px minmax(0,1fr); } .app > .panel.active:not(#x):not(#y) { padding-inline:22px; } .ov-stats { margin-inline:14px; } .ov-stats > * { padding:16px; } #overview #squad button:not(#x) { flex-direction:column; gap:0; text-align:center; } }
+@media (min-width:1000px) and (max-width:1239px) { .app.app, .app.app:has(> #chat.active) { grid-template-columns:216px minmax(0,1fr); } .app > .panel.active:not(#x):not(#y) { padding-inline:22px; } .ov-stats { margin-inline:14px; } .ov-stats > * { padding:16px; } }
 @media (min-width:1700px) { #overview.active:has(.beach-hero):not(#x) { max-width:1568px; width:100%; box-sizing:border-box; margin-inline:auto; } .ov-hero { height:460px; } }
 
 /* ---------- bản cài về máy ---------- */
@@ -143,4 +136,8 @@ body > .app { position:relative; z-index:1; }
   .is-app .app[data-tab]:not([data-tab=journey],[data-tab=overview],[data-tab=""]) > .hero { align-items:flex-end; padding:calc(env(safe-area-inset-top) + 10px) 14px 12px; } .is-app .app[data-tab]:not([data-tab=overview]) > .hero :is(#pageHead strong,#pageHead small) { color:#fff; text-shadow:0 2px 10px #03152bb0; }
   .is-app .app[data-trip] > .tabs .tab.active:not(#x) { background:none!important; color:#fff; } .is-app .app > .tabs .tab.active svg:not(#x) { background:#fff; color:oklch(.3 .05 var(--n-hue)); } .is-app body::before { display:none!important; }
 }
-@media (prefers-reduced-motion:reduce) { .actor.is-poked, .actor *, #squad button { animation:none!important; transition:none!important; } }
+@media (prefers-reduced-motion:reduce) { .actor.is-poked, .actor * { animation:none!important; transition:none!important; } }
+/* Không lặp lại nhân vật và số liệu: trò chuyện trên máy tính rộng đã có nhân vật ở cột phải; Tổng quan và cột phải đã có quỹ, số ngày */
+#chat .msg.bot:has(+ .msg.bot) .mini-avatar { visibility:hidden; }
+@media (min-width:1000px) { .app[data-tab=overview] #deskFoot .dk-trip { display:none; } .app[data-tab=overview] #deskFoot .dk-me { padding-top:0; border-top:0; } }
+@media (min-width:1240px) { .app[data-tab=chat] :is(.ph-pal,#deskFoot .dk-trip) { display:none; } .app[data-tab=chat] #deskFoot .dk-me { padding-top:0; border-top:0; } }

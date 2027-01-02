@@ -52,8 +52,9 @@ def test_bo_cuc_may_tinh(app, w):
 
 def test_so_lieu_cot_ben_khop_va_doi_theo_chuyen(app):
     u = desk(app, "desk2"); p = u.p; p.click('.tab[data-tab="chat"]'); p.wait_for_timeout(200)
-    fund = u.js("fmt(computePlan(U()).fund)"); assert fund in p.inner_text("#deskRail") and fund in p.inner_text("#deskFoot") and "Hội An" in p.inner_text("#deskRail")
-    u.js("SongVN.choose('sapa')"); p.wait_for_timeout(300); assert "Sa Pa" in p.inner_text("#deskRail") and "Hội An" not in p.inner_text("#deskRail") and u.js("fmt(computePlan(U()).fund)") in p.inner_text("#deskFoot")
+    fund = u.js("fmt(computePlan(U()).fund)"); assert fund in p.inner_text("#deskRail") and not p.is_visible("#deskFoot .dk-trip") and "Hội An" in p.inner_text("#deskRail")
+    u.js("SongVN.choose('sapa')"); p.wait_for_timeout(300); assert "Sa Pa" in p.inner_text("#deskRail") and "Hội An" not in p.inner_text("#deskRail") 
+    p.click('.tab[data-tab="menu"]'); p.wait_for_timeout(200); assert u.js("fmt(computePlan(U()).fund)") in p.inner_text("#deskFoot")
     assert "http" not in p.inner_html("#deskRail"); assert app.errors == []
 
 def test_phim_tat(app):

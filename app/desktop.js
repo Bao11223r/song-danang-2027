@@ -15,7 +15,7 @@
     const cloud = document.getElementById("cloudStatus").textContent, now = [g, P().name, cloud, ready, pl?.fund, got, when, L("vi", "en"), P().trip, VNInfo.ready, app.querySelector(".tab.active")?.dataset.tab === "chat"].join(); if (now === sig) return; sig = now;
     const days = !when ? L("Chưa chọn ngày đi", "No dates chosen yet") : left > 0 ? L(`Còn ${left} ngày nữa`, `${left} day${left === 1 ? "" : "s"} to go`) : vietnamDay.format() === P().departDate ? L("Hôm nay lên đường!", "You leave today!") : L("Chuyến đã bắt đầu", "The trip has started");
     const bar = `<div class="dk-bar" role="img" aria-label="${pct}%"><i style="width:${pct}%"></i></div>`, money = ready ? `${fmt(got)} / ${fmt(pl.fund)} (${pct}%)` : "";
-    foot.innerHTML = (ready ? `<div><b>${name}</b><p>${days}</p></div>${bar}<p>${money}</p>` : `<p>${L("Chọn một nơi để mình tính quỹ và lịch cho bạn.", "Pick a place and I'll plan your budget and days.")}</p>`)
+    foot.innerHTML = (ready ? `<div class="dk-trip"><p>${days}</p>${bar}<p>${money}</p></div>` : `<p>${L("Chọn một nơi để mình tính quỹ và lịch cho bạn.", "Pick a place and I'll plan your budget and days.")}</p>`)
       + `<button type="button" class="dk-me" data-dk="me"><i>${esc((P().name || "B").trim()[0].toUpperCase())}</i><span><b>${esc(P().name || L("Bạn", "You"))}</b><small>${esc(cloud.replace(/^[^\p{L}]+/u, "").split(",")[0] || L("Cài đặt", "Settings"))}</small></span><em>⚙️</em></button>`
       + `<p class="dk-keys"><kbd>Alt</kbd> + <kbd>1</kbd>–<kbd>7</kbd> ${L("đổi mục", "switch tabs")}<br><kbd>/</kbd> ${L("hỏi AI hoặc tìm", "ask or search")}</p>`;
     if (!ready) { rail.innerHTML = ""; return; }

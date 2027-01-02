@@ -125,10 +125,10 @@ const SongTools = (() => {
     if (!U()) return; sync(); view = v; if (v === "cmp" && !cmp.length) cmp = wishes().slice(0, MAX); // mở thẳng So sánh thì lấy sẵn các nơi đã lưu
     shell(); const d = sheet(); if (!d.open) d.showModal(); d.querySelector(".vt-scroll").scrollTop = 0; d.querySelector(`[data-view="${v}"]`).focus({ preventScroll: true }); VNInfo.load();
   }
-  // Ảnh bìa của VNInfo kèm tác giả, giấy phép; không có hoặc lỗi thì giữ hình nhân vật
+  // Ảnh bìa của VNInfo kèm tác giả, giấy phép; không có hoặc lỗi thì giữ hình kiểu nơi đến
   function pics(root) {
     for (const el of root.querySelectorAll("[data-vt-pic]:not([data-filled])")) {
-      const p = E.byId(el.dataset.vtPic), x = VNInfo.photo(p.id, 500), art = () => { if (!el.querySelector(".vx-noart")) el.insertAdjacentHTML("afterbegin", `<span class="vx-noart" aria-hidden="true">${vnGuideArt(p.guide, 72)}</span>`); };
+      const p = E.byId(el.dataset.vtPic), x = VNInfo.photo(p.id, 500), art = () => { if (!el.querySelector(".vx-noart")) el.insertAdjacentHTML("afterbegin", `<span class="vx-noart" aria-hidden="true">${vnKindArt(p.guide, 60)}</span>`); };
       if (!x) { art(); continue; }
       el.dataset.filled = "1"; const im = new Image(); im.alt = ""; im.loading = "lazy"; im.decoding = "async"; im.referrerPolicy = "no-referrer";
       im.onload = () => { const c = el.querySelector("[data-credit]"), by = [x.by, x.license].filter(Boolean).join(" · "); el.classList.add("has-pic"); el.querySelector(".vx-noart")?.remove(); c.hidden = false; c.textContent = by; c.href = x.page; c.setAttribute("aria-label", L("Nguồn ảnh: ", "Photo credit: ") + by); };

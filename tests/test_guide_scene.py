@@ -34,8 +34,6 @@ def test_moi_nhan_vat_mot_the_gioi(app, c, trip, guide):
         skies.add(c.js(f"getComputedStyle({SCENE}.querySelector('.gs')).getPropertyValue('--s1')"))
     assert len(skies) == 4
     assert until(c, f"{SCENE}.closest('.fund-sea').hasAttribute('data-office-motion')")
-    # Nhân vật ở thẻ nhắc không đè lên chữ và nút
-    assert c.js("(() => { const b = (s) => document.querySelector('#overview ' + s).getBoundingClientRect(), m = b('.ov-pal'); return m.left >= b('.fund-sea-pay').right && m.left >= b('.fund-sea-target-label').right && m.right <= b('.ov-deep').right; })()")
     assert c.js("(() => { const ids = [...document.querySelectorAll('[id^=gs]')].map((x) => x.id); return ids.length === new Set(ids).size; })()")
     overview(c, trip, full=True)
     card = f"{SCENE}.closest('.fund-sea')"

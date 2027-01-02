@@ -164,7 +164,6 @@ const FundSea = (() => {
                 <button type="button" class="fund-sea-more" data-go="pay" data-no-i18n></button>
                 <button type="button" class="calendarLink" data-dl="ics"></button>
               </div>
-              <div class="ov-pal" data-no-i18n data-keep></div>
             </div>
           </div>
           <details class="fund-ledger"><summary></summary><div class="fund-ledger-body"></div></details>

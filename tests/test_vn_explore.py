@@ -53,7 +53,7 @@ price = lambda p, id: " ".join(p.text_content(f"#discovery-vn-{id} .vx-price").s
 def test_kham_pha_du_anh_gia_mo_ta(app):
     c, p, asked = start(app, "vx1"); assert until(c, "VNInfo.ready")
     p.wait_for_timeout(400); assert p.locator("#menuBody .menu-card").count() == c.js("CATALOG.length")
-    head = p.inner_text("#vxHead"); assert "Khám phá Sa Pa" in head and "Cách Đà Nẵng rất xa" in head  # mô tả không bị đổi tên nơi khác
+    head = " ".join(p.inner_text("#vxHead").split()); assert "Khám phá Sa Pa" in head and "Cách Đà Nẵng rất xa" in head  # mô tả không bị đổi tên nơi khác
     for w in ("Mùa đẹp", "Chi một ngày", "Đi lại tại chỗ", "Quà mang về", "Lưu ý", "ước tính"): assert w in head, w
     assert price(p, "sapa-s0") == "70.000đ (đã tra)" and p.locator(".vx-price a").count() == 0
     assert price(p, "sapa-s1") == "khoảng 40.000–60.000đ (ước tính)" and price(p, "sapa-s2") == "Miễn phí" and price(p, "sapa-s3") == "Có vé, chưa rõ giá"
@@ -103,14 +103,14 @@ def test_mat_du_lieu_van_dung_duoc(app):
 
 def test_luoi_di_dau(app):
     c, _ = user(app, "vx4", danang=False); p = c.p; n = c.js("VN_PLACES.length")
-    assert until(c, "VNInfo.ready"); assert "ruộng bậc thang" in p.text_content(".vx-place[data-at=sapa]") and until(c, "document.querySelectorAll('.vx-place img').length")
-    assert c.js("document.querySelectorAll('.vx-place img').length") < 20  # chỉ tải ảnh sắp thấy
+    assert until(c, "VNInfo.ready"); assert "ruộng bậc thang" in p.text_content(".vx-place[data-at=sapa]") and until(c, "document.querySelectorAll('.vx-place [data-filled]').length")
+    assert c.js("document.querySelectorAll('.vx-place [data-filled]').length") < 20  # chỉ tải ảnh sắp thấy
     assert p.locator(".vx-place").count() == n and p.locator(".vx-place:visible").count() == n
     assert c.js("[...document.querySelectorAll('.vx-pic>img')].every(x=>x.loading==='lazy')")
     p.click('[data-guide="may"]'); p.click('[data-region="bac"]')
     want = c.js("VN_PLACES.filter(p=>p.guide==='may'&&p.region==='bac').length"); assert p.locator(".vx-place:visible").count() == want and str(want) in p.inner_text(".vx-count")
     p.click('[data-region=""]'); p.click('[data-guide="may"]'); assert p.locator(".vx-place:visible").count() == n
-    card = p.locator('.vx-place [data-see="sapa"]'); card.scroll_into_view_if_needed(); card.click(); p.wait_for_timeout(300)
+    card = p.locator('.vx-place [data-see="sapa"]'); card.scroll_into_view_if_needed(); assert until(c, "document.querySelector('.vx-place[data-at=sapa] .vx-pic>img')"); card.click(); p.wait_for_timeout(300)
     assert p.locator(".vx-strip li").count() == c.js("(p=>p.sights.length+p.foods.length)(VNEngine.byId('sapa'))") and p.is_visible("[data-choose=sapa]") and "undefined" not in p.inner_text("#journey")
     p.click("[data-back]"); assert c.js("(r=>r.top>0&&r.bottom<innerHeight)(document.querySelector('.vx-place[data-at=sapa]').getBoundingClientRect())") and c.js("document.activeElement.dataset.see") == "sapa"
     for w in (320, 1366):

@@ -607,7 +607,8 @@ html[data-theme=dark] .vn-ask button,html[data-theme=dark] .vn-go{border:0;backg
 html[data-theme=dark] .vn-samples button,html[data-theme=dark] .vn-alts button,html[data-theme=dark] .vn-quick button{border:1px solid #314548;background:#112126;color:#99d1dc}
 html[data-theme=dark] .vn-guides button{border:2px solid transparent;background:var(--guide-soft);color:#b6daee}
 html[data-theme=dark] .vn-guides button[aria-pressed="true"]{border-color:var(--guide)}
-html[data-theme=dark] .vn-guides small{color:#adc8d5}
+html[data-theme=dark] .vn-kind{color:var(--guide)}
+html[data-theme=dark] :is(.vx-noart,.vn-nophoto) .vn-kind{color:#fff}
 html[data-theme=dark] .vn-mine .vn-drop{border:0;background:none;color:#9ab1bb}
 html[data-theme=dark] .vn-mine button{border:1px solid #354447;background:#112126;color:#b6daee}
 html[data-theme=dark] .vn-mine small{color:#a2bcc8}
