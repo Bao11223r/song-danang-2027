@@ -20,7 +20,7 @@ function remember(){
   return KV.set("session",{alias,key:vaultKey,salt:base64(salt),cloud:Cloud.session()});
 }
 Cloud.onSession(()=>{ if(remembered) remember(); });
-function forget(){remembered=false;return KV.del("session");}
+function forget(keepTrip=false){remembered=false;if(!keepTrip)nextTrip.clear();return KV.del("session");}
 async function openWithKey(record,key){
   const bytes=await crypto.subtle.decrypt({name:"AES-GCM",iv:unpack(record.iv)},key,unpack(record.data));
   const restored=JSON.parse(new TextDecoder().decode(bytes));
@@ -294,7 +294,7 @@ async function logout(remove=false){
     for(const k of [storageId,baseKey(),syncKey()])localStorage.removeItem(k);
   } else if(failed && !confirm("Có thay đổi chưa lưu. Bạn vẫn muốn đóng hồ sơ?"))return;
   failed=false;
-  await forget();
+  await forget(remove!==true);
   typeof Reminders!=="undefined"&&await Reminders.clear();
   Cloud.signOut();
   location.reload();

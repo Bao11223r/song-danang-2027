@@ -1,4 +1,4 @@
-/* Bản cài về máy (mở từ biểu tượng): màn hình mở app và cảnh Việt Nam sống động ở đầu trang. Trình duyệt thường không dùng tệp này.
+/* Bản cài về máy (mở từ biểu tượng): màn hình mở app và cảnh Việt Nam sống động ở đầu trang. Trình duyệt thường chỉ dùng AppScene cho màn hình máy tính (desktop.js).
    Chạy ngay sau <body> để màn hình mở app hiện trước mọi thứ khác. Màu theo giờ thật (data-phase), phong cảnh theo nhân vật đang mở. Kiểu dáng ở native.css. */
 const AppScene = (() => {
   const many = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join("");
@@ -33,9 +33,10 @@ const AppScene = (() => {
 
 (() => {
   const root = document.documentElement, app = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-  if (!app) return;
-  root.classList.add("is-app"); root.dataset.phase = AppScene.phase();
+  root.dataset.phase = AppScene.phase(); // màn hình máy tính cũng dùng cảnh này (desktop.js)
   setInterval(() => { const now = AppScene.phase(); if (root.dataset.phase !== now) root.dataset.phase = now; }, 60000);
+  if (!app) return;
+  root.classList.add("is-app");
 
   /* ---------- màn hình mở app ---------- */
   const box = document.createElement("div"), en = (() => { try { return localStorage.getItem("song.lang") === "en"; } catch { return false; } })();

@@ -1,14 +1,14 @@
 /* Giao diện riêng của bản cài về máy (html.is-app, xem launch.js và native.js): màn hình mở app, cảnh ở đầu trang, tấm nội dung bo tròn, thanh điều hướng nổi.
    Tệp này tự lo cả giao diện sáng, tối và màu nhân vật (--gh) nên build-dark.py và build-guide-theme.py bỏ qua nó. */
-.is-app { --n-hue:var(--gh,210); --n-main:oklch(.46 .11 var(--n-hue)); --n-soft:oklch(.95 .03 var(--n-hue)); --n-sheet:oklch(.99 .006 var(--n-hue)); --n-ink:oklch(.3 .05 var(--n-hue)); --n-line:oklch(.89 .03 var(--n-hue)); }
-.is-app:not([data-guide]) { --n-hue:210; }
-.is-app[data-theme=dark] { --n-main:oklch(.78 .1 var(--n-hue)); --n-soft:oklch(.31 .05 var(--n-hue)); --n-sheet:oklch(.2 .025 var(--n-hue)); --n-ink:oklch(.93 .02 var(--n-hue)); --n-line:oklch(.34 .03 var(--n-hue)); }
+html { --n-hue:var(--gh,210); --n-main:oklch(.46 .11 var(--n-hue)); --n-soft:oklch(.95 .03 var(--n-hue)); --n-sheet:oklch(.99 .006 var(--n-hue)); --n-ink:oklch(.3 .05 var(--n-hue)); --n-line:oklch(.89 .03 var(--n-hue)); }
+html:not([data-guide]) { --n-hue:210; }
+html[data-theme=dark] { --n-main:oklch(.78 .1 var(--n-hue)); --n-soft:oklch(.31 .05 var(--n-hue)); --n-sheet:oklch(.2 .025 var(--n-hue)); --n-ink:oklch(.93 .02 var(--n-hue)); --n-line:oklch(.34 .03 var(--n-hue)); }
 
 /* ---------- màu theo giờ thật ---------- */
-.is-app { --s1:#0a5f9c; --s2:#3fa3d6; --s3:#c9ecf8; --far:#7fb0c9; --mid:#5c93ae; --hill1:#4f9a6b; --hill2:#2f7753; --sea1:#2f9ebd; --sea2:#1b7fa3; --sea3:#0e6387; --riv1:#4fa7a8; --riv2:#2f8588; --cloud:#fff; --sun:#ffe27a; --suny:22%; --glow:0; --win:#ffeec0; --roof:#9a4a33; --road:#56616f; }
-.is-app[data-phase=dawn] { --s1:#34458c; --s2:#c97a8e; --s3:#ffdcae; --far:#8e85ad; --mid:#746c99; --hill1:#5b8a6e; --hill2:#3b6c58; --sea1:#7f93b8; --sea2:#516f9e; --sea3:#36558a; --riv1:#8c95ac; --riv2:#5c7594; --cloud:#ffe6dc; --sun:#ffd08a; --suny:52%; --glow:.5; --win:#ffe3a0; }
-.is-app[data-phase=dusk] { --s1:#33265e; --s2:#b04a72; --s3:#ffb672; --far:#7a4f7d; --mid:#623f6d; --hill1:#55604f; --hill2:#37473f; --sea1:#a8627c; --sea2:#6b4674; --sea3:#452f62; --riv1:#a0667a; --riv2:#5f4870; --cloud:#ffc2b0; --sun:#ff9d5c; --suny:56%; --glow:.9; --win:#ffd777; --roof:#6f3234; --road:#3d3a50; }
-.is-app[data-phase=night] { --s1:#060d26; --s2:#14265a; --s3:#39558f; --far:#24386b; --mid:#1c2d5a; --hill1:#1d3a48; --hill2:#122a36; --sea1:#1f3f72; --sea2:#15305d; --sea3:#0d2249; --riv1:#21406c; --riv2:#152f55; --cloud:#8296c4; --sun:#f4f0d8; --suny:20%; --glow:1; --win:#ffd777; --roof:#43263a; --road:#1b2338; }
+html { --s1:#0a5f9c; --s2:#3fa3d6; --s3:#c9ecf8; --far:#7fb0c9; --mid:#5c93ae; --hill1:#4f9a6b; --hill2:#2f7753; --sea1:#2f9ebd; --sea2:#1b7fa3; --sea3:#0e6387; --riv1:#4fa7a8; --riv2:#2f8588; --cloud:#fff; --sun:#ffe27a; --suny:22%; --glow:0; --win:#ffeec0; --roof:#9a4a33; --road:#56616f; }
+html[data-phase=dawn] { --s1:#34458c; --s2:#c97a8e; --s3:#ffdcae; --far:#8e85ad; --mid:#746c99; --hill1:#5b8a6e; --hill2:#3b6c58; --sea1:#7f93b8; --sea2:#516f9e; --sea3:#36558a; --riv1:#8c95ac; --riv2:#5c7594; --cloud:#ffe6dc; --sun:#ffd08a; --suny:52%; --glow:.5; --win:#ffe3a0; }
+html[data-phase=dusk] { --s1:#33265e; --s2:#b04a72; --s3:#ffb672; --far:#7a4f7d; --mid:#623f6d; --hill1:#55604f; --hill2:#37473f; --sea1:#a8627c; --sea2:#6b4674; --sea3:#452f62; --riv1:#a0667a; --riv2:#5f4870; --cloud:#ffc2b0; --sun:#ff9d5c; --suny:56%; --glow:.9; --win:#ffd777; --roof:#6f3234; --road:#3d3a50; }
+html[data-phase=night] { --s1:#060d26; --s2:#14265a; --s3:#39558f; --far:#24386b; --mid:#1c2d5a; --hill1:#1d3a48; --hill2:#122a36; --sea1:#1f3f72; --sea2:#15305d; --sea3:#0d2249; --riv1:#21406c; --riv2:#152f55; --cloud:#8296c4; --sun:#f4f0d8; --suny:20%; --glow:1; --win:#ffd777; --roof:#43263a; --road:#1b2338; }
 
 .sc, .sc-l, .sc-sky { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
 .sc-sky { background:linear-gradient(var(--s1),var(--s2) 52%,var(--s3) 82%); transition:background 1s; }

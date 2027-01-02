@@ -89,12 +89,24 @@ const durationLabel = ms => {
   return [hours ? hours + " giờ" : "", minutes % 60 ? minutes % 60 + " phút" : ""].filter(Boolean).join(" ") || "0 giờ";
 };
 const countdownText = () => {
-  // Nơi ngoài Đà Nẵng không có ngày mặc định nào đáng tin. Chuyến Đà Nẵng có ngày đi chung của nhóm (TRIP.departureDate) nên vẫn đếm.
-  if (U() && VNPlan.of(P()) && !P().departDate) return typeof SongI18n !== "undefined" && SongI18n.lang() !== "vi" ? "No dates chosen yet" : "Chưa chọn ngày đi";
-  const days = daysLeft();
-  return days ? `Còn ${days} ngày nữa là đi biển!`
-    : vietnamDay.format() === departureDate() ? "Hôm nay lên đường! 🌊" : "Xem lịch chuyến đi Đà Nẵng 🌊";
+  // Chỉ đếm khi người dùng đã chọn ngày. TRIP.departureDate chỉ là mốc tạm để tính lịch góp, không phải ngày đi của ai cả.
+  if (!U() || !P().departDate) return typeof SongI18n !== "undefined" && SongI18n.lang() !== "vi" ? "No dates chosen yet" : "Chưa chọn ngày đi";
+  const days = daysLeft(), to = VNEngine.byId(P().trip || "danang")?.name || "nơi bạn chọn";
+  return days ? `Còn ${days} ngày nữa tới ${to}`
+    : vietnamDay.format() === departureDate() ? "Hôm nay lên đường!" : `Xem lịch chuyến đi ${to}`;
 };
+// Chuyến gần nhất đã chọn ngày, để trang đăng nhập đếm ngược đúng nơi, đúng ngày. Chỉ giữ tên nơi và ngày, chỉ khi máy này nhớ đăng nhập. Đăng xuất thường vẫn giữ, bỏ ghi nhớ hoặc xoá hồ sơ thì xoá.
+const nextTrip = (() => {
+  const KEY = "song.nexttrip";
+  const read = () => { try { const t = JSON.parse(localStorage.getItem(KEY)); return t && /^\d{4}-\d\d-\d\d$/.test(t.date) && VNEngine.byId(t.id) ? { name: VNEngine.byId(t.id).name, date: t.date } : null; } catch { return null; } };
+  const clear = () => { try { localStorage.removeItem(KEY); } catch {} };
+  function save() {
+    const u = U(); if (!u) return; if (!remembered) return clear(); // chưa mở hồ sơ thì giữ nguyên
+    const today = vietnamDay.format(), all = [[P().trip, P().departDate], ...Object.entries(u.tripBox || {}).map(([id, b]) => [id, b?.p?.departDate])].filter(([id, d]) => id && d && d >= today).sort((a, b) => a[1] < b[1] ? -1 : 1);
+    if (!all.length) return clear(); try { localStorage.setItem(KEY, JSON.stringify({ id: all[0][0], date: all[0][1] })); } catch {}
+  }
+  return { read, save, clear };
+})();
 const paid = u => sum(u.contributions || []);
 const remaining = (u, plan = computePlan(u)) => Math.max(0, plan.fund - paid(u));
 const fundPercent = (amount, target) => target > 0 ? Math.min(100, Math.floor(amount * 100 / target)) : 0;

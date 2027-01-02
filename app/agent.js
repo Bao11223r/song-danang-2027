@@ -166,10 +166,10 @@ const Agent = (() => {
     const per = / (moi tuan|1 tuan|tuan) / .test(t) ? 7 : / (moi ngay|1 ngay|ngay) /.test(t) ? 1 : 30;
     if (amt >= 1000 && / (moi|1) (thang|tuan|ngay) | (thang|tuan|ngay) (gop|dong|de danh) /.test(t)) {
       if (left <= 0) { bot("Bạn đã góp đủ quỹ rồi 🎉 Không cần tính nữa nha!", menuChips()); return true; }
-      const n = Math.ceil(left / amt), done = new Date(Date.now() + n * per * 864e5), dep = new Date(TRIP.departureDate + "T00:00:00");
-      const unit = per === 30 ? "tháng" : per === 7 ? "tuần" : "ngày", ok = done <= dep;
+      const n = Math.ceil(left / amt), done = new Date(Date.now() + n * per * 864e5), dep = P().departDate ? new Date(P().departDate + "T00:00:00") : null;
+      const unit = per === 30 ? "tháng" : per === 7 ? "tuần" : "ngày", ok = dep && done <= dep;
       bot(`🧮 Còn thiếu <b>${fmt(left)}</b>. Nếu mỗi ${unit} góp <b>${fmt(amt)}</b> thì cần khoảng <b>${n} ${unit}</b>, đủ vào khoảng <b>${done.toLocaleDateString("vi-VN")}</b>.<br>` +
-        (ok ? `✅ Kịp trước ngày đi (${dep.toLocaleDateString("vi-VN")}).` : `⚠️ Chưa kịp ngày đi ${dep.toLocaleDateString("vi-VN")}. Để kịp, mỗi ${unit} cần khoảng <b>${fmt(Math.ceil(left / Math.max(1, Math.floor((dep - Date.now()) / (per * 864e5))) / 1000) * 1000)}</b>.`),
+        (!dep ? "Bạn chọn ngày đi ở Tổng quan để mình biết có kịp không nhé." : ok ? `✅ Kịp trước ngày đi (${dep.toLocaleDateString("vi-VN")}).` : `⚠️ Chưa kịp ngày đi ${dep.toLocaleDateString("vi-VN")}. Để kịp, mỗi ${unit} cần khoảng <b>${fmt(Math.ceil(left / Math.max(1, Math.floor((dep - Date.now()) / (per * 864e5))) / 1000) * 1000)}</b>.`),
         menuChips());
       return true;
     }

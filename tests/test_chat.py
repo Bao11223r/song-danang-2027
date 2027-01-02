@@ -69,7 +69,8 @@ def test_item_questions_and_followups(onboarded):
 def test_what_if_and_plan_changes(onboarded):
     c = onboarded
     assert "tiết kiệm" in c.say("nếu đi xe khách thì tiết kiệm bao nhiêu")
-    assert "Kịp trước ngày đi" in c.say("nếu mỗi tháng góp 3tr thì bao lâu đủ")
+    if not c.js("P().departDate"): assert "Bạn chọn ngày đi" in c.say("nếu mỗi tháng góp 3tr thì bao lâu đủ")
+    c.js("void(P().departDate='2027-12-20')"); assert "Kịp trước ngày đi" in c.say("nếu mỗi tháng góp 3tr thì bao lâu đủ"); c.js("void(delete P().departDate)")
     assert "Quỹ giảm" in c.say("bỏ bà nà")
     assert "Đã bỏ" in c.say("ok")
 

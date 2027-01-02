@@ -6,7 +6,7 @@
 import math, pathlib, re, sys
 APP = pathlib.Path(__file__).resolve().parent.parent / "app"
 # Theo đúng thứ tự trong index.html. Bỏ các cảnh vẽ (biển, linh vật) vốn đã có màu riêng.
-SKIP = {"native.css", "fund-sea.css", "login-motion.css", "login-agent.css", "login-scenes.css", "dark.css"}
+SKIP = {"native.css", "desktop.css", "fund-sea.css", "login-motion.css", "login-agent.css", "login-scenes.css", "dark.css"}
 FILES = [f for f in re.findall(r'href="([\w-]+\.css)', (APP / "index.html").read_text("utf-8")) if f not in SKIP]
 SCENE = re.compile(r"postcard|beach|headline|login-|song-|mascot|countdown-pill|\.tag\b|overview-photo|photo-|fund-sea|sea-|\.tt-|qr|confetti|keyframes|auth-mascot|spark|discovery-hero|\.bird")
 PROPS = re.compile(r"^(background(-color|-image)?|color|fill|stroke|caret-color|border(-(top|right|bottom|left|block|inline)(-(start|end))?)?(-color)?|outline(-color)?|box-shadow|text-shadow|--[\w-]+)$")

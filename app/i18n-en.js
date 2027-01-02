@@ -221,6 +221,8 @@
   const M = "([\\d.]+đ)", R = (src, to) => [new RegExp("^" + src.replaceAll("{M}", M) + "$", "u"), to];
   const unit = (u) => u.split("/").length && UNITS[u] || u;
   const RULES = [
+    R("🌦️ Gợi ý theo mùa", "🌦️ Seasonal tips"),
+    R("Còn (\\d+) ngày nữa tới (.+)", (h) => `${n(h[1], "day")} until ${h[2] === "Đà Nẵng" ? "Da Nang" : h[2]}`), R("Hôm nay lên đường!", "You leave today!"), R("Xem lịch chuyến đi (.+)", (h) => `See your ${h[1] === "Đà Nẵng" ? "Da Nang" : h[1]} itinerary`),
     R("(⏳ )?Còn (\\d+) ngày nữa là đi biển!?", (h) => `${h[1] || ""}${n(h[2], "day")} until the beach`),
     ...[["Khuya rồi,", "Hello"], ["Chào buổi sáng", "Good morning"], ["Chào buổi trưa", "Good afternoon"], ["Chào buổi chiều", "Good afternoon"], ["Chào buổi tối", "Good evening"]].map(([a, b]) => R(`${a}(?: (?:anh|chị|bạn))?`, b)),
     R("Chào (.+)! 👋", "Hi $1! 👋"),

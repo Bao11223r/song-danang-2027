@@ -55,4 +55,6 @@ Quy tắc luôn xử lý tiền (ghi, xóa khoản góp). AI chỉ trả lời c
 
 - Tên app là **Việt Nam**. "Sóng" chỉ còn là tên nhân vật AI biển. Khóa lưu trữ `song.*`, tên máy chủ và địa chỉ trang giữ nguyên để không mất dữ liệu cũ.
 - `launch.js` chạy ngay sau `<body>`: nếu mở từ biểu tượng đã cài thì thêm `html.is-app`, hiện màn hình mở app và cung cấp `AppScene` (phong cảnh theo nhân vật, màu theo giờ). `native.js` dựng cảnh đầu trang và "việc hay làm". `native.css` chứa toàn bộ kiểu dáng, tự lo sáng, tối và màu nhân vật.
+- Máy tính (từ 1000px): `desktop.css` và `desktop.js` dựng cảnh đầu trang (dùng lại `AppScene`), khung tình hình ở thanh bên, cột thông tin cạnh trò chuyện (từ 1240px) và phím tắt. Mọi số lấy từ `computePlan`. Điện thoại không vẽ gì từ hai tệp này.
+- Đếm ngày: `TRIP.departureDate` chỉ là mốc tạm để chia kỳ góp. Câu nào nói "còn N ngày" phải kiểm tra `P().departDate` trước. Trang đăng nhập đọc `nextTrip` (chỉ tên nơi và ngày).
 - Biểu tượng vẽ bằng `scripts/build-icon.mjs` (bản chi tiết và bản gọn cho cỡ nhỏ), xuất ra `icons/vietnam-*.png`. Đổi hình lần sau thì ĐỔI TÊN TỆP, nếu không máy đã lưu hình cũ sẽ không tải lại. Các tên cũ `icon-192.png`… giữ lại cho máy còn mở trang cũ, nội dung là hình mới.

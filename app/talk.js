@@ -267,7 +267,7 @@ const Talk = (() => {
       ask: ["Chuyện vui gì vậy?", "Ăn mừng kiểu gì đây?"],
       tip: "Có tiền thưởng thì nhớ để dành một ít cho quỹ Đà Nẵng nha, gõ “góp …” là Sóng ghi ngay 😉" },
     { k: "excited", re: / (hao huc|mong qua|mong den ngay|nong long|muon di bien|muon di choi|sap duoc di|thich qua) /,
-      say: () => [`Sóng cũng háo hức! Còn <b>${daysLeft()}</b> ngày nữa là ra biển rồi 🌊`],
+      say: () => [P().departDate ? `Sóng cũng háo hức! Còn <b>${daysLeft()}</b> ngày nữa là ra biển rồi 🌊` : "Sóng cũng háo hức! Bạn chọn ngày đi ở Tổng quan để mình đếm ngược cùng nhé 🌊"],
       ask: ["Bạn mong nhất được làm gì ở Đà Nẵng?", "Bạn định mặc gì đi biển chưa?"],
       tip: "Muốn biết đi tháng đó nên chơi gì, ăn gì thì hỏi Sóng “đi đâu”, “ăn gì” nha." },
   ];
@@ -383,7 +383,7 @@ const Talk = (() => {
     [/ (ke chuyen cuoi|chuyen cuoi|truyen cuoi|lam toi cuoi|cuoi di|hai huoc|joke) /, () => pick(JOKES)],
     [/ (ke chuyen da nang|chuyen da nang|ve da nang|su that thu vi|fun fact|ban co biet|ke gi ve da nang) /, () => pick(FACTS) + "<br>Muốn nghe thêm thì bảo “kể tiếp” nha!"],
     [/ (lam tho|bai tho|doc tho|hat di|hat cho|hat mot bai) /, () => pick(POEMS) + "<br><small>Thơ Sóng tự làm đó, hơi vụng nhưng thật lòng 😄</small>"],
-    [/ (chan qua|buon chan|ke gi di|noi chuyen di|noi chuyen voi minh|khong co gi lam|ranh qua) /, () => pick([`Chán hả? Để Sóng kể chuyện này: ${pick(FACTS)}`, `Vậy nghe Sóng kể chuyện cười nè: ${pick(JOKES)}`, `Mình chơi đoán nha: còn bao nhiêu ngày nữa là đi biển? Đáp án: <b>${daysLeft()}</b> ngày 🌊 Bạn đoán đúng không?`])],
+    [/ (chan qua|buon chan|ke gi di|noi chuyen di|noi chuyen voi minh|khong co gi lam|ranh qua) /, () => pick([`Chán hả? Để Sóng kể chuyện này: ${pick(FACTS)}`, `Vậy nghe Sóng kể chuyện cười nè: ${pick(JOKES)}`, ...(P().departDate ? [`Mình chơi đoán nha: còn bao nhiêu ngày nữa là đi biển? Đáp án: <b>${daysLeft()}</b> ngày 🌊 Bạn đoán đúng không?`] : [])])],
     [/ ((ban|song) (de thuong|gioi|thong minh|cute|dang yeu|xin|tuyet|hay qua)|cam on song|yeu song qua) /, () => pick(["Hihi, Sóng ngại quá 🌊💙 Cảm ơn bạn nha!", "Bạn khen làm Sóng dâng cao luôn rồi nè 🌊😆", "Cảm ơn bạn! Bạn cũng tuyệt lắm vì đang chăm chỉ để dành đó 💪"])],
     [/ ((ban|song|may) (ngu|ngoc|do|te|vo dung|kem|chan)|do ngu|do ngoc) /, () => "Huhu, Sóng còn vụng thật 😅 Bạn nói lại kiểu khác giúp Sóng nha, hoặc bấm “❓ Sóng làm được gì” xem Sóng giúp được gì. Sóng sẽ cố hơn!"],
     [/ (yeu ban|lam nguoi yeu|yeu song|thich ban|cuoi song) /, () => "Sóng quý bạn lắm 💙 Nhưng Sóng chỉ là con sóng trợ lý thôi. Người thật quanh bạn mới ôm bạn được nha. Mà rủ crush đi Đà Nẵng cùng nhóm cũng là ý hay đó 😉"],
@@ -394,7 +394,7 @@ const Talk = (() => {
       `Bye ${nm()}! 🌊 Nhớ góp đều tay, hè này mình gặp nhau ở biển nha.`,
       `Hẹn gặp lại ${nm()} 💙 Sóng vẫn ở đây.`])],
     [/ (chuc ngu ngon|ngu ngon|di ngu day|di ngu thoi|good night) /, () => `Ngủ ngon nha ${nm()} 🌙 Mơ thấy biển Mỹ Khê nhé. Mai Sóng vẫn ở đây.`],
-    [/ (chao buoi sang|good morning|buoi sang vui ve) /, () => `${new Date().getHours() < 11 ? "Chào buổi sáng" : "Giờ là " + timeGreet().toLowerCase().replace(" nha", "").replace(" rồi nè", " rồi").replace(" rồi đó", " rồi") + " đó 😄 nhưng Sóng vẫn chào buổi sáng"} ${nm()}! ☀️ Còn <b>${daysLeft()}</b> ngày nữa là ra biển. Hôm nay bạn định làm gì?`],
+    [/ (chao buoi sang|good morning|buoi sang vui ve) /, () => `${new Date().getHours() < 11 ? "Chào buổi sáng" : "Giờ là " + timeGreet().toLowerCase().replace(" nha", "").replace(" rồi nè", " rồi").replace(" rồi đó", " rồi") + " đó 😄 nhưng Sóng vẫn chào buổi sáng"} ${nm()}! ☀️ ${P().departDate ? `Còn <b>${daysLeft()}</b> ngày nữa là ra biển. ` : ""}Hôm nay bạn định làm gì?`],
     [/ (dong luc|nan qua|muon bo cuoc|kho tiet kiem|khong tiet kiem duoc|luoi tiet kiem|khong co ky luat) /, () => {
       const u = U(), stage = stageOf(u);
       if (stage === "complete") return "🏆 Bạn đã hoàn thành chỉ tiêu rồi. Nhớ lại một lần mình vẫn góp được dù khó xoay để thấy bạn đã kiên trì thế nào nha. Giờ bạn mong nhất khoảnh khắc nào ở biển?";

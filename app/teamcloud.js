@@ -443,7 +443,7 @@ const Team = (() => {
   function coupleSummary() {
     refreshMySummary();
     const ms = others(), {covered, need} = totals();
-    return `💑 <b>Quỹ của hai bạn</b> đã duyệt <b>${fmt(covered)}</b> / ${fmt(need)} (${pct(covered, need)}%)<br>` + ms.map((m) => `• ${m.name}: ${m.onboarded ? `${fmt(m.paid)} / ${fmt(m.fund)}` : "chưa lập kế hoạch"}`).join("<br>") + `<br>Còn <b>${daysLeft()}</b> ngày nữa là hai bạn cùng ra biển 🌊💕`;
+    return `💑 <b>Quỹ của hai bạn</b> đã duyệt <b>${fmt(covered)}</b> / ${fmt(need)} (${pct(covered, need)}%)<br>` + ms.map((m) => `• ${m.name}: ${m.onboarded ? `${fmt(m.paid)} / ${fmt(m.fund)}` : "chưa lập kế hoạch"}`).join("<br>") + (P().departDate ? `<br>Còn <b>${daysLeft()}</b> ngày nữa là hai bạn cùng lên đường 💕` : "");
   }
   function summaryText() {
     if (couple()) return coupleSummary();
@@ -558,7 +558,7 @@ const Team = (() => {
     st.group.lastDigest = today();
     try {
       await Cloud.db.set("groups/" + g().code, { lastDigest: today() }, { mask: ["lastDigest"] });
-      const dl = daysLeft(), cd = [100, 30, 7, 1].includes(dl) ? Tone.at((couple() ? "couple" : "friends"), "count", dl) + "<br>" : "";
+      const dl = P().departDate ? daysLeft() : 0, cd = [100, 30, 7, 1].includes(dl) ? Tone.at((couple() ? "couple" : "friends"), "count", dl) + "<br>" : "";
       await post(cd + Tone.say((couple() ? "couple" : "friends"), "morning") + "<br>" + (couple() ? coupleSummary() : summaryText().replace("📊 <b>Tổng kết nhóm</b>: ", "")), "bot");
       st.msgs = await Cloud.db.list(`groups/${g().code}/messages`, "orderBy=at%20desc&pageSize=80").then((x) => x.reverse());
     } catch {}

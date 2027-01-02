@@ -307,7 +307,7 @@ function memberStatus(u) {
 }
 function refreshHeader() {
   const u = U();
-  $("#countdown").textContent = countdownText();
+  $("#countdown").textContent = countdownText(); nextTrip.save();
   $(".trip-tag").textContent = "Đà Nẵng · " + (currentTrip(u).confirmed ? `${currentTrip(u).nights + 1}N${currentTrip(u).nights}Đ ở Đà Nẵng` : "Lịch chuyến đi");
   $("#btnLogout").hidden = !u;
   if (!u || !P().onboarded) {

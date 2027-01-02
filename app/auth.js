@@ -12,10 +12,15 @@
   };
   const mode = () => ["reset", "restore", "create", "open"].find((m) => document.querySelector(`.auth-tab[data-mode="${m}"]`).classList.contains("active")) || "open";
 
-  // Đếm ngược tới ngày đi
+  // Đếm ngược: chỉ khi người dùng bật ghi nhớ trên máy này và đã chọn nơi và ngày đi (nextTrip ở app-core.js). Chưa có thì không hiện gì.
+  function showCountdown() {
+    const t = nextTrip.read(), en = typeof SongI18n !== "undefined" && SongI18n.lang() !== "vi", el = $("#authCountdown");
+    const days = t ? (tripTimestamp(t.date) - tripTimestamp(vietnamDay.format())) / TRIP_DAY : -1;
+    el.setAttribute("data-no-i18n", ""); el.textContent = days < 0 ? "" : days === 0 ? (en ? `🎒 Today: ${t.name}!` : `🎒 Hôm nay lên đường tới ${t.name}!`) : en ? `⏳ ${days} day${days === 1 ? "" : "s"} until ${t.name}` : `⏳ Còn ${days} ngày nữa tới ${t.name}`;
+    el.hidden = days < 0;
+  }
   try {
-    const days = Math.ceil((new Date(TRIP.departureDate + "T00:00:00") - new Date()) / 864e5);
-    if (days > 0) $("#authCountdown").textContent = `⏳ Còn ${days} ngày nữa là đi biển`;
+    showCountdown(); document.addEventListener("song-lang", showCountdown);
   } catch {}
 
   // Hồ sơ đã có trên máy
