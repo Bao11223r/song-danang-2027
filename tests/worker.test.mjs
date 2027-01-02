@@ -249,7 +249,7 @@ test("Lời dặn: nhân vật nào cũng có quy tắc về giá, không bịa,
 });
 
 /* ---------- tra giá trên web ---------- */
-const { amounts, checkPrice, findPrice } = await import("../worker/song-ai.js");
+const { amounts, checkPrice, findPrice, readPick } = await import("../worker/song-ai.js");
 test("Đọc đúng số tiền tiếng Việt", () => {
   assert.deepEqual(amounts("Vé 120.000 VNĐ, trẻ em 60k, combo 1,2 triệu, gửi xe 5 nghìn"), [120000, 60000, 1200000, 5000]);
   assert.deepEqual(amounts("năm 2026, mở cửa 7:00, dài 250 m, tầng 3"), []);
@@ -269,6 +269,8 @@ test("Tra giá: thiếu khóa, sai mã, AI bịa số, và trả lời đúng", 
     assert.equal((await findPrice({}, "u", q))[1], 501); assert.equal((await findPrice(env, "u", { ...q, key: "../x" }))[1], 400); assert.equal(sent, undefined);
     const [x, code] = await findPrice(env, "u", q); assert.equal(code, 200); assert.equal(x.lo, 100000); assert.equal(sent[1].headers.Authorization, "Bearer k");
     said = '{"i":1,"lo":80000,"hi":80000,"quote":"Giá vé Hang Múa: 80.000 đồng"}'; assert.equal((await findPrice(env, "u", q))[0].none, true);
+    assert.equal(checkPrice({ i: "1", lo: "100.000", hi: "100.000đ", quote: "Giá vé Hang Múa: 100.000 đồng/người lớn, trẻ em 50.000 đồng" }, PAGES, "Hang Múa").lo, 100000);
+    assert.equal(readPick({ response: { i: 1 } }).i, 1); assert.equal(readPick({ response: 'Đây: {"i":2}' }).i, 2); assert.equal(readPick({ response: "hỏng" }), null); // Workers AI hay trả sẵn đối tượng
     said = "không phải json"; assert.equal((await findPrice(env, "u", q))[0].none, true); assert.equal((await findPrice(env, "u", q))[1], 429);
   } finally { globalThis.fetch = real; }
 });

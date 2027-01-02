@@ -15,7 +15,7 @@ const SongPrice = (() => {
   function find(key) {
     if (busy.has(key)) return busy.get(key);
     const m = /^([a-z]+)-([sf])(\d+)$/.exec(key), p = m && VNEngine.byId(m[1]), name = nameOf(key); if (!name) return Promise.resolve({ error: "body" });
-    const job = SongAI.price({ key, name, place: p.name, kind: m[2] === "f" ? "food" : "ticket" }).then((x) => { return good(x) ? x : { none: true }; }, (e) => { if (e.message === "no-search") off = true; return { error: e.message }; }).finally(() => busy.delete(key));
+    const job = SongAI.price({ key, name, place: p.name, kind: m[2] === "f" ? "food" : "ticket" }).then((x) => { return good(x) ? x : { none: true, why: x?.why }; }, (e) => { if (e.message === "no-search") off = true; return { error: e.message }; }).finally(() => busy.delete(key));
     busy.set(key, job); return job;
   }
   // Hai trang trở lên cùng ghi thì dùng. Chỉ một trang thì số đó phải không lệch quá hai lần so với ước tính trong app, để một trang ghi sai không làm hỏng quỹ
@@ -25,12 +25,12 @@ const SongPrice = (() => {
 
   /* ---------- tự tra cả chuyến ----------
      Mở chuyến là tra lần lượt mọi điểm và món đang chọn mà app chưa có giá tra, xong thì quỹ tự tính lại. Mục đã thử mà không ra thì 3 ngày sau mới thử lại. */
-  const TRIED = "song.pricetried", AGAIN = 3 * 864e5; let tried = {}, queue = new Set(), running = false, rest = 0; try { tried = JSON.parse(localStorage.getItem(TRIED)) || {}; } catch {}
+  const TRIED = "song.pricetried2", AGAIN = 3 * 864e5; let tried = {}, queue = new Set(), running = false, rest = 0; try { tried = JSON.parse(localStorage.getItem(TRIED)) || {}; } catch {}
   const todo = () => { const p = U() && SongTrip.place(); if (!p || !P().onboarded || !VNInfo.ready) return []; return VNPlan.items(p).filter((x) => U().plan?.[x.id] > 0).map((x) => x.id.slice(3)).filter((k) => can(k) && !(Date.now() - tried[k] < AGAIN)); };
   async function sweep() {
     if (running || document.hidden) return; const list = todo(); if (!list.length) return;
     running = true; queue = new Set(list); const u = U(), trip = P().trip, before = fund(); let won = 0, stop = false; rest = 0; tell();
-    const work = async () => { for (const k of list) { if (stop || !queue.has(k) || busy.has(k)) continue; if (U() !== u || P().trip !== trip) return; const r = await find(k); if (r.error) { stop = true; rest = Date.now() + 6e5; break; } queue.delete(k); tried[k] = Date.now(); if (trust(k, r)) { put(k, r); won++; } } };
+    const work = async () => { for (const k of list) { if (stop || !queue.has(k) || busy.has(k)) continue; if (U() !== u || P().trip !== trip) return; const r = await find(k); if (r.error) { stop = true; rest = Date.now() + 6e5; break; } queue.delete(k); if (r.why !== "ai") tried[k] = Date.now(); if (trust(k, r)) { put(k, r); won++; } } };
     await Promise.all([work(), work()]);
     queue.clear(); running = false; try { localStorage.setItem(TRIED, JSON.stringify(tried)); } catch {}
     if (U() !== u) return; tell(); if (!won || P().trip !== trip) return;
