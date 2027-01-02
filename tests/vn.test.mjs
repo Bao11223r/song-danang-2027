@@ -108,7 +108,8 @@ test("Lịch theo Nên đi: không xếp trái buổi, không chồng giờ, ng�
   const { VN_PLACES, VNPlan, VNEngine: F, plan } = full, ok = { dawn: [0, 560], early: [0, 720], morning: [0, 720], noon: [600, 1080], afternoon: [600, 1080], late: [840, 1200], sunset: [840, 1200], evening: [960, 1320] };
   for (const p of VN_PLACES) if (p.id !== "danang") for (let days = 2; days <= 5; days++) {
     const x = plan({ profile: { trip: p.id, from: "hanoi", days }, plan: VNPlan.all(p) }), tag = p.id + days; let seen = x.leftovers.length;
-    if (p.sights.length >= days) assert.ok(x.days.every((d) => d.visits.some((v) => !v.meal)), tag);
+    const pairs = p.sights.filter((_, i) => F.visit(`${p.id}-s${i}`).after).length; // "sau khi xuống đền" đi cùng ngày với điểm trước
+    if (p.sights.length - pairs >= days) assert.ok(x.days.every((d) => d.visits.some((v) => !v.meal)), tag);
     for (const d of x.days) { let end = 0; for (const v of d.visits) { assert.ok(v.minute >= end, tag); end = v.minute + v.length; if (v.meal) continue; seen++; const at = F.visit(v.item.id.slice(3)).at; assert.ok(!at.length || at.some((k) => v.minute >= ok[k][0] && v.minute < ok[k][1]), `${tag} ${v.item.name} ${v.minute} ${at}`); } }
     assert.equal(seen, p.sights.length, tag);
   }

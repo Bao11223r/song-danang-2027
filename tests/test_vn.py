@@ -46,7 +46,7 @@ def test_nhan_vat_nao_cung_du_sau_muc(app, name, guide):
     assert guide in p.get_attribute("#input", "placeholder")
     tab(c, "overview"); assert p.locator("#overview .beach-hero, #overview .fund-sea, #overview .wx-card, #overview .friends-card, #overview .season-card").count() == 5
     tab(c, "menu"); assert p.locator("#menuBody .menu-card").count() == c.js("CATALOG.length")
-    tab(c, "explore"); assert p.locator("#kitNav button").count() == 3 and p.locator("#exploreBody .day").count() == 3
+    tab(c, "explore"); assert p.locator("#kitNav button").count() == 3 and p.locator("#exploreBody .day:not(.leftovers)").count() == 3
     # Về Đà Nẵng: mọi thứ như cũ
     c.js("SongVN.choose('danang')"); p.wait_for_timeout(300)
     assert c.js("[computePlan(U()).fund, CATALOG.length]") == before and "Đà Nẵng" in p.inner_text("#overview .fund-sea") and guide_gone(c, guide)
@@ -112,7 +112,7 @@ def test_nhom_thuoc_dung_chuyen(app):
     """Mã nhóm của chuyến nào vào đúng chuyến đó, và nhóm Đà Nẵng không bị lẫn khi đổi chuyến."""
     FAKE = """(()=>{const m=new Map(JSON.parse(sessionStorage.fake||'[]')),sv=()=>sessionStorage.fake=JSON.stringify([...m]);
       Object.assign(Cloud,{active:()=>true,uid:()=>'u1'});
-      Object.assign(Cloud.db,{get:async k=>m.get(k)||null,set:async(k,v,o)=>{m.set(k,o?.mask?{...m.get(k),...v}:v);sv()},add:async(k,v)=>({name:k+'/x'+m.size}),del:async k=>{m.delete(k);sv()},
+      Object.assign(Cloud.db,{get:async k=>m.get(k)||null,set:async(k,v,o)=>{m.set(k,o?.mask?{...m.get(k),...v}:v);sv();return v},add:async(k,v)=>({name:k+'/x'+m.size}),del:async k=>{m.delete(k);sv()},
         list:async k=>[...m].filter(([p])=>p.startsWith(k+'/')&&p.slice(k.length+1).indexOf('/')<0).map(([p,v])=>({id:p.split('/').pop(),...v})),since:async()=>[]});window.__m=m})()"""
     c = app.new_user("vnnhom1", WORKER); p = c.p; c.js(FAKE)
     go(c, "Sa Pa"); code = c.js("Team.create('Hội săn mây',4,'friends')"); p.wait_for_timeout(300)
