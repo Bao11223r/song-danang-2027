@@ -8,7 +8,33 @@ const nameOf = (key) => {
   return it ? it.name : key;
 };
 const tiktokUrl = (key) => "https://www.tiktok.com/search?q=" + encodeURIComponent(TIKTOK_Q[key] || nameOf(key).replace(/\(.*?\)/g, "") + " " + SongTrip.name());
-const fileUrl = (f, w = 640) => /^media\//.test(f) || /^https:\/\//.test(f) ? f : `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f)}?width=${w}`;
+// Địa chỉ ảnh thu nhỏ trên Wikimedia Commons có hai ký tự đầu của MD5 tên tệp. Tính ngay ở đây để khỏi qua một lần chuyển hướng
+// cho mỗi ảnh, và để sw.js giữ được ảnh xem khi mất mạng. Cỡ phải là một trong các cỡ của SongVN.width.
+function md5(text) {
+  const bytes = [...new TextEncoder().encode(text)], bits = bytes.length * 8, add = (...n) => n.reduce((a, b) => (a + b) | 0);
+  bytes.push(128); while (bytes.length % 64 !== 56) bytes.push(0);
+  for (let i = 0; i < 8; i++) bytes.push(i < 4 ? bits >>> (i * 8) & 255 : 0);
+  const S = [[7, 12, 17, 22], [5, 9, 14, 20], [4, 11, 16, 23], [6, 10, 15, 21]], state = [0x67452301, 0xefcdab89 | 0, 0x98badcfe | 0, 0x10325476];
+  for (let at = 0; at < bytes.length; at += 64) {
+    let [a, b, c, d] = state;
+    for (let i = 0; i < 64; i++) {
+      const r = i >> 4, k = [i, 5 * i + 1, 3 * i + 5, 7 * i][r] % 16 * 4 + at;
+      const f = [b & c | ~b & d, d & b | ~d & c, b ^ c ^ d, c ^ (b | ~d)][r];
+      const x = add(a, f, Math.floor(Math.abs(Math.sin(i + 1)) * 2 ** 32), bytes[k] | bytes[k + 1] << 8 | bytes[k + 2] << 16 | bytes[k + 3] << 24), s = S[r][i % 4];
+      [a, d, c, b] = [d, c, b, add(b, x << s | x >>> (32 - s))];
+    }
+    [a, b, c, d].forEach((v, i) => { state[i] = add(state[i], v); });
+  }
+  return state.map((v) => [0, 8, 16, 24].map((s) => (v >>> s & 255).toString(16).padStart(2, "0")).join("")).join("");
+}
+const directUrl = (f) => /^media\//.test(f) || /^https:\/\//.test(f);
+// Trang Commons tự chuyển tới ảnh, ảnh gốc nhỏ hơn cỡ cần thì trả về ảnh gốc
+const fileUrl = (f, w = 640) => directUrl(f) ? f : `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f)}?width=${w}`;
+const thumbUrl = (f, w) => {
+  if (directUrl(f)) return f;
+  const name = f.normalize("NFC").replace(/ /g, "_"), h = md5(name), e = encodeURIComponent(name);
+  return `https://upload.wikimedia.org/wikipedia/commons/thumb/${h[0]}/${h.slice(0, 2)}/${e}/${w}px-${e}`;
+};
 const TT_RE = /^https:\/\/((www|m|vm|vt)\.)?tiktok\.com\/\S+$/i;
 // Link TikTok review của một mục: link người dùng tự gán > video có sẵn > trang tìm kiếm
 const userTiktok = (key) => {
@@ -144,9 +170,11 @@ function hydrateImages(root) {
         url: video, label: cover.author ? "TikTok · " + cover.author : "Ảnh bìa TikTok",
       })).catch(next);
     };
-    const fromMedia = next => media
-      ? show(fileUrl(media[0], small ? 200 : 640), media[1] || nameOf(key), next, media[2])
-      : next();
+    const fromMedia = next => {
+      if (!media) return next();
+      const w = small ? 250 : SongVN.width(box), alt = media[1] || nameOf(key);
+      show(thumbUrl(media[0], w), alt, directUrl(media[0]) ? next : () => show(fileUrl(media[0], w), alt, next, media[2]), media[2]);
+    };
     // Nơi ngoài Đà Nẵng: ảnh Wikimedia Commons đã chọn (VNInfo), lỗi thì thử cỡ nhỏ, rồi Wikipedia, rồi hình nhân vật
     const vnPhoto = () => VNInfo.load().then(() => {
       const sizes = [...new Set([small ? 250 : SongVN.width(box), 330])];
