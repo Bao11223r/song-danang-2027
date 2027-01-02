@@ -736,6 +736,7 @@ html[data-theme=dark] .vt-year i{background:#1a2a30}
 html[data-theme=dark] .vt-year .on{background:#007878}
 html[data-theme=dark] .vt-look{border:1px solid #314549;background:#112126;color:#99d1dc}
 html[data-theme=dark] details.card > summary,html[data-theme=dark] .plan-side .card details > summary,html[data-theme=dark] .plan-side .plan-options > summary{background:none;box-shadow:none}
+html[data-theme=dark] .discovery-dock{border-top:1px solid var(--layout-line)}
 
 html[data-theme=dark] .vn-say b{color:color-mix(in oklab,var(--guide) 50%,#fff)}
 /* ---------- chỉnh tay ---------- */
