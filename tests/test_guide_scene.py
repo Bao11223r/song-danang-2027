@@ -68,3 +68,25 @@ def test_chu_trong_canh_doi_theo_ngon_ngu_va_dung_yen_khi_giam_chuyen_dong(app, 
     assert c.js(f"{SCENE}.closest('.fund-sea').getAnimations({{subtree:true}}).filter((a) => a.effect.target.closest('.gs,.gs-perch')).length") == 0
     c.p.emulate_media(reduced_motion="no-preference")
     assert app.errors == []
+
+
+def test_du_quy_thi_o_con_thieu_doi_thanh_da_du(app, c):
+    for trip in ("hue", "danang"):
+        overview(c, trip); card = c.p.inner_text("#overview .fund-sea")
+        assert "Còn thiếu" in card and "Góp tiền" in card and "Góp thêm" not in card
+        overview(c, trip, full=True); card = c.p.inner_text("#overview .fund-sea")
+        assert "Đã đủ" in card and "Góp thêm" in card and "Còn thiếu" not in card and "Góp tiền" not in card
+    c.js("SongI18n.set('en')"); assert until(c, "document.querySelector('.fund-sea-amount').textContent.startsWith('All set')")
+    c.js("SongI18n.set('vi')"); assert app.errors == []
+
+
+@pytest.mark.parametrize("trip,name", [("sapa", "Mây"), ("danang", "Sóng")])
+def test_loi_chao_dung_nhan_vat_va_khong_de_tieu_de(app, c, trip, name):
+    overview(c, trip); c.js("localStorage.setItem('song.theme','dark')"); c.p.wait_for_timeout(500)
+    c.p.reload()
+    assert until(c, "!!document.querySelector('.return-greeting')")
+    c.p.wait_for_timeout(300)
+    text, top, hero, bg = c.js("(() => { const g = document.querySelector('.return-greeting'); return [g.textContent, g.getBoundingClientRect().top, document.querySelector('.hero').getBoundingClientRect().bottom, getComputedStyle(g).backgroundColor]; })()")
+    assert f"quay lại với {name}" in text and top >= hero and "255" not in bg
+    c.p.screenshot(path=f"/tmp/chao_{trip}.png")
+    c.js("localStorage.removeItem('song.theme')"); assert app.errors == []

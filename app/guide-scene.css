@@ -16,7 +16,7 @@
 [data-sea-phase="dawn"] .fund-sea-scene > .gs { --lit:.28; --cloud:#ffe3dc; --dim:brightness(.94) saturate(.85) sepia(.14); }
 [data-sea-phase="dusk"] .fund-sea-scene > .gs { --lit:.82; --cloud:#ff9f86; --dim:brightness(.72) saturate(.95) sepia(.2) hue-rotate(-12deg); }
 [data-sea-phase="night"] .fund-sea-scene > .gs { --lit:1; --cloud:#31457c; --dim:brightness(.5) sepia(.5) hue-rotate(186deg) saturate(1.15); }
-[data-sea-phase="night"] .fund-sea-scene > :is(.gs-may,.gs-la) { --dim:brightness(.48) saturate(.8) hue-rotate(14deg); } /* cây lá nhiều: giữ sắc xanh */
+[data-sea-phase="night"] .fund-sea-scene > :is(.gs-may,.gs-la,.gs-sen,[data-at="ninhbinh"]) { --dim:brightness(.48) saturate(.8) hue-rotate(14deg); } /* cây lá nhiều: giữ sắc xanh */
 /* Mây */
 [data-sea-phase="dawn"] .fund-sea-scene > .gs-may { --s1:#8fa6e0; --s2:#f6bfc0; --s3:#ffe2b0; --m1:#8d8fc4; --m2:#6d76ae; --haze:#f4c4bd; --m3:#54629a; --m4:#54629a; --mist:#fff0ea; --t1:#8dbb6a; --t2:#e9c879; --t3:#5f8655; --t4:#fff0c4; --g1:#4f9058; --g2:#3a7049; --g3:#8cc777; }
 [data-sea-phase="day"] .fund-sea-scene > .gs-may { --s1:#3f97e6; --s2:#8dcbf7; --s3:#dff3ff; --m1:#7ea6d8; --m2:#4f86bd; --haze:#cfe9f8; --m3:#3f78a6; --m4:#3f78a6; --mist:#ffffff; --t1:#7cc653; --t2:#c9e06a; --t3:#4a9347; --t4:#efffc4; --g1:#3f9c50; --g2:#2c7a43; --g3:#93dd72; }
@@ -135,6 +135,8 @@
 @media (min-width:681px) { .fund-sea-target-label > .gs-perch { left:auto; right:calc(100% - 7px); } .fund-sea-target-label > .gs-perch svg { scale:-1 1; } } /* ô nằm sát mép phải thẻ: bám góc trái */
 .fund-sea-scene .fund-sea-payday b { font-weight:inherit; }
 .gs-perch .gs-a { transform-box:fill-box; transform-origin:var(--o,50% 50%); }
+.gs-perch .gs-glad, [data-fund-complete] .gs-perch .gs-calm { display:none; }
+[data-fund-complete] .gs-perch .gs-glad { display:inline; }
 .gs-perch :is(.gs-grin,.gs-yawn,.gs-glow) { opacity:0; }
 @media (prefers-reduced-motion:no-preference) {
   [data-fund-point-start] .gs-perch { animation:fund-climb 1.35s both; }
@@ -190,7 +192,7 @@
 @keyframes gs-nod { 0%,20%,54%,100% { transform:none; } 34%,46% { transform:rotate(3deg) translateY(2px); } 50% { transform:rotate(-1deg); } 74%,82% { transform:scale(.98,1.03); } }
 @keyframes gs-z { 0% { opacity:0; transform:translate(-6px,8px) scale(.6); } 30%,65% { opacity:.95; } 100% { opacity:0; transform:translate(8px,-14px) scale(1.1); } }
 @keyframes gs-bob { to { transform:translateY(-6px) scale(1.01,.99); } }
-@keyframes gs-jump { 0% { transform:translate(-90px,16px) scale(.86); } 10% { transform:translate(-64px,-26px) rotate(-7deg) scale(.92); } 22% { transform:translate(-20px,0) scale(.98,.84); } 36% { transform:translate(30px,-40px) rotate(8deg) scale(.92); } 48% { transform:translate(80px,0) scale(.98,.84); } 62% { transform:translate(120px,-38px) rotate(-8deg) scale(.92); } 74% { transform:translate(150px,0) scale(.98,.84); } 88% { transform:translate(70px,-24px) rotate(5deg) scale(.95); } 100% { transform:none; } }
+@keyframes gs-jump { 0% { transform:translate(-120px,16px) scale(.86); } 10% { transform:translate(-96px,-26px) rotate(-7deg) scale(.92); } 22% { transform:translate(-64px,0) scale(.98,.84); } 36% { transform:translate(-36px,-36px) rotate(8deg) scale(.92); } 48% { transform:translate(-4px,0) scale(.98,.84); } 62% { transform:translate(14px,-32px) rotate(-8deg) scale(.92); } 74% { transform:translate(26px,0) scale(.98,.84); } 88% { transform:translate(14px,-22px) rotate(5deg) scale(.94); } 100% { transform:none; } }
 @keyframes gs-away { 0% { opacity:0; } 4%,55% { opacity:1; } 58%,94% { opacity:0; } 100% { opacity:1; } }
 @keyframes gs-rise { 0% { opacity:0; transform:translateY(40px) scale(.6); } 15% { opacity:1; } 85% { opacity:1; } 100% { opacity:0; transform:translate(26px,-330px); } }
 @keyframes gs-glide { from { transform:translateY(-1.5%) rotate(-1deg); } to { transform:translateY(1%) rotate(1deg); } }

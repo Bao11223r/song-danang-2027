@@ -9,6 +9,9 @@ const FundSea = (() => {
   let sceneVisible = false;
   let targetVisible = false;
   let clock;
+  const L = (vi, en) => typeof SongI18n !== "undefined" && SongI18n.lang() !== "vi" ? en : vi;
+  let last; // lần vẽ gần nhất, để viết lại chữ khi đổi ngôn ngữ
+  document.addEventListener("song-lang", () => { if (last && card?.isConnected) render(card, last); });
   const SEA = `
     <i class="fund-sea-sun"></i>
     <div class="fund-sea-stars"><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -116,7 +119,9 @@ const FundSea = (() => {
   document.addEventListener("visibilitychange", sync);
   motion.addEventListener?.("change", sync);
 
-  function render(host, {total, contributed, percent, completion, status, hasNextPayment, calendarText, personalTotal, tripTotal}) {
+  function render(host, data) {
+    last = data;
+    const {total, contributed, percent, completion, status, hasNextPayment, calendarText, personalTotal, tripTotal} = data;
     const place = typeof SongTrip === "undefined" ? null : SongTrip.place();
     const own = Boolean(place && typeof GuideScene !== "undefined" && GuideScene.has(place.guide)); // Mây, Phố, Đèn, Sen, Lá có cảnh riêng; Sóng dùng cảnh biển ở mọi nơi có biển
     const nextWorld = own ? place.id : "sea";
@@ -142,7 +147,8 @@ const FundSea = (() => {
           <div class="fund-tank" aria-hidden="true"><i class="water"></i><b></b></div>
           <div class="fund-sea-target">
             <div class="fund-sea-target-label">
-              <span>Còn thiếu</span>
+              <span class="fund-sea-short">Còn thiếu</span>
+              <span class="fund-sea-enough" data-no-i18n data-keep></span>
               <strong class="fund-sea-value">
                 <span class="fund-sea-amount"></span>
                 ${own ? "" : MASCOT}
@@ -151,7 +157,8 @@ const FundSea = (() => {
             </div>
           </div>
           <div class="fund-sea-actions">
-            <button type="button" data-go="pay">＋ Góp tiền</button>
+            <button type="button" class="fund-sea-pay" data-go="pay">＋ Góp tiền</button>
+            <button type="button" class="fund-sea-more" data-go="pay" data-no-i18n></button>
             <button type="button" class="calendarLink" data-dl="ics"></button>
           </div>
           <details class="fund-ledger"><summary></summary><div class="fund-ledger-body"></div></details>
@@ -194,7 +201,14 @@ const FundSea = (() => {
     card.toggleAttribute("data-fund-nearly", stage === "near");
     const office = scene.querySelector(".fund-sea-desk img");
     if (office && !complete && !office.hasAttribute("src")) office.src = office.dataset.sprite;
-    target.querySelector(".fund-sea-amount").textContent = fmt(remaining);
+    // Đủ quỹ: không còn "Còn thiếu 0đ"; góp thêm thành việc phụ
+    const amount = target.querySelector(".fund-sea-amount"), enough = target.querySelector(".fund-sea-enough"), more = card.querySelector(".fund-sea-more");
+    amount.toggleAttribute("data-no-i18n", complete);
+    amount.textContent = complete ? L("Đã đủ 🎉", "All set 🎉") : fmt(remaining);
+    enough.textContent = L("Quỹ chuyến đi", "Trip fund");
+    more.textContent = L("＋ Góp thêm", "＋ Add more");
+    target.querySelector(".fund-sea-short").hidden = card.querySelector(".fund-sea-pay").hidden = complete;
+    enough.hidden = more.hidden = !complete;
     const calendar = card.querySelector(".calendarLink");
     calendar.hidden = !hasNextPayment;
     calendar.textContent = calendarText;

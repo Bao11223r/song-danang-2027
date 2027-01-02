@@ -526,6 +526,8 @@
   background:#14566c;
 }
 #overview .fund-sea-actions [data-go="pay"] { background:#def9f4; color:#075450; }
+.fund-sea-actions [hidden], .fund-sea-target-label > [hidden] { display:none; }
+#overview .fund-sea-actions .fund-sea-more { border:1px solid #ffffff73; background:transparent; color:#f4ffff; }
 #overview .fund-sea-actions .calendarLink { background:transparent; }
 @media (max-width: 680px) {
   .fund-sea-content { grid-template-columns:auto minmax(0,1fr); gap:12px; padding:16px; }
