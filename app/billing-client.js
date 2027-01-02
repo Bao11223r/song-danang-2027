@@ -19,7 +19,7 @@ const SongBilling=(()=>{
   function element(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
   function render(){
     const box=document.querySelector("#songBillingCard");if(!box)return;box.replaceChildren();
-    box.append(element("h3","🌊 Gói thuê bao"));
+    box.append(element("h3","🎫 Gói thuê bao"));
     if(!state||session!==current()){box.append(element("p","Đang kiểm tra thuê bao…"));return;}
     if(!state.enabled){box.append(element("p","Bản Beta đang hoạt động. Thuê bao chưa mở thanh toán."));const a=element("a","Xem bảng giá");a.href="https://bao11223r.github.io/song-danang-2027/pricing/";box.append(a);return;}
     const labels={trial:"Dùng thử miễn phí",personal:"Cá nhân",group:"Nhóm",expired:"Đã hết hạn"};

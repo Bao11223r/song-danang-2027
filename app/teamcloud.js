@@ -140,12 +140,12 @@ const Team = (() => {
     if (seen >= last - 1 && Date.now() - seen < 15 * 60e3) return;
     try { localStorage.setItem(key, String(Date.now())); } catch {}
     const msg = Peace.privateMessage(couple(), partnerOf(Cloud.uid()));
-    bot(msg, [{ label: "💬 Kể Sóng nghe", value: "mình đang bực lắm" }, { label: "🫶 Mình ổn rồi", value: "mình ổn rồi, cảm ơn Sóng" }]);
+    bot(msg, [{ label: "💬 Kể ${SongTrip.gname()} nghe", value: "mình đang bực lắm" }, { label: "🫶 Mình ổn rồi", value: "mình ổn rồi, cảm ơn Sóng" }]);
     notifyPhone("Việt Nam · Có tin nhắn riêng 🤫", "Hít thở sâu một chút nha, bạn đường có lời muốn nói riêng với bạn.", "calm");
     if (document.querySelector("#admin.active") && !document.querySelector(".kind-ask")) {
       const d = document.createElement("dialog");
       d.className = "kind-ask calm-ask";
-      d.innerHTML = `<div class="kind-song calm" aria-hidden="true"><img src="media/song-mini.webp" alt=""><i class="q q1">💙</i><i class="q q2">🕊️</i><i class="q q3">🍵</i></div><div class="calm-text">${msg}</div><div class="kind-btns"><button data-x="talk">💬 Kể Sóng nghe</button><button data-x="ok">🫶 Mình ổn rồi</button></div>`;
+      d.innerHTML = `<div class="kind-song calm" aria-hidden="true">${vnGuideArt(SongTrip.guide(), 120)}<i class="q q1">💙</i><i class="q q2">🕊️</i><i class="q q3">🍵</i></div><div class="calm-text">${msg}</div><div class="kind-btns"><button data-x="talk">💬 Kể ${SongTrip.gname()} nghe</button><button data-x="ok">🫶 Mình ổn rồi</button></div>`;
       document.body.appendChild(d);
       d.addEventListener("close", () => d.remove());
       d.addEventListener("click", (e) => { const x = e.target.dataset && e.target.dataset.x; if (!x) return; d.close(); if (x === "talk") { switchTab("chat"); handle("mình đang bực lắm"); } });
@@ -163,8 +163,8 @@ const Team = (() => {
     const pr = other.gender === "male" ? "anh ấy" : other.gender === "female" ? "cô ấy" : "người ấy";
     const d = document.createElement("dialog");
     d.className = "kind-ask";
-    d.innerHTML = `<div class="kind-song" aria-hidden="true"><img src="media/song-mini.webp" alt=""><i class="q q1">?</i><i class="q q2">?</i><i class="q q3">💕</i><i class="glass">🔍</i></div>
-      <h2>Sóng tò mò chút nha… 👀</h2>
+    d.innerHTML = `<div class="kind-song" aria-hidden="true">${vnGuideArt(SongTrip.guide(), 120)}<i class="q q1">?</i><i class="q q2">?</i><i class="q q3">💕</i><i class="glass">🔍</i></div>
+      <h2>${SongTrip.gname()} tò mò chút nha… 👀</h2>
       <p>Bạn với ${pr}${other.name ? ` (<b>${esc(other.name)}</b>)` : ""} có phải <b>người yêu của nhau</b> không? Hay chỉ là <b>bạn bè</b>?</p>
       <p class="hint">Biết rồi Sóng sẽ nói chuyện cho hợp với hai bạn hơn ${pr === "người ấy" ? "" : "(Sóng giữ bí mật cho)"} 🤫</p>
       <div class="kind-btns"><button data-k="couple">💑 Là người yêu</button><button data-k="friends">👫 Bạn bè thôi</button></div>
@@ -218,7 +218,7 @@ const Team = (() => {
     try {
       if (!("Notification" in window) || Notification.permission !== "granted") return false;
       const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((r) => setTimeout(() => r(null), 2000))]);
-      const opt = { body, tag, icon: "../icons/icon-192.png", badge: "../icons/icon-192.png", data: { url: new URL("../", document.baseURI).href } };
+      const opt = { body, tag, icon: "../icons/vietnam-192.png", badge: "../icons/vietnam-badge-96.png", data: { url: new URL("../", document.baseURI).href } };
       if (reg && reg.showNotification) await reg.showNotification(title, opt); else new Notification(title, opt);
       return true;
     } catch { return false; }

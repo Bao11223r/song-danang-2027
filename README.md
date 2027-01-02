@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🌊 Việt Nam
+# <img src="icons/vietnam-64.png" width="40" alt=""> Việt Nam
 
 **Biến kế hoạch du lịch thành hiện thực.**
 

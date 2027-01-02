@@ -34,3 +34,13 @@ def test_ten_app_va_bieu_tuong():
     for x in m["icons"] + m["screenshots"]: assert os.path.getsize(os.path.join(ROOT, x["src"])) > 1000
     for f in ("app/remind-core.js", "scripts/send-reminders.mjs", "sw.js"):
         s = open(os.path.join(ROOT, f), encoding="utf8").read(); assert "Việt Nam · " in s and "Mở Sóng" not in s and "Sóng nhắc" not in s
+
+def test_hinh_app_moi_o_moi_noi(app):
+    """Không chỗ nào còn dùng tên tệp hình cũ (máy đã lưu hình Sóng cũ dưới tên đó), và hình nào trang xin cũng có thật."""
+    import re, glob
+    for f in glob.glob(os.path.join(ROOT, "app/*.js")) + [os.path.join(ROOT, x) for x in ("app/index.html", "index.html", "sw.js", "manifest.webmanifest")]:
+        s = open(f, encoding="utf8").read(); assert not re.search(r"icons/(icon-\d|icon-maskable|apple-touch-icon|favicon)", s), f
+        for x in re.findall(r"icons/([\w.-]+\.(?:png|webp))", s): assert os.path.exists(os.path.join(ROOT, "icons", x)), (f, x)
+    p = app.browser.new_page(); p.goto(app.url); p.wait_for_selector(".install-btn img", state="attached"); p.locator(".install-btn").scroll_into_view_if_needed(); p.wait_for_timeout(400)
+    assert p.evaluate("(i=>i.naturalWidth)(document.querySelector('.install-btn img'))") == 64
+    p.click(".install-btn"); p.wait_for_timeout(400); assert p.evaluate("(i=>[i.naturalWidth,i.src.endsWith('vietnam-192.png')])(document.querySelector('#installSheet img'))") == [192, True]; p.close()

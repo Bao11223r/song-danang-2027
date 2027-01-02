@@ -55,4 +55,4 @@ Quy tắc luôn xử lý tiền (ghi, xóa khoản góp). AI chỉ trả lời c
 
 - Tên app là **Việt Nam**. "Sóng" chỉ còn là tên nhân vật AI biển. Khóa lưu trữ `song.*`, tên máy chủ và địa chỉ trang giữ nguyên để không mất dữ liệu cũ.
 - `launch.js` chạy ngay sau `<body>`: nếu mở từ biểu tượng đã cài thì thêm `html.is-app`, hiện màn hình mở app và cung cấp `AppScene` (phong cảnh theo nhân vật, màu theo giờ). `native.js` dựng cảnh đầu trang và "việc hay làm". `native.css` chứa toàn bộ kiểu dáng, tự lo sáng, tối và màu nhân vật.
-- Biểu tượng vẽ từ `icons/icon.svg`. Đổi hình thì xuất lại các tệp PNG.
+- Biểu tượng vẽ bằng `scripts/build-icon.mjs` (bản chi tiết và bản gọn cho cỡ nhỏ), xuất ra `icons/vietnam-*.png`. Đổi hình lần sau thì ĐỔI TÊN TỆP, nếu không máy đã lưu hình cũ sẽ không tải lại. Các tên cũ `icon-192.png`… giữ lại cho máy còn mở trang cũ, nội dung là hình mới.

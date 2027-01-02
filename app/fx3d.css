@@ -509,7 +509,7 @@ details.sub summary { cursor: pointer; color: #07687a; font-weight: 700; font-si
 .kind-ask p { color: #33505e; font-size: var(--fs-md); line-height: 1.5; margin: 6px 0; }
 .kind-ask .hint { color: #54707a; font-size: var(--fs-sm); }
 .kind-song { position: relative; width: 120px; height: 120px; margin: 0 auto; }
-.kind-song img { width: 120px; height: 120px; object-fit: contain; transform-origin: 50% 90%; animation: kind-tilt 1.6s ease-in-out infinite; filter: drop-shadow(0 8px 12px #07687a33); }
+.kind-song :is(img, svg) { width: 120px; height: 120px; object-fit: contain; transform-origin: 50% 90%; animation: kind-tilt 1.6s ease-in-out infinite; filter: drop-shadow(0 8px 12px #07687a33); }
 .kind-song .q { position: absolute; font-style: normal; font-weight: 900; color: #07687a; font-size: var(--fs-xl); opacity: 0; animation: kind-q 2.4s ease-in-out infinite; }
 .kind-song .q1 { right: 6px; top: 6px; } .kind-song .q2 { right: -10px; top: 30px; animation-delay: .6s; font-size: var(--fs-lg); }
 .kind-song .q3 { left: -6px; top: 14px; animation-delay: 1.2s; font-size: var(--fs-lg); }

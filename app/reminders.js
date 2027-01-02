@@ -23,7 +23,7 @@ const Reminders = (() => {
   const clear = () => Promise.all([KV.del("reminder"), KV.del("notified"), typeof Push !== "undefined" ? Push.off() : null]);
   const ready = () => Promise.race([navigator.serviceWorker.ready, new Promise((r) => setTimeout(() => r(null), 3000))]);
   async function show(n) {
-    const opt = { body: n.body, tag: n.tag, icon: "../icons/icon-192.png", badge: "../icons/icon-192.png", data: { url: new URL("../", document.baseURI).href } };
+    const opt = { body: n.body, tag: n.tag, icon: "../icons/vietnam-192.png", badge: "../icons/vietnam-badge-96.png", data: { url: new URL("../", document.baseURI).href } };
     const reg = await ready().catch(() => null);
     if (reg && reg.showNotification) return reg.showNotification(n.title, opt);
     new Notification(n.title, opt);

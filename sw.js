@@ -1,10 +1,10 @@
 /* Giữ đủ giao diện để mở app Việt Nam khi mất mạng, kể cả ngay sau lần truy cập đầu. */
-const CACHE = "song-v109";
+const CACHE = "song-v110";
 importScripts("./app/remind-core.js");
 
 const scope = new URL(self.registration.scope);
 const app = new URL("app/", scope);
-const core = ["manifest.webmanifest", "icons/icon-192.png", "icons/apple-touch-icon.png",
+const core = ["manifest.webmanifest", "icons/vietnam-192.png", "icons/vietnam-apple-180.png", "icons/vietnam-64.png", "icons/vietnam-badge-96.png",
   "app/hotel-directory.js?v=1", "app/i18n-en.js?v=7", "app/dark.css?v=9", "app/guide.css?v=6", "app/guide-dark.css?v=6", "app/vn-info.js?v=3", "app/vn-photos.js?v=4", "app/media/da-nang-beach-poster.jpg", "app/media/login-coconut-palm.webp",
   "app/media/login-golden-sand.webp", "app/media/song-lounge-wink.webp",
   "app/media/song-lounge.webp", "app/media/song-mini.webp", "app/media/cast/may.svg", "app/media/cast/pho.svg", "app/media/cast/den.svg", "app/media/cast/sen.svg", "app/media/cast/la.svg",
@@ -131,7 +131,7 @@ async function remind() {
   const last = await kv("readonly", (s) => s.get("notified")).catch(() => null);
   const n = RemindCore.pick(rec, last);
   if (!n) return;
-  await self.registration.showNotification(n.title, { body: n.body, tag: n.tag, icon: "./icons/icon-192.png", badge: "./icons/icon-192.png", data: { url: self.registration.scope } });
+  await self.registration.showNotification(n.title, { body: n.body, tag: n.tag, icon: "./icons/vietnam-192.png", badge: "./icons/vietnam-badge-96.png", data: { url: self.registration.scope } });
   await kv("readwrite", (s) => s.put(RemindCore.ymd(new Date()), "notified")).catch(() => {});
 }
 self.addEventListener("periodicsync", (e) => { if (e.tag === "song-reminder") e.waitUntil(remind()); });
@@ -151,7 +151,7 @@ self.addEventListener("push", (e) => {
   const title = n.title || "Việt Nam · Nhắc góp quỹ 💰";
   const group = n.kind === "group";
   e.waitUntil(Promise.all([
-    self.registration.showNotification(title, { body: n.body || "Mở app Việt Nam để xem kỳ góp quỹ của bạn nhé.", tag: n.tag || "song", renotify: group, icon: "./icons/icon-192.png", badge: "./icons/icon-192.png", data: { url: self.registration.scope } }),
+    self.registration.showNotification(title, { body: n.body || "Mở app Việt Nam để xem kỳ góp quỹ của bạn nhé.", tag: n.tag || "song", renotify: group, icon: "./icons/vietnam-192.png", badge: "./icons/vietnam-badge-96.png", data: { url: self.registration.scope } }),
     // Chỉ nhắc góp quỹ mới đánh dấu "đã nhắc hôm nay"; tin nhắn nhóm thì không
     group ? null : kv("readwrite", (s) => s.put(RemindCore.ymd(new Date()), "notified")).catch(() => {}),
   ]));

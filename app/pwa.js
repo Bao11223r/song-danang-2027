@@ -152,7 +152,7 @@
     if (!where || installed) return;
     const b = document.createElement("button");
     b.type = "button"; b.className = "install-btn " + (cls || "");
-    b.innerHTML = cls === "small" ? "Cài app" : '<img src="../icons/icon-192.png" alt="" width="22" height="22"> Cài app Việt Nam lên điện thoại';
+    b.innerHTML = cls === "small" ? "Cài app" : '<img src="../icons/vietnam-64.png" alt="" width="26" height="26"> Cài app Việt Nam lên điện thoại';
     b.onclick = install; where.appendChild(b); buttons.push(b);
   }
   function sheet(html) {
@@ -161,7 +161,7 @@
       d = document.createElement("dialog"); d.id = "installSheet"; document.body.appendChild(d);
       d.addEventListener("click", e => { if (e.target === d) d.close(); });
     }
-    d.innerHTML = `<div class="sheet"><img src="../icons/icon-192.png" alt="" width="64" height="64"><h3>Cài app Việt Nam lên màn hình chính</h3>${html}<button type="button" class="sheet-close">Đã hiểu</button></div>`;
+    d.innerHTML = `<div class="sheet"><img src="../icons/vietnam-192.png" alt="" width="88" height="88"><h3>Cài app Việt Nam lên màn hình chính</h3>${html}<button type="button" class="sheet-close">Đã hiểu</button></div>`;
     d.querySelector(".sheet-close").onclick = () => d.close();
     if (!d.open) d.showModal();
   }

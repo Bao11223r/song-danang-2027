@@ -6,7 +6,7 @@
   const btn = $("#openProfile"), err = $("#authError");
   const TEXT = {
     create: ["Tạo tài khoản 👋", "Chọn tên đăng nhập và mật khẩu."],
-    open: ["Việt Nam chào bạn quay lại! 🌊", "Mở chuyến đi của bạn."],
+    open: ["Việt Nam chào bạn quay lại! 👋", "Mở chuyến đi của bạn."],
     restore: ["Khôi phục hồ sơ 📦", "Chọn tệp sao lưu và nhập mật khẩu cũ."],
     reset: ["Quên mật khẩu? 🔑", "Dùng mã khôi phục để đặt mật khẩu mới và giữ dữ liệu."],
   };
