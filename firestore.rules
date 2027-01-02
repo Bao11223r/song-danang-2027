@@ -47,7 +47,7 @@ service cloud.firestore {
       }
       match /items/{id} {
         allow read: if signedIn() && member(code);
-        allow create: if signedIn() && member(code) && request.resource.data.by == request.auth.uid && request.resource.data.kind in ['confirm','expense','task','link'] && (request.resource.data.kind != 'confirm' || owner(code)) && request.resource.data.data is string && request.resource.data.data.size() < 4000 && request.resource.data.keys().hasOnly(['kind','by','byName','target','data','up','del']);
+        allow create: if signedIn() && member(code) && request.resource.data.by == request.auth.uid && request.resource.data.kind in ['confirm','expense','task','link','place'] && (request.resource.data.kind != 'confirm' || owner(code)) && request.resource.data.data is string && request.resource.data.data.size() < 4000 && request.resource.data.keys().hasOnly(['kind','by','byName','target','data','up','del']);
         allow update: if signedIn() && member(code) && request.resource.data.by == resource.data.by && request.resource.data.kind == resource.data.kind && (resource.data.by == request.auth.uid || owner(code) || (resource.data.kind == 'task' && resource.data.target == request.auth.uid)) && (resource.data.kind != 'confirm' || owner(code)) && request.resource.data.data is string && request.resource.data.data.size() < 4000 && request.resource.data.keys().hasOnly(['kind','by','byName','target','data','up','del']);
         allow delete: if signedIn() && owner(code);
       }

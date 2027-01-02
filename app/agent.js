@@ -86,6 +86,7 @@ const Agent = (() => {
     if (typeof Season === "undefined") return "";
     const r = Season.score(it.id), l = Season.label(r.v);
     const verb = it.cat === "food" ? "ăn" : it.cat === "drink" ? "uống" : "đi";
+    if (!hasDates()) return esc(Season.summary());
     return `${l === "good" ? "✅ Hợp" : l === "bad" ? "⚠️ Nên cân nhắc khi" : "🙂 Vẫn " + verb + " tốt"} ${l === "bad" ? verb + " " : ""}${Season.monthName()}${r.why ? ": " + esc(r.why) : ""}.`;
   }
   function chipsFor(it) {
@@ -110,7 +111,7 @@ const Agent = (() => {
         if (h) return `${head}<br>🕐 ${esc(h.text)}${it.best ? `<br>✨ Đẹp nhất: <b>${esc(it.best)}</b>` : ""}<br><span class="hint">Nguồn: ${esc(h.src)}. ${esc(DataAge.note())}</span>`;
         return `${head}${it.best ? `<br>🕐 Đẹp nhất: <b>${esc(it.best)}</b>` : ""}<br>${desc}${!it.best && !/\d+[:h]\d*/.test(desc) ? "<br><span class=\"hint\">Sóng chưa có giờ mở cửa chính thức của chỗ này, bạn kiểm tra trên Google Maps trước khi đi nha.</span>" : ""}`;
       }
-      case "season": return `${head}<br>${seasonLine(it)}${typeof Season !== "undefined" && !["food", "drink"].includes(it.cat) ? "<br>" + esc(Season.summary()) : ""}`;
+      case "season": return `${head}<br>${seasonLine(it)}${typeof Season !== "undefined" && hasDates() && !["food", "drink"].includes(it.cat) ? "<br>" + esc(Season.summary()) : ""}`;
       case "tip": return `${head}<br>${it.tip ? "💡 " + esc(it.tip) : desc}${it.best ? `<br>🕐 Đẹp nhất: ${esc(it.best)}` : ""}`;
       default: return `${head}: ${priceText(it)}.<br>${desc}${extra.length ? "<br>" + extra.join("<br>") : ""}<br>${seasonLine(it)}<br>${planLine}`;
     }

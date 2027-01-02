@@ -18,7 +18,7 @@ const FundEdit = (() => {
     delete u.shifts; // lịch góp tính lại từ tổng mới
     const left = remaining(u), per = left ? schedule(u)[0]?.amount : 0;
     return `${change}<br>Tổng trong quỹ: <b>${fmt(paid(u))}</b> / ${fmt(computePlan(u).fund)}.` +
-      (left ? ` Còn thiếu <b>${fmt(left)}</b>, kỳ tới góp khoảng <b>${fmt(per)}</b>/${FREQ_OPTIONS[freqOf(u)].unit}.` : " Quỹ đã đủ 🎉");
+      (left ? ` Còn thiếu <b>${fmt(left)}</b>${hasDates(u) ? `, kỳ tới góp khoảng <b>${fmt(per)}</b>/${FREQ_OPTIONS[freqOf(u)].unit}` : ""}.` : " Quỹ đã đủ 🎉");
   }
 
   function withdraw(u, amount, why) {

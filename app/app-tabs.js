@@ -125,7 +125,7 @@ function renderExplore() {
   const chosenDay = Math.min(activeDay, days.length);
   replaceImageMarkup(box.querySelector(".plan-summary"), `
     <div class="plan-toolbar">
-      <div class="sticky-total">Quỹ <b>${fmt(pl.fund)}</b> · khoảng <b>${fmt(schedule(u)[0].amount)}</b>/${FREQ_OPTIONS[freqOf(u)].unit}</div>
+      <div class="sticky-total">Quỹ <b>${fmt(pl.fund)}</b>${hasDates(u) ? ` · khoảng <b>${fmt(schedule(u)[0].amount)}</b>/${FREQ_OPTIONS[freqOf(u)].unit}` : ""}</div>
       ${days.length > 1 ? `<label>Chọn ngày
         <select id="planTripDay">${days.map((_, i) => `<option value="${i + 1}" ${chosenDay === i + 1 ? "selected" : ""}>Ngày ${i + 1} · ${dateLabel(tripDay(trip.firstDay + i * TRIP_DAY)).slice(0, 5)}</option>`).join("")}</select>
       </label>` : ""}
@@ -301,6 +301,7 @@ function memberStatus(u) {
   const fund = computePlan(u).fund;
   const pd = paid(u);
   if (pd >= fund) return { cls: "ok", text: "🏆 Đã đủ quỹ" };
+  if (!rows.length) return { cls: "", text: "📅 Chưa chọn ngày đi" };
   if (rows.some((r) => r.past && !r.done)) return { cls: "bad", text: "⚠️ Trễ hạn góp" };
   if (rows.some((r) => r.current && !r.done)) return { cls: "warn", text: "⏳ Đến kỳ góp" };
   return { cls: "ok", text: "✅ Đúng lịch" };

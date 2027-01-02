@@ -53,7 +53,7 @@ function profileSummary(p, asRows) {
     ["Công việc", p.occupation === "student" ? "Sinh viên" : "Đã đi làm"], ["Thu nhập", numberDescription(p, "income", fmt)],
     ["Nhịp góp", FREQ_OPTIONS[p.freq] ? FREQ_OPTIONS[p.freq].label : ""],
     ...(p.freq === "month" && Number.isFinite(p.payday) ? [["Ngày nhận lương", "ngày " + p.payday]] : []),
-    ["Góp xong", `trong ${planMonths(U())} tháng (trước ${planEnd(U()).toLocaleDateString("vi-VN")})`],
+    ["Góp xong", hasDates() ? `trong ${planMonths(U())} tháng (trước ${planEnd(U()).toLocaleDateString("vi-VN")})` : Number.isInteger(p.months) ? `trong ${planMonths(U())} tháng` : "Chưa chọn ngày đi"],
     ["Mức chi tiêu", BUDGET_OPTIONS[p.budget] ? BUDGET_OPTIONS[p.budget].label : ""],
     ["Đi lại", tv ? tv.label.replace(" (khứ hồi)", "") + (carrier ? " · " + carrier : "") : ""],
     ["Khách sạn", p.lodging ? `${p.lodging.stars ? p.lodging.stars + " sao" : "Linh hoạt"} · ${esc((HOTEL_DATA.areas[p.lodging.area] || "ở đâu cũng được"))}` : ""],
@@ -145,9 +145,9 @@ function finishEdit(intro = "") {
   if (!diff && JSON.stringify(ed.before) === JSON.stringify(p)) return bot("Thông tin này vẫn như cũ nên Sóng không đổi gì nha 👍", [{ label: "✏️ Sửa mục khác", value: "__edit" }, ...menuChips().slice(0, 3)]);
   intro = diff ? `${intro ? intro + "<br>" : ""}✏️ Sóng đã sửa:${diff}` : intro;
   if (ed.key === "income") return bot((intro || "Mình cập nhật thu nhập rồi.") + affordText(u), menuChips());
-  const per = schedule(u, plan)[0].amount, unit = FREQ_OPTIONS[freqOf(u)].unit;
+  const per = schedule(u, plan)[0]?.amount, unit = FREQ_OPTIONS[freqOf(u)].unit;
   bot(`${intro ? intro + "<br>" : ""}Đã cập nhật ✅${budgetTotalsHtml(plan)}` +
-    `<br>Mức góp theo lịch khoảng <b>${fmt(per)}</b>/${unit}.` +
+    (per === undefined ? `<br>${NO_DATES}` : `<br>Mức góp theo lịch khoảng <b>${fmt(per)}</b>/${unit}.`) +
     (ed.replan ? `<br><span class="hint">Sóng đã chọn lại hoạt động theo thông tin mới. Thêm bớt ở tab Kế hoạch nếu muốn.</span>` : "") +
     affordText(u), [{ label: "✏️ Sửa mục khác", value: "__edit" }, { label: "🧾 Xem chi phí", value: "chi phí" }, ...menuChips().slice(0, 3)]);
 }
@@ -536,7 +536,7 @@ function finishSurvey(intro = "") {
   const rows = schedule(u2);
   bot(`${intro ? intro + "<br>" : ""}Mình lên dự toán cho chuyến đi rồi, ${esc(P().name)}! 🌊`);
   bot(planSummaryHtml(u2));
-  bot(`Mỗi ${f.unit} bạn để dành khoảng <b>${fmt(rows[0].amount)}</b>. Kỳ cuối vào <b>${rows.at(-1).date.toLocaleDateString("vi-VN")}</b>.${affordText(u2)}` +
+  bot((rows.length ? `Mỗi ${f.unit} bạn để dành khoảng <b>${fmt(rows[0].amount)}</b>. Kỳ cuối vào <b>${rows.at(-1).date.toLocaleDateString("vi-VN")}</b>.${affordText(u2)}` : NO_DATES) +
     `<br>Muốn xem mình đi đâu từng ngày thì mở <b>Kế hoạch</b> nhé.`, menuChips());
   setTimeout(calendarCheck, 1800);
 }

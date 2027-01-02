@@ -102,7 +102,7 @@ function surveyNumber(step, input, u) {
     income:"Mình chưa rõ bạn muốn lấy mức thu nhập nào để tính. Bạn nói thêm giúp mình nha?",
     payday:"Mình chưa rõ ngày nhận tiền của bạn. Bạn thường nhận vào lúc nào trong tháng?",
     room:"Mình đang tính cho phòng từ một đến bốn người. Bạn định ở chung mấy người một phòng?",
-    months:"Từ giờ đến chuyến đi mình có thể chia tối đa " + max + " tháng. Bạn muốn góp trong bao lâu?",
+    months:(hasDates(u) ? "Từ giờ đến chuyến đi mình" : "Mình") + " có thể chia tối đa " + max + " tháng. Bạn muốn góp trong bao lâu?",
     gear:"Bạn muốn để riêng bao nhiêu cho đồ đi biển?",
     shopping:"Bạn muốn dành bao nhiêu tiền mua quà?",
   };

@@ -20,11 +20,13 @@ function planHtml(u) {
     ${body}
     <div class="fb-row fb-plain"><span class="fb-name">🛟 Dự phòng phát sinh (${Math.round(CONTINGENCY_RATE * 100)}%)</span><b>${fmt(pl.contingency)}</b></div>
     ${personal}
-    ${pl.personalTotal ? `<p class="hint">Muốn để dành dần khoản tự chi thì mỗi ${FREQ_OPTIONS[freqOf(u)].unit} cất thêm khoảng ${fmt(Math.ceil(pl.personalTotal / Math.max(1, schedule(u).length) / 1000) * 1000)}. Đổi số tiền: gõ “mua quà 500k” hoặc sửa ở tab Kế hoạch.</p>` : ""}
+    ${pl.personalTotal && hasDates(u) ? `<p class="hint">Muốn để dành dần khoản tự chi thì mỗi ${FREQ_OPTIONS[freqOf(u)].unit} cất thêm khoảng ${fmt(Math.ceil(pl.personalTotal / Math.max(1, schedule(u).length) / 1000) * 1000)}. Đổi số tiền: gõ “mua quà 500k” hoặc sửa ở tab Kế hoạch.</p>` : ""}
     ${budgetTotalsHtml(pl)}
   </div>`;
 }
 
+// Câu dùng chung ở mọi chỗ cần lịch góp mà chuyến chưa có ngày đi
+const NO_DATES = "Chọn ngày đi ở Tổng quan để chia lịch góp.";
 function planSummaryHtml(u, pl = computePlan(u)) {
   const groups = {};
   pl.lines.forEach((l) => (groups[l.group] = (groups[l.group] || 0) + l.amount));
@@ -78,6 +80,7 @@ function historyHtml(u) {
 // Mục mở rộng trong thẻ Quỹ ở Tổng quan: lịch góp từng kỳ + lịch sử góp (ngày, giờ)
 function ledgerHtml(u) {
   const rows = schedule(u), f = FREQ_OPTIONS[freqOf(u)], n = (u.contributions || []).length;
+  if (!rows.length) return { summary: `📅 Chưa có lịch góp · ${n} khoản đã ghi`, body: `<p class="hint">${NO_DATES}</p><h4>Lịch sử góp</h4>${historyHtml(u)}` };
   return { summary: `📅 Lịch góp ${rows.length} kỳ · ${n} khoản đã ghi`,
     body: `<h4>Lịch góp · ~${fmt(rows[0]?.amount || 0)}/${f.unit}</h4>${scheduleRowsHtml(u)}
       <h4>Lịch sử góp</h4>${historyHtml(u)}
@@ -85,12 +88,14 @@ function ledgerHtml(u) {
 }
 function scheduleHtml(u, compact) {
   const rows = schedule(u), f = FREQ_OPTIONS[freqOf(u)];
+  if (!rows.length) return `<div class="card"><div class="card-title">📅 Chưa có lịch góp</div><p class="hint">${NO_DATES}</p></div>`;
   return `<div class="card"><div class="card-title">📅 Lịch góp quỹ · ${rows.length} kỳ · ~${fmt(rows[0].amount)}/${f.unit}</div>
     ${scheduleRowsHtml(u, compact)}
     ${compact ? `<small class="hint">Xem đủ lịch và lịch sử góp ở thẻ Quỹ trong Tổng quan.</small>` : ""}
     <div class="actions"><button data-dl="csv">⬇️ Tải lịch Excel</button><button data-dl="ics">${calendarLabel()}</button></div></div>`;
 }
 function affordText(u) {
+  if (!hasDates(u)) return ""; // chưa có ngày đi thì chưa biết mỗi tháng góp bao nhiêu
   const p = u.profile;
   if (!p.income) {
     const ceiling = p.incomeAnswer?.kind === "max" ? p.incomeAnswer.high : 0;
@@ -108,6 +113,7 @@ function affordText(u) {
 function showSchedule(first) {
   const u = U();
   if (!first && remaining(u) === 0) return contributionHistory();
+  if (!hasDates(u)) return bot(scheduleHtml(u, true), menuChips());
   bot(scheduleHtml(u, true));
   const f = FREQ_OPTIONS[freqOf(u)];
   bot(
@@ -141,7 +147,7 @@ function progress() {
   const encouragement = typeof Talk === "undefined" ? "" : Talk.progressNote(fundStage(pd, fund));
   bot(
     `📊 Bạn đã góp <b>${fmt(pd)}</b> / ${fmt(fund)} (${pct}%).<br>` +
-      `Còn thiếu <b>${fmt(r)}</b>. ` + (due > 0 ? `${up1(periodWord(u))} cần góp thêm <b>${fmt(due)}</b> để đúng lịch.` : `Bạn đang đúng lịch, ${periodWord(u)} chưa đến hạn góp thêm.`) +
+      `Còn thiếu <b>${fmt(r)}</b>. ` + (!hasDates(u) ? NO_DATES : due > 0 ? `${up1(periodWord(u))} cần góp thêm <b>${fmt(due)}</b> để đúng lịch.` : `Bạn đang đúng lịch, ${periodWord(u)} chưa đến hạn góp thêm.`) +
       (encouragement ? `<br>${encouragement}` : ""),
     menuChips()
   );
@@ -256,6 +262,7 @@ async function downloadFile(name, content, type) {
 }
 function downloadCsv(silent) {
   const u = U();
+  if (!hasDates(u)) return bot(NO_DATES, menuChips());
   const rows = schedule(u);
   const q = (x) => `"${String(x).replace(/"/g, '""')}"`;
   const lines = [["STT", "Kỳ đóng", "Số tiền (đ)", "Luỹ kế (đ)", "Trạng thái"].map(q).join(",")];

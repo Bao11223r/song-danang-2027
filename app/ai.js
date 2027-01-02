@@ -54,12 +54,12 @@ const SongAI = (() => {
       const base={app:identity,...SongTrip.forAI(),...(kind==="travel"?{}:{name:p.name||null}),onboarded:!!p.onboarded,intent:plan?.intent||"question"};
       if(kind==="travel"){
         // Hỏi du lịch không cần số tiền đã góp, thu nhập hay sĩ số tài khoản.
-        if(p.onboarded)Object.assign(base,{tripMonth:Season.tripMonth(),travel:p.travel,carrier:p.carrier});
+        if(p.onboarded)Object.assign(base,{tripMonth:hasDates(u)?Season.tripMonth():null,travel:p.travel,carrier:p.carrier});
         return {...base,task_scope:"travel"};
       }
       if(!p.onboarded)return base;
       const budget=computePlan(u);
-      return {...base,task_scope:"account",tripMonth:Season.tripMonth(),departure:P().departDate||null,
+      return {...base,task_scope:"account",tripMonth:hasDates(u)?Season.tripMonth():null,departure:P().departDate||null,
         fund:budget.fund,paid:paid(u),left:remaining(u),months:p.months,
         ...(typeof SongWatch!=="undefined"?SongWatch.forAI():{})};
     } catch { return {app:identity}; }

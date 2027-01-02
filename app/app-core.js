@@ -83,6 +83,10 @@ function affordability(u) {
 const computePlan = u => calculateBudget(budgetData, u);
 const currentTrip = (u = U()) => tripWindow(budgetData, u?.profile || {});
 const dateLabel = date => date.split("-").reverse().join("/");
+// Nơi ngoài Đà Nẵng không có ngày mặc định nào đáng tin: chưa chọn ngày thì không chia lịch góp, không đếm ngày, không kết luận về mùa.
+// Riêng Đà Nẵng vẫn dùng mốc tạm TRIP.departureDate để chia lịch góp khi chưa chọn ngày.
+const hasDates = (u = U()) => !VNPlan.of(u?.profile || {}) || Number.isFinite(tripTimestamp(u.profile.departDate || ""));
+const MAX_UNDATED_MONTHS = 12; // chưa có ngày đi thì cho chọn góp tối đa chừng này tháng
 const departureDate = (u = U()) => tripDay(currentTrip(u).start);
 const durationLabel = ms => {
   const minutes = Math.round(ms / TRIP_MINUTE), hours = Math.floor(minutes / 60);
@@ -132,12 +136,12 @@ const daysLeft = () => Math.max(0, (tripTimestamp(departureDate()) - tripTimesta
 /* Số tháng góp: mỗi người tự chọn góp xong trong bao nhiêu tháng (mặc định: đến trước ngày đi) */
 function monthlyDates(u, cap) {
   const p = u.profile, start = new Date(u.createdAt), dep = new Date(departureDate(u) + "T00:00:00"), pd = p.payday || TRIP.reminderDay;
-  const dates = [new Date(start.getFullYear(), start.getMonth(), start.getDate())];
+  const dates = [new Date(start.getFullYear(), start.getMonth(), start.getDate())], dated = hasDates(u);
   const year = start.getFullYear();
   for (let month = start.getMonth() + 1; !cap || dates.length < cap; month++) {
     const lastDay = new Date(year, month + 1, 0).getDate();
     const date = new Date(year, month, Math.min(pd, lastDay));
-    if (!(date < dep)) break;
+    if (dated ? !(date < dep) : dates.length >= MAX_UNDATED_MONTHS) break;
     dates.push(date);
   }
   return dates;
@@ -152,6 +156,7 @@ function planEnd(u) {
 }
 // Còn bao nhiêu tháng góp tính từ hôm nay (ít nhất 1)
 function monthsToEnd(u) {
+  if (!hasDates(u)) return planMonths(u);
   const end = planEnd(u);
   return Math.max(1, Math.round((end - new Date()) / (30.44 * 86400000)) + 1);
 }
@@ -178,6 +183,7 @@ function contributionDates(u, months = planMonths(u)) {
   return dates.length ? dates : [first];
 }
 function schedule(u, plan = computePlan(u), now = new Date()) {
+  if (!hasDates(u)) return []; // chưa biết ngày đi thì chưa có kỳ góp nào
   const fund = plan.fund;
   const dates = contributionDates(u);
   const periodMs = ({day:1, week:7, month:31})[freqOf(u)] * 86400000;

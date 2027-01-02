@@ -1,5 +1,5 @@
 let team = null, hasGroup = false, teamError = false, budgetOpen = false;
-const tripStarted = () => vietnamDay.format() >= departureDate();
+const tripStarted = () => hasDates() && vietnamDay.format() >= departureDate();
 async function groupAction(action,input) {
   if (U().role!=="admin") throw Error();
   if(action==="setGroupSize"){

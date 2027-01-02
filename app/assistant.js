@@ -7,6 +7,7 @@ function remember(u,text) {
 function forecast(u, now = new Date()) {
   const left = remaining(u);
   if (!left) return "Bạn đã góp đủ quỹ rồi 🏆 Chắc chắn kịp!";
+  if (!hasDates(u)) return "Bạn còn thiếu <b>" + fmt(left) + "</b>. " + NO_DATES;
   const end = new Date(departureDate(u) + "T00:00:00");
   const days = Math.ceil((end-now)/86400000);
   if (days <= 0) return "Đã tới ngày đi rồi, quỹ của bạn còn thiếu " + fmt(left) + ".";
@@ -32,6 +33,7 @@ function forecast(u, now = new Date()) {
     (missing>0 ? "nếu giữ nguyên bạn sẽ thiếu trước hạn góp khoảng <b>" + fmt(Math.ceil(missing/1000)*1000) + "</b>." : "bạn sẽ đủ quỹ sau khoảng " + Math.ceil(left/rate) + " ngày nữa 🎉");
 }
 function shiftProposal(u, amount) {
+  if (!hasDates(u)) return {error:"Chuyến này chưa có kỳ góp nào để dời. " + NO_DATES};
   const rows = schedule(u);
   const i = rows.findIndex(r=>r.current);
   if (freqOf(u)!=="month")
@@ -93,6 +95,7 @@ function understand(text) {
     else bot(forecast(u),menuChips());
   } else if (/thang sau.*bu|bu.*thang (sau|toi)|doi.*thang sau|thang nay.*(?:chi|toi da).*(?:gop|dong|de danh)|(?:chi|toi da).*(?:gop|dong).*thang nay/.test(t) || flow==="shift") {
     flow = null;
+    if (!hasDates(u)) { bot(shiftProposal(u,0).error,menuChips()); return true; }
     if (money === null) {
       flow = "shift";
       bot(amount ? "Bạn chốt được góp bao nhiêu trong kỳ này chưa?" : "Kỳ này bạn có thể góp thêm bao nhiêu?",

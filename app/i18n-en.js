@@ -46,6 +46,7 @@
     "Lưu và tính lịch": "Save and calculate", "Chọn cả hai ngày để tính lịch và chi phí.": "Pick both dates to work out your schedule and costs.", "Lập kế hoạch với Sóng": "Plan with Sóng",
     "Thời gian có thể xếp lịch": "Time free for activities", "đến": "to",
     "Ảnh Tổng quan": "Overview photos", "Ảnh trước": "Previous photo", "Ảnh sau": "Next photo", "Mong tới ngày lương để góp tiếp!": "Can't wait for payday to save more!", "Đủ quỹ rồi!": "Fully funded!", "Ra biển thôi!": "Off to the beach!",
+    "Chưa chọn ngày đi": "No dates chosen yet", "Chọn ngày đi": "Pick dates", "Chưa có lịch góp": "No payment schedule yet", "Chọn ngày đi ở Tổng quan để chia lịch góp.": "Pick your dates under Overview to get a payment schedule.", "Gợi ý theo mùa": "Seasonal tips",
     "Quỹ đi Đà Nẵng": "Da Nang fund", "Đến kỳ góp": "Payment due", "Đúng lịch": "On track", "Đã góp trên mục tiêu quỹ": "Saved out of the fund goal", "Tiến độ góp quỹ": "Fund progress", "Còn thiếu": "Still to go", "Góp tiền": "Add money", "Xem lịch": "View schedule", "Liên kết lịch điện thoại": "Add reminders to my calendar",
     "tháng này": "this month", "tuần này": "this week", "hôm nay": "today", "Đến hạn": "Due", "Sắp tới": "Upcoming", "Đã góp đủ": "Paid in full", "Đã góp một phần": "Partly paid", "Lịch sử góp": "Payment history",
     "Chưa có khoản góp nào. Bấm “＋ Góp tiền” hoặc nhắn Sóng “góp 200k”.": "No payments yet. Tap “＋ Add money” or tell Sóng “add 200k”.", "Tải lịch Excel": "Download for Excel",
@@ -259,6 +260,7 @@
     R("Mình lên dự toán cho chuyến đi rồi, (.+)! 🌊", "Your trip budget is ready, $1! 🌊"),
     // Quỹ
     R("Đã góp {M} \\/ {M} \\((\\d+)%\\)", "Saved $1 / $2 ($3%)"), R("Cả chuyến {M} · gồm tự chi {M}", "Whole trip $1 · includes $2 personal spending"), R("(\\d+)% hoàn thành", "$1% complete"),
+    R("📅 Chưa có lịch góp · (\\d+) khoản đã ghi", (h) => `📅 No payment schedule yet · ${h[1]} recorded`),
     R("📅 Lịch góp (\\d+) kỳ · (\\d+) khoản đã ghi", (h) => `📅 ${n(h[1], "payment")} planned · ${h[2]} recorded`), R("📅 Lịch góp quỹ · (\\d+) kỳ · ~{M}\\/(.+)", (h) => `📅 Saving schedule · ${n(h[1], "payment")} · ~${h[2]}/${unit(h[3])}`), R("Lịch góp · ~{M}\\/(.+)", (h) => `Schedule · ~${h[1]}/${unit(h[2])}`),
     R("(\\d+/\\d+/\\d+) \\(sau ngày nhận tiền\\)", "$1 (after payday)"), R("Tuần từ (.+)", "Week of $1"), R("Luỹ kế {M}", "Running total $1"), R("Đã góp {M}, còn {M}", "Paid $1, $2 left"), R("(＋|💸) Góp {M}", "$1 Add $2"),
     R("\\. Tháng này cần góp thêm", ". This month you still need"), R("\\/ {M} \\((\\d+)%\\)\\.", "/ $1 ($2%)."), R("\\/ {M}\\. Còn thiếu", "/ $1. Still to go:"), R(", sau đó giữ mức khoảng {M} mỗi (.+) là đủ quỹ vào (.+) như bạn đã chọn\\.", (h) => `, then keep to about ${h[1]} a ${unit(h[2])} and you'll be done on ${h[3]}, as planned.`),

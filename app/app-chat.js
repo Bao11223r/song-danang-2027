@@ -48,8 +48,9 @@ const opts = (obj) => Object.entries(obj).map(([value, v]) => ({ label: typeof v
 function menuChips() {
   const u = U();
   if (!u || !P().onboarded) return [];
-  const d = dueNow(u), left = remaining(u);
+  const d = dueNow(u), left = remaining(u), dated = hasDates(u);
   return [
+    ...(dated ? [] : [{ label: "📅 Chọn ngày đi", value: "__go:dates" }]),
     ...(typeof Talk === "undefined" ? [] : [Talk.tripChip()]),
     ...(left === 0 ? [{ label: "📜 Lịch sử góp", value: "__contribution_history" }] : []),
     // Phần lẻ vài nghìn còn thiếu trong kỳ thì không gợi ý thành nút cho đỡ kỳ
@@ -60,9 +61,9 @@ function menuChips() {
       : P().freq === "day" ? { label: "💬 Đã góp hôm nay", value: "Hôm nay mình đã góp bao nhiêu?" }
       : { label: "💬 Đã góp tháng này", value: "Tháng này mình đã góp bao nhiêu?" },
     { label: "🧾 Chi phí", value: "chi phí" },
-    { label: "📅 Lịch góp", value: "lịch đóng" },
-    ...(left > 0 ? [{ label: "📈 Dự báo", value: "dự báo tiến độ" }] : []),
-    ...(left > 0 ? [{ label: "🔁 Dời kỳ góp", value: "Tháng này đóng ít, tháng sau bù được không?" }] : []),
+    ...(dated ? [{ label: "📅 Lịch góp", value: "lịch đóng" }] : []),
+    ...(dated && left > 0 ? [{ label: "📈 Dự báo", value: "dự báo tiến độ" }] : []),
+    ...(dated && left > 0 ? [{ label: "🔁 Dời kỳ góp", value: "Tháng này đóng ít, tháng sau bù được không?" }] : []),
     { label: "✏️ Sửa thông tin", value: "__edit" },
     { label: "🏨 Tư vấn khách sạn", value: "__advice:start" },
     { label: "💬 Tâm sự", value: "__talk" },
