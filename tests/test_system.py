@@ -30,7 +30,7 @@ def test_sua_lich_va_chi_phi_bang_loi(app):
     c = app.new_user("sysvn", WORKER); p = c.p; c.js("SongVN.choose('sapa')"); tab(c, "chat")
     c.say("bỏ Bản Cát Cát"); tab(c, "explore"); assert "Bản Cát Cát" not in p.inner_text("#exploreBody .plan-summary"); tab(c, "chat")
     c.say("thêm Bản Cát Cát vào lịch"); tab(c, "explore"); assert "Bản Cát Cát" in p.inner_text("#exploreBody .plan-summary"); tab(c, "chat")
-    c.say("khách sạn 400k một đêm"); assert c.js("computePlan(U()).stayTotal") == 800000; everywhere(c)
+    c.say("khách sạn 400k một đêm"); c.tap("mỗi người"); assert c.js("computePlan(U()).stayTotal") == 800000; everywhere(c)
     c.say("nhóm mình 5 người"); assert c.js("P().people") == 5
     # Câu hỏi và ghi tiền không bị hiểu thành lệnh sửa
     for t in ("đi 5 ngày có nhiều quá không?", "đi 4 ngày hết bao nhiêu?", "còn 20 ngày nữa là đi rồi", "ăn gì ngon", "góp 200k"):
