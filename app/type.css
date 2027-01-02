@@ -40,6 +40,9 @@ body { font-family:var(--font); }
 .panel :is(p,.hint,.season-note,.season-sum), .bubble { text-wrap:pretty; }
 .panel :is(p,.hint,.season-sum):not(.vn-say) { max-width:var(--measure); }
 
+/* Chữ nhỏ không khai báo cỡ riêng: không bao giờ dưới 12px dù lồng nhiều lớp */
+small { font-size:max(var(--fs-xs),.833em); }
+
 /* ---- Khung mục ---- */
 .app > .panel { scrollbar-width:thin; }
 #profileBody, #adminBody { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--layout-gap); align-content:start; }
@@ -66,6 +69,10 @@ details.card > summary, .plan-side .card details > summary, .plan-side .plan-opt
 .team-head small { letter-spacing:.01em; }
 .code-box b { white-space:nowrap; }
 .item-img:not(.thumb) .no-photo { font-size:var(--fs-md); }
+
+/* Khám phá: nút "Hỏi …" nằm trong một thanh riêng có vạch ngăn, nội dung cuộn phía trên chứ không chui xuống dưới nút */
+.discovery-dock { margin-top:0; padding:6px 5px; border-top:1px solid var(--layout-line); }
+.discovery-scroll { padding-bottom:var(--sp-5); scroll-padding-block:72px var(--sp-4); }
 
 /* ---- Điện thoại và máy tính bảng ---- */
 @media (max-width:999px) {
@@ -132,6 +139,7 @@ details.card > summary, .plan-side .card details > summary, .plan-side .plan-opt
   .settings { max-width:720px; }
   #updateCard { width:100%; max-width:720px; margin-inline:auto; }
   #menu .discovery-hero { min-height:132px; }
+  #vxHead .vn-cover { min-height:clamp(150px,24vh,240px); } /* để ô tìm và bộ lọc hiện ngay màn hình đầu */
   .discovery-tools { grid-template-columns:minmax(300px,460px) minmax(0,1fr); align-items:end; column-gap:var(--sp-4); }
   #profileBody:has(> .profile-card + .profile-card) { grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start; }
   #chat .messages { padding-inline:clamp(16px,2.4vw,32px); }

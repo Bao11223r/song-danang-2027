@@ -718,6 +718,7 @@ html[data-guide][data-theme=dark] .vt-year i{background:oklch(from #1a2a30 l cal
 html[data-guide][data-theme=dark] .vt-year .on{background:oklch(from #007878 l calc(c*1.25) var(--gh))}
 html[data-guide][data-theme=dark] .vt-look{border:1px solid oklch(from #314549 l calc(c*1.25) var(--gh));background:oklch(from #112126 l calc(c*1.25) var(--gh));color:oklch(from #99d1dc l calc(c*1.25) var(--gh))}
 html[data-guide][data-theme=dark] details.card > summary,html[data-guide][data-theme=dark] .plan-side .card details > summary,html[data-guide][data-theme=dark] .plan-side .plan-options > summary{background:none;box-shadow:none}
+html[data-guide][data-theme=dark] .discovery-dock{border-top:1px solid var(--layout-line)}
 html[data-guide][data-theme=dark] .vn-say b{color:color-mix(in oklab,var(--guide) 50%,#fff)}
 html[data-guide][data-theme=dark]{background:#08151c}
 html[data-guide][data-theme=dark] #chat .messages{background:oklch(from #0b1a21 l calc(c*1.25) var(--gh))}
