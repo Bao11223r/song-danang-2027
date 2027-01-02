@@ -367,7 +367,7 @@ const Team = (() => {
     for (let i = 0; i < 6; i++) {
       const code = Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => CODE_CHARS[b % CODE_CHARS.length]).join("");
       try {
-        await Cloud.db.set("groups/" + code, { name, size: kind === "couple" ? 2 : size || null, kind: kind === "couple" ? "couple" : "friends", ownerUid: Cloud.uid(), ownerName: P().name || Cloud.alias(), createdAt: Date.now(), lastDigest: "", trip: P().trip || "danang" }, { mustNotExist: true });
+        await Cloud.db.set("groups/" + code, { name, size: kind === "couple" ? 2 : size || null, kind: kind === "couple" ? "couple" : "friends", ownerUid: Cloud.uid(), ownerName: P().name || Cloud.alias(), createdAt: Date.now(), lastDigest: "", trip: P().trip || "danang", start: P().departDate || null, end: P().returnDate || null }, { mustNotExist: true });
         U().group = { code, name, leader: true };
         U().role = "admin";
         saveDb();
@@ -386,6 +386,7 @@ const Team = (() => {
     const group = await Cloud.db.get("groups/" + code);
     if (!group) throw Error("Không tìm thấy nhóm có mã " + code + ". Bạn kiểm tra lại với trưởng nhóm nhé.");
     await SongVN.forGroup(group.trip || "danang"); // mỗi chuyến một nhóm: mã của nơi nào thì vào đúng chuyến đó
+    if (group.start && group.end && !P().departDate) { P().departDate = group.start; P().returnDate = group.end; } // ngày cả nhóm đã chốt
     if (group.approval && group.ownerUid !== Cloud.uid()) {
       const ok = await Cloud.db.get(`groups/${code}/approved/${Cloud.uid()}`).catch(() => null);
       if (!ok) {
@@ -811,7 +812,7 @@ const Team = (() => {
             <small class="hint">Thành viên sẽ thấy tên, số tiền đã góp và tiến độ của bạn.</small><p class="team-err" id="joinErr"></p></div>
           <div class="card"><h3>👑 Tạo nhóm</h3><p>Lấy mã mời và theo dõi tiến độ góp.</p>
             <form id="createForm" class="inline-form"><input id="groupName" maxlength="40" placeholder="Tên nhóm, VD: Đà Nẵng hè 2027" /><input id="groupSize" type="number" min="1" max="100" placeholder="Số người" /><select id="groupKind"><option value="friends">👥 Nhóm bạn bè</option><option value="couple">💑 Cặp đôi (2 người)</option></select><button>Tạo nhóm</button></form><p class="team-err" id="createErr"></p></div>
-        </div>${legacy()}`;
+        </div>${typeof VoteApp !== "undefined" ? VoteApp.card() : ""}${legacy()}`;
       $("#joinForm").onsubmit = async (e) => { e.preventDefault(); const err = $("#joinErr"); err.textContent = "Đang vào nhóm…";
         try { const r = await join($("#joinCode").value); err.textContent = ""; bot(joinText(r)); } catch (x) { err.textContent = x.message; } };
       $("#createForm").onsubmit = async (e) => { e.preventDefault(); const err = $("#createErr"), name = $("#groupName").value.trim(), size = +$("#groupSize").value || null, kind = $("#groupKind").value;

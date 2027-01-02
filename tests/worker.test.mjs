@@ -19,6 +19,8 @@ test("Token hợp lệ thì nhận, sai project / hết hạn / sửa nội dung
   assert.equal(await verifyFirebaseToken(await token(), "song-danang", undefined, getKey), "u1");
   assert.equal(await verifyFirebaseToken(await token({ aud: "khac" }), "song-danang", undefined, getKey), null);
   assert.equal(await verifyFirebaseToken(await token({ exp: 1 }), "song-danang", undefined, getKey), null);
+  assert.equal(await verifyFirebaseToken(await token({ firebase: { sign_in_provider: "anonymous" } }), "song-danang", undefined, getKey), null);
+  assert.equal(await verifyFirebaseToken(await token({ firebase: { sign_in_provider: "password" } }), "song-danang", undefined, getKey), "u1");
   const t = (await token()).split(".");
   t[1] = enc({ aud: "song-danang", iss: "https://securetoken.google.com/song-danang", sub: "hacker", iat: 0, exp: 9e9 });
   assert.equal(await verifyFirebaseToken(t.join("."), "song-danang", undefined, getKey), null);

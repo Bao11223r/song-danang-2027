@@ -12,6 +12,8 @@ def handler(route):
     if req.method=="OPTIONS": return route.fulfill(status=204,headers=H,body="")
     if "accounts:signUp" in url:
         b=json.loads(req.post_data)
+        if "email" not in b:
+            uid="guest"+uuid.uuid4().hex[:15]; return J(route,200,{"localId":uid,"idToken":"tok-"+uid,"refreshToken":"r-"+uid,"expiresIn":"3600"})
         if b["email"] in USERS: return J(route,400,{"error":{"message":"EMAIL_EXISTS"}})
         uid=uuid.uuid4().hex[:20]; USERS[b["email"]]=(b["password"],uid)
         return J(route,200,{"localId":uid,"idToken":"tok-"+uid,"refreshToken":"r-"+uid,"expiresIn":"3600"})

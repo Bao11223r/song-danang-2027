@@ -35,6 +35,8 @@ const Cloud = (() => {
     const j = await call(AUTH + "signUp?key=" + KEY, { email: email(alias), password: await authKey(alias, pass), returnSecureToken: true });
     return keep(alias, j);
   }
+  // Khách vào bình chọn bằng link: phiên ẩn danh, không có tên đăng nhập hay hồ sơ (firestore.rules chỉ cho dùng polls)
+  async function guest() { return keep(null, await call(AUTH + "signUp?key=" + KEY, { returnSecureToken: true })); }
   async function token() {
     if (!s) throw new CloudError("NO_SESSION");
     if (Date.now() > s.exp) {
@@ -136,7 +138,7 @@ const Cloud = (() => {
       return rec && rec.pass === h && d.name === name ? rec : null;
     } catch { return null; }
   }
-  return { idToken: token, signIn, signUp, pull, push, db, legacy, changeAuth, recoveryGet, recoverySet, recoveryDel, resume, onSession: (f) => { onSession = f; }, session: () => s && { uid: s.uid, refreshToken: s.refreshToken }, uid: () => s && s.uid, alias: () => s && s.alias, active: () => !!s, signOut: () => { s = null; }, CloudError };
+  return { idToken: token, signIn, signUp, guest, pull, push, db, legacy, changeAuth, recoveryGet, recoverySet, recoveryDel, resume, onSession: (f) => { onSession = f; }, session: () => s && { uid: s.uid, refreshToken: s.refreshToken }, uid: () => s && s.uid, alias: () => s && s.alias, active: () => !!s, signOut: () => { s = null; }, CloudError };
 })();
 
 /* SongMerge: gộp hai bản hồ sơ cùng sửa từ một bản gốc (base = bản cả hai máy từng thấy), dùng khi hai máy hoặc hai tab cùng sửa.
@@ -230,7 +232,7 @@ const SongMerge = (() => {
   const SPECIAL = {
     contributions: money, expenses: money, plan: map, tiktok: map, edits: map, customPlaces: (b, m, t, c) => list(b, m, t, c, byId("id")),
     feedback: (b, m, t, c) => list(b, m, t, c, byId("at"))?.slice(-50), votes: (b, m, t, c) => bag(b, m, t, c)?.slice(0, 40), wish: bag, watchAck: (b, m, t, c) => bag(b, m, t, c)?.slice(-30),
-    groupSeen: biggest, logins: biggest, hotelNudgeAt: biggest, createdAt: first, group,
+    polls: (b, m, t, c) => list(b, m, t, c, byId("code")), groupSeen: biggest, logins: biggest, hotelNudgeAt: biggest, createdAt: first, group,
     kit: (b, m, t, c) => !isMap(m) || !isMap(t) ? one(b, m, t, c) : { done: map(b?.done, m.done || {}, t.done || {}, c), own: list(b?.own || [], m.own || [], t.own || [], c, byId("id")) },
   };
   function fields(b, m, t, c) {

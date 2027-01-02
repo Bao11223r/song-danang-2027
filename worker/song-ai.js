@@ -36,6 +36,7 @@ export async function verifyFirebaseToken(token, project, now = Date.now() / 100
   let head, body;
   try { head = JSON.parse(new TextDecoder().decode(b64u(parts[0]))); body = JSON.parse(new TextDecoder().decode(b64u(parts[1]))); } catch { return null; }
   if (head.alg !== "RS256" || !head.kid) return null;
+  if (body.firebase?.sign_in_provider === "anonymous") return null; // khách bình chọn bằng link không được dùng lượt AI
   if (body.aud !== project || body.iss !== "https://securetoken.google.com/" + project) return null;
   if (typeof body.sub !== "string" || !body.sub || body.sub.length > 128 || !Number.isFinite(body.exp) || !Number.isFinite(body.iat) || body.exp <= now || body.iat > now + 300 || body.exp <= body.iat) return null;
   try {
