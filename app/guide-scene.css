@@ -3,7 +3,8 @@
 .fund-sea-scene > .gs { position:absolute; inset:0; overflow:hidden; --lit:0; --dim:none; --cloud:#fff; --shine:#fff; --cy:9s; }
 .fund-sea-scene .gs-defs { position:absolute; }
 .fund-sea-scene .gs-l { position:absolute; inset:0; width:100%; height:100%; }
-.fund-sea-scene .gs-strip { width:200%; }
+.fund-sea-scene .gs-strip { width:200%; will-change:transform; }
+.fund-sea-scene .gs-work { will-change:transform; } /* nhân vật nằm lớp riêng: cử động không phải tô lại phong cảnh */
 .fund-sea-scene .gs-a { transform-box:fill-box; transform-origin:var(--o,50% 50%); }
 .fund-sea-scene .gs-dim { filter:var(--dim); }
 .fund-sea-scene .gs-lights, .fund-sea-scene .gs-lit { opacity:var(--lit); }

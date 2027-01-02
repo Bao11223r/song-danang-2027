@@ -619,7 +619,7 @@ html[data-guide][data-theme=dark] .vx-intro{color:oklch(from #b6d7e5 l calc(c*1.
 html[data-guide][data-theme=dark] .vx-facts li{border:1px solid oklch(from #334547 l calc(c*1.25) var(--gh));background:oklch(from #122228 l calc(c*1.25) var(--gh));color:oklch(from #b1d0dd l calc(c*1.25) var(--gh))}
 html[data-guide][data-theme=dark] .vx-facts b{color:oklch(from #b7ddea l calc(c*1.25) var(--gh))}
 html[data-guide][data-theme=dark] .vx-facts:focus-visible,html[data-guide][data-theme=dark] .vx-strip:focus-visible{outline:3px solid oklch(from #0b8fa0 l calc(c*1.25) var(--gh))}
-html[data-guide][data-theme=dark] #menuBody .vx-filters{background:oklch(from #12222899 l calc(c*1.25) var(--gh))}
+html[data-guide][data-theme=dark] #menuBody .vx-filters{background:oklch(from #122228f0 l calc(c*1.25) var(--gh))}
 html[data-guide][data-theme=dark] #menuBody .vx-filters .filter{border:1px solid oklch(from #314549 l calc(c*1.25) var(--gh));background:oklch(from #112126 l calc(c*1.25) var(--gh));color:oklch(from #b2d3e2 l calc(c*1.25) var(--gh))}
 html[data-guide][data-theme=dark] #menuBody .vx-filters .filter.on{border-color:oklch(from #006e6e l calc(c*1.25) var(--gh));background:oklch(from #006e6e l calc(c*1.25) var(--gh));color:#fff}
 html[data-guide][data-theme=dark] .vx-tools button{border:0;background:none;color:oklch(from #b6d7e5 l calc(c*1.25) var(--gh))}

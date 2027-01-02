@@ -218,3 +218,15 @@ def test_tu_tra_gia_tren_web(app):
     tab(c, "menu"); p.wait_for_timeout(500); assert "300.000đ" in p.text_content("#discovery-vn-sapa-f0 .vx-price") and p.locator("#menu .vx-price a, #menu .vx-src").count() == 0
     tab(c, "explore"); p.wait_for_timeout(300); p.locator("#vnLines").scroll_into_view_if_needed(); p.screenshot(path="/tmp/gia.png")
     assert app.errors == []
+
+def test_lam_lai_khao_sat_roi_doi_chuyen_khong_vo_ho_so(app):
+    """Khảo sát là chung, "đã xong" là của từng chuyến: làm lại dở rồi sang chuyến khác từng làm mục Hồ sơ trắng trang."""
+    c = app.new_user("redo1", WORKER); p = c.p; c.js("SongVN.choose('sapa')"); c.js("void delete U().plan['vn-sapa-s0']"); keep = c.js("Object.keys(U().plan).length")
+    c.js("SongVN.choose('danang')"); c.js("(()=>{switchTab('chat');redoSurvey()})()"); c.js("SongVN.choose('sapa')"); p.wait_for_timeout(300)
+    for t in ("profile", "overview", "explore", "menu", "admin"): c.js(f"switchTab('{t}')"); p.wait_for_timeout(80)
+    assert app.errors == [] and not c.js("P().onboarded") and c.js("Object.keys(U().plan).length") == keep  # lựa chọn của chuyến vẫn còn
+
+def test_doi_noi_xuat_phat_o_chuyen_da_nang(app):
+    c = app.new_user("from1", WORKER); c.js("(()=>{switchTab('chat');startEdit('from')})()"); c.p.wait_for_timeout(300)
+    assert "Bạn đi Đà Nẵng từ đâu?" in c.bubbles()[-1]["t"]; c.tap("TP. Hồ Chí Minh"); c.p.wait_for_timeout(300)
+    assert "Từ TP. Hồ Chí Minh đi Đà Nẵng" in c.bubbles()[-1]["t"]; c.tap("Máy bay"); assert c.js("P().from") == "hcm" and c.js("P().travel") == "plane" and app.errors == []

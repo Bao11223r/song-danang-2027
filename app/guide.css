@@ -734,7 +734,7 @@ html[data-guide]:not([data-theme=dark]){--layout-gap:12px;--layout-surface:#faff
 :where(html[data-guide]:not([data-theme=dark])) .vx-facts li{border:1px solid oklch(from #d3e8eb l calc(c*1.25) var(--gh));background:#f4fbfb;color:oklch(from #2c4f5d l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .vx-facts b{color:oklch(from #0c3c49 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .vx-facts:focus-visible,:where(html[data-guide]:not([data-theme=dark])) .vx-strip:focus-visible{outline:3px solid oklch(from #0b8fa0 l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) #menuBody .vx-filters{background:#f4fbfc99}
+:where(html[data-guide]:not([data-theme=dark])) #menuBody .vx-filters{background:#f4fbfcf0}
 :where(html[data-guide]:not([data-theme=dark])) #menuBody .vx-filters .filter{border:1px solid oklch(from #c8e0e5 l calc(c*1.25) var(--gh));background:#fff;color:oklch(from #234a59 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) #menuBody .vx-filters .filter.on{border-color:oklch(from #006e6e l calc(c*1.25) var(--gh));background:oklch(from #006e6e l calc(c*1.25) var(--gh));color:#fff}
 :where(html[data-guide]:not([data-theme=dark])) .vx-tools button{border:0;background:none;color:oklch(from #1d4352 l calc(c*1.25) var(--gh))}
