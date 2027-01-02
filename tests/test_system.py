@@ -58,7 +58,7 @@ def test_ai_hieu_he_thong_va_de_xuat_viec(app):
 
 def test_doi_chuyen_la_doi_giao_dien_ngay(app):
     c = app.new_user("sysgo", WORKER); p = c.p
-    color = lambda: c.js("getComputedStyle(document.querySelector('#composer button[type=submit]')).backgroundColor")
+    color = lambda: c.js("getComputedStyle(document.querySelector('.app > .tabs')).backgroundColor")
     sea = color(); c.say("góp 300k"); c.say("__yes")
     c.say("chuyển sang Sa Pa"); p.wait_for_timeout(600); assert c.js("P().trip") == "sapa" and p.is_visible("#chat") and "Sa Pa" in p.inner_text(".trip-tag") and color() != sea
     n = p.locator("#messages .msg.bot").count(); p.wait_for_timeout(1200); assert p.locator("#messages .msg.bot").count() == n  # không có câu trả lời lạc từ nhân vật cũ
@@ -72,7 +72,7 @@ def test_doi_chuyen_la_doi_giao_dien_ngay(app):
     # Đang dở việc ghi tiền mà muốn chuyển: chuyển luôn, không ghi nhầm
     c.say("góp 100k"); c.say("chuyển sang Huế"); assert c.js("[P().trip,paid(U()),flow]") == ["hue", 0, None]
     c.say("quay lại Sa Pa"); assert c.js("paid(U())") == 0
-    for w in (360, 1366): p.set_viewport_size({"width": w, "height": 800}); assert p.is_visible("#goAnywhere") and c.js("document.documentElement.scrollWidth<=innerWidth")
+    for w in (360, 1366): p.set_viewport_size({"width": w, "height": 800}); assert p.is_visible("#goAnywhere" if w < 1000 else "#tripPick") and c.js("document.documentElement.scrollWidth<=innerWidth")
     assert app.errors == []
 
 def test_man_chu_du_tuong_phan_voi_moi_mau(app):

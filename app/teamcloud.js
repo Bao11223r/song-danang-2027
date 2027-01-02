@@ -13,7 +13,7 @@ const Team = (() => {
   // Tin nhắn trên máy chủ ai trong nhóm cũng ghi được, nên luôn coi là chữ thường:
   // tin của người dùng hiện y nguyên chữ, tin của Sóng chỉ giữ lại in đậm và xuống dòng.
   const safeBot = (s) => esc(String(s || "").replace(/\s*\[\[(kind|ms|calm):\w+\]\]/g, "")).replace(/&lt;(\/?)b&gt;/g, "<$1b>").replace(/&lt;br\s*\/?&gt;/g, "<br>");
-  const safeText = (x) => x.kind === "user" ? Peace.mask(esc(String(x.text || ""))).replace(/\n/g, "<br>") : safeBot(x.text);
+  const safeText = (x) => x.kind === "user" ? Peace.mask(esc(String(x.text || ""))).replace(/\n/g, "<br>") : safeBot(String(x.text || "").replace(/<\/?small>/g, "")); // tin cũ còn thẻ small
   // Nhóm cặp đôi: Sóng nói chuyện ngọt ngào, lãng mạn hơn
   /* Bạn bè hay cặp đôi: nhóm tạo mới thì đã chọn sẵn; nhóm cũ thì Sóng đoán theo tên nhóm và số người,
      đoán không ra thì hỏi một trong hai người. Câu trả lời được gửi vào chat (kèm dấu [[kind:…]] ẩn) để máy người kia cũng biết. */
@@ -578,7 +578,7 @@ const Team = (() => {
     lastPaid = now;
     if (added > 0 && P().onboarded) {
       const fund = computePlan(u).fund;
-      await post(Tone.say((couple() ? "couple" : "friends"), now >= fund ? "paidFull" : "pay", { me: P().name, amt: fmt(added), pct: pct(now, fund), partner: partnerOf(Cloud.uid()) }) + (now >= fund ? "" : couple() ? " <small>(chờ người giữ quỹ xác nhận)</small>" : " <small>(chờ trưởng nhóm duyệt)</small>"), "auto").catch(() => {});
+      await post(Tone.say((couple() ? "couple" : "friends"), now >= fund ? "paidFull" : "pay", { me: P().name, amt: fmt(added), pct: pct(now, fund), partner: partnerOf(Cloud.uid()) }) + (now >= fund ? "" : couple() ? " (chờ người giữ quỹ xác nhận)" : " (chờ trưởng nhóm duyệt)"), "auto").catch(() => {});
 
 
 
