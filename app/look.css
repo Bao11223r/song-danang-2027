@@ -1,0 +1,146 @@
+/* Giao diện chung (look.js): thanh bên tối, tiêu đề lớn, ảnh bìa là cảnh của nhân vật, thẻ số liệu đè mép ảnh, nút chính màu cam đỏ.
+   Dùng biến --n-* ở native.css nên tự đúng sáng, tối và màu nhân vật. build-dark.py và build-guide-theme.py bỏ qua tệp này.
+   :not(#x) chỉ để thắng các luật cũ có độ ưu tiên cao. */
+@font-face { font-family:"Anton"; src:url(fonts/anton-vi.woff2) format("woff2"); font-display:swap; }
+html { --disp:"Anton","Arial Narrow","Be Vietnam Pro",sans-serif; --side:oklch(.285 .05 var(--n-hue)); --side2:oklch(.35 .055 var(--n-hue)); --deep:oklch(.44 .088 var(--n-hue)); --hot:#d1412a; --hot2:#b8341f; --sand:#f4e3c1; --page:oklch(.975 .012 var(--n-hue)); --mute:color-mix(in oklab,var(--n-ink) 76%,var(--n-sheet)); --band:oklch(.87 .07 var(--n-hue)); --lift:0 10px 26px oklch(.3 .05 var(--n-hue)/.09); }
+html[data-theme=dark] { --page:oklch(.17 .022 var(--n-hue)); --side:oklch(.21 .035 var(--n-hue)); --side2:oklch(.27 .04 var(--n-hue)); --deep:oklch(.33 .065 var(--n-hue)); --band:oklch(.3 .06 var(--n-hue)); --lift:0 10px 26px #0005; }
+body:has(> .app:not([inert])) { background:var(--page)!important; }
+
+/* ---------- chữ và nút ---------- */
+#pageHead strong, .ov-name strong, .ov-stat > strong, .app .ov-next h3, .app .ov-tip h3, #overview .fund-sea-paid.fund-sea-paid, #overview .ov-fund .fund-tank b, .app .nav-brand span, #explore .day-head > b, #adminBody :is(.team-grid,.team-extra) > .card > h3, #adminBody .team-head h3, .app .profile-card > h3:not(#x), #journey h1, #vxHead .vn-cover h2 { font-family:var(--disp); font-weight:400; letter-spacing:.01em; line-height:1.42; }
+#pageHead strong, .ov-name strong, .ov-stat > strong, .ov-next h3, .ov-tip h3, .nav-brand span, #journey h1 { text-transform:uppercase; }
+.app :is(.fund-sea-pay,#composer button[type=submit],.trip-continue,#tripDatesForm button[type=submit],#joinForm button,#createForm button):not(#x) { border:0; border-radius:99px; background:var(--hot); color:#fff; font-weight:700; box-shadow:0 8px 18px #d1412a38; transition:background .15s,transform .15s; }
+.app :is(.fund-sea-pay,#composer button[type=submit],.trip-continue,#tripDatesForm button[type=submit]):not(#x):hover { background:var(--hot2); transform:translateY(-1px); }
+
+/* ---------- đầu mỗi mục ---------- */
+#pageHead { display:none; }
+.app[data-tab]:not([data-tab=journey],[data-tab=overview],[data-tab=""]) > .hero #pageHead { display:flex; align-items:flex-end; gap:14px; flex:1; min-width:0; }
+#pageHead > div { flex:1; min-width:0; } #pageHead small { display:block; color:var(--mute); font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+#pageHead strong { display:block; color:var(--n-ink); font-size:clamp(30px,4.4vw,50px); } #pageHead p { margin:0; color:var(--mute); font-size:14px; }
+.ph-pal, .ov-pal, .tp-pal { display:block; flex:none; } .ph-pal, .ov-pal { cursor:pointer; } .ph-pal { width:clamp(74px,9vw,118px); } .actor.is-poked { animation:lk-poke .62s cubic-bezier(.3,1.5,.5,1) 2; }
+@keyframes lk-poke { 30% { transform:translateY(-12px) rotate(-6deg) scale(1.06); } 60% { transform:translateY(0) rotate(5deg) scale(1.04,.95); } }
+.app[data-tab]:not([data-tab=journey],[data-tab=""]) > .hero :is(#mascot,#heroTitle,.trip-tag,.countdown,.progress,.progress-label:not([data-warn])) { display:none; }
+.app[data-tab]:not([data-tab=journey],[data-tab=""]) > .hero { border:0; background:none; box-shadow:none; }
+.app > .hero :is(#goAnywhere,.logout):not(#x) { min-height:36px; margin:0; padding:6px 13px; border:1px solid var(--n-line); border-radius:99px; background:var(--n-sheet); color:var(--n-ink); font-size:13px; font-weight:600; }
+.app[data-tab]:not([data-tab=journey],[data-tab=""]) > .hero .hero-text { order:2; flex:none; align-self:flex-start; width:auto; } .app[data-tab] > .hero .hero-top { display:flex; gap:6px; }
+/* Tổng quan: ảnh bìa lên sát đầu trang, hai nút nằm trên ảnh */
+.app[data-tab=overview] { position:relative; }
+.app[data-tab=overview] > .hero.hero { position:absolute; z-index:6; width:auto; min-height:0; margin:0; padding:0; pointer-events:none; } .app[data-tab=overview] > .hero .hero-text { pointer-events:auto; }
+.app[data-tab=overview] > .hero :is(#goAnywhere,.logout):not(#x) { border-color:#ffffff59; background:#0a1f3a8f; color:#fff; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); }
+
+/* ---------- ảnh bìa ---------- */
+#overview .board .fund-sea.fund-sea { display:block; padding:0; border:0; border-radius:0; background:none; box-shadow:none; overflow:visible; color:var(--n-ink); }
+.ov-hero { position:relative; height:400px; border-radius:26px; overflow:hidden; background:var(--deep); isolation:isolate; }
+.ov-hero .fund-sea-scene.fund-sea-scene { position:absolute; inset:0; width:auto; height:auto; aspect-ratio:auto; border-radius:0; cursor:pointer; scale:-1 1; } /* lật ngang: nhân vật đứng bên phải, chữ bên trái */
+.ov-hero :is(.ga-say,.fund-sea-dream,.fund-sea-payday,.fund-sea-party-caption) { scale:-1 1; } .ov-hero .gs text { transform-box:fill-box; transform-origin:50% 50%; scale:-1 1; }
+.ov-hero::after { content:""; position:absolute; inset:0; z-index:1; pointer-events:none; background:linear-gradient(90deg,#04182dc4,#04182d5c 38%,#04182d00 62%),linear-gradient(0deg,#04182d73,#0000 36%); }
+.ov-hero .ga-say { right:auto; left:31%; top:13%; border-radius:16px 16px 16px 4px; transform-origin:0 100%; } .ov-hero .fund-sea-dream { top:16%; }
+#overview .board .beach-hero.beach-hero { position:relative; z-index:3; align-self:start; height:auto; min-height:0; margin:0; padding:30px 0 0 36px; border:0; border-radius:0; background:none; box-shadow:none; overflow:visible; pointer-events:none; max-width:min(660px,66%); }
+#overview .beach-hero::before, #overview .beach-hero::after, #overview .beach-hero > :not(.hero-copy) { display:none!important; }
+#overview .beach-hero .hero-copy { position:static; display:flex; flex-wrap:wrap; gap:0 9px; padding:0; color:#fff; text-shadow:0 2px 14px #03152b99; }
+#overview .beach-hero .hero-copy > span { display:none; } #overview .beach-hero .hero-copy > b:not(#x) { order:1; color:#ffd59a; font-size:14px; font-weight:700; letter-spacing:.03em; }
+#overview .beach-hero .ov-name { order:2; flex:1 0 100%; }
+#overview .ov-name strong:not(#x) { display:block; margin:-4px 0 -10px -2px; color:#fff; font-size:clamp(54px,7vw,100px); text-wrap:balance; } .ov-name p { margin:0; font-size:16px; font-weight:500; max-width:38ch!important; }
+
+/* ---------- số liệu ---------- */
+#overview .fund-sea .fund-sea-content.fund-sea-content { display:block; padding:0; background:none; color:var(--n-ink); }
+.ov-stats { position:relative; z-index:3; display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr); margin:-84px 26px 0; border-radius:22px; background:var(--n-sheet); box-shadow:0 16px 38px oklch(.3 .05 var(--n-hue)/.17); }
+.ov-stats > * { min-width:0; padding:20px 24px; } .ov-stats > * + * { border-left:1px solid var(--n-line); }
+.ov-fund { display:flex; gap:18px; align-items:center; }
+#overview .ov-fund .fund-tank { position:static; flex:none; display:grid; place-items:center; width:104px; height:104px; margin:0; border:0; border-radius:50%; overflow:visible; background:radial-gradient(closest-side,var(--n-sheet) 77%,#0000 78%),conic-gradient(var(--hot) var(--fill,0%),var(--n-soft) 0); box-shadow:none; animation:none; }
+#overview .ov-fund .fund-tank .water { display:none; } #overview .ov-fund .fund-tank b { position:static; inset:auto; transform:none; color:var(--n-ink); font-size:26px; text-shadow:none; }
+#overview .ov-fund .fundcopy { flex:1; width:auto; min-width:0; } #overview .ov-fund .fundcopy > * { margin-block:0; }
+#overview .fund-sea-title { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; } #overview .fund-sea .fund-sea-title h2 { margin:0; color:var(--mute); font-size:13px; font-weight:700; } #overview .fund-sea .pill { padding:2px 9px; border-radius:99px; background:var(--sand); color:#5b4414; font-size:12px; }
+#overview .fund-sea-balance { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 7px; margin:0; cursor:pointer; } #overview .fund-sea-paid.fund-sea-paid { margin:0; color:var(--n-ink); font-size:33px; text-shadow:none; } #overview .fund-sea .fund-sea-total { margin:0; color:var(--mute); font-size:14px; text-decoration-color:currentColor; }
+#overview .fund-sea .fund-sea-estimate { display:block; color:var(--mute); } #overview .fund-sea progress { display:none; }
+.ov-stat > small, .ov-next > small, .ov-tip > small { display:block; color:var(--mute); font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+#overview .ov-stat > strong:not(#x) { display:block; margin:0; color:var(--n-ink); font-size:40px; } .ov-stat > strong i { color:var(--mute); font-size:20px; font-style:normal; } #overview .ov-stat > strong.is-text:not(#x) { font-size:26px; } .ov-stat p { margin:0; color:var(--mute); font-size:14px; }
+.ov-seg { display:flex; gap:6px; margin-top:7px; } .ov-seg b { flex:1; height:7px; border-radius:9px; background:var(--n-soft); } .ov-seg .on { background:var(--n-main); }
+#overview .ov-stat button:not(#x) { min-height:38px; margin-top:4px; padding:6px 14px; border:2px solid var(--n-main); border-radius:99px; background:none; color:var(--n-main); font-size:13.5px; font-weight:700; }
+
+/* ---------- việc tiếp theo và thẻ nhắc ---------- */
+.ov-row { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:var(--layout-gap); margin-top:var(--layout-gap); }
+.ov-next { padding:18px 22px 10px; border:1px solid var(--n-line); border-radius:22px; background:var(--n-sheet); box-shadow:var(--lift); }
+.app .ov-next h3:not(#x), .app .ov-tip h3:not(#x) { margin:0; color:inherit; font-size:25px; }
+#overview .ov-next button:not(#x) { display:flex; align-items:center; gap:12px; width:100%; min-height:45px; margin:0; padding:8px 0; border:0; border-top:1px solid var(--n-line); border-radius:0; background:none; color:var(--n-ink); font-size:14.5px; font-weight:600; text-align:left; box-shadow:none; } .ov-next button i { flex:none; width:12px; height:12px; border:2.5px solid var(--n-main); border-radius:50%; } .ov-next button span { margin-left:auto; color:var(--mute); font-size:20px; } #overview .ov-next button:not(#x):hover { color:var(--n-main); }
+.ov-deep { position:relative; display:flex; flex-direction:column; min-height:212px; padding:18px 22px; border-radius:22px; overflow:hidden; background:var(--deep); color:#fff; box-shadow:var(--lift); }
+.ov-tip { max-width:calc(100% - 138px); } .ov-deep .ov-tip > small { color:#ffffffd9; } .ov-tip p { margin:2px 0 8px; font-size:14.5px; line-height:1.45; }
+.ov-pal { position:absolute; right:14px; bottom:10px; width:136px; } .ov-pal .actor { filter:drop-shadow(0 6px 8px #0003); }
+#overview .fund-sea .fund-sea-target.fund-sea-target { position:static; margin:0 0 10px; } #overview .fund-sea .fund-sea-target-label.fund-sea-target-label { display:inline-flex; align-items:baseline; gap:8px; width:auto; min-width:0; padding:5px 12px; border:0; border-radius:10px; background:#ffffff24; box-shadow:none; color:#fff; } #overview .fund-sea-target-label > span { margin:0; color:#fffffff0; font-size:13px; } #overview .fund-sea .fund-sea-value { font-size:17px; color:#fff; text-shadow:none; }
+#overview .fund-sea .fund-sea-actions.fund-sea-actions { display:flex; flex-wrap:wrap; justify-content:flex-start; gap:8px; margin-top:auto; max-width:calc(100% - 132px); } #overview .fund-sea .fund-sea-actions button:not(.fund-sea-pay):not(#x) { min-height:40px; padding:8px 14px; border:0; border-radius:99px; background:#ffffff2b; color:#fff; font-size:13px; font-weight:600; }
+#overview .fund-sea .fund-ledger.fund-ledger { margin-top:var(--layout-gap); border:1px solid var(--n-line); border-radius:18px; background:var(--n-sheet); color:var(--n-ink); }
+#overview .kit-card { display:none; }
+
+/* ---------- đội AI ---------- */
+#squad { order:-1; grid-column:1/-1; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px; }
+#overview #squad button:not(#x) { display:flex; align-items:center; gap:8px; min-width:0; min-height:70px; margin:0; padding:6px 10px; border:1px solid var(--n-line); border-radius:18px; background:var(--n-sheet); color:var(--n-ink); text-align:left; box-shadow:none; transition:transform .16s,border-color .16s; } #overview #squad button.on:not(#x) { border:2px solid var(--n-main); background:var(--n-soft); } #overview #squad button:not(#x):hover { transform:translateY(-3px); border-color:var(--n-main); }
+#squad .actor { flex:none; width:58px; } #squad span > b { display:block; font-size:15px; line-height:1.3; } #squad small { display:block; color:var(--mute); font-size:12px; line-height:1.3; } #squad button > span:last-child { min-width:0; }
+
+/* ---------- lưới Tổng quan ---------- */
+#overview.active:has(.beach-hero):not(#x) { grid-template-columns:repeat(12,minmax(0,1fr)); grid-template-rows:none; gap:var(--layout-gap); }
+#overview.active:has(.beach-hero) .board :is(.beach-hero,.fund-sea):not(#x) { grid-area:1/1/2/-1; } #overview.active:has(.trip-card) .board :is(.beach-hero,.fund-sea):not(#x):not(#y) { grid-area:2/1/3/-1; } #overview.active .board .trip-card:not(#x) { grid-area:1/1/2/-1; }
+#overview.active:has(.beach-hero) .trip-dates:not(#x) { grid-area:auto/span 12; order:0; margin:0; border:1px solid var(--n-line); border-radius:22px; }
+#overview.active .overview-details > article:not(.fund-sea,.trip-card):not(#x) { grid-column:span 12; }
+
+/* ---------- Kế hoạch và Nhóm: dải màu đầu trang, tab viên thuốc, lịch theo mốc giờ ---------- */
+body:has(> .app:is([data-tab=explore],[data-tab=admin]):not([inert]))::before { content:""; position:fixed; inset:0 0 auto; height:290px; z-index:0; pointer-events:none; background:radial-gradient(60% 46px at 22% 100%,var(--page) 98%,#0000),radial-gradient(62% 64px at 82% 100%,var(--page) 98%,#0000),linear-gradient(var(--band),color-mix(in oklab,var(--band) 45%,var(--page))); }
+body > .app { position:relative; z-index:1; }
+#kitNav.seg, #teamNav { box-sizing:border-box; flex:none; width:100%; display:flex; gap:4px; padding:5px; border:0; border-radius:99px; background:color-mix(in srgb,var(--n-sheet) 74%,#0000); } #kitNav[hidden] { display:none!important; } #teamNav { position:sticky; top:0; z-index:5; margin-bottom:var(--layout-gap); overflow-x:auto; scrollbar-width:none; background:var(--n-sheet); box-shadow:var(--lift); }
+#kitNav.seg button, #teamNav button { flex:1 0 auto; min-height:44px; padding:8px 14px; border:0; border-radius:99px; background:none; color:var(--n-main); font:inherit; font-size:14px; font-weight:700; white-space:nowrap; box-shadow:none; cursor:pointer; } #kitNav.seg button[aria-pressed=true]:not(#x), #teamNav button[aria-current] { background:var(--deep); color:#fff; }
+#explore .day.day { padding:18px 22px 10px; border:1px solid var(--n-line); border-radius:22px; background:var(--n-sheet); box-shadow:var(--lift); } #explore .day-head.day-head { border:0; } #explore .day-head > b { color:var(--n-ink); font-size:23px; } #explore .day-head .day-total { color:var(--n-main); font-size:16px; font-weight:700; }
+#explore .day-route { padding-bottom:6px; } #explore .plan-summary .slot.slot { position:relative; display:grid; grid-template-columns:52px minmax(0,1fr) auto; gap:2px 14px; margin:0 0 0 7px; padding:9px 0 9px 22px; border:0; border-left:3px solid var(--n-line); } #explore .slot::before { content:""; position:absolute; left:-9.5px; top:13px; width:16px; height:16px; border:3px solid var(--n-sheet); border-radius:50%; background:var(--n-main); box-sizing:border-box; }
+#explore .slot .slot-time { color:var(--n-main); font-size:13px; font-weight:700; line-height:1.35; } #explore .plan-summary .slot .item-img.thumb { display:none; } #explore .slot .slot-cost { grid-column:3; font-weight:700; } #explore .slot .slot-body { grid-column:2; }
+#explore .plan-side .vn-lines.vn-lines { display:flex; flex-direction:column; border:0; border-radius:22px; background:var(--n-soft); } #explore .vn-lines .trip-budget-totals { order:-1; margin:0 0 10px; padding:0 0 10px; border:0; border-bottom:1px dashed var(--mute); } #explore .vn-lines > .card-title { order:-2; } #explore .vn-lines .trip-budget-total b { font-size:22px; }
+.app #adminBody .team-head:not(#x) { border:0; border-radius:22px; background:var(--n-soft); color:var(--n-ink); box-shadow:none; } .app #adminBody .team-head :is(h3,small,span,b,p):not(#x) { color:inherit!important; } #adminBody .team-head h3 { font-size:22px; } #adminBody .team-head .bar-wrap { height:10px; background:var(--n-sheet); } #adminBody .bar-wrap i { background:var(--n-main); } #adminBody .team-head :is(.code-box,.members-count) { background:var(--n-sheet); } #adminBody .team-head .my-share { background:color-mix(in srgb,var(--n-sheet) 70%,#0000); } .app #adminBody .team-head :is(#copyCode,.pending-go):not(#x) { border:0; border-radius:99px; background:var(--hot); color:#fff; }
+#adminBody .card { scroll-margin-top:64px; border:1px solid var(--n-line); border-radius:22px; } #adminBody :is(.team-grid,.team-extra) > .card > h3 { font-size:22px; } #adminBody :is(.team-grid,.team-extra) > .card > h3 small { font-family:var(--font); }
+.profile-card { border-radius:22px; }
+
+/* ---------- Trò chuyện ---------- */
+.app[data-trip] > #chat .messages { border:1px solid var(--n-line); border-radius:22px; background:var(--n-sheet); } #chat .msg.user .bubble.bubble { background:var(--deep); color:#fff; border-radius:18px 18px 5px 18px; }
+#railFace { display:grid; justify-items:center; background:linear-gradient(var(--band),var(--n-soft)); } #railFace .actor { width:154px; } #railFace b { font-family:var(--disp); font-weight:400; font-size:22px; line-height:1.4; text-transform:uppercase; }
+
+/* ---------- thanh điều hướng ---------- */
+#tripPick { display:none; }
+.app[data-trip] > .tabs.tabs { border:0; background:var(--side); } .app[data-trip] > .tabs .tab:not(.active):not(#x) { background:none; color:#ffffffde; } .app[data-trip] > .tabs .tab.active:not(#x) { background:#fff; color:oklch(.3 .05 var(--n-hue)); box-shadow:none; } .app > .tabs .tab svg { stroke:currentColor; }
+@media (max-width:999px) {
+  .app[data-trip] > .tabs.tabs { border-radius:26px; padding:6px; box-shadow:0 10px 26px #04182d3d; } .app > .tabs .tab:not([hidden]) { border-radius:19px; }
+  .app[data-tab]:not([data-tab=journey],[data-tab=overview],[data-tab=""]) > .hero { display:flex; align-items:flex-end; gap:8px; padding:6px 6px 8px; } #pageHead p { display:none; }
+  .app[data-tab]:not([data-tab=overview],[data-tab=journey]) > .hero :is(#goAnywhere,.logout):not(#x) { width:38px; min-height:38px; padding:0 0 0 10px; overflow:hidden; text-align:left; white-space:nowrap; font-size:16px; line-height:36px; letter-spacing:12px; } /* chỉ còn biểu tượng */
+  #pageHead small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11px; letter-spacing:.06em; } #pageHead strong { white-space:nowrap; font-size:clamp(25px,7.6vw,32px); margin-block:-3px -5px; } .ph-pal { width:64px; }
+  .app[data-tab=overview] > .hero.hero { top:calc(env(safe-area-inset-top) + 16px); right:20px; left:auto; } .app[data-tab=overview] > .hero .hero-text { transition:opacity .18s; } .app[data-scrolled][data-tab=overview] > .hero .hero-text { opacity:0; visibility:hidden; }
+  .app[data-tab=overview] > .hero :is(#goAnywhere,.logout):not(#x) { min-height:36px; padding:4px 11px; font-size:12.5px; }
+  .ov-hero { height:404px; background:linear-gradient(var(--n-main),var(--deep)); } .ov-hero .fund-sea-scene.fund-sea-scene { inset:auto auto 0 50%; width:1040px; height:344px; margin-left:-716px; -webkit-mask-image:linear-gradient(#0000,#000 20%); mask-image:linear-gradient(#0000,#000 20%); } .ov-hero::after { background:linear-gradient(#04182dad,#04182d1a 52%,#0000 70%); }
+  .ov-hero .ga-say { left:auto; right:58.5%; top:24%; max-width:170px; font-size:13px; border-radius:14px 14px 4px 14px; } .ov-hero .fund-sea-dream { display:none; }
+  #overview .board .beach-hero.beach-hero { max-width:100%; padding:58px 18px 0; } #overview .ov-name strong:not(#x):not(#y) { font-size:clamp(44px,15vw,70px); } .ov-name p { font-size:14.5px; max-width:30ch!important; }
+  .ov-stats { grid-template-columns:1fr 1fr; margin:-96px 10px 0; } .ov-stats > * { padding:13px 15px; } .ov-fund.ov-fund { grid-column:1/-1; border-bottom:1px solid var(--n-line); gap:14px; } .ov-stats > .ov-days { border-left:0; } #overview .ov-fund .fund-tank { width:84px; height:84px; } #overview .ov-fund .fund-tank b { font-size:21px; } #overview .fund-sea-paid.fund-sea-paid { font-size:28px; } #overview .ov-stat > strong:not(#x) { font-size:32px; } .ov-stat > strong i { font-size:16px; } #overview .ov-stat > strong.is-text:not(#x) { font-size:21px; }
+  .ov-row { grid-template-columns:minmax(0,1fr); } .ov-deep { order:-1; }
+  #squad { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; } #overview #squad button:not(#x) { flex-direction:column; gap:0; padding:7px 4px 9px; text-align:center; }
+  #explore .day.day { padding:14px 14px 6px; } #explore .plan-summary .slot.slot { grid-template-columns:46px minmax(0,1fr) auto; gap:2px 9px; padding-left:16px; }
+}
+@media (max-width:359px) { #pageHead strong { font-size:24px; } .ph-pal { display:none; } }
+@media (min-width:600px) and (max-width:999px) { .ov-hero .fund-sea-scene.fund-sea-scene { left:auto; right:0; margin:0; width:max(1040px,100%); } .ov-stats { margin-inline:20px; } .ov-row { grid-template-columns:1fr 1fr; } .ov-deep { order:0; } #squad { grid-template-columns:repeat(6,minmax(0,1fr)); } .ov-hero .ga-say { right:auto; left:31%; } }
+@media (min-width:1000px) {
+  .app.app { max-width:none; gap:0; padding:0; grid-template-columns:252px minmax(0,1fr); }
+  .app[data-trip] > .tabs.tabs { border-radius:0; padding:24px 16px 16px; gap:5px; } .app > .tabs .nav-brand.nav-brand { padding:0 6px 12px; border:0; color:#fff; } .app > .tabs .nav-brand span:not(#x) { color:#fff; font-size:27px; } .app > .tabs .nav-brand img { width:40px; height:40px; border-radius:11px; }
+  .app[data-trip] > .tabs .tab:not([hidden]) { min-height:43px; padding:9px 14px; border-radius:13px; font-size:15px; } .app[data-trip] > .tabs .tab:not(.active):not(#x):hover { background:var(--side2); color:#fff; transform:none; }
+  #tripPick { display:flex; flex:none; align-items:center; gap:8px; margin-bottom:10px; padding:7px 12px 7px 8px; border:1px solid #ffffff26; border-radius:16px; background:var(--side2); color:#fff; font:inherit; text-align:left; cursor:pointer; } #tripPick:hover { border-color:#ffffff66; } #tripPick .tp-pal { width:50px; } #tripPick small { display:block; color:#ffffffbd; font-size:11px; } #tripPick b { display:block; font-size:15.5px; line-height:1.25; } #tripPick i { margin-left:auto; font-style:normal; opacity:.7; }
+  .app > .tabs #deskFoot { flex:none; grid-template-columns:minmax(0,1fr); padding:12px; background:var(--side2); color:#fff; } #deskFoot .dk-bar { background:#ffffff2b; } #deskFoot .dk-bar i { background:#ff8d6b; } #deskFoot kbd { border-color:#ffffff3b; background:#ffffff1a; } #deskFoot .dk-keys { color:#ffffffc9; font-size:12px; }
+  #deskFoot .dk-me { display:flex; align-items:center; gap:10px; min-height:48px; padding:6px 4px 0; border:0; border-top:1px solid #ffffff26; border-radius:0; background:none; color:#fff; } .dk-me > i { display:grid; place-items:center; flex:none; width:36px; height:36px; border-radius:50%; background:var(--sand); color:#3b2c12; font:400 16px/1 var(--disp); } .dk-me > span { min-width:0; } .dk-me small { display:block; overflow:hidden; color:#ffffffbd; font-size:12px; font-weight:400; text-overflow:ellipsis; white-space:nowrap; } .dk-me em { margin-left:auto; font-style:normal; }
+  .app[data-tab]:not([data-tab=journey],[data-tab=overview],[data-tab=""]) > .hero { display:flex; align-items:flex-end; min-height:0; margin:0; padding:18px 34px 12px; } .app[data-tab]:not([data-tab=journey],[data-tab=""]) > .hero .hero-text { display:none; } .app[data-tab]:not([data-tab=overview]) > .hero:has(.progress-label[data-warn]) .hero-text { display:block; } .app[data-tab] > .hero .hero-text .hero-top { display:none; }
+  .app > .panel.active:not(#x) { padding-inline:34px; padding-bottom:22px; } .app > #journey.active:not(#x):not(#y) { max-width:1320px; padding-top:20px; } .app > #overview.active:not(#x):not(#y) { padding-top:20px; } .app > #chat.active:not(#x):not(#y) { max-width:none; padding-bottom:16px; }
+  .app[data-tab=overview] > .hero.hero { display:none; }
+  #overview.active:has(.beach-hero) .trip-dates:not(#x) { grid-column:span 5; align-self:start; } #overview.active .overview-details > .wx-card:not(#x):not(#y) { grid-column:span 7; align-self:start; }
+  .app.app:has(> #chat.active) { grid-template-columns:252px minmax(0,1fr) 318px; } .app:has(> #chat.active) > #deskRail { padding-right:28px; padding-bottom:16px; } .app > #chat.active:not(#x):not(#y) { padding-right:18px; }
+  #exploreBody, #adminBody, #kitNav, #teamNav, #kitBody { max-width:1180px; margin-inline:auto; width:100%; box-sizing:border-box; } .app:is([data-tab=explore],[data-tab=admin]) #pageHead { max-width:1180px; margin-inline:auto; }
+}
+@media (min-width:1000px) and (max-width:1239px) { .app.app, .app.app:has(> #chat.active) { grid-template-columns:216px minmax(0,1fr); } .app > .panel.active:not(#x):not(#y) { padding-inline:22px; } .ov-stats { margin-inline:14px; } .ov-stats > * { padding:16px; } #overview #squad button:not(#x) { flex-direction:column; gap:0; text-align:center; } }
+@media (min-width:1700px) { #overview.active:has(.beach-hero):not(#x) { max-width:1568px; width:100%; box-sizing:border-box; margin-inline:auto; } .ov-hero { height:460px; } }
+
+/* ---------- bản cài về máy ---------- */
+@media (max-width:999px) {
+  .is-app .app[data-tab=overview] > #appScene { display:none; } .is-app .app[data-tab=overview] { padding-top:env(safe-area-inset-top); background:var(--page); } .is-app .app[data-tab=overview] > .hero.hero { top:calc(env(safe-area-inset-top) + 20px); right:22px; min-height:0; padding:0; } .is-app .app > #overview.active:not(#x) { order:1; padding:8px 12px 10px; border-radius:0; background:none; box-shadow:none; } .is-app .app[data-tab=overview] > .hero #goAnywhere:not(#x) { display:block; }
+  .is-app .app[data-tab=overview] > #appQuick:not(#x) { order:2; margin:0 12px 8px; padding:6px; border-radius:20px; } .is-app .app > .tabs { order:3; } .is-app .app[data-tab=overview] > #appQuick button { min-height:50px; gap:1px; font-size:11.5px; } .is-app .app[data-tab=overview] > #appQuick i { width:28px; height:28px; border-radius:10px; font-size:16px; }
+  .is-app .app[data-tab]:not([data-tab=journey],[data-tab=overview],[data-tab=""]) > .hero { align-items:flex-end; padding:calc(env(safe-area-inset-top) + 10px) 14px 12px; } .is-app .app[data-tab]:not([data-tab=overview]) > .hero :is(#pageHead strong,#pageHead small) { color:#fff; text-shadow:0 2px 10px #03152bb0; }
+  .is-app .app[data-trip] > .tabs .tab.active:not(#x) { background:none!important; color:#fff; } .is-app .app > .tabs .tab.active svg:not(#x) { background:#fff; color:oklch(.3 .05 var(--n-hue)); } .is-app body::before { display:none!important; }
+}
+@media (prefers-reduced-motion:reduce) { .actor.is-poked, .actor *, #squad button { animation:none!important; transition:none!important; } }

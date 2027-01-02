@@ -721,7 +721,6 @@ html[data-guide]:not([data-theme=dark]){--layout-gap:12px;--layout-surface:#faff
 :where(html[data-guide]:not([data-theme=dark])) .empty-actions button{border:1px solid oklch(from #c8e0e5 l calc(c*1.25) var(--gh));background:#fff;color:oklch(from #075c69 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .empty-actions button:first-child{border-color:oklch(from #006e6e l calc(c*1.25) var(--gh));background:oklch(from #006e6e l calc(c*1.25) var(--gh));color:#fff}
 :where(html[data-guide]:not([data-theme=dark])) .empty-actions button:focus-visible{outline:3px solid oklch(from #0b8fa0 l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) .fund-sea-target-label > .gs-perch{text-shadow:none}
 :where(html[data-guide]:not([data-theme=dark])) .vx-pic{background:linear-gradient(150deg,color-mix(in oklab,var(--guide) 45%,#fff),var(--guide))}
 :where(html[data-guide]:not([data-theme=dark])) .vn-cover:not(.has-pic)::after{background:linear-gradient(transparent 30%,oklch(from #02161f66 l calc(c*1.25) var(--gh)))}
 :where(html[data-guide]:not([data-theme=dark])) :is(.vn-cover,.vx-pic) > a{color:#fff;text-shadow:0 0 3px #000,0 1px 5px #000}
