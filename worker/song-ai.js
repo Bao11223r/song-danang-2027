@@ -124,7 +124,7 @@ export function buildMessages(input, histN = 6) {
     general:["task_scope","app","intent","followup"],
     shared:["task_scope","app","intent","trong_app","data_note"],
     trip:["task_scope","place","sights","foods","good_months","depart","back","days","people","month","from","travel","plan","fund","paid","estimate","other_trips","data_note",...Object.keys(PLACE_FIELDS)],
-    travel:["task_scope","place","from","depart","back","days","other_trips","app","intent","name","onboarded","tripMonth","travel","carrier","trong_app","data_note"]
+    travel:["task_scope","place","from","depart","back","days","other_trips","app","intent","onboarded","tripMonth","travel","carrier","trong_app","data_note"]
   };
   const allowed=Object.hasOwn(fields, source.task_scope)?fields[source.task_scope]:null;
   const clean=allowed?Object.fromEntries(allowed.filter(k=>Object.hasOwn(source,k)).map(k=>[k,source[k]])):source;

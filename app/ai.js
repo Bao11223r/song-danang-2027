@@ -1,6 +1,6 @@
 /* Lớp AI dự phòng: chỉ dùng khi các quy tắc của Sóng không hiểu câu hỏi.
    Tắt mặc định. Bật bằng cách điền SONG_AI_URL (địa chỉ worker/song-ai.js đã triển khai) ở dưới.
-   Gửi đi: câu hỏi, 6 tin gần nhất và bối cảnh tối thiểu (tên, tháng đi, phương tiện, quỹ, đã góp, số người).
+   Gửi đi: câu hỏi, 6 tin gần nhất và bối cảnh tối thiểu (tháng đi, phương tiện, quỹ, đã góp, số người; tên chỉ gửi khi hỏi về quỹ).
    Không gửi thu nhập, mật khẩu hay dữ liệu người khác. Mọi việc ghi tiền vẫn do quy tắc của Sóng làm. */
 const SONG_AI_URL = window.__songAIUrl || "https://song-ai.hoangvanbao0811.workers.dev"; // điền địa chỉ worker vào chuỗi rỗng, ví dụ "https://song-ai.<tên-tài-khoản>.workers.dev" (__songAIUrl chỉ để bộ kiểm tra dùng)
 
@@ -51,7 +51,7 @@ const SongAI = (() => {
     if(kind==="general")return {app:identity,task_scope:"general",intent:plan?.intent||"question",followup:!!plan?.followup,instruction:"Trả lời đúng yêu cầu hiện tại; không chuyển sang chuyến đi hoặc quỹ. Khi được sửa ý, tiếp nhận thông tin mới, không lặp kết luận cũ."};
     try {
       const u=U(), p=u.profile;
-      const base={app:identity,...SongTrip.forAI(),name:p.name||null,onboarded:!!p.onboarded,intent:plan?.intent||"question"};
+      const base={app:identity,...SongTrip.forAI(),...(kind==="travel"?{}:{name:p.name||null}),onboarded:!!p.onboarded,intent:plan?.intent||"question"};
       if(kind==="travel"){
         // Hỏi du lịch không cần số tiền đã góp, thu nhập hay sĩ số tài khoản.
         if(p.onboarded)Object.assign(base,{tripMonth:Season.tripMonth(),travel:p.travel,carrier:p.carrier});

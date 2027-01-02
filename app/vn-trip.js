@@ -168,24 +168,63 @@ const SongTrip = (() => {
     wave(); bot(`Chào <b data-keep>${esc(P().name)}</b>! 👋 ${esc(hi())}`, menuChips()); setTimeout(calendarCheck, 1800);
   };
   // Trả lời khi AI tắt hoặc mất mạng: chỉ từ dữ liệu có trong app. Câu về mùa, đồ mang, đường đi dựng từ hồ sơ chuyến; phần còn lại ở vn-know.js
-  function local(text) {
-    const p = place();
-    return VNKnow.answer(p, text, hist, { en: L(false, true), pack: () => L(...VN_GUIDES[p.guide].pack),
-      season: () => L(`${seasonText()} Dự báo mấy ngày tới có ở Tổng quan.`, `Good months for ${p.name}: ${p.months.join(", ")}. The forecast is on the Overview tab.`),
-      there: () => { const t = E.travel(p, P().from); return t ? L(`Từ ${t.from}: khoảng ${t.road} km (ước tính). ${VNPlan.options(p, P().from).map((o) => `${o.label} ~${fmt(o.amount)} khứ hồi`).join("; ")}. Đây là mức giả định, giờ và giá vé bạn xem ở hãng.`, `From ${t.from}: roughly ${t.road} km. Check times and fares with the operator.`) : ""; } });
+  // Hỏi về nơi khác ("Sa Pa mùa nào đẹp" khi đang ở chuyến Huế) thì trả lời về đúng nơi đó
+  const other = (text) => { const q = E.parse(text), here = P().trip || "danang"; return q.named.includes(here) ? null : E.byId(q.named[0]); };
+  function local(text, p = other(text) || place()) {
+    const here = p === place();
+    return VNKnow.answer(p, text, here ? hist : [], { en: L(false, true), pack: () => L(...VN_GUIDES[p.guide].pack), season: (t) => seasonOf(p, t), there: (t) => route(p, t) });
+  }
+  // Tháng được hỏi có phải mùa đẹp không, kèm câu về thời tiết trong phần lưu ý. Không phải dự báo
+  function seasonOf(p, text = "") {
+    const m = E.parse(text).month, good = goodMonths(p), note = VNInfo.place(p.id), sky = String(note?.note || "").split(/(?<=[.!?])\s+/).filter((x) => /tháng|mùa|mưa|bão|nóng|lạnh|sương|biển động|month|season|rain|storm|hot|cold|fog|rough/i.test(x)).join(" ");
+    const head = m ? p.months.includes(m) ? L(`Tháng ${m} nằm trong mùa đẹp của ${p.name}.`, `That month is in the good season for ${p.name}.`) : L(`Tháng ${m} không nằm trong mùa đẹp của ${p.name}, nên đi ${good}.`, `That month is outside the good season for ${p.name}. Better months: ${p.months.join(", ")}.`)
+      : p === place() ? L(seasonText(), `Good months for ${p.name}: ${p.months.join(", ")}.`) : L(`Mùa đẹp ở ${p.name}: ${good}.`, `Good months for ${p.name}: ${p.months.join(", ")}.`);
+    return [head, sky && (L(false, true) && note.lang !== "en" ? `Note in Vietnamese: “${sky}”` : sky), p === place() ? L("Dự báo mấy ngày tới có ở Tổng quan.", "The forecast is on the Overview tab.") : L("Đây là đặc điểm chung theo mùa, không phải dự báo.", "This is the usual pattern, not a forecast.")].filter(Boolean).join(" ");
+  }
+  function route(p, text = "") {
+    const q = E.parse(text), a = q.fromPlace && E.byId(q.fromPlace);
+    if (a && a !== p) { const d = Math.max(10, Math.round(E.km(a, p) * 1.35 / 10) * 10); return L(`Từ ${a.name} tới ${p.name} khoảng ${d} km đường bộ (ước tính từ tọa độ). ${d < 200 ? "Chặng này hợp đi xe khách, xe riêng hoặc taxi." : ""} Giờ và giá xe bạn xem ở hãng nhé.`, `${a.name} to ${p.name} is roughly ${d} km by road (estimated). ${d < 200 ? "A coach, private car or taxi suits this distance." : ""} Check times and fares with the operator.`).replace(/  +/g, " "); }
+    const t = E.travel(p, P().from); return t ? L(`Từ ${t.from}: khoảng ${t.road} km (ước tính). ${VNPlan.options(p, P().from).map((o) => `${o.label} ~${fmt(o.amount)} khứ hồi`).join("; ")}. Đây là mức giả định, giờ và giá vé bạn xem ở hãng.`, `From ${t.from}: roughly ${t.road} km. Check times and fares with the operator.`) : "";
   }
   const speak = (text, note = "", doing = []) => bot(`<div data-keep>${esc(text).replace(/\n+/g, "<br>")}</div>${note ? `<span class="hint">${esc(note)}</span>` : ""}`, [...doing, ...menuChips()]);
   // Trạng thái hệ thống gửi cho AI: cùng một khuôn cho mọi nhân vật, luôn đọc dữ liệu mới nhất nên vừa sửa là AI biết
   function forAI(text = "") {
     const p = place(), q = P(), u = U(), trip = currentTrip(), pl = q.onboarded ? computePlan(u) : null, others = list().filter((x) => x !== q.trip).map((x) => E.byId(x)?.name).filter(Boolean).join(", ");
     const base = { place: name(), from: home(), depart: q.departDate || null, back: q.returnDate || null, days: trip.nights + 1, other_trips: others || null };
-    return p ? { ...base, sights: p.sights.join(", "), foods: p.foods.join(", "), good_months: p.months.join(", "), people: q.people || null, travel: q.travel || null, plan: pl ? pl.days.map((d, i) => `${i + 1}: ${d.visits.filter((v) => v.item && !v.meal).map((v) => v.item.name).join(", ") || "trống"}`).join("; ") : null, fund: pl?.fund ?? null, paid: pl ? paid(u) : null, estimate: pl ? pl.lines.map((x) => `${x.key} ${x.amount}`).join(", ") : null, ...(text ? VNKnow.context(p, text, hist, (k) => u.plan?.["vn-" + k]) : {}) } : base;
+    return p ? { ...base, sights: p.sights.join(", "), foods: p.foods.join(", "), good_months: p.months.join(", "), people: q.people || null, travel: q.travel || null, plan: pl ? pl.days.map((d, i) => `${i + 1}: ${d.visits.filter((v) => v.item && !v.meal).map((v) => v.item.name).join(", ") || "trống"}`).join("; ") : null, fund: pl?.fund ?? null, paid: pl ? paid(u) : null, estimate: pl ? pl.lines.map((x) => `${x.key} ${x.amount}`).join(", ") : null, ...(text ? facts(p, text, u) : {}) } : base;
+  }
+  // Hỏi về nơi khác thì gửi dữ liệu của nơi đó, ghi rõ tên để AI không lẫn
+  function facts(p, text, u) {
+    const o = other(text), c = VNKnow.context(o || p, text, o ? [] : hist, (k) => u.plan?.["vn-" + k]);
+    return o ? { ...c, about_place: `Dữ liệu dưới đây là của ${o.name}, không phải ${p.name}. ${c.about_place || ""}`, talking_about: [o.name, c.talking_about].filter(Boolean).join(": ") } : c;
+  }
+  const ready = () => VNInfo.ready ? null : Promise.race([VNInfo.load(), new Promise((r) => setTimeout(r, 1500))]);
+  // Nhắc tới nơi khác chuyến đang mở. Nói muốn đi: hỏi lại bằng nút, không tự sửa chuyến. Hỏi thông tin: trả lời về đúng nơi đó. Trả về true nếu đã nhận
+  const NEAR = ["hoian", "hue", "bachma"]; // đi trong ngày từ Đà Nẵng được
+  let goal = null;
+  function elsewhere(raw) {
+    const m = /^__(near|open):([a-z]+)$/.exec(raw), to = m ? E.byId(m[2]) : raw.startsWith("__") || !P().onboarded ? null : other(raw); if (!to) return false;
+    if (m?.[1] === "open") { SongVN.choose(to.id, goal?.id === to.id ? goal.q : null, { stay: true }); goal = null; return true; }
+    if (m) { goal = null; bot(L(`Ừ, giữ nguyên chuyến ${name()}. Nếu muốn ghé ${to.name}, bạn mở Khám phá để thêm điểm, hoặc nhắn tên điểm kèm chữ “thêm”.`, `OK, your ${name()} trip stays as it is. To visit ${to.name}, add a place under Explore.`), menuChips()); return true; }
+    const s = " " + E.norm(raw) + " ", q = E.parse(raw), dn = P().trip === "danang", near = dn && NEAR.includes(to.id), quiz = SongAI.looksLikeQuestion(raw) || / (khong|what|how|when|where|is|does|can) /.test(s);
+    if (/ (gop|nop|rut|them|bo|xoa|khach san|cho o|phong|homestay|hotel|nhom) /.test(s)) return false;
+    if (!quiz && / (di|ghe|tham|toi|den|choi|go|visit|travel) /.test(s) && (q.days || / (muon|thich|dinh|tinh|len ke hoach|want|like|plan) /.test(s))) {
+      goal = { id: to.id, q };
+      bot(near ? L(`Bạn muốn đi ${to.name} trong ngày từ Đà Nẵng, hay mở chuyến ${to.name} riêng${q.days ? ` ${q.days} ngày` : ""}? Chuyến Đà Nẵng vẫn giữ nguyên.`, `A day trip to ${to.name} from ${name()}, or a separate ${to.name} trip? Nothing has changed yet.`) : L(`Bạn muốn mở chuyến ${to.name} riêng${q.days ? ` ${q.days} ngày` : ""}? Chuyến đang mở vẫn giữ nguyên.`, `Open a separate ${to.name} trip? Your current trip stays as it is.`),
+        [{ label: near ? L("🚌 Đi trong ngày", "🚌 Day trip") : L("Giữ chuyến này", "Stay on this trip"), value: "__near:" + to.id }, { label: L(`🧭 Mở chuyến ${to.name}`, `🧭 Open ${to.name} trip`), value: "__open:" + to.id }]);
+      return true;
+    }
+    if (!dn) return false; // chuyến khác: consult() tự trả lời đúng nơi
+    const w = VNKnow.about(to, raw), ours = (k) => { const n = E.norm(VNPlan.items(to).find((x) => x.id === "vn-" + k).name); return DN.some((x) => (" " + E.norm(x.name) + " ").includes(" " + n + " ")); };
+    if (!w.want.size && !w.keys.length || near && !(w.want.has("season") || w.keys.length && !w.keys.some(ours))) return false; // Hội An, Huế có sẵn trong cẩm nang Đà Nẵng
+    if (!local(raw, to)) return false;
+    const u = U(), trip = P().trip; Promise.resolve(ready()).then(() => { if (U() === u && P().trip === trip) speak(local(raw, to)); }); return true;
   }
   async function consult(text) {
     const p = place(), u = U();
     const typing = addMsg('<span class="typing"><i></i><i></i><i></i></span>', "bot"); typing.classList.add("is-typing");
     let out, note = "", doing = [];
-    if (!VNInfo.ready) await Promise.race([VNInfo.load(), new Promise((r) => setTimeout(r, 1500))]); // câu hỏi đầu tiên: chờ dữ liệu một chút, không có thì vẫn trả lời
+    await ready(); // câu hỏi đầu tiên: chờ dữ liệu một chút, không có thì vẫn trả lời
     if (U() !== u || place() !== p) return typing.remove();
     try {
       const ctx = forAI(text), r = await SongAI.askGuide(text, hist.slice(-10), p.guide, ctx);
@@ -210,10 +249,12 @@ const SongTrip = (() => {
     if (raw === "__trips") return SongVN.sheet();
     if (/^__tab:(overview|menu|explore|profile|admin|chat)$/.test(raw)) return switchTab(raw.slice(6));
     const busy = flow || editing || proposal, plan = busy ? SongActions.parse(raw) : null;
-    if (!busy || raw.startsWith("__do:") || plan?.[0]?.[0] === "trip") { if (!raw.startsWith("__") && SongVN.fromChat(raw)) return; if (SongActions.handle(raw)) return; }
+    if (!busy || raw.startsWith("__do:") || plan?.[0]?.[0] === "trip") { if (!raw.startsWith("__") && SongVN.fromChat(raw) || elsewhere(raw)) return; if (SongActions.handle(raw)) return; }
     const p = place(); if (!p) return reply0(text);
     if (raw === "__help") return bot(`<b>Nhắn ${gname()} để…</b><ul><li>Hỏi về ${p.name}: mùa đi, món ăn, điểm chơi, cách đi, đồ cần mang</li><li><b>Ghi tiền góp</b> · “Góp 200k”</li><li><b>Xem quỹ</b> · “Còn thiếu bao nhiêu?”, “Lịch góp”, “Lịch sử góp”</li><li><b>Sửa thông tin</b> · “Đổi phương tiện”, “Sửa thông tin”</li><li><b>Sửa chuyến đi</b> · “Đi 4 ngày”, “Đi từ Sài Gòn”, “Bỏ ${p.sights[1]}”, “Khách sạn 400k một đêm”</li><li><b>Đổi chuyến</b> · “Chuyển sang Huế”</li></ul>`, menuChips());
     const cmd = L("", "en") && !raw.startsWith("__") && !flow && !editing && !proposal && P().onboarded ? LangBridge.command(raw) : null;
+    // Đang làm quen mà hỏi về nơi đi: trả lời rồi hỏi tiếp đúng câu đang dở
+    if (!P().onboarded && !editing && !proposal && !raw.startsWith("__") && (SongAI.looksLikeQuestion(raw) || / khong$/.test(E.norm(raw)) || VNKnow.about(p, raw).want.has("price") && VNKnow.about(p, raw).keys.length) && local(raw)) { const step = flow || window.nextStep(), u = U(); consult(raw).then(() => { if (U() === u && place() === p && !P().onboarded) window.ask(step); }); return; }
     if (!P().onboarded || flow || editing || proposal || cmd || isFund(raw)) return reply0(text);
     return consult(raw);
   };
