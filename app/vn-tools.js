@@ -6,7 +6,7 @@
    vn.js vẽ lại cả #journey mỗi lần đổi, nên tệp này theo dõi khung đó và gắn thêm nút, không sửa vn.js. */
 const SongTools = (() => {
   const E = VNEngine, L = (vi, e) => typeof SongI18n !== "undefined" && SongI18n.lang() !== "vi" ? e : vi;
-  const MAX = 3, KEY = "wish", box = () => $("#journey");
+  const LIMITS = [1.5e6, 2e6, 3e6, 4e6, 5e6, 7e6, 10e6], MAX = 3, KEY = "wish", box = () => $("#journey");
   if (!SONG_SYSTEM.keys.person.includes(KEY)) SONG_SYSTEM.keys.person.push(KEY); // tạm khai báo tại đây, chờ đưa vào system.js
   const EN_MONTH = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const REGION = { bac: ["Miền Bắc", "North"], trung: ["Miền Trung", "Central"], tay: ["Tây Nguyên", "Central Highlands"], nam: ["Miền Nam", "South"] };
@@ -26,7 +26,7 @@ const SongTools = (() => {
     if (who !== db.session) { who = db.session; cmp = []; undo = ""; limit = 0; origin = null; own = new Set(); }
     const p = P();
     if (!own.has("from")) from = E.origin(p.from) ? p.from : p.onboarded && p.trip === "danang" ? "hanoi" : ""; // chuyến Đà Nẵng của app đi từ Hà Nội
-    if (!own.has("days")) days = Math.min(10, Math.max(1, p.days || 3));
+    if (!own.has("days")) { const t = p.trip && p.departDate ? currentTrip() : null; days = Math.min(10, Math.max(1, t?.confirmed ? t.nights + 1 : p.days || 3)); }
     if (!own.has("level")) level = { save: "save", comfy: "high" }[p.budget] || "mid";
     if (!own.has("month")) month = Number((p.departDate || vietnamDay.format(new Date())).slice(5, 7));
   }
@@ -38,8 +38,8 @@ const SongTools = (() => {
   const dec = (n) => (Math.round(n * 10) / 10).toLocaleString(L("vi-VN", "en-US"));
   const money = (n) => n >= 1e6 ? L(dec(n / 1e6) + " triệu", "₫" + dec(n / 1e6) + "M") : n ? L(Math.round(n / 1e3) + "k", "₫" + Math.round(n / 1e3) + "k") : L("0đ", "₫0");
   function facts(p) {
-    const t = E.travel(p, from), c = E.cost(p, { days, level, from }), o = t && VNPlan.options(p, from), go = o?.find((x) => x.key === (t.mode.startsWith("fly") ? "plane" : "bus"));
-    return { t, c, home: Boolean(t?.same), hours: go && !t.same ? Math.max(1, Math.round(go.minutes / 30) / 2) : 0, sea: Boolean(t?.boat && go?.key === "plane") };
+    const c = VNPlan.quick(U(), p, { days, level, from }), t = c.travel;
+    return { t, c, home: Boolean(t?.same), hours: t && !t.same ? Math.max(1, Math.round(c.go.minutes / 30) / 2) : 0, mode: !t ? "" : c.go.key === "plane" ? p.air ? "fly" : "flybus" : t.road > 350 ? "night" : "bus", sea: Boolean(t?.boat && c.go.key === "plane") };
   }
   const short = (n) => n >= 1e6 ? L(dec(n / 1e6) + "tr", money(n)) : money(n); // cột hẹp của bảng so sánh
   const hoursText = (f) => L(`khoảng ${dec(f.hours)} giờ`, `about ${dec(f.hours)} h`);
@@ -49,12 +49,12 @@ const SongTools = (() => {
   const pic = (p) => `<div class="vx-pic" data-vt-pic="${p.id}" data-g="${p.guide}"><a data-credit hidden target="_blank" rel="noopener noreferrer"></a></div>`;
   const opts = (list, now) => list.map(([v, t]) => `<option value="${v}"${String(v) === String(now) ? " selected" : ""}>${t}</option>`).join("");
   const field = (key, label, list, now) => `<label><span>${label}</span><select data-set="${key}">${opts(list, now)}</select></label>`;
-  const controls = () => `<div class="vt-set">${field("from", L("Đi từ", "From"), [["", L("Chọn nơi", "Choose")], ...Object.entries(VN_ORIGINS).map(([k, o]) => [k, o[0]])], from)}${field("days", L("Số ngày", "Length"), Array.from({ length: 10 }, (_, i) => [i + 1, L(`${i + 1} ngày`, `${i + 1} day${i ? "s" : ""}`)]), days)}${field("level", L("Mức chi", "Style"), Object.entries(LEVEL).map(([k, v]) => [k, L(...v)]), level)}${view === "month" ? field("limit", L("Tối đa mỗi người", "Max per person"), [[0, L("Không giới hạn", "No limit")], ...[1.5, 2, 3, 4, 5, 7, 10].map((n) => [n * 1e6, money(n * 1e6)])], limit) : ""}</div>`;
-  const basis = () => from ? L("Chi phí, quãng đường, thời gian đều là ước tính cho một người, không phải giá đặt chỗ.", "Costs, distances and times are estimates per person, not booking prices.") : L("Chưa chọn nơi xuất phát nên chi phí chưa gồm tiền đi lại. Mọi số đều là ước tính cho một người.", "No starting city yet, so costs leave out transport. All figures are estimates per person.");
+  const controls = () => `<div class="vt-set">${field("from", L("Đi từ", "From"), [["", L("Chọn nơi", "Choose")], ...Object.entries(VN_ORIGINS).map(([k, o]) => [k, o[0]])], from)}${field("days", L("Số ngày", "Length"), Array.from({ length: 10 }, (_, i) => [i + 1, L(`${i + 1} ngày`, `${i + 1} day${i ? "s" : ""}`)]), days)}${field("level", L("Mức chi", "Style"), Object.entries(LEVEL).map(([k, v]) => [k, L(...v)]), level)}${view === "month" ? field("limit", L("Tối đa mỗi người", "Max per person"), [[0, L("Không giới hạn", "No limit")], ...LIMITS.map((n) => [n, money(n)])], limit) : ""}</div>`;
+  const basis = () => L("Đã gồm vé các điểm trong app có giá; điểm chưa rõ giá thì chưa cộng. ", "Includes tickets for sights with known prices; unknown prices are left out. ") + (from ? L("Chi phí, quãng đường, thời gian đều là ước tính cho một người, không phải giá đặt chỗ.", "Costs, distances and times are estimates per person, not booking prices.") : L("Chưa chọn nơi xuất phát nên chi phí chưa gồm tiền đi lại. Mọi số đều là ước tính cho một người.", "No starting city yet, so costs leave out transport. All figures are estimates per person."));
   function card(p) {
     const f = facts(p), on = cmp.includes(p.id);
     return `<article class="vt-card" data-g="${p.guide}">${pic(p)}${heart(p)}<div><button type="button" class="vt-name" data-look="${p.id}" lang="vi">${p.name}</button>
-      <p>${L("Mùa đẹp", "Best")}: ${SongVN.goodMonths(p)}</p>${!f.t ? "" : f.home ? `<p>${L("Ngay nơi bạn xuất phát", "Right where you start")}</p>` : `<p>${L(...MODE[f.t.mode])}, ${hoursText(f)}</p>`}
+      <p>${L("Mùa đẹp", "Best")}: ${SongVN.goodMonths(p)}</p>${!f.t ? "" : f.home ? `<p>${L("Ngay nơi bạn xuất phát", "Right where you start")}</p>` : `<p>${L(...MODE[f.mode])}, ${hoursText(f)}</p>`}
       <p class="vt-cost"><b>${L("khoảng", "about")} ${money(f.c.total)}</b>${from ? "" : ` <small>${L("chưa gồm đi lại", "without transport")}</small>`}</p></div>
       <button type="button" class="vt-pick" data-pick="${p.id}" aria-pressed="${on}" aria-label="${L("So sánh", "Compare")} ${p.name}"><i aria-hidden="true"></i>${L("So sánh", "Compare")}</button></article>`;
   }
@@ -92,7 +92,7 @@ const SongTools = (() => {
     return `${add}<table class="vt-table" data-n="${n}"><caption>${L("So sánh", "Comparing")} ${list.map((p) => p.name).join(", ")}</caption>
       <thead><tr>${list.map((p) => `<td><div class="vt-top">${pic(p)}<button type="button" class="vt-drop" data-drop-cmp="${p.id}" aria-label="${L("Bỏ khỏi so sánh:", "Remove from comparison:")} ${p.name}">×</button></div></td>`).join("")}</tr><tr class="vt-heads">${list.map((p) => `<th scope="col"><span lang="vi">${p.name}</span></th>`).join("")}</tr></thead>
       ${row(L(`Chi phí ${days} ngày, một người (ước tính)`, `Cost for ${days} day${days > 1 ? "s" : ""}, per person (estimate)`), (p, f, i) => `<b class="vt-big">${money(f.c.total)}</b><dl>${Object.entries(LINE).filter(([k]) => k !== "go" || from).map(([k, v]) => `<div><dt>${L(...v)}</dt><dd>${short(f.c.lines[k])}</dd></div>`).join("")}</dl>${i === cheap ? `<em>${L("Thấp nhất", "Lowest")}</em>` : ""}`)}
-      ${row(from ? L(`Đi từ ${E.origin(from).name}, một chiều (ước tính)`, `From ${E.origin(from).name}, one way (estimate)`) : L("Thời gian đi", "Travel time"), (p, f, i) => !f.t ? `<span class="vt-dim">${L("Chọn “Đi từ” ở trên", "Choose “From” above")}</span>` : f.home ? L("Ngay nơi xuất phát", "Right where you start") : `<b class="vt-big">${dec(f.hours)} ${L("giờ", "h")}</b><p>${L(...MODE[f.t.mode])}, ${L("khoảng", "about")} ${f.t.road.toLocaleString(L("vi-VN", "en-US"))} km${f.sea ? L(". Chưa tính giờ tàu ra đảo", ". Boat time not included") : ""}</p>${i === near ? `<em>${L("Nhanh nhất", "Fastest")}</em>` : ""}`)}
+      ${row(from ? L(`Đi từ ${E.origin(from).name}, một chiều (ước tính)`, `From ${E.origin(from).name}, one way (estimate)`) : L("Thời gian đi", "Travel time"), (p, f, i) => !f.t ? `<span class="vt-dim">${L("Chọn “Đi từ” ở trên", "Choose “From” above")}</span>` : f.home ? L("Ngay nơi xuất phát", "Right where you start") : `<b class="vt-big">${dec(f.hours)} ${L("giờ", "h")}</b><p>${L(...MODE[f.mode])}, ${L("khoảng", "about")} ${f.t.road.toLocaleString(L("vi-VN", "en-US"))} km${f.sea ? L(". Chưa tính giờ tàu ra đảo", ". Boat time not included") : ""}</p>${i === near ? `<em>${L("Nhanh nhất", "Fastest")}</em>` : ""}`)}
       ${row(L("Mùa đẹp", "Best time"), (p) => `${strip(p)}${up1(SongVN.goodMonths(p))}`)}
       ${row(L("Hợp với", "Good for"), (p) => `<ul>${Object.keys(FIT).filter((t) => p.tags.includes(t)).slice(0, 3).map((t) => `<li>${L(...FIT[t])}</li>`).join("")}</ul>`)}
       ${row(L("Điểm nổi bật", "Highlights"), (p) => ul(p.sights))}${row(L("Món nên thử", "Food to try"), (p) => ul(p.foods))}
@@ -180,16 +180,47 @@ const SongTools = (() => {
       r.querySelector(".vn-go").insertAdjacentHTML("afterend", `<div class="vt-row"><button type="button" data-wish="${id}" aria-pressed="false">${ICON.wish}${L("Muốn đi", "Save")}</button><button type="button" data-tool-cmp="${id}">${ICON.cmp}${L("So sánh", "Compare")}</button></div>`);
       if (origin && !r.querySelector("[data-back]")) r.insertAdjacentHTML("afterbegin", `<button type="button" class="vx-back" data-tool="${origin.view}">‹ ${L("Về", "Back to")} ${L(...VIEWS[origin.view]).replace(/^./, (x) => x.toLowerCase())}</button>`);
     }
+    const q = SongVN.result?.q; if (r && q?.open && !q.named.length && !r.querySelector("[data-tool-open]")) r.querySelector(".vt-row").insertAdjacentHTML("afterend", `<button type="button" class="vt-more" data-tool-open>${ICON.month}${L("Xem thêm nơi theo tháng, ngân sách, nơi xuất phát", "More places by month, budget and starting city")}</button>`);
     paint();
   }
   box().addEventListener("click", (e) => {
     const b = e.target.closest("button"), d = b?.dataset; if (!d) return;
-    if (d.tool) open(d.tool);
+    if (d.tool) open(d.tool); else if ("toolOpen" in d) openFor(SongVN.result.q);
     else if (d.toolCmp) { sync(); if (!cmp.includes(d.toolCmp)) { if (cmp.length >= MAX) cmp.pop(); cmp.push(d.toolCmp); } open("cmp"); }
     else if (d.wish) { toggleWish(d.wish); paint(); }
   });
   new MutationObserver(attach).observe(box(), { childList: true });
-  document.addEventListener("song-info", () => { const d = $("#vnTools"); if (!d?.open) return; if (view === "cmp") fill(); else pics(d); });
+  document.addEventListener("song-info", () => { const d = $("#vnTools"); if (d?.open && U()) fill(); });
+  // Giá vé vừa tải xong: tính lại các mục đang mở. Số người dùng tự nhập nằm trong edits nên không đổi; đang gõ dở thì chờ gõ xong.
+  document.addEventListener("song-info", () => {
+    if (!E.remember() || !U() || !VNPlan.of(P()) || !P().onboarded) return;
+    const redo = () => { if (U() && VNPlan.of(P())) refreshAll(); }, a = document.activeElement;
+    if (a?.closest?.(".panel") && a.matches("input,select,textarea")) a.addEventListener("blur", () => setTimeout(redo, 50), { once: true }); else redo();
+  });
+
+  /* ---------- chưa biết đi đâu ---------- */
+  // Hỏi chung chung mà không nói mình ở đâu thì dùng nơi xuất phát trong hồ sơ
+  const find0 = E.find;
+  E.find = (raw) => { const q = typeof raw === "string" ? E.parse(raw) : raw; if (q.open && !q.named.length && !q.from && !q.fromPlace && U()) { sync(); q.from = from || null; } return find0(q); };
+  // Từ câu hỏi chung mở Theo tháng với đúng tháng, số ngày, nơi ở, ngân sách vừa nói
+  function openFor(q) {
+    sync(); if (q.from) { from = q.from; own.add("from"); } if (q.days) { days = Math.min(10, q.days); own.add("days"); } if (q.month) { month = q.month; own.add("month"); }
+    if (q.budget) limit = LIMITS.findLast((n) => n <= q.budget) || LIMITS[0];
+    open("month");
+  }
+
+  /* ---------- Kế hoạch của nơi ngoài Đà Nẵng: bỏ chặng đi, về khi ở ngay đó; không bịa ngày khi chưa chọn ---------- */
+  const build0 = buildItinerary;
+  buildItinerary = function (u, plan = computePlan(u)) { const out = build0(u, plan); if (plan.home) out.days = out.days.map((d) => d.filter((x) => !/^(Đến Đà Nẵng|Bắt đầu chặng về)/.test(x.title))); return Object.assign(out, { vn: plan.vn, home: plan.home }); };
+  const html0 = itineraryHtml;
+  itineraryHtml = function (it) {
+    let s = html0(it); if (!it.vn) return s;
+    if (it.home) s = s.replace(/(<div class="day-head"><b>Ngày \d+) · [^<]+/g, "$1");
+    if (!P().departDate) s = s.replace(/(<div class="day-head"><b>[^<]*<\/b>)<span>[^<]*<\/span>/g, "$1<span></span>");
+    return s.replace(/<div class="day leftovers">[\s\S]*?<\/ul><\/div>/, () => `<div class="day leftovers" data-no-i18n><div class="day-head"><b>🗂️ ${L("Chưa xếp được giờ hợp", "No suitable time slot yet")}</b><span>${L("Tiền vé vẫn tính vào quỹ", "Tickets still count in the fund")}</span></div><ul class="leftover-list">${it.leftovers.map(({ it: x }) => { const { fee } = E.visit(x.id.slice(3)); return `<li><span>${x.emoji} ${esc(x.name)}</span><b${fee === 0 ? ' class="free"' : ""}>${fee ? fmt(fee) : fee === 0 ? L("Miễn phí", "Free") : L("Chưa rõ giá", "Price unknown")}</b></li>`; }).join("")}</ul></div>`);
+  };
+  const plan0 = renderExplore;
+  renderExplore = function () { plan0.apply(this, arguments); if (U() && VNPlan.of(P()) && !P().departDate) for (const o of document.querySelectorAll("#planTripDay option")) o.textContent = o.textContent.replace(/ · .*/, ""); };
   document.addEventListener("song-lang", () => { if ($("#vnTools")?.open) shell(); });
   return { open, wishes, toggleWish, monthList, get compare() { return [...cmp]; } };
 })();

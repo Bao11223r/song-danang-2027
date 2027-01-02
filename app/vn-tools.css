@@ -8,6 +8,10 @@
 #journey .vt-row button { display:flex; align-items:center; justify-content:center; gap:8px; min-height:48px; padding:4px 10px; border:1px solid #c8e0e5; border-radius:13px; background:#fff; color:#123e52; font-weight:600; }
 :is(.vt-row [aria-pressed="true"],.vt-heart[aria-pressed="true"]) svg { fill:hsl(352 73% 58%); stroke:hsl(352 73% 58%); }
 
+#journey .vt-more { display:flex; align-items:center; justify-content:center; gap:8px; min-height:48px; padding:6px 12px; border:0; border-radius:13px; background:none; color:#075c69; font-weight:700; text-align:left; }
+.vt-more svg { flex:none; fill:none; stroke:currentColor; stroke-width:1.9; }
+.vt-why { display:block; margin-top:2px; color:#4a6876; font-size:13px; line-height:1.4; }
+
 /* tim trên ảnh: nền tối mờ cố định để rõ trên mọi ảnh, sáng hay tối */
 :is(#journey .vx-place,#vnTools) .vt-heart { position:absolute; top:4px; right:4px; z-index:3; display:grid; place-items:center; width:44px; height:44px; padding:0; border:0; border-radius:50%; background:none; color:#fff; cursor:pointer; }
 .vt-heart::before { content:""; position:absolute; inset:4px; border-radius:50%; background:#04202a8c; }
@@ -51,6 +55,7 @@
 .vt-card p { color:#4a6876; font-size:13px; line-height:1.4; }
 .vt-card .vt-cost { margin-top:2px; }
 .vt-cost :is(b,small) { display:block; }
+.vt-cost small { font-size:12.5px; }
 .vt-cost b { color:#0c3c49; font-size:15px; font-weight:700; }
 .vt-pick { display:flex; align-items:center; gap:9px; min-height:44px; padding:0 12px; border:0; border-top:1px solid #e3eff1; background:none; color:#075c69; font-size:14px; font-weight:600; }
 #vnTools .vt-pick:focus-visible { outline-offset:-3px; border-radius:0 0 18px 18px; }

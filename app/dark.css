@@ -687,6 +687,9 @@ html[data-theme=dark] :is(.vt-bar,.vt-row,.vt-empty,.vt-heart,.vt-nav) svg{fill:
 html[data-theme=dark] .vt-count{background:#006e6e;color:#fff}
 html[data-theme=dark] #journey .vt-row button{border:1px solid #314549;background:#112126;color:#b6daee}
 html[data-theme=dark] :is(.vt-row [aria-pressed="true"],.vt-heart[aria-pressed="true"]) svg{fill:hsl(352 73% 58%);stroke:hsl(352 73% 58%)}
+html[data-theme=dark] #journey .vt-more{border:0;background:none;color:#99d1dc}
+html[data-theme=dark] .vt-more svg{fill:none;stroke:currentColor}
+html[data-theme=dark] .vt-why{color:#a7c1cd}
 html[data-theme=dark] :is(#journey .vx-place,#vnTools) .vt-heart{border:0;background:none;color:#fff}
 html[data-theme=dark] .vt-heart::before{background:#04202a8c}
 html[data-theme=dark] .vt-heart[aria-pressed="true"]::before{background:hsl(0 0% 100% / .95)}
