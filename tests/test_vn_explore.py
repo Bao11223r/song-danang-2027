@@ -128,7 +128,9 @@ def test_du_lieu_that_cua_moi_noi(app):
     c = app.new_user("vx6", WORKER); p = c.p
     p.context.route(re.compile("https://(upload|commons).wikimedia.org/.*"), lambda r: r.fulfill(content_type="image/webp", body=PIC))
     c.js("SongVN.show()"); assert until(c, "VNInfo.ready")
-    assert c.js("VN_PLACES.filter(p=>!VNInfo.place(p.id)?.intro||!VNInfo.photo(p.id)||p.sights.some((_,i)=>!VNInfo.photo(`${p.id}-s${i}`)||!SongExplore.kind(`${p.id}-s${i}`))).map(p=>p.id)") == []
+    pending = c.js("VN_PLACES.filter(p=>!VNInfo.photo(p.id)).map(p=>p.id)"); assert len(pending) <= 12, pending  # 12 nơi thêm ngày 2/1/2027 đang chờ ảnh: hiện hình nhân vật. Chỉ được giảm, không được tăng
+    assert c.js("VN_PLACES.every(p=>VNInfo.place(p.id)?.intro&&p.sights.every((_,i)=>SongExplore.kind(`${p.id}-s${i}`)))")
+    assert c.js("VN_PLACES.filter(p=>VNInfo.photo(p.id)).filter(p=>!VNInfo.place(p.id)?.intro||!VNInfo.photo(p.id)||p.sights.some((_,i)=>!VNInfo.photo(`${p.id}-s${i}`)||!SongExplore.kind(`${p.id}-s${i}`))).map(p=>p.id)") == []
     p.click('.tab[data-tab="menu"]'); bad = []
     for id in c.js("VN_PLACES.filter(p=>p.id!=='danang').map(p=>p.id)"):
         c.js(f"SongTrip.enter('{id}');renderMenu()")

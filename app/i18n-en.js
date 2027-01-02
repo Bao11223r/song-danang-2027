@@ -286,6 +286,55 @@
     R("(.+) × (\\d+)", (h, s) => `${s(h[1])} × ${h[2]}`),
     R("(.+? · .+)", (h, s) => h[1].split(" · ").map((x) => s(x)).join(" · ")),
   ];
+  /* ---------- chuyến ngoài Đà Nẵng ----------
+     vn-trip.js đổi "Đà Nẵng", "Sóng" trong khung chung thành nơi đến và nhân vật đang mở, nên khóa từ điển không còn khớp.
+     Luật đầu tiên đổi ngược về chữ gốc, dịch bằng từ điển sẵn có, rồi trả tên đúng vào bản dịch: thêm nơi mới không phải thêm khóa. */
+  const NAME = "(?<![\\p{L}])", END = "(?![\\p{L}])";
+  const BACK = { exec(body) {
+    const p = typeof SongTrip === "undefined" ? null : SongTrip.place(); if (!p) return null;
+    const g = SongTrip.gname(), src = body.split(p.name).join("Đà Nẵng").replace(new RegExp(NAME + g + END, "gu"), "Sóng").replace(/lên đường/g, "đi biển").replace(/Lên đường/g, "Ra biển");
+    for (const c of new Set([src, src.replace(/đi biển/g, "lên đường")])) {
+      if (c === body) continue;
+      const out = SongI18n.t(c); if (out === c || out === format(c)) continue;
+      return [out.replace(/Da Nang|Đà Nẵng/g, p.name).replace(/Sóng/g, g).replace(/until the beach/g, "until you leave")];
+    }
+    return null;
+  } };
+  const months = (s) => s.replace(/tháng (\d+)(?:–(\d+))?/g, (m, a, b) => month(a) + (b ? "–" + month(b) : "")).replace(/ và /g, " and ").replace("quanh năm", "all year");
+  const hm = (h, m) => [h && `${h} h`, m && `${m} min`].filter(Boolean).join(" ");
+  const VN = [[BACK, (h) => h[0]],
+    R("Mùa đẹp ở (.+): (.+)\\.", (h) => `Best time for ${h[1]}: ${months(h[2])}.`), R("Tháng (\\d+) là mùa đẹp ở (.+)\\.", (h) => `${month(h[1])} is a good time for ${h[2]}.`),
+    R("Tháng (\\d+) không phải mùa đẹp nhất ở (.+)\\. Nên đi (.+)\\.", (h) => `${month(h[1])} isn't the best time for ${h[2]}. Better: ${months(h[3])}.`),
+    R("(.+) Gợi ý ở (.+)", "$1 Ideas for $2"), R("(Nguồn: )?danh mục của (.+)", (h) => `${h[1] ? "Source: " : ""}${h[2]}'s list`),
+    R("Phòng dự trù · {M}\\/đêm một người, mức giả định\\.", "Estimated room · $1 a night per person, assumed."),
+    R("([^:]+ ⇄ [^:]+): (.+)", (h, s) => `${h[1].split(" ⇄ ").map(s).join(" ⇄ ")}: ${s(h[2])}`), R("(\\d+) bữa ăn", (h) => n(h[1], "meal")),
+    R("Từ (.+) đi (.+), bạn muốn đi bằng gì\\?", "How will you get from $1 to $2?"), R("Bạn đi (.+) từ đâu\\?", "Where are you travelling to $1 from?"),
+    R("(?:(.+) · )?~(?:(\\d+) giờ)?(?: ?(\\d+) phút)?( khứ hồi, gồm trung chuyển\\.)?", (h, s) => `${h[1] ? s(h[1]) + " · " : ""}~${hm(h[2], h[3])}${h[4] ? " return, with transfers." : ""}`),
+    R("Hỏi về (.+): mùa đi, món ăn, điểm chơi, cách đi, đồ cần mang", "Ask about $1: when to go, food, sights, getting there, packing"),
+    R("· “Đi 4 ngày”, “Đi từ Sài Gòn”, “Bỏ (.+)”, “Khách sạn 400k một đêm”", "· “Make it 4 days”, “From Ho Chi Minh City”, “Skip $1”, “Hotel 400k a night”"),
+    R("Sóng chưa bắt được ý của bạn\\. .+", "I didn't catch that. Would you like to check your fund, or talk about Da Nang?"),
+    R("\\. Bạn đang đúng lịch, (.+) chưa đến hạn góp thêm\\.", ". You're on track, nothing more is due yet."), R("Bạn đang đúng lịch, (.+) không cần góp thêm", "You're on track, nothing to add for now"),
+  ];
+  RULES.unshift(...VN);
+  Object.assign(UI, {
+    "Kế hoạch sắp xong rồi": "Your plan is almost ready", "Sóng cần biết bạn đi từ đâu, mấy ngày và mức chi để xếp lịch từng ngày và tính chi phí.": "Sóng needs to know where you're travelling from, for how long and how much you'd like to spend, to build your days and costs.",
+    "Hồ sơ của bạn còn trống": "Your profile is empty", "Trả lời vài câu để Sóng tính quỹ và lịch góp hợp với bạn. Lúc nào cũng sửa lại được.": "Answer a few questions so Sóng can work out your fund and saving schedule. You can change them any time.",
+    "Đang có trong lịch": "Already in your plan", "Trả lời vài câu với Sóng": "Answer a few questions with Sóng", "Xem Khám phá": "Open Explore",
+    "Chào": "Hi", "Chưa có giá": "No price yet", "Hà Nội": "Hanoi", "Chưa chọn ngày": "No dates yet",
+    ". Lịch chưa tính giờ mở cửa và quãng đường giữa các điểm.": ". Opening hours and travel time between stops aren't included yet.",
+    "Chi phí là mức giả định. Nguồn ảnh xem trên từng thẻ nếu có.": "Costs are assumptions. Photo credits are on each card.",
+    "Mức giả định, sửa được ở Kế hoạch": "Assumed. You can edit it in Plan", "Bạn đã nhập": "Entered by you", "Chưa chọn nơi xuất phát": "No starting city yet",
+    "Phòng dự trù": "Estimated room", "Vé và đi lại tại chỗ": "Tickets and local travel", "Quần áo, đồ đi chơi": "Clothes and gear", "Quà, mua sắm": "Gifts and shopping", "Đi từ": "From",
+    "Xe khách, xe riêng hoặc tàu hỏa": "Coach, private car or train", "Máy bay rồi đi xe tiếp": "Plane, then road transfer", "Đi lại trong vùng": "Local travel",
+    "Sửa chuyến đi": "Change the trip", "Đổi chuyến": "Switch trip", "· “Chuyển sang Huế”": "· “Switch to Hue”", "· “Còn thiếu bao nhiêu?”, “Lịch góp”, “Lịch sử góp”": "· “How much is left?”, “Schedule”, “History”", "· “Đổi phương tiện”, “Sửa thông tin”": "· “Change transport”, “Edit my details”",
+    // Lưu ý khi đi của sáu nhân vật (system.js)
+    "Chỉ tắm ở khu có cứu hộ và theo cờ báo trên bãi.": "Swim only where there are lifeguards, and follow the flags.", "Xem tin biển động và lịch tàu trước khi ra đảo.": "Check sea warnings and boat times before heading to an island.", "Hỏi giá theo kg và phí chế biến trước khi gọi hải sản.": "Ask the price per kilo and the cooking fee before ordering seafood.",
+    "Kiểm tra dự báo trước khi đi đèo, tránh chạy xe khi sương mù dày.": "Check the forecast before mountain passes, and don't ride in thick fog.", "Hỏi người dân trước khi chụp ảnh họ và vào nhà.": "Ask people before taking their photo or entering their home.", "Leo núi dài nên đi cùng người dẫn đường địa phương.": "Take a local guide on long hikes.",
+    "Giữ điện thoại và túi ở phía trong khi đi bộ sát lòng đường.": "Keep your phone and bag on the side away from traffic.", "Gọi xe qua ứng dụng hoặc chốt giá trước khi đi.": "Book rides in an app, or agree the fare first.", "Hỏi giá trước ở chợ và quán không có bảng giá.": "Ask the price first at markets and places without a menu.",
+    "Mặc kín vai và gối khi vào chùa, lăng, đền.": "Cover your shoulders and knees in pagodas, tombs and temples.", "Không chạm hoặc trèo lên hiện vật, tượng, tường cổ.": "Don't touch or climb on artefacts, statues or old walls.", "Hỏi trước khi quay phim hoặc dùng đèn chụp.": "Ask before filming or using flash.",
+    "Mặc áo phao khi đi xuồng, kể cả khi biết bơi.": "Wear a life jacket on small boats, even if you can swim.", "Chợ nổi họp sớm, nên hỏi giờ từ hôm trước.": "Floating markets start early, so check the time the day before.", "Chốt giá thuê ghe và lộ trình trước khi lên.": "Agree the boat price and route before boarding.",
+    "Đi hang và rừng sâu cùng người dẫn đường được phép.": "Visit caves and deep forest with a licensed guide.", "Không vào hang, suối khi có mưa lớn.": "Stay out of caves and streams in heavy rain.", "Mang rác về, không cho thú ăn.": "Take your rubbish home and don't feed animals.",
+  });
   const pack = { text: { ...UI }, rules: RULES, format };
   // Ghép tên và mô tả địa điểm từ danh mục đang chạy (gọi khi mọi script đã tải)
   pack.init = () => {
