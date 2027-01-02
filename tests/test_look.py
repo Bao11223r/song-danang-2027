@@ -15,6 +15,10 @@ def test_moi_nhan_vat_co_tro_rieng(app, trip, guide, own):
     c = app.new_user("look" + guide, WORKER); p = c.p; p.evaluate(DAY); c.js(f"SongVN.choose('{trip}')"); p.click('.tab[data-tab="overview"]')
     assert c.js(f"GuideAct.OWN.{guide}") == list(own)
     assert until(c, CARD + ".dataset.act==='hi'") and p.text_content("#overview .ga-say") == "Chào bạn nha! 👋"  # tự chào sau khi mở, kể cả trên điện thoại
+    for w in (320, 390, 820, 1280):  # lời nói nằm trọn trong ảnh bìa, không đè tên nơi
+        p.set_viewport_size({"width": w, "height": 860}); p.wait_for_timeout(350); c.js(f"GuideAct.play({CARD},'hi')"); p.wait_for_timeout(450)
+        assert c.js("(()=>{const r=(s)=>document.querySelector('#overview '+s).getBoundingClientRect(),b=r('.ga-say'),h=r('.ov-hero'),t=r('.ov-name'),s=r('.ov-stats'),x=document.createRange();x.selectNodeContents(document.querySelector('.ov-name strong'));const n=x.getBoundingClientRect();return b.left>=h.left&&b.right<=h.right&&b.top>=h.top&&b.bottom<=s.top+4&&!(b.left<n.right&&b.top<n.bottom-10&&b.bottom>n.top)})()"), w
+    p.set_viewport_size({"width": 390, "height": 844})
     for a in ("hi", "love", "wow", "dance") + own:
         c.js(f"GuideAct.play({CARD},'{a}')"); p.wait_for_timeout(60)
         shown = c.js(f"[...{CARD}.querySelectorAll('.fund-sea-scene :is(.ga,.sea-act)')].filter((e)=>getComputedStyle(e).display!=='none').length")

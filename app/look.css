@@ -34,7 +34,7 @@ body:has(> .app:not([inert])) { background:var(--page)!important; }
 .ov-hero .fund-sea-scene.fund-sea-scene { position:absolute; inset:0; width:auto; height:auto; aspect-ratio:auto; border-radius:0; cursor:pointer; scale:-1 1; } /* lật ngang: nhân vật đứng bên phải, chữ bên trái */
 .ov-hero :is(.ga-say,.fund-sea-dream,.fund-sea-payday,.fund-sea-party-caption) { scale:-1 1; } .ov-hero .gs text { transform-box:fill-box; transform-origin:50% 50%; scale:-1 1; }
 .ov-hero::after { content:""; position:absolute; inset:0; z-index:1; pointer-events:none; background:linear-gradient(90deg,#04182dc4,#04182d5c 38%,#04182d00 62%),linear-gradient(0deg,#04182d73,#0000 36%); }
-.ov-hero .ga-say { right:auto; left:31%; top:13%; border-radius:16px 16px 16px 4px; transform-origin:0 100%; } .ov-hero .fund-sea-dream { top:16%; }
+.ov-hero .ga-say { right:70%; top:9%; border-radius:16px 16px 16px 4px; transform-origin:50% 50%; } /* cảnh đã lật nên right tính từ mép trái nhìn thấy */ .ov-hero .fund-sea-dream { top:16%; }
 #overview .board .beach-hero.beach-hero { position:relative; z-index:3; align-self:start; height:auto; min-height:0; margin:0; padding:30px 0 0 36px; border:0; border-radius:0; background:none; box-shadow:none; overflow:visible; pointer-events:none; max-width:min(660px,66%); }
 #overview .beach-hero::before, #overview .beach-hero::after, #overview .beach-hero > :not(.hero-copy) { display:none!important; }
 #overview .beach-hero .hero-copy { position:static; display:flex; flex-wrap:wrap; gap:0 9px; padding:0; color:#fff; text-shadow:0 2px 14px #03152b99; }
@@ -110,7 +110,7 @@ body > .app { position:relative; z-index:1; }
   .app[data-tab=overview] > .hero.hero { top:calc(env(safe-area-inset-top) + 16px); right:20px; left:auto; } .app[data-tab=overview] > .hero .hero-text { transition:opacity .18s; } .app[data-scrolled][data-tab=overview] > .hero .hero-text { opacity:0; visibility:hidden; }
   .app[data-tab=overview] > .hero :is(#goAnywhere,.logout):not(#x) { min-height:36px; padding:4px 11px; font-size:12.5px; }
   .ov-hero { height:404px; background:linear-gradient(var(--n-main),var(--deep)); } .ov-hero .fund-sea-scene.fund-sea-scene { inset:auto auto 0 50%; width:1040px; height:344px; margin-left:-716px; -webkit-mask-image:linear-gradient(#0000,#000 20%); mask-image:linear-gradient(#0000,#000 20%); } .ov-hero::after { background:linear-gradient(#04182dad,#04182d1a 52%,#0000 70%); }
-  .ov-hero .ga-say { left:auto; right:58.5%; top:24%; max-width:170px; font-size:13px; border-radius:14px 14px 4px 14px; } .ov-hero .fund-sea-dream { display:none; }
+  .ov-hero .ga-say { right:calc(740px - 50vw); top:44%; max-width:126px; padding:7px 11px; font-size:13px; border-radius:14px 14px 4px 14px; } .ov-hero .fund-sea-dream { display:none; }
   #overview .board .beach-hero.beach-hero { max-width:100%; padding:58px 18px 0; } #overview .ov-name strong:not(#x):not(#y) { font-size:clamp(44px,15vw,70px); } .ov-name p { font-size:14.5px; max-width:30ch!important; }
   .ov-stats { grid-template-columns:1fr 1fr; margin:-96px 10px 0; } .ov-stats > * { padding:13px 15px; } .ov-fund.ov-fund { grid-column:1/-1; border-bottom:1px solid var(--n-line); gap:14px; } .ov-stats > .ov-days { border-left:0; } #overview .ov-fund .fund-tank { width:84px; height:84px; } #overview .ov-fund .fund-tank b { font-size:21px; } #overview .fund-sea-paid.fund-sea-paid { font-size:28px; } #overview .ov-stat > strong:not(#x) { font-size:32px; } .ov-stat > strong i { font-size:16px; } #overview .ov-stat > strong.is-text:not(#x) { font-size:21px; }
   .ov-row { grid-template-columns:minmax(0,1fr); } .ov-deep { order:-1; }
@@ -118,7 +118,7 @@ body > .app { position:relative; z-index:1; }
   #explore .day.day { padding:14px 14px 6px; } #explore .plan-summary .slot.slot { grid-template-columns:46px minmax(0,1fr) auto; gap:2px 9px; padding-left:16px; }
 }
 @media (max-width:359px) { #pageHead strong { font-size:24px; } .ph-pal { display:none; } }
-@media (min-width:600px) and (max-width:999px) { .ov-hero .fund-sea-scene.fund-sea-scene { left:auto; right:0; margin:0; width:max(1040px,100%); } .ov-stats { margin-inline:20px; } .ov-row { grid-template-columns:1fr 1fr; } .ov-deep { order:0; } #squad { grid-template-columns:repeat(6,minmax(0,1fr)); } .ov-hero .ga-say { right:auto; left:31%; } }
+@media (min-width:600px) and (max-width:999px) { .ov-hero .fund-sea-scene.fund-sea-scene { left:auto; right:0; margin:0; width:max(1040px,100%); } .ov-stats { margin-inline:20px; } .ov-row { grid-template-columns:1fr 1fr; } .ov-deep { order:0; } #squad { grid-template-columns:repeat(6,minmax(0,1fr)); } .ov-hero .ga-say { right:70%; top:12%; max-width:230px; } }
 @media (min-width:1000px) {
   .app.app { max-width:none; gap:0; padding:0; grid-template-columns:252px minmax(0,1fr); }
   .app[data-trip] > .tabs.tabs { border-radius:0; padding:24px 16px 16px; gap:5px; } .app > .tabs .nav-brand.nav-brand { padding:0 6px 12px; border:0; color:#fff; } .app > .tabs .nav-brand span:not(#x) { color:#fff; font-size:27px; } .app > .tabs .nav-brand img { width:40px; height:40px; border-radius:11px; }

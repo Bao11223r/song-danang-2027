@@ -72,7 +72,7 @@ def test_doi_chuyen_la_doi_giao_dien_ngay(app):
     # Đang dở việc ghi tiền mà muốn chuyển: chuyển luôn, không ghi nhầm
     c.say("góp 100k"); c.say("chuyển sang Huế"); assert c.js("[P().trip,paid(U()),flow]") == ["hue", 0, None]
     c.say("quay lại Sa Pa"); assert c.js("paid(U())") == 0
-    for w in (360, 1366): p.set_viewport_size({"width": w, "height": 800}); assert p.is_visible("#goAnywhere") and c.js("document.documentElement.scrollWidth<=innerWidth")
+    for w in (360, 1366): p.set_viewport_size({"width": w, "height": 800}); assert p.is_visible("#goAnywhere" if w < 1000 else "#tripPick") and c.js("document.documentElement.scrollWidth<=innerWidth")
     assert app.errors == []
 
 def test_man_chu_du_tuong_phan_voi_moi_mau(app):
