@@ -14,10 +14,10 @@
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="Sóng" />
+  <meta name="apple-mobile-web-app-title" content="Việt Nam" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>Sóng – Bạn đường du lịch Việt Nam</title>
-    <meta name="claude:search" content="Ứng dụng trợ lý góp quỹ cho chuyến du lịch Đà Nẵng của nhóm. Mỗi người tạo tài khoản, trò chuyện với linh vật Sóng để lập kế hoạch chi phí riêng, lịch đóng quỹ, lịch chơi theo ngày đi và ngày về và menu món ăn, địa điểm kèm giá. Trưởng nhóm xem tiến độ đóng quỹ của cả nhóm." />
+  <title>Việt Nam – Bạn đường du lịch</title>
+    <meta name="claude:search" content="Ứng dụng trợ lý góp quỹ cho chuyến du lịch Đà Nẵng của nhóm. Mỗi người tạo tài khoản, trò chuyện với sáu bạn đường AI để lập kế hoạch chi phí riêng, lịch đóng quỹ, lịch chơi theo ngày đi và ngày về và menu món ăn, địa điểm kèm giá. Trưởng nhóm xem tiến độ đóng quỹ của cả nhóm." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css?v=10" />
@@ -44,10 +44,12 @@
   <link rel="stylesheet" href="vn-explore.css?v=3" />
   <link rel="stylesheet" href="vn-tools.css?v=2" />
   <link rel="stylesheet" href="login-scenes.css?v=2" />
+  <link rel="stylesheet" href="native.css?v=1" />
   <link rel="stylesheet" href="type.css?v=2" />
   <style>.know-list{margin:6px 0;padding-left:18px}.know-list li{margin:4px 0}hr.know-sep{border:0;border-top:1px dashed #cfe3e6;margin:8px 0}</style>
 </head>
 <body>
+  <script src="launch.js?v=1"></script>
   <div class="app">
     <header class="hero">
       <button type="button" class="mascot song-mascot" id="mascot" aria-label="Chạm để Sóng vẫy tay" title="Chạm để Sóng vẫy tay, kéo để đổi góc nhìn">
@@ -72,7 +74,7 @@
     </header>
 
     <nav class="tabs" aria-label="Điều hướng chính">
-      <div class="nav-brand"><img src="media/song-mini.webp" width="36" height="36" alt=""> <span>Sóng</span></div>
+      <div class="nav-brand"><img src="../icons/icon-192.png" width="36" height="36" alt=""> <span>Việt Nam</span></div>
       <button class="tab" data-tab="journey" data-no-i18n><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.800 12 21 12 21Z M14.500 9.500a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0Z"/></svg><span>Đi đâu</span></button>
       <button class="tab" data-tab="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg><span>Tổng quan</span></button>
       <button class="tab active" data-tab="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11a9 8 0 0 1-9 8H9l-6 3 1-7a9 8 0 1 1 17-4Z M8 10h8M8 14h5"/></svg><span>Trò chuyện</span></button>
@@ -192,7 +194,7 @@
       </div>
       <div class="welcome">
         <div id="authLang"></div>
-        <h2 id="authTitle">Chào bạn, mình là Sóng! 👋</h2>
+        <h2 id="authTitle">Chào mừng đến với Việt Nam! 👋</h2>
         <p id="authLead">Nói nơi bạn muốn đến, sẽ có người bạn đường hợp nơi đó.</p>
         <div class="auth-tabs" role="tablist">
           <i class="tab-pill" aria-hidden="true"></i>
@@ -206,7 +208,7 @@
           <div class="field">
             <input id="alias" placeholder=" " required autocomplete="username" maxlength="32" autocapitalize="off" spellcheck="false">
             <label for="alias">Tên đăng nhập</label>
-            <small class="hint" id="aliasHint">Ví dụ bao2027. Sóng tự bỏ dấu.</small>
+            <small class="hint" id="aliasHint">Ví dụ bao2027. App tự bỏ dấu.</small>
           </div>
           <div class="field" data-only="reset" hidden>
             <input id="recoveryCode" placeholder=" " autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30">
@@ -248,9 +250,9 @@
         <p class="swap" id="swapLine"></p>
         <details class="auth-help">
           <summary>🔒 Hồ sơ lưu ở đâu?</summary>
-          <p>Sóng mã hóa hồ sơ trên thiết bị trước khi đồng bộ. Bạn có thể đăng nhập trên máy khác bằng cùng tài khoản. Hãy cất mã khôi phục để dùng khi quên mật khẩu.</p>
+          <p>App mã hóa hồ sơ trên thiết bị trước khi đồng bộ. Bạn có thể đăng nhập trên máy khác bằng cùng tài khoản. Hãy cất mã khôi phục để dùng khi quên mật khẩu.</p>
         </details>
-        <p class="auth-links"><span title="Nhập tên và mật khẩu cũ vào ô Đăng nhập ở trên, Sóng sẽ tự chuyển tài khoản sang bản mới">Tài khoản cũ dùng ô Đăng nhập</span> · <a href="../demo/">Dùng thử</a> · <a href="../pricing/">Gói thuê bao</a></p>
+        <p class="auth-links"><span title="Nhập tên và mật khẩu cũ vào ô Đăng nhập ở trên, app sẽ tự chuyển tài khoản sang bản mới">Tài khoản cũ dùng ô Đăng nhập</span> · <a href="../demo/">Dùng thử</a> · <a href="../pricing/">Gói thuê bao</a></p>
         <p class="auth-credit">Phát triển bởi <b>Hoàng Văn Bảo</b> · Trường Đại học Công nghệ – ĐHQGHN</p>
       </div>
     </div>
@@ -273,7 +275,7 @@
     <ol class="cal-steps">
       <li>Chọn giờ nhắc và xuất tệp .ics.</li>
       <li>Mở tệp và thêm các sự kiện vào Lịch.</li>
-      <li>Quay lại Sóng và xác nhận đã nhập.</li>
+      <li>Quay lại app và xác nhận đã nhập.</li>
     </ol>
     <label class="when">Giờ nhắc <input type="time" id="remindTime" required /></label>
     <label><input type="checkbox" id="earlyAlarm" /> Nhắc sớm 3 ngày nếu còn kịp</label>
@@ -289,9 +291,9 @@
     <div id="calendarNote" role="status"></div>
     <button id="unlinkCalendar" class="link-btn" hidden>Xóa trạng thái xác nhận</button>
   </dialog>
-  <script src="system.js?v=5"></script>
-  <script src="calendar.js?v=7"></script>
-  <script src="bank-link.js?v=1"></script>
+  <script src="system.js?v=6"></script>
+  <script src="calendar.js?v=8"></script>
+  <script src="bank-link.js?v=2"></script>
   <script src="hotel-data.js?v=3"></script>
   <script src="data.js?v=22"></script>
   <script src="season.js?v=4"></script>
@@ -303,9 +305,9 @@
   <script src="song-brain.js?v=1"></script>
   <script src="store.js?v=1"></script>
   <script src="cloudsync.js?v=8"></script>
-  <script src="vault.js?v=12"></script>
+  <script src="vault.js?v=13"></script>
   <script src="group.js?v=2"></script>
-  <script src="remind-core.js?v=2"></script>
+  <script src="remind-core.js?v=3"></script>
   <script src="push.js?v=2"></script>
   <script src="reminders.js?v=2"></script>
   <script src="hotel-chat.js?v=8"></script>
@@ -317,18 +319,18 @@
   <script src="app-core.js?v=3"></script>
   <script src="app-media.js?v=5"></script>
   <script src="app-chat.js?v=16"></script>
-  <script src="app-survey.js?v=8"></script>
-  <script src="app-plan.js?v=5"></script>
+  <script src="app-survey.js?v=9"></script>
+  <script src="app-plan.js?v=6"></script>
   <script src="app-tabs.js?v=7"></script>
   <script src="router.js?v=5"></script>
   <script src="watch.js?v=5"></script>
-  <script src="billing-client.js?v=2"></script>
-  <script src="app.js?v=75"></script>
+  <script src="billing-client.js?v=3"></script>
+  <script src="app.js?v=76"></script>
   <script src="hotel-hint.js?v=6"></script>
   <script src="places.js?v=4"></script>
   <script src="discovery.js?v=8"></script>
   <script src="responsive.js?v=2"></script>
-  <script src="account.js?v=9"></script>
+  <script src="account.js?v=10"></script>
   <script src="fund-sea.js?v=13"></script>
   <script src="guide-scene.js?v=2"></script>
   <script src="dashboard.js?v=36"></script>
@@ -336,11 +338,11 @@
   <script src="qr.js?v=1"></script>
   <script src="tone.js?v=1"></script>
   <script src="peace.js?v=1"></script>
-  <script src="teamcloud.js?v=23"></script>
+  <script src="teamcloud.js?v=24"></script>
   <script src="extras.js?v=13"></script>
-  <script src="talk.js?v=12"></script>
-  <script src="ai.js?v=22"></script>
-  <script src="model-pick.js?v=2"></script>
+  <script src="talk.js?v=13"></script>
+  <script src="ai.js?v=23"></script>
+  <script src="model-pick.js?v=3"></script>
   <script src="voice.js?v=3"></script>
   <script src="diag.js?v=4"></script>
   <script src="hours.js?v=1"></script>
@@ -354,19 +356,20 @@
   <script src="vn-engine.js?v=4"></script>
   <script src="vn-know.js?v=3"></script>
   <script src="actions.js?v=2"></script>
-  <script src="vn-trip.js?v=4"></script>
+  <script src="vn-trip.js?v=5"></script>
   <script src="price-look.js?v=1"></script>
   <script src="vn-explore.js?v=4"></script>
   <script src="vn.js?v=4"></script>
   <script src="vn-tools.js?v=2"></script>
-  <script src="auth.js?v=8"></script>
+  <script src="auth.js?v=9"></script>
   <script src="fx3d.js?v=4"></script>
-  <script src="pwa.js?v=6"></script>
+  <script src="pwa.js?v=7"></script>
   <script src="mascot.js"></script>
   <script src="login-motion.js"></script>
   <script src="scene-motion.js?v=2"></script>
   <script src="login-agent.js?v=3"></script>
   <script src="login-cast.js?v=1"></script>
   <script src="login-scenes.js?v=2"></script>
+  <script src="native.js?v=1"></script>
 </body>
 </html>

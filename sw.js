@@ -1,13 +1,13 @@
-/* Giữ đủ giao diện để mở Sóng khi mất mạng, kể cả ngay sau lần truy cập đầu. */
-const CACHE = "song-v108";
+/* Giữ đủ giao diện để mở app Việt Nam khi mất mạng, kể cả ngay sau lần truy cập đầu. */
+const CACHE = "song-v109";
 importScripts("./app/remind-core.js");
 
 const scope = new URL(self.registration.scope);
 const app = new URL("app/", scope);
 const core = ["manifest.webmanifest", "icons/icon-192.png", "icons/apple-touch-icon.png",
-  "app/hotel-directory.js?v=1", "app/i18n-en.js?v=6", "app/dark.css?v=9", "app/guide.css?v=6", "app/guide-dark.css?v=6", "app/vn-info.js?v=3", "app/vn-photos.js?v=4", "app/media/da-nang-beach-poster.jpg", "app/media/login-coconut-palm.webp",
+  "app/hotel-directory.js?v=1", "app/i18n-en.js?v=7", "app/dark.css?v=9", "app/guide.css?v=6", "app/guide-dark.css?v=6", "app/vn-info.js?v=3", "app/vn-photos.js?v=4", "app/media/da-nang-beach-poster.jpg", "app/media/login-coconut-palm.webp",
   "app/media/login-golden-sand.webp", "app/media/song-lounge-wink.webp",
-  "app/media/song-lounge.webp", "app/media/song-mini.webp",
+  "app/media/song-lounge.webp", "app/media/song-mini.webp", "app/media/cast/may.svg", "app/media/cast/pho.svg", "app/media/cast/den.svg", "app/media/cast/sen.svg", "app/media/cast/la.svg",
   "app/media/fund-sea-dawn.webp?v=2", "app/media/fund-sea-day.webp",
   "app/media/fund-sea-dusk.webp", "app/media/fund-sea-night.webp?v=2", "app/media/song-fund-perch.webp",
   "app/media/song-fund-cheer.webp", "app/media/song-fund-convertible.webp",
@@ -148,10 +148,10 @@ self.addEventListener("notificationclick", (e) => {
 self.addEventListener("push", (e) => {
   let n = {};
   try { n = e.data ? e.data.json() : {}; } catch {}
-  const title = n.title || "Sóng nhắc góp quỹ 🌊";
+  const title = n.title || "Việt Nam · Nhắc góp quỹ 💰";
   const group = n.kind === "group";
   e.waitUntil(Promise.all([
-    self.registration.showNotification(title, { body: n.body || "Mở Sóng để xem kỳ góp quỹ của bạn nhé.", tag: n.tag || "song", renotify: group, icon: "./icons/icon-192.png", badge: "./icons/icon-192.png", data: { url: self.registration.scope } }),
+    self.registration.showNotification(title, { body: n.body || "Mở app Việt Nam để xem kỳ góp quỹ của bạn nhé.", tag: n.tag || "song", renotify: group, icon: "./icons/icon-192.png", badge: "./icons/icon-192.png", data: { url: self.registration.scope } }),
     // Chỉ nhắc góp quỹ mới đánh dấu "đã nhắc hôm nay"; tin nhắn nhóm thì không
     group ? null : kv("readwrite", (s) => s.put(RemindCore.ymd(new Date()), "notified")).catch(() => {}),
   ]));

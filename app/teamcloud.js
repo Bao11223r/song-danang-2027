@@ -141,7 +141,7 @@ const Team = (() => {
     try { localStorage.setItem(key, String(Date.now())); } catch {}
     const msg = Peace.privateMessage(couple(), partnerOf(Cloud.uid()));
     bot(msg, [{ label: "💬 Kể Sóng nghe", value: "mình đang bực lắm" }, { label: "🫶 Mình ổn rồi", value: "mình ổn rồi, cảm ơn Sóng" }]);
-    notifyPhone("🤫 Sóng nhắn riêng cho bạn", "Hít thở sâu một chút nha, Sóng có lời muốn nói riêng với bạn.", "calm");
+    notifyPhone("Việt Nam · Có tin nhắn riêng 🤫", "Hít thở sâu một chút nha, bạn đường có lời muốn nói riêng với bạn.", "calm");
     if (document.querySelector("#admin.active") && !document.querySelector(".kind-ask")) {
       const d = document.createElement("dialog");
       d.className = "kind-ask calm-ask";
@@ -237,7 +237,7 @@ const Team = (() => {
       const list = newPend.map((k) => { const [uid, d] = k.split("|"), m = others().find((x) => x.id === uid), c = J(m && m.contribs, []).find((x) => x.d === d); return { name: m ? m.name : "?", a: c ? c.a : 0 }; });
       const text = list.map((x) => `${x.name} ${fmt(x.a)}`).join(", ");
       bot(`🔔 <b>Có ${list.length} khoản góp mới chờ bạn duyệt:</b> ${esc(text)}. Mở tab <b>Nhóm</b>, đối chiếu sao kê rồi bấm <b>Đã nhận</b> nhé.`, [{ label: "✅ Mở Nhóm để duyệt", value: "__group" }]);
-      notifyPhone("💸 Có khoản góp mới chờ duyệt", text + " · Mở Sóng để duyệt", "pending");
+      notifyPhone("💸 Có khoản góp mới chờ duyệt", text + " · Mở app Việt Nam để duyệt", "pending");
     }
     for (const k of now.conf.filter((k) => !seen.conf.includes(k))) {
       const x = st.items.get(k.split(":")[0]);
@@ -309,7 +309,7 @@ const Team = (() => {
     const fresh = st.msgs.filter((m) => m.at > last && m.uid !== Cloud.uid() && m.kind !== "auto");
     if (!fresh.length) return;
     const m = fresh[fresh.length - 1], text = String(m.text || "").replace(/\[\[[^\]]*\]\]/g, "").trim();
-    notifyPhone(`💬 ${gr.name || "Nhóm"}`, (fresh.length > 1 ? `(${fresh.length} tin mới) ` : "") + `${m.kind === "user" ? m.name : "Sóng"}: ${text}`.slice(0, 160), "group-" + gr.code);
+    notifyPhone(`💬 ${gr.name || "Nhóm"}`, (fresh.length > 1 ? `(${fresh.length} tin mới) ` : "") + `${m.kind === "user" ? m.name : SongTrip.gname()}: ${text}`.slice(0, 160), "group-" + gr.code);
   }
   async function loadNew() {
     const gr = g();
@@ -869,7 +869,7 @@ const Team = (() => {
     const newest = Math.max(0, ...st.msgs.map((x) => x.at));
     if (document.querySelector("#admin.active") && newest > seen) { U().groupSeen = newest; badge(0); }
     const gp = $("#goPending"); if (gp) gp.onclick = () => el.querySelector(".team-confirm")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    $("#copyCode").onclick = async () => { const text = `Vào nhóm "${st.group.name}" trên Sóng để cùng góp quỹ đi ${SongTrip.name()}: mở ${APP_URL} → tạo tài khoản → nhập mã nhóm ${g().code}`;
+    $("#copyCode").onclick = async () => { const text = `Vào nhóm "${st.group.name}" trên app Việt Nam để cùng góp quỹ đi ${SongTrip.name()}: mở ${APP_URL} → tạo tài khoản → nhập mã nhóm ${g().code}`;
       try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); $("#copyCode").textContent = "Đã chép ✓"; } } catch {} };
     $("#tform").onsubmit = (e) => { e.preventDefault(); const v = $("#tinput").value; $("#tinput").value = ""; send(v); };
     el.querySelectorAll("[data-tact]").forEach((b) => (b.onclick = () => action(b.dataset.tact)));

@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🌊 Sóng AI
+# 🌊 Việt Nam
 
 **Biến kế hoạch du lịch thành hiện thực.**
 
@@ -14,7 +14,7 @@ tiết kiệm, góp quỹ đến khi chuẩn bị lên đường.
 ![Firebase](https://img.shields.io/badge/Firebase-Auth%20%26%20Firestore-FFCA28?logo=firebase)
 ![Cloudflare](https://img.shields.io/badge/Cloudflare-Workers-F38020?logo=cloudflare)
 
-[**Mở Sóng AI**](https://bao11223r.github.io/song-danang-2027/) ·
+[**Mở app Việt Nam**](https://bao11223r.github.io/song-danang-2027/) ·
 [Gói thuê bao](https://bao11223r.github.io/song-danang-2027/pricing/) ·
 [Travel Companion](https://bao11223r.github.io/song-danang-2027/app/song-v2.html) ·
 [Trải nghiệm du lịch](https://bao11223r.github.io/song-danang-2027/upgrade-v2/travel.html) ·
@@ -28,7 +28,7 @@ tiết kiệm, góp quỹ đến khi chuẩn bị lên đường.
 
 **Đi đâu cũng được ở Việt Nam.** Người dùng nói nơi muốn đến hoặc kiểu đi mình thích; app chọn nơi hợp nhất và gọi đúng nhân vật ra tư vấn: Sóng (biển), Mây (núi), Phố (thành phố), Đèn (di sản), Sen (miền Tây), Lá (rừng, hang động). Nhân vật nào cũng có đủ sáu mục: Tổng quan, Trò chuyện, Khám phá, Kế hoạch, Hồ sơ, Nhóm; quỹ và nhóm của mỗi chuyến tách riêng. Đà Nẵng có thêm khách sạn và bảng giá.
 
-Sóng AI ra đời từ một vấn đề thực tế: nhóm bạn có mong muốn đi du lịch nhưng mỗi người có ngân sách, thu nhập và sở thích khác nhau. Việc thống nhất chi phí, góp tiền đúng hạn và chọn lịch trình thường mất nhiều thời gian.
+App Việt Nam ra đời từ một vấn đề thực tế: nhóm bạn có mong muốn đi du lịch nhưng mỗi người có ngân sách, thu nhập và sở thích khác nhau. Việc thống nhất chi phí, góp tiền đúng hạn và chọn lịch trình thường mất nhiều thời gian.
 
 Sóng kết hợp quản lý kế hoạch tiết kiệm, kiến thức du lịch Đà Nẵng và hội thoại AI trong một ứng dụng web có thể cài đặt dưới dạng PWA. Nhân vật Sóng tạo trải nghiệm đồng hành xuyên suốt hành trình, không chỉ là một chatbot hỏi đáp.
 
@@ -201,6 +201,6 @@ Dự án phát triển độc lập. Việc sử dụng lại mã nguồn, dữ 
 
 <div align="center">
 
-**Sóng AI — Cùng tiết kiệm · Cùng lên kế hoạch · Cùng khám phá.**
+**Việt Nam — Cùng tiết kiệm · Cùng lên kế hoạch · Cùng khám phá.**
 
 </div>

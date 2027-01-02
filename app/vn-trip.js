@@ -161,11 +161,13 @@ const SongTrip = (() => {
   const quick = () => { const d = P().departDate, left = d ? (Date.parse(d) - Date.now()) / TRIP_DAY : 1e9; return VNKnow.suggest(place(), hist, { dated: Boolean(d), soon: left > -1 && left <= 14 }).map((x) => L(...x)); };
   const chips0 = menuChips;
   menuChips = function () { const c = chips0(), ask = place() && c.length ? quick() : []; if (c.length && list().length > 1) c.push({ label: L("🧭 Đổi chuyến", "🧭 Switch trip"), value: "__trips" }); return !place() || !c.length ? c : [...ask.slice(0, 2).map((x) => ({ label: x, value: x })), ...c.filter((x) => x.value !== "__trip" && x.value !== "__advice:start" && x.value !== "__talk"), ...ask.slice(2).map((x) => ({ label: x, value: x }))]; };
+  // Chào theo giờ thật
+  const helloNow = () => { const h = new Date().getHours(); return h < 5 ? L("Khuya rồi,", "Hello") : h < 11 ? L("Chào buổi sáng", "Good morning") : h < 14 ? L("Chào buổi trưa", "Good afternoon") : h < 18 ? L("Chào buổi chiều", "Good afternoon") : L("Chào buổi tối", "Good evening"); };
   const greet0 = greet;
   greet = function () {
     if (!place()) return greet0();
     if (!P().onboarded) return greet0();
-    wave(); bot(`Chào <b data-keep>${esc(P().name)}</b>! 👋 ${esc(hi())}`, menuChips()); setTimeout(calendarCheck, 1800);
+    wave(); bot(`${helloNow()} <b data-keep>${esc(P().name)}</b>! 👋 ${esc(hi())}`, menuChips()); setTimeout(calendarCheck, 1800);
   };
   // Trả lời khi AI tắt hoặc mất mạng: chỉ từ dữ liệu có trong app. Câu về mùa, đồ mang, đường đi dựng từ hồ sơ chuyến; phần còn lại ở vn-know.js
   // Hỏi về nơi khác ("Sa Pa mùa nào đẹp" khi đang ở chuyến Huế) thì trả lời về đúng nơi đó

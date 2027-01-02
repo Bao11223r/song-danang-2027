@@ -50,3 +50,9 @@ Quy tắc luôn xử lý tiền (ghi, xóa khoản góp). AI chỉ trả lời c
 - Hồ sơ mã hóa trên máy (PBKDF2 600k + AES-GCM) trước khi lên Firestore; máy chủ không đọc được.
 - Quy tắc Firestore nằm ở `firestore.rules` (bản trong repo là bản chuẩn; dán vào Console khi đổi).
 - Khóa API AI chỉ nằm ở Cloudflare Worker (`worker/`), không bao giờ ở trang.
+
+## Tên app và bản cài về máy
+
+- Tên app là **Việt Nam**. "Sóng" chỉ còn là tên nhân vật AI biển. Khóa lưu trữ `song.*`, tên máy chủ và địa chỉ trang giữ nguyên để không mất dữ liệu cũ.
+- `launch.js` chạy ngay sau `<body>`: nếu mở từ biểu tượng đã cài thì thêm `html.is-app`, hiện màn hình mở app và cung cấp `AppScene` (phong cảnh theo nhân vật, màu theo giờ). `native.js` dựng cảnh đầu trang và "việc hay làm". `native.css` chứa toàn bộ kiểu dáng, tự lo sáng, tối và màu nhân vật.
+- Biểu tượng vẽ từ `icons/icon.svg`. Đổi hình thì xuất lại các tệp PNG.

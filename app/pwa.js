@@ -119,7 +119,7 @@
       const next = service.controller;
       if (worker && next && worker !== next) {
         available = true;
-        if (!reloading) report("Có bản mới. Sóng sẽ cập nhật khi bạn tạm dừng thao tác.");
+        if (!reloading) report("Có bản mới. App sẽ cập nhật khi bạn tạm dừng thao tác.");
         scheduleApply();
       }
       worker = next;
@@ -152,7 +152,7 @@
     if (!where || installed) return;
     const b = document.createElement("button");
     b.type = "button"; b.className = "install-btn " + (cls || "");
-    b.innerHTML = cls === "small" ? "Cài app" : '<img src="../icons/icon-192.png" alt="" width="22" height="22"> Cài Sóng lên điện thoại';
+    b.innerHTML = cls === "small" ? "Cài app" : '<img src="../icons/icon-192.png" alt="" width="22" height="22"> Cài app Việt Nam lên điện thoại';
     b.onclick = install; where.appendChild(b); buttons.push(b);
   }
   function sheet(html) {
@@ -161,7 +161,7 @@
       d = document.createElement("dialog"); d.id = "installSheet"; document.body.appendChild(d);
       d.addEventListener("click", e => { if (e.target === d) d.close(); });
     }
-    d.innerHTML = `<div class="sheet"><img src="../icons/icon-192.png" alt="" width="64" height="64"><h3>Cài Sóng lên màn hình chính</h3>${html}<button type="button" class="sheet-close">Đã hiểu</button></div>`;
+    d.innerHTML = `<div class="sheet"><img src="../icons/icon-192.png" alt="" width="64" height="64"><h3>Cài app Việt Nam lên màn hình chính</h3>${html}<button type="button" class="sheet-close">Đã hiểu</button></div>`;
     d.querySelector(".sheet-close").onclick = () => d.close();
     if (!d.open) d.showModal();
   }
@@ -187,7 +187,7 @@
         // Fall through to the device's manual installation guidance.
       }
     }
-    if (inApp) return sheet(`<p>Bạn đang mở trong Zalo/Facebook nên chưa cài được.</p><ol><li>Bấm nút <b>⋯</b> ở góc trên.</li><li>Chọn <b>Mở bằng trình duyệt</b> (Safari hoặc Chrome).</li><li>Bấm lại nút <b>Cài Sóng lên điện thoại</b>.</li></ol>`);
+    if (inApp) return sheet(`<p>Bạn đang mở trong Zalo/Facebook nên chưa cài được.</p><ol><li>Bấm nút <b>⋯</b> ở góc trên.</li><li>Chọn <b>Mở bằng trình duyệt</b> (Safari hoặc Chrome).</li><li>Bấm lại nút <b>Cài app Việt Nam lên điện thoại</b>.</li></ol>`);
     if (iOS) return sheet(`<ol><li>Bấm nút <b>Chia sẻ</b> <span class="ios-share">⬆︎</span> ở thanh dưới Safari (trên iPad: góc trên).</li><li>Kéo xuống, chọn <b>Thêm vào MH chính</b> (Add to Home Screen).</li><li>Bật <b>Mở dưới dạng ứng dụng web</b> nếu có, rồi bấm <b>Thêm</b>.</li></ol><p class="hint">Lần đầu mở app, đăng nhập lại bằng tên và mật khẩu của bạn.</p>`);
     sheet(`<ol><li>Bấm nút <b>⋮</b> ở góc trên của Chrome.</li><li>Chọn <b>Thêm vào màn hình chính</b> hoặc <b>Cài đặt ứng dụng</b>.</li><li>Bấm <b>Cài đặt</b>.</li></ol>`);
   }

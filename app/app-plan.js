@@ -124,7 +124,7 @@ function greet() {
   const p = P();
   wave();
   if (!p.onboarded) return ask(nextStep());
-  const hello = `Chào ${honor() === "Bạn" ? "" : honor().toLowerCase() + " "}<b>${esc(p.name)}</b>! 👋`;
+  const hello = `${{0:"Khuya rồi,",1:"Chào buổi sáng",2:"Chào buổi trưa",3:"Chào buổi chiều",4:"Chào buổi tối"}[((h) => h < 5 ? 0 : h < 11 ? 1 : h < 14 ? 2 : h < 18 ? 3 : 4)(new Date().getHours())]} ${honor() === "Bạn" ? "" : honor().toLowerCase() + " "}<b>${esc(p.name)}</b>! 👋`;
   if (typeof Talk !== "undefined") {
     const {text, chips} = Talk.welcome(u);
     bot(`${hello} ${text}`, chips);
@@ -285,8 +285,8 @@ document.addEventListener("click", (e) => {
 async function enableNotify() {
   const r = await Reminders.enable();
   bot(r === "granted" ? "Đã bật thông báo 🔔 Đến kỳ góp quỹ (và trước kỳ 1 ngày), Sóng sẽ báo lên điện thoại của bạn."
-    : r === "needs-install" ? "Trên iPhone, thông báo chỉ chạy khi Sóng đã được cài lên màn hình chính. Bấm <b>Cài Sóng lên điện thoại</b>, mở app từ biểu tượng rồi bật lại nhé."
-    : r === "denied" ? "Điện thoại đang chặn thông báo của Sóng. Vào Cài đặt → Thông báo (hoặc Cài đặt trang web) để cho phép lại nhé."
+    : r === "needs-install" ? "Trên iPhone, thông báo chỉ chạy khi app đã được cài lên màn hình chính. Bấm <b>Cài app Việt Nam lên điện thoại</b>, mở app từ biểu tượng rồi bật lại nhé."
+    : r === "denied" ? "Điện thoại đang chặn thông báo của app. Vào Cài đặt → Thông báo (hoặc Cài đặt trang web) để cho phép lại nhé."
     : r === "unsupported" ? "Trình duyệt này chưa hỗ trợ thông báo 😢 Bạn dùng “Liên kết lịch” để điện thoại tự nhắc nhé."
     : "Bạn chưa cho phép thông báo. Không sao, dùng “Liên kết lịch” để điện thoại tự nhắc cũng được nha.", menuChips());
   refreshPanels("overview");

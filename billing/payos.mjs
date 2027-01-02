@@ -1,5 +1,5 @@
 /**
- * PayOS collection adapter for Sóng AI. Staging only; no live routes or credentials.
+ * PayOS collection adapter for Việt Nam. Staging only; no live routes or credentials.
  * The backend owns amount and order code. Never trust a return URL as proof of payment.
  */
 const encoder = new TextEncoder();

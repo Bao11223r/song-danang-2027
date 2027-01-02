@@ -28,7 +28,7 @@
   function paintSheet() {
     const v = SongAI.pref();
     sheet.innerHTML = `
-      <div class="ms-head"><b>Phiên bản Sóng</b><button type="button" class="ms-close" aria-label="Đóng">✕</button></div>
+      <div class="ms-head"><b>Phiên bản AI</b><button type="button" class="ms-close" aria-label="Đóng">✕</button></div>
       <div class="ms-list" role="radiogroup" aria-label="Phiên bản">
         ${SongAI.MODELS.map((m) => `<button type="button" role="radio" class="ms-model${m.id === v.model ? " on" : ""}" aria-checked="${m.id === v.model}" data-model="${m.id}">
           <span class="ms-name">${esc(m.label)}</span><span class="ms-desc">${esc(m.desc)}</span><span class="ms-check" aria-hidden="true">✓</span></button>`).join("")}

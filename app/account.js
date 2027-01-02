@@ -85,7 +85,7 @@ const Account = (() => {
       d.addEventListener("click", async (e) => {
         const a = e.target.dataset && e.target.dataset.a;
         if (a === "copy") { try { await navigator.clipboard.writeText(code); e.target.textContent = "Đã chép ✓"; } catch { e.target.textContent = "Hãy chọn và chép tay"; } }
-        if (a === "dl") downloadFile(`Song-ma-khoi-phuc-${alias}.txt`, `Sóng · Quỹ Đà Nẵng 2027\nTên đăng nhập: ${alias}\nMã khôi phục: ${code}\n\nQuên mật khẩu: ở trang đăng nhập chọn “Quên mật khẩu?”, nhập tên đăng nhập và mã này để đặt mật khẩu mới.\n`, "text/plain");
+        if (a === "dl") downloadFile(`Song-ma-khoi-phuc-${alias}.txt`, `Việt Nam · Quỹ Đà Nẵng 2027\nTên đăng nhập: ${alias}\nMã khôi phục: ${code}\n\nQuên mật khẩu: ở trang đăng nhập chọn “Quên mật khẩu?”, nhập tên đăng nhập và mã này để đặt mật khẩu mới.\n`, "text/plain");
         if (a === "done") d.close();
       });
     });
@@ -160,7 +160,7 @@ function renderSettings() {
   const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   const notify = st === "granted" ? "✅ Đã bật nhắc trước kỳ 1 ngày, đến kỳ và khi trễ hạn."
     : st === "denied" ? "Thông báo đang bị chặn. Bật lại trong Cài đặt của điện thoại."
-    : st === "needs-install" ? "Trên iPhone, mở Sóng từ màn hình chính để bật thông báo."
+    : st === "needs-install" ? "Trên iPhone, mở app từ màn hình chính để bật thông báo."
     : st === "unsupported" ? "Trình duyệt này chưa hỗ trợ thông báo. Dùng “Liên kết lịch” ở Tổng quan để điện thoại tự nhắc."
     : "Chưa bật. Bật để không quên kỳ góp quỹ.";
   box.innerHTML = `<div class="settings">
@@ -184,9 +184,9 @@ function renderSettings() {
     <section class="set-card"><h3>🔔 Thông báo</h3>
       <p>${notify}</p>
       ${st === "granted" ? `<label class="set-toggle"><span>Tin nhắn nhóm<small>Báo khi có người nhắn trong tab Nhóm, kể cả lúc đã tắt app.</small></span><input type="checkbox" id="setGroupNotify" ${P().groupNotify === false ? "" : "checked"}></label>` : ""}
-      <div class="set-actions">${st === "default" ? '<button id="setNotify" class="primary">🔔 Bật thông báo</button>' : ""}${st === "needs-install" && window.SongInstall ? '<button id="setInstall">📲 Cài Sóng lên điện thoại</button>' : ""}</div>
+      <div class="set-actions">${st === "default" ? '<button id="setNotify" class="primary">🔔 Bật thông báo</button>' : ""}${st === "needs-install" && window.SongInstall ? '<button id="setInstall">📲 Cài app Việt Nam lên điện thoại</button>' : ""}</div>
     </section>
-    ${!standalone && window.SongInstall && st !== "needs-install" ? `<section class="set-card"><h3>📲 Ứng dụng</h3><p>Mở Sóng nhanh từ màn hình chính.</p><div class="set-actions"><button id="setInstall">Cài Sóng lên điện thoại</button></div></section>` : ""}
+    ${!standalone && window.SongInstall && st !== "needs-install" ? `<section class="set-card"><h3>📲 Ứng dụng</h3><p>Mở app Việt Nam nhanh từ màn hình chính.</p><div class="set-actions"><button id="setInstall">Cài app Việt Nam lên điện thoại</button></div></section>` : ""}
     <section class="set-card"><h3>📝 Hồ sơ và góp ý</h3>
       <div class="set-row"><span>Sửa một mục hồ sơ<small>Chỉ hỏi lại đúng mục đó, không phải làm lại từ đầu. Cũng có thể nhắn Sóng: “đổi tuổi thành 24”.</small></span></div>
       <div class="set-actions"><button id="setEdit">✏️ Sửa hồ sơ</button><button id="setFeedback">💌 Góp ý cho Sóng</button></div>

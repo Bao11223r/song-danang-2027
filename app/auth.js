@@ -6,7 +6,7 @@
   const btn = $("#openProfile"), err = $("#authError");
   const TEXT = {
     create: ["Tạo tài khoản 👋", "Chọn tên đăng nhập và mật khẩu."],
-    open: ["Chào mừng quay lại! 🌊", "Mở chuyến đi của bạn."],
+    open: ["Việt Nam chào bạn quay lại! 🌊", "Mở chuyến đi của bạn."],
     restore: ["Khôi phục hồ sơ 📦", "Chọn tệp sao lưu và nhập mật khẩu cũ."],
     reset: ["Quên mật khẩu? 🔑", "Dùng mã khôi phục để đặt mật khẩu mới và giữ dữ liệu."],
   };
@@ -61,7 +61,7 @@
     const c = clean(alias.value);
     if (c !== alias.value) { alias.value = c; }
     const hint = $("#aliasHint");
-    if (!c) { hint.textContent = "Ví dụ bao2027. Sóng tự bỏ dấu."; hint.className = "hint"; }
+    if (!c) { hint.textContent = "Ví dụ bao2027. App tự bỏ dấu."; hint.className = "hint"; }
     else if (c.length < 3) { hint.textContent = "Dùng ít nhất 3 ký tự."; hint.className = "hint"; }
     else if (mode() === "create" && saved.includes(c)) { hint.textContent = "Tên này đã có. Chọn Đăng nhập."; hint.className = "hint"; }
     else { hint.textContent = "✓ " + c; hint.className = "hint ok"; }

@@ -28,10 +28,10 @@ const vnDate = (offsetDays = 0) => new Date(Date.now() + 7 * 3600e3 + offsetDays
 const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 function pick(dates) {
   const today = vnDate(), tomorrow = vnDate(1);
-  if (dates.includes(today)) return { tag: "due-" + today, title: "Hôm nay đến kỳ góp quỹ 🌊", body: "Mở Sóng để xem số tiền kỳ này và quét QR góp quỹ cho chuyến Đà Nẵng nhé!" };
+  if (dates.includes(today)) return { tag: "due-" + today, title: "Việt Nam · Hôm nay đến kỳ góp quỹ 💰", body: "Mở app Việt Nam để xem số tiền kỳ này và quét QR góp quỹ cho chuyến Đà Nẵng nhé!" };
   const late = dates.filter((d) => d < today).sort()[0];
-  if (late && daysBetween(late, today) % 3 === 0) return { tag: "late", title: "Bạn đang chậm góp quỹ ⏳", body: "Còn kỳ góp chưa đủ tiền. Mở Sóng để góp hoặc dời kỳ nhé." };
-  if (dates.includes(tomorrow)) return { tag: "soon-" + tomorrow, title: "Ngày mai đến kỳ góp quỹ 🌊", body: "Chuẩn bị trước cho kỳ góp ngày mai nha!" };
+  if (late && daysBetween(late, today) % 3 === 0) return { tag: "late", title: "Việt Nam · Bạn đang chậm góp quỹ ⏳", body: "Còn kỳ góp chưa đủ tiền. Mở app Việt Nam để góp hoặc dời kỳ nhé." };
+  if (dates.includes(tomorrow)) return { tag: "soon-" + tomorrow, title: "Việt Nam · Ngày mai đến kỳ góp quỹ 🗓️", body: "Chuẩn bị trước cho kỳ góp ngày mai nha!" };
   return null;
 }
 async function* docs() {

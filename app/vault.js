@@ -371,7 +371,7 @@ function setupVault(){
         try{
           await Cloud.signIn(name,pass);fromCloud=await Cloud.pull();
         }catch(e){err=e;}
-        // Tài khoản tạo ở phiên bản cũ của Sóng: đúng tên + mật khẩu cũ thì tự chuyển sang bản mới
+        // Tài khoản tạo ở phiên bản cũ của app: đúng tên + mật khẩu cũ thì tự chuyển sang bản mới
         if(err && credBad(err.code)){
           try{legacyRec=await Cloud.legacy(name,pass);}catch{}
           if(legacyRec){

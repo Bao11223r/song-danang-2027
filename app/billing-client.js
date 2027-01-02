@@ -1,4 +1,4 @@
-/* Sóng AI: trial / checkout card. Only backend-confirmed payments unlock access. */
+/* Việt Nam: trial / checkout card. Only backend-confirmed payments unlock access. */
 const SongBilling=(()=>{
   const URL_BASE="https://song-ai.hoangvanbao0811.workers.dev/billing/";
   let state=null,session=null,busy=false,last=0,requesting=false;
@@ -25,7 +25,7 @@ const SongBilling=(()=>{
     const labels={trial:"Dùng thử miễn phí",personal:"Cá nhân",group:"Nhóm",expired:"Đã hết hạn"};
     box.append(element("p",labels[state.plan]||"Thuê bao"));
     if(state.expiresAt)box.append(element("small",(state.access?"Có hiệu lực đến ":"Hết hạn lúc ")+when(state.expiresAt)));
-    if(!state.access)box.append(element("p","Hãy mua gói để dùng tiếp Sóng. Bạn vẫn có thể xem Cài đặt, sao lưu dữ liệu và đăng xuất."));
+    if(!state.access)box.append(element("p","Hãy mua gói để dùng tiếp app. Bạn vẫn có thể xem Cài đặt, sao lưu dữ liệu và đăng xuất."));
     const row=element("div",undefined,"set-actions");
     for(const [plan,label] of [["personal","Cá nhân · 49.000đ/30 ngày"],["group","Nhóm · 200.000đ/30 ngày · tối đa 4 người"]]){
       const button=element("button",label,"primary");button.disabled=busy;button.type="button";button.onclick=()=>checkout(plan);row.append(button);

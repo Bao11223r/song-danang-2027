@@ -33,7 +33,7 @@ const BankLink = (() => {
         <option value="">Chọn ngân hàng…</option>${APPS.map(([id, name]) => `<option value="${id}" ${id === app ? "selected" : ""}>${esc(name)}</option>`).join("")}
       </select></label>
       <a class="bank-go${app ? "" : " off"}" ${app ? `href="${esc(url(app, bank, amount, note))}"` : ""} target="_blank" rel="noopener noreferrer">📲 Mở app ngân hàng để chuyển</a>
-      <small class="hint">${mobile() ? "App mở ra với số tài khoản, số tiền và nội dung đã điền sẵn. Kiểm tra lại rồi xác nhận trong app ngân hàng." : "Mở Sóng trên điện thoại để chuyển thẳng sang app ngân hàng; trên máy tính hãy quét mã QR."}</small>
+      <small class="hint">${mobile() ? "App mở ra với số tài khoản, số tiền và nội dung đã điền sẵn. Kiểm tra lại rồi xác nhận trong app ngân hàng." : "Mở app Việt Nam trên điện thoại để chuyển thẳng sang app ngân hàng; trên máy tính hãy quét mã QR."}</small>
     </div>`;
   }
   document.addEventListener("change", (e) => {

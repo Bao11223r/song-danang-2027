@@ -38,14 +38,14 @@ function foldCalendarLine(line) {
 }
 function calendarFile(items,now,early,showMoney,calendarId) {
   const stamp=now.toISOString().slice(0,19).replace(/[-:]/g,"")+"Z";
-  const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Song//Da Nang 2027//VI","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-CALNAME:Sóng · Quỹ "+SongTrip.name()];
+  const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Song//Da Nang 2027//VI","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-CALNAME:Việt Nam · Quỹ "+SongTrip.name()];
   for (const {date,amount} of items) {
     const start=dateKey(date)+"T"+twoDigits(date.getHours())+twoDigits(date.getMinutes())+"00";
-    const title="Sóng · Góp quỹ "+SongTrip.name()+(showMoney?" · "+fmt(amount):"");
+    const title="Việt Nam · Góp quỹ "+SongTrip.name()+(showMoney?" · "+fmt(amount):"");
     lines.push("BEGIN:VEVENT","UID:"+calendarId+"-"+dateKey(date)+"@song-danang",
       "DTSTAMP:"+stamp,"DTSTART:"+start,"DURATION:PT15M","TRANSP:TRANSPARENT",
       "CLASS:PRIVATE","SUMMARY:"+title,
-      "DESCRIPTION:Đến kỳ góp quỹ đi "+SongTrip.name()+(showMoney?" ("+fmt(amount)+")":"")+". Nếu đã đóng đủ kỳ này thì bỏ qua nhé. Mở Sóng: "+APP_URL,
+      "DESCRIPTION:Đến kỳ góp quỹ đi "+SongTrip.name()+(showMoney?" ("+fmt(amount)+")":"")+". Nếu đã đóng đủ kỳ này thì bỏ qua nhé. Mở app Việt Nam: "+APP_URL,
       "URL:"+APP_URL);
     const alarm=trigger=>lines.push("BEGIN:VALARM","TRIGGER:"+trigger,"ACTION:DISPLAY","DESCRIPTION:"+title,"END:VALARM");
     const before=new Date(date);
@@ -87,10 +87,10 @@ function googleCalendarLinks(items, settings, freq) {
   return runs.slice(0, 8).map((run) => {
     const first = run[0].date, end = new Date(first.getTime() + 15 * 60000);
     const avg = Math.round(run.reduce((a, x) => a + x.amount, 0) / run.length / 1000) * 1000;
-    const title = "Sóng · Góp quỹ "+SongTrip.name() + (settings.money ? " · " + (run.length > 1 ? "~" : "") + fmt(avg) : "");
+    const title = "Việt Nam · Góp quỹ "+SongTrip.name() + (settings.money ? " · " + (run.length > 1 ? "~" : "") + fmt(avg) : "");
     const list = run.slice(0, 24).map((x) => "• " + x.date.toLocaleDateString("vi-VN") + (settings.money ? ": " + fmt(x.amount) : "")).join("\n");
     const q = new URLSearchParams({ action: "TEMPLATE", text: title, dates: local(first) + "/" + local(end), ctz: "Asia/Ho_Chi_Minh",
-      details: "Đến kỳ góp quỹ đi " + SongTrip.name() + ". Nếu đã đóng đủ kỳ này thì bỏ qua nhé.\n" + list + "\nMở Sóng: " + APP_URL });
+      details: "Đến kỳ góp quỹ đi " + SongTrip.name() + ". Nếu đã đóng đủ kỳ này thì bỏ qua nhé.\n" + list + "\nMở app Việt Nam: " + APP_URL });
     if (run.length > 1) q.set("recur", "RRULE:FREQ=" + every + ";COUNT=" + run.length);
     return { href: "https://calendar.google.com/calendar/render?" + q.toString(), first, count: run.length };
   });
@@ -163,7 +163,7 @@ function downloadIcs() {
     : "Lịch xuất từ bản cũ chưa có xác nhận nhập. Kiểm tra lịch cũ trước khi thêm lại.";
   unlink.hidden = !link;
   $("#calendarHelp").textContent = iphone
-    ? "Mở tệp .ics, chọn Thêm tất cả trong Lịch rồi quay lại Sóng để xác nhận. Nếu iPhone chỉ tải tệp, hãy thử mở tệp từ Mail."
+    ? "Mở tệp .ics, chọn Thêm tất cả trong Lịch rồi quay lại app để xác nhận. Nếu iPhone chỉ tải tệp, hãy thử mở tệp từ Mail."
     : "Android: bấm Thêm vào Google Lịch, app Lịch Google sẽ mở sẵn sự kiện lặp lại, bấm Lưu. Máy dùng lịch khác (Samsung…) thì mở tệp .ics. Xong quay lại Sóng để xác nhận.";
   google.hidden = iphone;
   save.classList.toggle("ghost", !iphone && /Android/i.test(navigator.userAgent));
@@ -246,7 +246,7 @@ function downloadIcs() {
     }
     refreshAll();
     dialog.close();
-    bot("Đã xóa trạng thái xác nhận trong Sóng. Bạn có thể xóa các sự kiện cũ trong ứng dụng Lịch.",menuChips());
+    bot("Đã xóa trạng thái xác nhận trong app. Bạn có thể xóa các sự kiện cũ trong ứng dụng Lịch.",menuChips());
   };
   dialog.onclose = () => { ++shareAttempt; exported = null; };
   preview();

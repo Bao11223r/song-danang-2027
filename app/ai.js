@@ -42,7 +42,7 @@ const SongAI = (() => {
     return [...msgs.querySelectorAll(".msg:not(.is-typing)")].slice(-11, -1)
       .map((m) => ({ role: m.classList.contains("user") ? "user" : "assistant", text: plain(m).slice(0, 400) }));
   }
-  const identity="Sóng do Hoàng Văn Bảo (sinh viên Trường Đại học Công nghệ, ĐHQG Hà Nội) tự code ra";
+  const identity="App Việt Nam (Sóng là nhân vật AI biển trong app) do Hoàng Văn Bảo (sinh viên Trường Đại học Công nghệ, ĐHQG Hà Nội) tự code ra";
   function context(text, scope=null, plan=null, shared=false) {
     if (scope) return TaskScope.context(scope);
     const kind=plan?.domain||"general";

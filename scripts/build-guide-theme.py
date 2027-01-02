@@ -31,7 +31,7 @@ def rules(css, pre):
 
 def build():
     read = lambda f: re.sub(r"/\*.*?\*/", "", (D.APP / f).read_text("utf-8"), flags=re.S)
-    files = [f for f in re.findall(r'href="([\w-]+\.css)', (D.APP / "index.html").read_text("utf-8")) if not f.startswith("login-")]
+    files = [f for f in re.findall(r'href="([\w-]+\.css)', (D.APP / "index.html").read_text("utf-8")) if not f.startswith(("login-", "native"))]
     wrap = lambda body: "/* Tự sinh bởi scripts/build-guide-theme.py. Đừng sửa tay. */\n@supports (color:oklch(from red l c h)){\n" + body + "}\n"
     return {"guide.css": wrap("".join("".join(rules(read(f), LIGHT)) for f in files)), "guide-dark.css": wrap("".join(rules(read("dark.css"), DARK)))}
 

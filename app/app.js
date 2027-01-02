@@ -32,7 +32,7 @@ function startTrip(tab = null, back = false) {
   if (!p.onboarded) {
     if (!p.name) {
       if (SongTrip.place()) bot(`${esc(SongTrip.hi())} Bạn chọn ngày đi và ngày về ở Tổng quan trước nhé. Sau đó mình hỏi vài câu để tính quỹ cho bạn.`);
-      else bot("Xin chào! 👋 Mình là <b>Sóng</b> 🌊. Bạn chọn ngày đi và ngày về ở Tổng quan trước để mình tính thời gian ở Đà Nẵng. Sau đó mình hỏi vài câu để lập kế hoạch chi phí và lịch góp riêng nha!");
+      else bot("Chào mừng bạn đến với app <b>Việt Nam</b>! 👋 Mình là Sóng, người bạn đường về biển. Bạn chọn ngày đi và ngày về ở Tổng quan trước để mình tính thời gian ở Đà Nẵng. Sau đó mình hỏi vài câu để lập kế hoạch chi phí và lịch góp riêng nha!");
       if (!currentTrip(u0).confirmed) switchTab("overview");
     } else if (SongTrip.place()) bot(esc(SongTrip.hi()));
     else if (back) return switchTab("chat"); 

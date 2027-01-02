@@ -1,0 +1,100 @@
+/* Giao diện riêng của bản cài về máy (html.is-app, xem launch.js và native.js): màn hình mở app, cảnh ở đầu trang, tấm nội dung bo tròn, thanh điều hướng nổi.
+   Tệp này tự lo cả giao diện sáng, tối và màu nhân vật (--gh) nên build-dark.py và build-guide-theme.py bỏ qua nó. */
+.is-app { --n-hue:var(--gh,210); --n-main:oklch(.46 .11 var(--n-hue)); --n-soft:oklch(.95 .03 var(--n-hue)); --n-sheet:oklch(.99 .006 var(--n-hue)); --n-ink:oklch(.3 .05 var(--n-hue)); --n-line:oklch(.89 .03 var(--n-hue)); }
+.is-app:not([data-guide]) { --n-hue:210; }
+.is-app[data-theme=dark] { --n-main:oklch(.78 .1 var(--n-hue)); --n-soft:oklch(.31 .05 var(--n-hue)); --n-sheet:oklch(.2 .025 var(--n-hue)); --n-ink:oklch(.93 .02 var(--n-hue)); --n-line:oklch(.34 .03 var(--n-hue)); }
+
+/* ---------- màu theo giờ thật ---------- */
+.is-app { --s1:#0a5f9c; --s2:#3fa3d6; --s3:#c9ecf8; --far:#7fb0c9; --mid:#5c93ae; --hill1:#4f9a6b; --hill2:#2f7753; --sea1:#2f9ebd; --sea2:#1b7fa3; --sea3:#0e6387; --riv1:#4fa7a8; --riv2:#2f8588; --cloud:#fff; --sun:#ffe27a; --suny:22%; --glow:0; --win:#ffeec0; --roof:#9a4a33; --road:#56616f; }
+.is-app[data-phase=dawn] { --s1:#34458c; --s2:#c97a8e; --s3:#ffdcae; --far:#8e85ad; --mid:#746c99; --hill1:#5b8a6e; --hill2:#3b6c58; --sea1:#7f93b8; --sea2:#516f9e; --sea3:#36558a; --riv1:#8c95ac; --riv2:#5c7594; --cloud:#ffe6dc; --sun:#ffd08a; --suny:52%; --glow:.5; --win:#ffe3a0; }
+.is-app[data-phase=dusk] { --s1:#33265e; --s2:#b04a72; --s3:#ffb672; --far:#7a4f7d; --mid:#623f6d; --hill1:#55604f; --hill2:#37473f; --sea1:#a8627c; --sea2:#6b4674; --sea3:#452f62; --riv1:#a0667a; --riv2:#5f4870; --cloud:#ffc2b0; --sun:#ff9d5c; --suny:56%; --glow:.9; --win:#ffd777; --roof:#6f3234; --road:#3d3a50; }
+.is-app[data-phase=night] { --s1:#060d26; --s2:#14265a; --s3:#39558f; --far:#24386b; --mid:#1c2d5a; --hill1:#1d3a48; --hill2:#122a36; --sea1:#1f3f72; --sea2:#15305d; --sea3:#0d2249; --riv1:#21406c; --riv2:#152f55; --cloud:#8296c4; --sun:#f4f0d8; --suny:20%; --glow:1; --win:#ffd777; --roof:#43263a; --road:#1b2338; }
+
+.sc, .sc-l, .sc-sky { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+.sc-sky { background:linear-gradient(var(--s1),var(--s2) 52%,var(--s3) 82%); transition:background 1s; }
+.sc-l { width:100%; height:100%; }
+#launch .sc-l:not(.sc-high):not(.sc-birds) { inset:auto 0 15vh; height:92vw; max-height:56vh; overflow:visible; } #launch .sc-roll:not(.sc-high) { right:auto; }
+#launch :is(.sc-high,.sc-birds) { height:70vw; top:27vh; }
+.la-deep { position:absolute; inset:auto 0 0; height:16vh; background:var(--sea2); }
+#appScene .sc-l { height:calc(100% - 40px); overflow:visible; }
+.sc-roll { width:200%; right:auto; animation:sc-roll 26s linear infinite; }
+.sc-roll.sc-slow { animation-duration:58s; } .sc-roll.sc-fast { animation-duration:17s; }
+.sc-sun { position:absolute; right:17%; top:var(--suny); width:46px; height:46px; border-radius:50%; background:var(--sun); box-shadow:0 0 34px 10px color-mix(in srgb,var(--sun) 55%,transparent); transition:top 1s; }
+[data-phase=night] .sc-sun { width:36px; height:36px; background:radial-gradient(circle at 34% 40%,#0000 0 42%,var(--sun) 44%); box-shadow:none; filter:drop-shadow(0 0 10px #f4f0d888); }
+.sc-stars { opacity:0; transition:opacity 1s; } [data-phase=night] .sc-stars { opacity:1; }
+.sc-stars i { position:absolute; width:2.500px; height:2.500px; border-radius:50%; background:#fff; animation:sc-blink 3.4s calc(var(--i)*-.7s) ease-in-out infinite; }
+.sc-cloud { fill:var(--cloud); } .sc-far { fill:var(--far); } .sc-mid { fill:var(--mid); } .sc-hill1 { fill:var(--hill1); } .sc-hill2 { fill:var(--hill2); }
+.sc-sea1 { fill:var(--sea1); } .sc-sea2 { fill:var(--sea2); } .sc-sea3 { fill:var(--sea3); } .sc-riv1 { fill:var(--riv1); } .sc-riv2 { fill:var(--riv2); }
+.sc-trunk { fill:none; stroke:color-mix(in srgb,#8a5b38,var(--hill2) 35%); stroke-width:5; stroke-linecap:round; } .sc-leaf { fill:color-mix(in srgb,#3fa35f,var(--hill2) 45%); }
+.sc-terrace { fill:none; stroke:color-mix(in srgb,#d7e08a,var(--hill1) 45%); stroke-width:3; } .sc-pine { fill:color-mix(in srgb,#245f45,var(--hill2) 50%); }
+.sc-h1 { fill:color-mix(in srgb,#f2b36b,var(--mid) 22%); } .sc-h2 { fill:color-mix(in srgb,#7fc1c4,var(--mid) 22%); } .sc-h3 { fill:color-mix(in srgb,#ef8f7a,var(--mid) 22%); } .sc-h4 { fill:color-mix(in srgb,#f3c355,var(--mid) 24%); } .sc-h5 { fill:color-mix(in srgb,#eab048,var(--mid) 30%); }
+.sc-roof { fill:var(--roof); } .sc-road { fill:var(--road); } .sc-win { fill:var(--win); } .sc-pad { fill:color-mix(in srgb,#3e9a68,var(--riv2) 35%); }
+[data-phase=day] .sc-win { fill:#3d6d86; opacity:.75; }
+.sc-glow { filter:drop-shadow(0 0 calc(7px*var(--glow)) #ffc46b); } .sc-fly { fill:#f6ff9c; opacity:0; } :is([data-phase=night],[data-phase=dusk]) .sc-fly { animation:sc-blink 2.8s calc(var(--i)*-.5s) infinite; opacity:1; }
+.sc-bird path { fill:none; stroke:#fff; stroke-width:2; stroke-linecap:round; } .sc-bird { animation:sc-bird 24s linear infinite; } [data-phase=night] .sc-bird { display:none; }
+.sc-bob { animation:sc-bob 3.6s calc(var(--i,0)*-.6s) ease-in-out infinite; } .sc-swing { animation:sc-swing 3.8s calc(var(--i)*-.5s) ease-in-out infinite; } .sc-sway { animation:sc-swing 5s ease-in-out infinite; }
+.sc-sail { animation:sc-sail 46s linear infinite; } .sc-bus { animation:sc-bus 13s linear infinite; }
+@keyframes sc-roll { to { transform:translateX(-50%); } }
+@keyframes sc-blink { 50% { opacity:.2; } }
+@keyframes sc-bird { from { transform:translate(-50px,10px); } to { transform:translate(460px,-26px); } }
+@keyframes sc-bob { 50% { transform:translateY(-3px) rotate(1.5deg); } }
+@keyframes sc-swing { 0%,100% { transform:rotate(-4deg); } 50% { transform:rotate(4deg); } }
+@keyframes sc-sail { 0% { transform:translateX(130px); } 100% { transform:translateX(-350px); } }
+@keyframes sc-bus { to { transform:translateX(480px); } }
+
+/* ---------- màn hình mở app ---------- */
+#launch { position:fixed; inset:0; z-index:9999; overflow:hidden; background:#0a5f9c; color:#fff; text-align:center; font-family:"Be Vietnam Pro",system-ui,sans-serif; transition:opacity .5s,transform .5s cubic-bezier(.4,0,.2,1); }
+#launch.la-out { opacity:0; transform:scale(1.06); pointer-events:none; }
+.la-name { position:absolute; inset:max(13%,calc(env(safe-area-inset-top) + 44px)) 16px auto; animation:la-rise .7s .12s cubic-bezier(.2,.8,.3,1) both; text-shadow:0 2px 14px #03203a80; }
+.la-name b { display:block; font-size:clamp(44px,14vw,68px); font-weight:800; line-height:1.15; letter-spacing:-.025em; } .la-name span { font-size:16px; font-weight:500; }
+.la-cast { position:absolute; inset:auto 0 max(7%,env(safe-area-inset-bottom)); display:flex; justify-content:center; align-items:flex-end; padding:0 6px; }
+.la-cast img { width:min(17.5vw,96px); height:min(17.5vw,96px); object-fit:contain; margin-inline:-.9vw; filter:drop-shadow(0 7px 7px #04182d55); animation:la-hop .7s calc(.3s + var(--i)*.13s) cubic-bezier(.3,1.5,.5,1) both, la-float 2.4s calc(1.2s + var(--i)*.16s) ease-in-out infinite; }
+.la-cast .la-song { order:-1; }
+.la-cast img:nth-child(even) { margin-bottom:16px; }
+@keyframes la-rise { from { opacity:0; transform:translateY(22px); } }
+@keyframes la-hop { from { opacity:0; transform:translateY(90px) scale(.5) rotate(-14deg); } }
+@keyframes la-float { 50% { translate:0 -7px; } }
+
+@media (max-width:999px) {
+  /* ---------- cảnh ở đầu trang ---------- */
+  .is-app .app { position:relative; padding-top:0; padding-inline:0; background:var(--n-sheet); }
+  .is-app #appScene { position:absolute; inset:0 0 auto; z-index:0; height:calc(env(safe-area-inset-top) + 132px); overflow:hidden; transition:height .38s cubic-bezier(.3,.8,.3,1); }
+  .is-app .app:has(> #overview.active) > #appScene { height:calc(env(safe-area-inset-top) + 252px); }
+  .is-app #appScene::after { content:""; position:absolute; inset:0 0 auto; height:110px; background:linear-gradient(#04182d73,#0000); }
+  .is-app .app > .hero { position:relative; z-index:1; box-sizing:border-box; min-height:84px; margin:0; padding:calc(env(safe-area-inset-top) + 12px) max(14px,env(safe-area-inset-right)) 12px max(14px,env(safe-area-inset-left)); align-items:flex-start; border:0; background:none; box-shadow:none; color:#fff; text-shadow:0 1px 8px #03152bb0; }
+  .is-app .app:has(> #overview.active) > .hero { min-height:calc(env(safe-area-inset-top) + 204px); }
+  .is-app .app[data-trip] > .hero :is(h1,.trip-tag,.countdown,.progress-label):not(#x) { color:#fff; background:none; }
+  .is-app .app > .hero #mascot { width:52px; height:52px; filter:drop-shadow(0 4px 6px #04182d66); transition:width .38s,height .38s,margin .38s; }
+  .is-app .app[data-trip] > .hero :is(#goAnywhere,.logout):not(#x) { min-height:36px; padding:6px 12px; border:1px solid #ffffff66; border-radius:99px; background:#0a1f3a66; color:#fff; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); text-shadow:none; }
+  .is-app .app:has(> #overview.active) > .hero h1 { font-size:27px; letter-spacing:-.02em; white-space:nowrap; }
+  .is-app .app:has(> #overview.active) > .hero #goAnywhere { display:none; }
+  .is-app .app:has(> #overview.active) > .hero #mascot { width:74px; height:74px; }
+  .is-app .app:has(> #overview.active) > .hero #cloudStatus:not([data-warn]) { display:none; }
+
+  /* ---------- việc hay làm ---------- */
+  .is-app #appQuick { display:none; }
+  .is-app .app:has(> #overview.active) > #appQuick { position:relative; z-index:3; display:grid; grid-template-columns:repeat(4,1fr); gap:4px; flex:none; margin:-36px 14px -38px; padding:10px 6px 8px; border:1px solid var(--n-line); border-radius:22px; background:var(--n-sheet); box-shadow:0 10px 26px #04182d2e; }
+  .is-app #appQuick button { display:grid; justify-items:center; gap:5px; min-width:0; min-height:60px; padding:2px; border:0; border-radius:14px; background:none; color:var(--n-ink); font-family:inherit; font-size:12.5px; font-weight:600; line-height:1.25; }
+  .is-app #appQuick i { display:grid; place-items:center; width:40px; height:40px; border-radius:14px; background:var(--n-soft); font-style:normal; font-size:20px; transition:transform .18s; }
+  .is-app #appQuick button:active i { transform:scale(.88); }
+
+  /* ---------- tấm nội dung ---------- */
+  .is-app .app > .panel { position:relative; z-index:2; box-sizing:border-box; border-radius:26px 26px 0 0; background:var(--n-sheet); box-shadow:0 -8px 24px #04182d24; }
+  .is-app .app > .panel.active { padding:14px 12px 10px; animation:n-in .34s cubic-bezier(.2,.8,.3,1); }
+  .is-app .app > #overview.active:not(#x) { padding:52px 12px 14px; }
+  .is-app .app[data-trip] > #chat .messages { border-color:#0000; background:none; box-shadow:none; }
+  @keyframes n-in { from { opacity:.25; transform:translateY(16px); } }
+
+  /* ---------- thanh điều hướng nổi ---------- */
+  .is-app .app > .tabs { position:relative; z-index:4; margin:0 12px max(8px,env(safe-area-inset-bottom)); padding:5px; border:1px solid var(--n-line); border-radius:26px; background:var(--n-sheet); box-shadow:0 10px 28px #04182d33; }
+  .is-app .app > .tabs .tab:not([hidden]) { position:relative; border-radius:20px; background:none; color:color-mix(in oklab,var(--n-ink) 78%,var(--n-sheet)); }
+  .is-app .app > .tabs .tab.active:not(#x) { background:none!important; color:var(--n-main); font-weight:700; }
+  .is-app .app > .tabs .tab svg { box-sizing:content-box; padding:6px; border-radius:15px; transition:transform .32s cubic-bezier(.3,1.6,.5,1),background .2s; }
+  .is-app .app > .tabs .tab.active svg { background:var(--n-main); color:var(--n-sheet); stroke:currentColor; transform:translateY(-9px) scale(1.14); box-shadow:0 7px 14px color-mix(in srgb,var(--n-main) 42%,#0000); }
+  .is-app .app > .tabs .tab { gap:0!important; min-height:54px!important; }
+  .is-app .app[data-chat-keyboard] > #appScene, .is-app .app[data-chat-short] > #appScene { height:calc(env(safe-area-inset-top) + 20px); }
+}
+@media (max-width:360px) { .is-app #appQuick button { font-size:11px; } }
+@media (prefers-reduced-motion:reduce) { #launch *, .sc *, .is-app .app > .panel.active { animation:none!important; } }
+/* App chuyển sang nền hoặc cảnh bị che: dừng mọi chuyển động để đỡ tốn pin */
+.is-app[data-rest] #appScene * { animation-play-state:paused!important; }

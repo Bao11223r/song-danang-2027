@@ -424,7 +424,7 @@ const Talk = (() => {
   function creator(t) {
     if (!CREATOR_RE.test(t)) return false;
     const yes = / hoang van bao /.test(t);
-    bot((yes ? "Đúng rồi! " : "") + "Sóng được tạo ra bởi <b>Hoàng Văn Bảo</b>, sinh viên Trường Đại học Công nghệ, ĐHQG Hà Nội 🌊 Bảo code ra Sóng để giữ quỹ cho chuyến đi Đà Nẵng của cả nhóm. Có góp ý gì cho Sóng thì cứ nhắn “góp ý …”, Sóng chuyển lời tới Bảo nha 💙", talkChips());
+    bot((yes ? "Đúng rồi! " : "") + "App Việt Nam và Sóng được tạo ra bởi <b>Hoàng Văn Bảo</b>, sinh viên Trường Đại học Công nghệ, ĐHQG Hà Nội 🌊 Bảo code ra Sóng để giữ quỹ cho chuyến đi Đà Nẵng của cả nhóm. Có góp ý gì cho Sóng thì cứ nhắn “góp ý …”, Sóng chuyển lời tới Bảo nha 💙", talkChips());
     return true;
   }
 

@@ -379,7 +379,7 @@ function answer(step, text, t) {
       // Chào hỏi chứ chưa nói tên: chào lại rồi hỏi tên
       const bare = text.replace(/[!.,?~]+/g, " ").trim();
       if (greetRe.test(bare.toLowerCase()) && /^(hi|hello|chào|chao|xin chào|alo|hế lô|hey|yo)(\s+(sóng|song|bạn|ban|bot|em|anh|chị|cậu|cau|mọi người|nha|nhé|ạ|a))*$/i.test(bare)) {
-        retry = "Chào bạn nha 👋 Mình là Sóng. Bạn tên gì để mình gọi cho thân?";
+        retry = "Chào mừng bạn đến với app Việt Nam 👋 Mình là Sóng. Bạn tên gì để mình gọi cho thân?";
         break;
       }
       const m = /(?:tên (?:mình|tôi|tớ|em|anh|chị|của mình|của tôi|của em) là|(?:mình|tôi|tớ|em|anh|chị|tao)\s*(?:tên là|tên|là)|gọi (?:mình|tôi|tớ|em|anh|chị) là|cứ gọi là|tên là|tên)\s+(.+)/i.exec(bare);
