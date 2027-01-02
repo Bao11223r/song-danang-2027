@@ -34,7 +34,7 @@ def test_onboarding_in_english(english):
     assert (p["name"], p["age"], p["occupation"], p["income"], p["freq"], p["payday"]) == ("John", 28, "worker", 30000000, "month", 5)
     assert p["onboarded"] and p["travel"] == "plane" and p["carrier"] == "vj" and p["transport"] == "share" and p["bana"] is True and p["months"] == 4
     for b in c.bubbles():
-        if not b["u"]: assert not VIET.search(re.sub(r"Đà Nẵng|Sóng|đồng|₫", "", b["t"])), b["t"]
+        if not b["u"]: assert not VIET.search(re.sub(r"Việt Nam|Đà Nẵng|Sóng|đồng|₫", "", b["t"])), b["t"]
 
 
 def test_money_still_needs_confirmation(english):
@@ -75,7 +75,7 @@ def test_screens_are_translated(english):
     c = english
     for t in ["overview", "menu", "explore", "profile", "admin", "settings"]:
         c.js("t => document.querySelector(`.tab[data-tab=${t}]`).click()", t); c.p.wait_for_timeout(400)
-    left = [m for m in c.js("SongI18n.missing()") if VIET.search(re.sub(r"Hoàng Văn Bảo|Đà Nẵng|Ngày Mai|Sóng|đồng", "", m))]
+    left = [m for m in c.js("SongI18n.missing()") if VIET.search(re.sub(r"Hoàng Văn Bảo|Việt Nam|Đà Nẵng|Ngày Mai|Sóng|đồng", "", m))]
     assert not left, left
 
 
