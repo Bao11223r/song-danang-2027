@@ -1,0 +1,124 @@
+/* Chuyển động của guide-act.js. Chỉ dùng transform và opacity. Khung ngoài mang data-act="<tên>"; không có thì nhân vật làm việc như thường. */
+.ga, .gf { display:none; }
+.ga-j { transform-box:view-box; transform-origin:0 0; transform:rotate(var(--r)); }
+.ga .gs-a, .gf .gs-a, .actor .gs-a, .sea-act .sa-a { transform-box:fill-box; transform-origin:var(--o,50% 50%); }
+[data-act] :is(.gs-do,.gs-rest,.gf-base) { display:none; }
+/* hiện đúng hành động */
+[data-act=idle] .ga-idle0, [data-act=hi] .ga-hi, [data-act=love] .ga-love, [data-act=wow] .ga-wow, [data-act=dance] .ga-dance, [data-act=think] .ga-think, [data-act=talk] .ga-talk, [data-act=list] .ga-list, [data-act=flag] .ga-flag0, [data-act=coin] .ga-coin,
+[data-act=blow] .ga-blow, [data-act=tea] .ga-tea, [data-act=coffee] .ga-coffee, [data-act=photo] .ga-photo, [data-act=light] .ga-light, [data-act=fan] .ga-fan0, [data-act=lotus] .ga-lotus, [data-act=juggle] .ga-juggle, [data-act=binoc] .ga-binoc, [data-act=map] .ga-map { display:inline; }
+/* nét mặt */
+:is([data-act=love],[data-act=dance],[data-act=fan],[data-act=flag],[data-act=juggle]) .gf-joy, :is([data-act=hi],[data-act=photo],[data-act=coin]) .gf-wink, [data-act=wow] .gf-wow, [data-act=blow] .gf-puff, :is([data-act=tea],[data-act=coffee],[data-act=lotus]) .gf-calm, :is([data-act=talk],[data-act=light],[data-act=map]) .gf-talk, :is([data-act=think],[data-act=list],[data-act=binoc],[data-act=idle]) .gf-look { display:inline; }
+
+@media (prefers-reduced-motion:no-preference) {
+  .ga-idle { animation:ga-idle 2.2s ease-in-out infinite alternate; }
+  .ga-wave { animation:ga-wave .34s ease-in-out infinite alternate; }
+  .ga-whoosh { animation:ga-whoosh .68s calc(var(--i)*.1s) ease-out infinite; }
+  .ga-beat { animation:ga-beat .8s ease-in-out infinite; }
+  .ga-float { animation:ga-float 2.1s calc(var(--i)*-.47s) ease-out infinite; }
+  .ga-shake { animation:ga-idle .16s ease-in-out infinite alternate; }
+  .ga-burst { animation:ga-burst .9s calc(var(--i)*.07s) ease-out infinite; }
+  .ga-groove { animation:ga-groove .48s ease-in-out infinite alternate; } .ga-groove2 { animation:ga-groove .48s ease-in-out infinite alternate-reverse; }
+  .ga-pop { animation:ga-pop 1.8s calc(var(--i)*.28s) ease-in-out infinite; }
+  .ga-tell { animation:ga-tell 1.1s ease-in-out infinite alternate; } .ga-tell2 { animation:ga-tell .9s ease-in-out infinite alternate-reverse; }
+  .ga-write { animation:ga-write .5s ease-in-out infinite alternate; }
+  .ga-tick { stroke-dasharray:1; animation:ga-tick 4.2s calc(var(--i)*.9s) ease-out infinite both; }
+  .ga-cheer { animation:ga-groove .6s ease-in-out infinite alternate; }
+  .ga-flag { transform-box:fill-box; transform-origin:0 50%; animation:ga-flag .5s ease-in-out infinite alternate; }
+  .ga-rockit { animation:sa-float 1.2s ease-in-out infinite alternate; }
+  .ga-toss { animation:ga-toss 1.5s cubic-bezier(.3,.1,.7,.9) infinite; } .ga-flip { animation:ga-flip .3s linear infinite alternate; }
+  .ga-puff { animation:ga-puff 2.8s calc(var(--i)*.55s) ease-out infinite both; }
+  .ga-sip { animation:ga-sip 2.8s ease-in-out infinite; }
+  .ga-aim { animation:ga-aim 2.6s ease-in-out infinite; } .ga-flash { animation:ga-flash 2.6s ease-out infinite both; } .ga-print { animation:ga-print 2.6s ease-out infinite both; }
+  .ga-lift { animation:ga-lift 2.8s ease-in-out infinite alternate; } .ga-swing { animation:ga-swing 1.3s ease-in-out infinite alternate; } .ga-glow { animation:ga-glow 1.1s ease-in-out infinite alternate; }
+  .ga-fan { transform-box:view-box; transform-origin:0 0; animation:ga-fan 1.2s ease-in-out infinite alternate; }
+  .ga-fall { animation:ga-fall 3s calc(var(--i)*-.43s) linear infinite; }
+  .ga-bloom { animation:ga-bloom 2.8s cubic-bezier(.2,1.3,.4,1) infinite both; }
+  .ga-orbit { transform-box:view-box; transform-origin:0 0; animation:ga-orbit 1.5s calc(var(--i)*-.5s) linear infinite; } .ga-catch { animation:ga-groove .375s ease-in-out infinite alternate; } .ga-catch2 { animation:ga-groove .375s ease-in-out infinite alternate-reverse; }
+  .ga-scan { animation:ga-scan 3.2s ease-in-out infinite; } .ga-glint { animation:ga-burst 1.6s ease-out infinite; } .ga-visit { animation:ga-visit 4.6s ease-in-out infinite both; } :is(.ga,.sea-actor) .gs-flap { animation:gs-flap .2s ease-in-out infinite alternate; }
+  .ga-open { animation:ga-open .6s cubic-bezier(.2,1.3,.4,1) both; } .ga-route { animation:ga-route 1s linear infinite; } .ga-pin { animation:ga-hop .7s ease-in-out infinite alternate; }
+  .ga .gs-steam { animation:gs-steam 1.8s calc(var(--i)*-.9s) ease-out infinite; }
+  .gf-mouth { animation:ga-mouth .26s ease-in-out infinite alternate; } .gf-cheek { animation:ga-beat 1.1s ease-in-out infinite; } .gf-eyes { animation:ga-eyes 3.2s ease-in-out infinite; }
+  /* thân người theo hành động */
+  [data-act] .fund-sea-scene .gs-breathe.gs-breathe, .actor .gs-breathe { transform-box:fill-box; transform-origin:50% 100%; animation:gs-breathe 1.5s ease-in-out infinite alternate; }
+  [data-act=hi] .gs-breathe.gs-breathe.gs-breathe { animation:ga-lean .68s ease-in-out infinite alternate; }
+  [data-act=wow] .gs-breathe.gs-breathe.gs-breathe { animation:ga-jump .62s cubic-bezier(.3,0,.6,1) infinite; }
+  [data-act=love] .gs-breathe.gs-breathe.gs-breathe { animation:ga-rock 1.1s ease-in-out infinite alternate; }
+  :is([data-act=dance],[data-act=fan],[data-act=flag]) .gs-breathe.gs-breathe.gs-breathe { animation:ga-dance .96s ease-in-out infinite; }
+  [data-act=blow] .gs-breathe.gs-breathe.gs-breathe { animation:ga-blowbody 1.4s ease-in-out infinite; }
+  [data-act=binoc] .gs-breathe.gs-breathe.gs-breathe { animation:ga-rock 1.6s ease-in-out infinite alternate; }
+  .ga { animation:ga-in .28s ease-out both; } /* đổi hành động: nảy nhẹ cho liền mạch */
+}
+
+/* Bong bóng lời nói */
+.ga-say { position:absolute; z-index:4; right:33%; top:12%; margin:0; max-width:min(230px,42%); padding:9px 14px; border-radius:16px 16px 4px 16px; background:#fff; color:#17324a; font-size:14px; font-weight:600; line-height:1.35; box-shadow:0 8px 22px #0003; opacity:0; transform:translateY(8px) scale(.9); transform-origin:100% 100%; transition:opacity .2s,transform .28s cubic-bezier(.2,1.5,.4,1); pointer-events:none; }
+.ga-say.on { opacity:1; transform:none; }
+
+/* ---------- nhân vật đứng riêng (đầu trang, thẻ nhắc, thanh bên) ---------- */
+.actor { display:block; position:relative; } .actor svg { display:block; width:100%; height:100%; overflow:visible; }
+.actor .gs-glow { opacity:0; }
+/* Sóng dùng hình 3D: đổi hình theo hành động */
+.sea-actor { aspect-ratio:1; } .sea-actor > img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; transform-origin:50% 92%; } .sea-actor > svg { position:absolute; inset:0; }
+@media (prefers-reduced-motion:no-preference) {
+  .sea-actor > img { animation:sa-float 2.4s ease-in-out infinite alternate; }
+  .sea-actor:is([data-act=hi],[data-act=talk]) > img { animation:ga-lean .7s ease-in-out infinite alternate; }
+  .sea-actor:is([data-act=dance],[data-act=flag],[data-act=love],[data-act=wow]) > img { animation:ga-dance .96s ease-in-out infinite; }
+}
+
+/* ---------- Sóng trong cảnh biển ---------- */
+.sea-acts { position:absolute; inset:0; pointer-events:none; } .sea-act { display:none; position:absolute; left:20%; bottom:-2%; height:86%; aspect-ratio:1; }
+.sea-act > img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; transform-origin:50% 90%; } .sea-act > svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+.fund-sea-desk { transition:opacity .18s; } [data-act] .fund-sea-desk, [data-act] .fund-sea-dream { opacity:0; animation:none!important; }
+[data-act=hi] .sea-hi, [data-act=love] .sea-love, [data-act=wow] .sea-wow, [data-act=dance] .sea-dance, [data-act=surf] .sea-surf, [data-act=sun] .sea-sun { display:block; }
+.sea-surf { left:16%; bottom:2%; } .sea-surf > img { top:7%; } .sea-sun img + img { opacity:0; }
+@media (prefers-reduced-motion:no-preference) {
+  .sea-act { animation:ga-in .3s ease-out both; }
+  .sea-hi > img { animation:ga-lean .6s ease-in-out infinite alternate; } .sea-love > img { animation:ga-rock .9s ease-in-out infinite alternate; } .sea-wow > img { animation:ga-jump .62s cubic-bezier(.3,0,.6,1) infinite; } .sea-dance > img { animation:ga-dance .96s ease-in-out infinite; }
+  .sea-surf { animation:sa-ride 6s ease-in-out both; } .sea-surf > img { animation:sa-balance .9s ease-in-out infinite alternate; } .sa-board { transform-box:fill-box; transform-origin:50% 50%; animation:sa-balance .9s ease-in-out infinite alternate; } .sa-wave { animation:sa-wave 1.1s ease-in-out infinite alternate; } .sa-spray { transform-box:fill-box; animation:sa-spray .7s calc(var(--i)*-.12s) ease-out infinite; }
+  .sea-sun > img { animation:sa-float 2s ease-in-out infinite alternate; } .sea-sun > img + img { animation:sa-float 2s ease-in-out infinite alternate,sa-wink 3.2s infinite; }
+}
+
+@keyframes ga-in { from { opacity:0; transform:translateY(5px); } }
+@keyframes ga-idle { from { transform:rotate(calc(var(--r) - 4deg)); } to { transform:rotate(calc(var(--r) + 5deg)); } }
+@keyframes ga-wave { from { transform:rotate(calc(var(--r) + 30deg)); } to { transform:rotate(calc(var(--r) - 34deg)); } }
+@keyframes ga-groove { from { transform:rotate(calc(var(--r) - 26deg)); } to { transform:rotate(calc(var(--r) + 26deg)); } }
+@keyframes ga-tell { from { transform:rotate(calc(var(--r) - 22deg)); } to { transform:rotate(calc(var(--r) + 26deg)); } }
+@keyframes ga-write { from { transform:rotate(calc(var(--r) - 7deg)); } to { transform:rotate(calc(var(--r) + 8deg)); } }
+@keyframes ga-sip { 0%,20%,100% { transform:rotate(calc(var(--r) - 26deg)); } 45%,75% { transform:rotate(calc(var(--r) + 16deg)); } }
+@keyframes ga-lift { from { transform:rotate(calc(var(--r) + 16deg)); } to { transform:rotate(calc(var(--r) - 14deg)); } }
+@keyframes ga-swing { from { transform:rotate(-13deg); } to { transform:rotate(13deg); } }
+@keyframes ga-glow { from { opacity:.5; } to { opacity:1; } }
+@keyframes ga-whoosh { from { opacity:0; transform:translateX(-4px); } 40% { opacity:.9; } to { opacity:0; transform:translateX(7px); } }
+@keyframes ga-beat { 0%,100% { transform:scale(1); } 30% { transform:scale(1.2); } 55% { transform:scale(.96); } }
+@keyframes ga-float { 0% { opacity:0; transform:translateY(14px) scale(.5) rotate(-12deg); } 25%,75% { opacity:1; } 100% { opacity:0; transform:translateY(-30px) scale(1.1) rotate(14deg); } }
+@keyframes ga-burst { 0% { opacity:0; transform:scale(.1); } 35% { opacity:1; transform:scale(1.25) rotate(30deg); } 100% { opacity:0; transform:scale(.5) rotate(80deg); } }
+@keyframes ga-pop { 0%,100% { opacity:.25; transform:scale(.5); } 45%,70% { opacity:1; transform:scale(1); } }
+@keyframes ga-tick { 0%,8% { stroke-dashoffset:1; } 18%,92% { stroke-dashoffset:0; } 100% { stroke-dashoffset:1; } }
+@keyframes ga-flag { from { transform:skewY(-7deg) scaleX(1); } to { transform:skewY(8deg) scaleX(.9); } }
+@keyframes ga-toss { 0%,100% { transform:translateY(-8px); } 50% { transform:translateY(-52px); } }
+@keyframes ga-flip { to { transform:scaleX(.15); } }
+@keyframes ga-puff { 0% { opacity:0; transform:scale(.15); } 15% { opacity:1; } 70% { opacity:.95; } 100% { opacity:0; transform:translate(92px,-26px) scale(1.7); } }
+@keyframes ga-aim { 0%,45%,100% { transform:none; } 20% { transform:translateY(-3px) rotate(-4deg); } 52% { transform:scale(1.05); } }
+@keyframes ga-flash { 0%,48% { opacity:0; transform:scale(.2); } 52% { opacity:1; transform:scale(1.15); } 64%,100% { opacity:0; transform:scale(1.5) rotate(20deg); } }
+@keyframes ga-print { 0%,56% { opacity:0; transform:translate(-34px,24px) scale(.3) rotate(-30deg); } 68% { opacity:1; transform:translateY(-10px) rotate(10deg); } 90% { opacity:1; transform:rotate(-5deg); } 100% { opacity:0; transform:translateY(16px) rotate(4deg); } }
+@keyframes ga-fan { from { transform:rotate(-18deg) scaleX(.72); } to { transform:rotate(20deg) scaleX(1.08); } }
+@keyframes ga-fall { 0% { opacity:0; transform:none; } 12%,80% { opacity:1; } 50% { transform:translate(14px,56px) rotate(160deg); } 100% { opacity:0; transform:translate(-8px,118px) rotate(330deg); } }
+@keyframes ga-bloom { 0% { transform:scale(.25); } 40%,88% { transform:scale(1.12); } 100% { transform:scale(.25); } }
+@keyframes ga-orbit { 0% { transform:translate(-46px,0); } 12% { transform:translate(-44px,-46px); } 25% { transform:translate(-20px,-88px); } 37% { transform:translate(8px,-98px); } 50% { transform:translate(34px,-74px); } 62% { transform:translate(46px,-34px); } 72% { transform:translate(46px,0); } 86% { transform:translate(0,14px); } 100% { transform:translate(-46px,0); } }
+@keyframes ga-scan { 0%,100% { transform:translateX(-3px) rotate(-3deg); } 50% { transform:translateX(4px) rotate(3deg); } }
+@keyframes ga-visit { 0% { opacity:0; transform:translate(50px,-30px); } 15% { opacity:1; } 45% { transform:translate(-14px,14px); } 60%,75% { transform:translate(-52px,-26px); opacity:1; } 100% { opacity:0; transform:translate(-120px,-60px); } }
+@keyframes ga-open { from { transform:scaleX(.1); } }
+@keyframes ga-route { to { stroke-dashoffset:-14; } }
+@keyframes ga-hop { to { transform:translateY(-5px); } }
+@keyframes ga-mouth { from { transform:scaleY(.35); } to { transform:scaleY(1.05); } }
+@keyframes ga-eyes { 0%,20%,100% { transform:none; } 35%,55% { transform:translate(3px,-3px); } 70%,85% { transform:translate(-3px,-1px); } }
+@keyframes ga-lean { from { transform:rotate(-4deg); } to { transform:rotate(5deg); } }
+@keyframes ga-rock { from { transform:rotate(-4deg) scale(1.01,.99); } to { transform:rotate(4deg) scale(.99,1.02); } }
+@keyframes ga-jump { 0%,100% { transform:scale(1.07,.9); } 20% { transform:scale(.95,1.08); } 50% { transform:translateY(-22px) scale(.98,1.03); } 85% { transform:none; } }
+@keyframes ga-dance { 0%,100% { transform:translateX(-7px) rotate(-7deg); } 25%,75% { transform:translateY(-10px) rotate(0); } 50% { transform:translateX(7px) rotate(7deg); } }
+@keyframes ga-blowbody { 0%,100% { transform:scale(1.05,1.04); } 50% { transform:scale(.96,.98) translateX(4px) rotate(2deg); } }
+@keyframes sa-float { from { transform:translateY(2px) rotate(-1.5deg); } to { transform:translateY(-5px) rotate(1.5deg); } }
+@keyframes sa-balance { from { transform:rotate(-9deg) translateY(3px); } to { transform:rotate(7deg) translateY(-5px); } }
+@keyframes sa-wave { from { transform:translate(-5px,3px) scaleY(.96); } to { transform:translate(5px,-3px) scaleY(1.04); } }
+@keyframes sa-spray { from { opacity:0; transform:translate(0,6px) scale(.5); } 30% { opacity:1; } to { opacity:0; transform:translate(-34px,-30px) scale(1.1); } }
+@keyframes sa-ride { 0% { opacity:0; transform:translateX(-70%); } 14%,84% { opacity:1; } 100% { opacity:0; transform:translateX(86%); } }
+@keyframes sa-wink { 0%,55%,85%,100% { opacity:0; } 58%,82% { opacity:1; } }

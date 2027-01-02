@@ -20,18 +20,25 @@ const GuideScene = (() => {
 
   /* ---------- nhân vật (khung 400×300) ---------- */
   // Mặt: liếc, chớp mắt, đổi miệng theo nhịp; ban đêm lim dim rồi ngáp. joy: mắt cười, miệng mở
-  function face(x, y, { k = "#21324a", cheek = "#ff8fa0", s = 1, gap = 14, joy = false } = {}) {
+  function face(x, y, { k = "#21324a", cheek = "#ff8fa0", s = 1, gap = 14, joy = false, acts = true } = {}) {
     const eyes = joy ? line(`M${-gap - 6} 2q6-9 12 0M${gap - 6} 2q6-9 12 0`, k, 3.2)
       : move("gs-blink", move("gs-look", [-gap, gap].map((e) => `<ellipse cx="${e}" rx="6.2" ry="7.8" fill="${k}"/><ellipse cx="${e}" cy="3.6" rx="3.8" ry="2.8" fill="#fff" opacity=".22"/>${dot(e + 2.2, -3, 2.5, "#fff")}${dot(e - 2.2, 2.4, 1.2, "#fff")}`).join("")));
     const open = `<path d="M-8 11h16q-1 12-8 12t-8-12z" fill="${k}"/><path d="M-4.500 19.500q4.500-4 9 0-4.500 5-9 0z" fill="#ff7f8e"/>`;
-    return `<g transform="translate(${x} ${y}) scale(${s})">${move("gs-brow", line(`M${-gap - 6}-12q6-6 12-1M${gap + 6}-12q-6-6-12-1`, k, 2.2))}${eyes}
-      <ellipse cx="${-gap - 9}" cy="9" rx="5.6" ry="3.6" fill="${cheek}" opacity=".75"/><ellipse cx="${gap + 9}" cy="9" rx="5.6" ry="3.6" fill="${cheek}" opacity=".75"/>
-      ${joy ? open : `<g class="gs-smile">${line("M-7 12q7 8 14 0", k, 2.6)}</g><g class="gs-grin">${open}</g>${move("gs-yawn", `<ellipse cy="16" rx="6" ry="7.5" fill="${k}"/><ellipse cy="20" rx="3.6" ry="2.6" fill="#ff7f8e"/>`)}`}</g>`;
+    const cheeks = (r = 1) => `<ellipse cx="${-gap - 9}" cy="9" rx="${5.6 * r}" ry="${3.6 * r}" fill="${cheek}" opacity=".75"/><ellipse cx="${gap + 9}" cy="9" rx="${5.6 * r}" ry="${3.6 * r}" fill="${cheek}" opacity=".75"/>`;
+    const brows = (d = 0) => line(`M${-gap - 6} ${-12 - d}q6-6 12-1M${gap + 6} ${-12 - d}q-6-6-12-1`, k, 2.2), arc = (e) => line(`M${e - 6} 2q6-9 12 0`, k, 3.2);
+    const eye = (e, r = 1) => `<ellipse cx="${e}" rx="${6.2 * r}" ry="${7.8 * r}" fill="${k}"/><ellipse cx="${e}" cy="3.6" rx="${3.8 * r}" ry="${2.8 * r}" fill="#fff" opacity=".25"/>${dot(e + 2.2, -3, 2.6 * r, "#fff")}${dot(e - 2.2, 2.4, 1.3 * r, "#fff")}`;
+    const base = `${move("gs-brow", brows())}${eyes}${cheeks()}
+      ${joy ? open : `<g class="gs-smile">${line("M-7 12q7 8 14 0", k, 2.6)}</g><g class="gs-grin">${open}</g>${move("gs-yawn", `<ellipse cy="16" rx="6" ry="7.5" fill="${k}"/><ellipse cy="20" rx="3.6" ry="2.6" fill="#ff7f8e"/>`)}`}`;
+    // Nét mặt theo hành động (guide-act.css chọn nét nào hiện)
+    const more = joy || !acts ? "" : [["joy", brows(3) + arc(-gap) + arc(gap) + move("gf-cheek", cheeks(1.2)) + open], ["wink", brows(2) + eye(-gap) + arc(gap) + cheeks(1.1) + `<path d="M-8 11h16q-1 12-8 12t-8-12z" fill="${k}"/><path d="M-2 19h8q0 7-4 7t-4-7z" fill="#ff7f8e"/>`], ["wow", brows(7) + eye(-gap, 1.16) + eye(gap, 1.16) + cheeks() + move("gf-mouth", `<ellipse cy="17" rx="6" ry="7.5" fill="${k}"/><ellipse cy="20" rx="3.4" ry="3" fill="#ff7f8e"/>`)],
+      ["puff", brows(3) + line(`M${-gap - 6} 0q6 5 12 0M${gap - 6} 0q6 5 12 0`, k, 3) + move("gf-cheek", cheeks(1.5)) + dot(0, 15, 3.6, k)], ["calm", brows(1) + line(`M${-gap - 6} 0q6 6 12 0M${gap - 6} 0q6 6 12 0`, k, 3) + cheeks(1.15) + line("M-6 13q6 6 12 0", k, 2.6)], ["talk", brows(2) + move("gs-blink", eye(-gap) + eye(gap)) + cheeks() + move("gf-mouth", open, "50% 0")], ["look", move("gs-brow", brows(2)) + move("gf-eyes", eye(-gap) + eye(gap)) + cheeks() + line("M-5 13q5 5 10 0", k, 2.6)]]
+      .map(([n, b]) => `<g class="gf gf-${n}">${b}</g>`).join("");
+    return `<g transform="translate(${x} ${y}) scale(${s})"><g class="gf-base">${base}</g>${more}</g>`;
   }
   const hand = (x, y, skin, edge) => dot(x, y, 6.8, skin, `stroke="${edge}" stroke-width="1.5"`);
   const WHO = {
     may: {
-      skin: ["#dfe7ff", "#92a8e6", "#a9bcf2"], ink: { cheek: "#ff9db0" }, mid: 318, perch: "254 150 130 122",
+      skin: ["#dfe7ff", "#92a8e6", "#a9bcf2"], ink: { cheek: "#ff9db0" }, mid: 318,
       legs: `${line("M306 256v20M336 256v20", "#9db2ec", 8)}<path d="M294 282q0-9 9-9h6v9zM330 282v-9h6q9 0 9 9z" fill="#b5532e"/>`,
       body: (f, c) => `${move("gs-sway", `<path d="M352 244q18-4 24 8l-6 3 7 5-8 2 4 6q-16-2-24-14z" fill="${c("wool")}"/><path d="M360 247l10 12M366 246l8 8" stroke="#ffe08a" stroke-width="2"/>`, "0 0")}
         <path d="M276 254c-16 0-22-16-15-28-6-18 10-32 26-28 6-18 34-26 50-10 20-7 38 8 34 24 16 8 14 36-9 42-14 10-72 10-86 0z" fill="${c("may")}" stroke="#92a8e6" stroke-width="2"/><path d="M268 218q-2-10 10-13M344 250q12 0 17-10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"/>
@@ -40,7 +47,7 @@ const GuideScene = (() => {
       up: [[268, 236, 250, 206], [366, 234, 384, 204]],
     },
     pho: {
-      skin: ["#ffdb9c", "#c96a2b", "#f0a052"], ink: { s: .92, gap: 13 }, mid: 303, perch: "264 148 78 92",
+      skin: ["#ffdb9c", "#c96a2b", "#f0a052"], ink: { s: .92, gap: 13 }, mid: 303,
       legs: `${line("M292 236v38M314 236v38", "#f0a052", 9)}<path d="M279 284q-1-11 9-11h10v11zM308 284v-11h10q10 0 9 11z" fill="#fff" stroke="#ef5a3c" stroke-width="2"/>`,
       body: (f, c) => `<path d="M270 184L302 156l34 28z" fill="${c("roof")}" stroke="#7c2c14" stroke-width="1.5"/><path d="M276 180h54M284 172h37M292 165h20" stroke="#f08a5e" stroke-width="2" opacity=".7"/><rect x="316" y="156" width="9" height="15" rx="2" fill="#8a3217"/>
         <rect x="274" y="183" width="58" height="57" rx="12" fill="${c("wall")}" stroke="#c96a2b" stroke-width="1.5"/><path d="M272 186q30-11 62 0" fill="none" stroke="#3a2f36" stroke-width="4"/><rect x="284" y="175" width="18" height="12" rx="6" fill="#bff0f2" stroke="#3a2f36" stroke-width="2.5"/><rect x="306" y="175" width="18" height="12" rx="6" fill="#bff0f2" stroke="#3a2f36" stroke-width="2.5"/><path d="M288 180l5-3m17 3l5-3" stroke="#fff" stroke-width="2"/>
@@ -48,7 +55,7 @@ const GuideScene = (() => {
       up: [[277, 220, 259, 194], [329, 220, 347, 194]],
     },
     den: {
-      skin: ["#ffc3a8", "#9c1f28", "#d84236"], ink: { k: "#3a1010", cheek: "#ffd0b5" }, mid: 320, perch: "270 156 100 94",
+      skin: ["#ffc3a8", "#9c1f28", "#d84236"], ink: { k: "#3a1010", cheek: "#ffd0b5" }, mid: 320,
       legs: `${line("M306 252v18M334 252v18", "#f2efe6", 10)}<path d="M292 279q0-8 9-8h10v8zM329 279v-8h10q9 0 9 8z" fill="#7a2e22"/>`,
       body: (f, c) => `<path d="M286 236q34 14 68 0l8 24q-42 12-84 0z" fill="${c("dress")}"/><path d="M281 255q39 12 78 0" fill="none" stroke="#ffe08a" stroke-width="2.5"/>${bloom(300, 249, "#ffe08a")}${bloom(340, 249, "#ffe08a")}${bloom(320, 253, "#ffb0d0")}
         <ellipse class="gs-glow" cx="320" cy="210" rx="66" ry="54" fill="${c("halo")}"/><ellipse cx="320" cy="210" rx="46" ry="35" fill="${c("den")}" stroke="#9c1f28" stroke-width="2"/><path d="M320 176v69M297 181q-18 29 0 58M343 181q18 29 0 58M282 190q-8 20 0 40M358 190q8 20 0 40" fill="none" stroke="#ffc3a8" stroke-width="2" opacity=".5"/><path d="M286 194q7-11 20-14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".5"/>
@@ -56,7 +63,7 @@ const GuideScene = (() => {
       up: [[280, 224, 260, 194], [360, 224, 380, 194]],
     },
     sen: {
-      skin: ["#ffe3f0", "#d2609a", "#ee8fbb"], ink: { k: "#4a1f38", s: .95 }, mid: 326, perch: "270 150 112 98",
+      skin: ["#ffe3f0", "#d2609a", "#ee8fbb"], ink: { k: "#4a1f38", s: .95 }, mid: 326,
       legs: `${line("M312 242v32M340 242v32", "#ee8fbb", 9)}<path d="M298 284q0-10 10-10h10v10zM334 284v-10h10q10 0 10 10z" fill="#3d9a58"/>`,
       body: (f, c) => `<path d="M298 244q28 8 56 0l4 18h-64z" fill="#3d9a58"/>
         <path d="M276 226q2-26 20-31l8 44q-22 3-28-13zM376 226q-2-26-20-31l-8 44q22 3 28-13z" fill="${c("petal")}" stroke="#c94f8c" stroke-width="1.2"/><path d="M288 206q6-20 20-26l8 52zM364 206q-6-20-20-26l-8 52z" fill="${c("petal")}" stroke="#c94f8c" stroke-width="1.2"/>
@@ -66,7 +73,7 @@ const GuideScene = (() => {
       up: [[298, 236, 268, 212], [354, 236, 384, 212]],
     },
     la: {
-      skin: ["#d3f28b", "#2f7d45", "#57b05f"], ink: { k: "#173a24" }, mid: 320, perch: "268 150 104 110",
+      skin: ["#d3f28b", "#2f7d45", "#57b05f"], ink: { k: "#173a24" }, mid: 320,
       back: (c) => `<path d="M340 206q34-8 40 12v28q-2 12-16 12h-24z" fill="${c("pack")}" stroke="#a8431d" stroke-width="1.5"/><rect x="356" y="228" width="20" height="18" rx="5" fill="#ffc078"/><path d="M356 234h20" stroke="#a8431d" stroke-width="2"/><rect x="338" y="192" width="42" height="13" rx="6.5" fill="#3b6fb8"/><path d="M350 192v13m18-13v13" stroke="#ffe08a" stroke-width="3"/>`,
       legs: `${line("M308 250v24M334 250v24", "#3f9150", 9)}<path d="M292 286q-1-13 9-13h12v13zM329 286v-13h12q10 0 9 13z" fill="#8a5734"/><path d="M291 284h23v4h-23zM328 284h23v4h-23z" fill="#43281a"/>`,
       body: (f, c) => `<path d="M320 156q48 24 42 64-5 34-42 36-37-2-42-36-6-40 42-64z" fill="${c("la")}" stroke="#2f7d45" stroke-width="2"/><path d="M320 162v22M320 178l-15 9M320 178l15 9M320 254v-10M320 250l-18-9M320 250l18-9M284 222q-2-16 5-26" fill="none" stroke="#2f7d45" stroke-width="2.2" stroke-linecap="round" opacity=".5"/><path d="M288 200q4-14 16-22" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".45"/>
@@ -82,7 +89,8 @@ const GuideScene = (() => {
 
   const arm = (w, [x, y, X, Y]) => { const [skin, edge, sleeve] = WHO[w].skin; return line(`M${x} ${y}Q${(x + X) / 2 + (X < x ? -7 : 7)} ${y} ${X} ${Y + 4}`, sleeve, 9) + hand(X, Y, skin, edge); };
   const figure = (w, c, { joy = false, legs = true, arms = true } = {}) => { const a = WHO[w]; return `${a.back?.(c) || ""}${legs ? a.legs : ""}${a.body({ ...a.ink, joy }, c)}${arms ? move("gs-armup", arm(w, a.up[0]), "100% 100%") + move("gs-armup", arm(w, a.up[1]), "0 100%", 1) : ""}`; };
-  const both = (w, tool) => `<g class="gs-rest">${move("gs-stretch", arm(w, WHO[w].up[0]), "100% 100%")}${move("gs-stretch", arm(w, WHO[w].up[1]), "0 100%", 1)}${tool}</g>`;
+  const TINT = { may: "#e2603b", pho: "#2aa9a0", den: "#d8433a", sen: "#e0569a", la: "#3f9a4c" };
+  const both = (w, tool, c) => `${GuideAct.draw(WHO[w], c, TINT[w], ["hi", "love", "wow", "dance", ...GuideAct.OWN[w]])}<g class="gs-rest">${move("gs-stretch", arm(w, WHO[w].up[0]), "100% 100%")}${move("gs-stretch", arm(w, WHO[w].up[1]), "0 100%", 1)}${tool}</g>`;
   const zzz = (x, y) => `<g class="gs-on gs-night">${[0, 1, 2].map((i) => move("gs-z", line(`M${x + i * 17} ${y - i * 15}h${9 + i * 3}l-${9 + i * 3} ${10 + i * 3}h${9 + i * 3}`, "#e8f0ff", 3.4), "50% 50%", i)).join("")}</g>`;
 
   /* ---------- bầu trời chung ---------- */
@@ -161,7 +169,7 @@ const GuideScene = (() => {
       live: (c, o) => `${birds(560, 84)}${o.view ? "" : `<g class="gs-on gs-dawn gs-day gs-dusk">${move("gs-steam gs-smoke", puff(880, 148, .24, "#fff", .8), "50% 100%")}</g>`}<g class="gs-on gs-night">${many(6, (i) => move("gs-fly", dot(520 + i * 92, 300 - (i * 37) % 70, 3.2, "#f6ff9e"), "50% 50%", i))}</g>`,
       // Hái chè: ngắt búp bỏ vào gùi
       work: (c) => `<g transform="translate(424 352)">${line("M-26-92q-8 26 0 50", "#7a4a26", 5)}<path d="M-38-84h76l-12 84h-52z" fill="#c98f4f"/><path d="M-37-70h74M-35-52h70M-32-34h64M-30-17h60" stroke="#94622f" stroke-width="3.5"/><path d="M-22-84l5 84M0-84v84M22-84l-5 84" stroke="#e5b877" stroke-width="3.5"/><ellipse cy="-86" rx="40" ry="12" fill="#3f8f4c"/>${[[-24, -93, -30], [-6, -98, 10], [13, -96, 30], [27, -90, 55], [-14, -88, -60]].map(([x, y, r]) => `<path transform="translate(${x} ${y}) rotate(${r})" d="M0 6q-10-10 0-22 10 12 0 22z" fill="#8fd05f"/>`).join("")}</g>
-        ${at(232, 352, 1.82, `${move("gs-breathe", `${figure("may", c, { arms: false })}<g class="gs-do">${move("gs-pick", `${arm("may", [366, 238, 374, 262])}<path d="M376 256q-2-12 8-15 1 11-8 15zm-1 0q-10-5-9-15 9 4 9 15z" fill="#9adb62"/>`, "0 0")}${move("gs-pick", arm("may", [268, 238, 258, 262]), "100% 0", 1)}</g>${both("may", "")}`, "50% 100%")}${zzz(372, 196)}`)}
+        ${at(232, 352, 1.82, `${move("gs-breathe", `${figure("may", c, { arms: false })}<g class="gs-do">${move("gs-pick", `${arm("may", [366, 238, 374, 262])}<path d="M376 256q-2-12 8-15 1 11-8 15zm-1 0q-10-5-9-15 9 4 9 15z" fill="#9adb62"/>`, "0 0")}${move("gs-pick", arm("may", [268, 238, 258, 262]), "100% 0", 1)}</g>${both("may", "", c)}`, "50% 100%")}${zzz(372, 196)}`)}
         ${move("gs-toss", `<path d="M330 320q-4-20 12-26 3 18-12 26zm-2 0q-16-8-15-24 15 6 15 24z" fill="#9adb62"/>`)}`,
       front: () => `<path d="M-10 363v-26q150-34 330-10t330 12 460-6v40z" fill="var(--g2)"/>${[[10, 346, 52], [92, 350, 60], [186, 356, 58], [282, 358, 56], [500, 362, 60], [602, 364, 54]].map(([x, y, r]) => `<g transform="translate(${x} ${y})"><path d="M-${r} 20q-8-34 18-38 8-18 28-14 18-12 32 2 24-2 24 18 22 6 14 32z" fill="var(--g1)"/><path d="M-${r - 14}-8q6-12 18-12M-8-24q12-8 22 0M26-12q12 0 16 12" fill="none" stroke="var(--g3)" stroke-width="5" stroke-linecap="round"/></g>`).join("")}`,
       ride: (c) => at(550, 346, .88, `${line("M496 196L528 268M604 196L572 268M550 206v62", "#8a5a33", 3)}<path d="M550 2q92 0 92 88 0 62-66 112h-52q-66-50-66-112 0-88 92-88z" fill="#ef5a3c"/><path d="M550 2q-34 0-34 88 0 66 20 112h28q20-46 20-112 0-88-34-88z" fill="#ffc94d"/><path d="M550 2q-66 6-72 88 0 62 46 112h-0q-66-50-66-112 0-88 92-88z" fill="#2aa9a0"/><path d="M550 2q66 6 72 88 0 62-46 112 66-50 66-112 0-88-92-88z" fill="#2aa9a0"/><path d="M461 110q89 34 178 0" fill="none" stroke="#fff3dc" stroke-width="9"/><path d="M466 116l12 6 11-4 11 9 12-5 12 7 13-5 13 6 13-6 13 5 12-7 12 5 11-9 11 4 12-6" fill="none" stroke="#e2603b" stroke-width="3"/>${move("gs-flame", '<path d="M550 204q12 14 0 30-12-16 0-30z" fill="#ffd34d"/>', "50% 100%")}
@@ -190,7 +198,7 @@ const GuideScene = (() => {
       pass: () => `<div class="gs-pass">${layer("", `<g transform="translate(60 262)"><rect width="150" height="56" rx="11" fill="#2f8f88"/><rect y="31" width="150" height="9" fill="#ffd24d"/>${many(5, (i) => `<rect x="${10 + i * 28}" y="9" width="22" height="18" rx="4" fill="#d8f2f5"/>`)}<path class="gs-lit" d="M148 38l90 22h-96z" fill="#ffefae" fill-opacity=".55"/>${wheel(34, 58, 13)}${wheel(114, 58, 13)}</g>`)}</div><div class="gs-pass gs-pass2">${layer("", `<g transform="translate(60 270)">${dot(44, 4, 12, "#f4c99a")}<path d="M30 2q2-16 16-15 13 1 13 14z" fill="#ef5a3c"/><path d="M32 16h22l8 24h-34z" fill="#3b6fb8"/><path d="M10 40h54l12-26 8 2-4 32H8z" fill="#e9a326"/><rect x="2" y="12" width="26" height="26" rx="4" fill="#5cba7c"/>${wheel(18, 50, 12)}${wheel(74, 50, 12)}<path class="gs-lit" d="M84 24l74 30H82z" fill="#ffefae" fill-opacity=".55"/></g>`)}</div>`,
       // Pha cà phê phin bán ở xe đẩy
       work: (c) => `${line("M70 300V80M442 300V80", "#8a5a33", 7)}
-        ${at(246, 290, 1.86, `${move("gs-breathe", `${figure("pho", c, { arms: false, legs: false })}<g class="gs-do">${move("gs-pour", `${arm("pho", [329, 226, 352, 206])}<g transform="translate(366 198)"><path d="M-15-10h26l5 24h-34z" fill="#c9d6dc"/><path d="M-13-10q12-9 22 0" fill="#9fb0b8"/>${line("M12-4l15-9", "#c9d6dc", 5)}${line("M-15 10q-12-6-4-18", "#3a2f36", 4)}</g>`, "0 100%")}${move("gs-stir", arm("pho", [277, 226, 258, 244]), "100% 0")}</g>${both("pho", "")}`, "50% 100%")}${zzz(348, 196)}`, 303, 244)}
+        ${at(246, 290, 1.86, `${move("gs-breathe", `${figure("pho", c, { arms: false, legs: false })}<g class="gs-do">${move("gs-pour", `${arm("pho", [329, 226, 352, 206])}<g transform="translate(366 198)"><path d="M-15-10h26l5 24h-34z" fill="#c9d6dc"/><path d="M-13-10q12-9 22 0" fill="#9fb0b8"/>${line("M12-4l15-9", "#c9d6dc", 5)}${line("M-15 10q-12-6-4-18", "#3a2f36", 4)}</g>`, "0 100%")}${move("gs-stir", arm("pho", [277, 226, 258, 244]), "100% 0")}</g>${both("pho", "", c)}`, "50% 100%")}${zzz(348, 196)}`, 303, 244)}
         <g transform="translate(0 -52)"><path d="M48 128h416l-22-44H70z" fill="#fff3dc"/>${many(6, (i) => `<path d="M${70 + i * 62} 84h31l${(i - 2) * 3} 44h-35z" fill="#ef5a3c" transform="translate(${i * .5} 0)"/>`)}${many(9, (i) => `<path d="M${48 + i * 46.2} 127h46.2q0 18-23 18t-23-18z" fill="${i % 2 ? "#ef5a3c" : "#fff8ea"}"/>`)}</g>
         <g class="gs-do">${move("gs-stream", line("M388 238v22", "#8a5130", 4))}</g><g transform="translate(388 288)"><path d="M-17-30h34l-4 30h-26z" fill="#e8f6f7" opacity=".85"/><path d="M-15-16h30l-2 16h-26z" fill="#5a3320"/><path d="M-20-34h40v6h-40z" fill="#b9c6cc"/><path d="M-13-48h26v15h-26z" fill="#d4dfe4"/>${move("gs-drip", dot(0, -22, 2.6, "#5a3320"))}</g>${steam(382, 236, 4)}
         ${[84, 124].map((x) => `<g transform="translate(${x} 288)"><path d="M-15-36h30l-4 36h-22z" fill="#f1fbfb" opacity=".8"/><path d="M-14-25h28l-3 25h-22z" fill="${x > 100 ? "#b9794a" : "#6b3d25"}"/>${line("M4-26l7-22", "#ef5a3c", 4)}</g>`).join("")}
@@ -223,7 +231,7 @@ const GuideScene = (() => {
       },
       // Ngồi bàn thấp dán đèn lồng
       work: (c) => `${line("M34 352V96h92", "#6e4828", 7)}${lamp(72, 150, 25, "#ffb52e", 2)}${lamp(116, 132, 20, "#2aa9a0", 4)}
-        ${at(250, 318, 1.95, `${move("gs-breathe", `${figure("den", c, { arms: false, legs: false })}<g class="gs-do">${move("gs-brush", `${arm("den", [360, 226, 374, 238])}${line("M368 246l22-30", "#8a5a33", 4)}<path d="M364 252q-2-8 4-11l5 4q-1 7-9 7z" fill="#fff3dc"/>`, "0 100%")}${move("gs-stir", arm("den", [281, 228, 274, 250]), "100% 0")}</g>${both("den", "")}`, "50% 100%")}${zzz(378, 190)}`, 320, 262)}
+        ${at(250, 318, 1.95, `${move("gs-breathe", `${figure("den", c, { arms: false, legs: false })}<g class="gs-do">${move("gs-brush", `${arm("den", [360, 226, 374, 238])}${line("M368 246l22-30", "#8a5a33", 4)}<path d="M364 252q-2-8 4-11l5 4q-1 7-9 7z" fill="#fff3dc"/>`, "0 100%")}${move("gs-stir", arm("den", [281, 228, 274, 250]), "100% 0")}</g>${both("den", "", c)}`, "50% 100%")}${zzz(378, 190)}`, 320, 262)}
         <g transform="translate(408 270)"><path d="M-22-44h44v9h-44z" fill="#dd9a1f"/><ellipse rx="48" ry="38" fill="#fff6df" opacity=".55"/><path d="M0-38q-52 4-48 40 6 34 48 36z" fill="#ef5a78"/><path d="M0-38q-30 4-29 38t29 38" fill="#ff7f97"/><path d="M0-38v76M-30-30q-20 30 0 60M30-30q20 30 0 60M14-37q16 37 0 74" fill="none" stroke="#a87438" stroke-width="3.5"/><path d="M-22 35h44v9h-44z" fill="#dd9a1f"/></g>
         <path d="M108 314h396v13H108z" fill="#9a5a34"/><path d="M108 314h396v4H108z" fill="#c98450"/><path d="M128 327h14l-5 30h-13zM470 327h14l4 30h-13z" fill="#6e3f22"/><g transform="translate(150 314)"><path d="M-17-24h34l-4 24h-26z" fill="#3b6fb8"/><ellipse cy="-24" rx="17" ry="5" fill="#fff6df"/></g><path d="M186 302h50v12h-50zM192 292h40v10h-40z" fill="#ffc94d"/><path d="M186 302h50v5h-50z" fill="#2aa9a0"/>${line("M300 308l44-5M306 311l40 0", "#d9b06a", 4)}`,
       front: () => `<path d="M0 334h1100v29H0z" fill="var(--g1)"/><path d="M0 334h1100v6H0z" fill="var(--g3)"/>${many(12, (i) => line(`M${i * 96 + 30} 342l-10 20`, "var(--g2)", 3))}`,
@@ -247,7 +255,7 @@ const GuideScene = (() => {
       // Bán trái cây trên xuồng: giơ trái mời khách, vịt con ngồi mũi
       work(c) {
         return at(250, 352, 1.62, move("gs-boat", `${move("gs-cat", `<path d="M196 250q-2-12 8-13 0-10 10-9 8 1 7 10 8 3 4 12z" fill="#ffd84d"/><path d="M206 231l-9 3 8 4z" fill="#f2863a"/>${dot(211, 232, 1.8, "#3a2a10")}`, "50% 100%")}${line("M384 244V150", "#8a5a33", 3.5)}<path d="M384 156q-13 1-13 12 11 0 13-12z" fill="#f2a93b"/>${dot(390, 176, 7, "#e2483d")}${dot(377, 188, 6.5, "#8bc34a")}
-          ${move("gs-breathe", `${figure("sen", c, { arms: false, legs: false })}<g class="gs-do">${move("gs-offer", `${arm("sen", [300, 240, 276, 220])}<path d="M268 205q8-9 15 0l-3 13h-9z" fill="#e7b34a"/><path d="M275 201q-8-7-5-11 5 2 5 11 0-10 6-12 2 6-6 12z" fill="#3d9a58"/>`, "100% 100%")}${move("gs-stir", arm("sen", [352, 240, 366, 246]), "0 0")}</g>${both("sen", "")}`, "50% 100%")}${zzz(400, 190)}${this.boat(c)}`, "50% 90%"), 290, 284);
+          ${move("gs-breathe", `${figure("sen", c, { arms: false, legs: false })}<g class="gs-do">${move("gs-offer", `${arm("sen", [300, 240, 276, 220])}<path d="M268 205q8-9 15 0l-3 13h-9z" fill="#e7b34a"/><path d="M275 201q-8-7-5-11 5 2 5 11 0-10 6-12 2 6-6 12z" fill="#3d9a58"/>`, "100% 100%")}${move("gs-stir", arm("sen", [352, 240, 366, 246]), "0 0")}</g>${both("sen", "", c)}`, "50% 100%")}${zzz(400, 190)}${this.boat(c)}`, "50% 90%"), 290, 284);
       },
       front: (c) => `<path d="M0 338q46-8 92 0t92 0 92 0 92 0 92 0 92 0 92 0 92 0 92 0 92 0 92 0 92 0v30H0z" fill="var(--w2)" opacity=".86"/>${many(9, (i) => line(`M${i * 128 + 14} ${350 + (i % 2) * 5}q14-5 28 0t28 0`, "var(--shine)", 3, 'opacity=".6"'))}${[[616, 348, 1], [1010, 350, .9]].map(([x, y, s]) => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse rx="44" ry="10" fill="#3f9c5b"/><ellipse cx="54" cy="6" rx="30" ry="7" fill="#57b873"/>${line("M8-2v-26", "#3f9c5b", 4)}<path d="M8-62q22 20 10 38H-2q-12-18 10-38z" fill="#ff8fc0"/><path d="M-14-46q-2 22 14 24M30-46q2 22-14 24" fill="none" stroke="#ffbfdc" stroke-width="9" stroke-linecap="round"/></g>`).join("")}`,
       ride(c) {
@@ -271,7 +279,7 @@ const GuideScene = (() => {
         <g transform="translate(62 0)">${move("gs-vine", `${line("M0 0q-8 46 0 92", "#3d7a45", 5)}${line("M0 88q2 16-4 26", "#8a5734", 7)}${line("M6 138q22 2 19 23-4 10-12 4", "#8a5734", 5.5)}<ellipse cy="138" rx="16" ry="18" fill="#9c6640"/><ellipse cy="142" rx="9" ry="11" fill="#f0c89b"/>${line("M-11 134q-14 3-17 14M-7 154l-8 12M9 154l5 12", "#8a5734", 6.5)}${dot(-17, 112, 6.5, "#9c6640")}${dot(17, 112, 6.5, "#9c6640")}${dot(0, 112, 16.5, "#9c6640")}<path d="M0 104q12-6 13 7 0 13-13 13t-13-13q1-13 13-7z" fill="#f6d3aa"/>${dot(-5, 112, 2.4, "#43281a")}${dot(5, 112, 2.4, "#43281a")}${line("M-4 118q4 4 8 0", "#43281a", 2.2)}<path d="M-34 148q8-9 14-1-3 11-12 8z" fill="#ffd84d"/>`, "50% 0", 1)}</g>
         <g class="gs-on gs-dawn gs-day gs-dusk">${[[640, 150, "#ff8fc0"], [850, 210, "#ffc94d"], [500, 236, "#8fd3ff"]].map(([x, y, k], i) => move("gs-roam", `${move("gs-flap", `<path d="M${x} ${y}q-19-19-21-2 2 13 21 7zq19-19 21-2-2 13-21 7z" fill="${k}"/>`)}${line(`M${x} ${y - 3}v12`, "#43281a", 3)}`, "50% 50%", i)).join("")}</g><g class="gs-on gs-night gs-dusk">${many(14, (i) => move("gs-fly", dot((i * 83 + 470) % 1080, 96 + (i * 53) % 210, 7, "#e9ff7a", 'opacity=".28"') + dot((i * 83 + 470) % 1080, 96 + (i * 53) % 210, 3.2, "#f8ffb8"), "50% 50%", i))}</g>`,
       // Ghi sổ tay thám hiểm trên phiến đá
-      work: (c) => `${at(240, 350, 1.84, `${move("gs-breathe", `${figure("la", c, { arms: false, legs: false })}<g class="gs-do">${move("gs-write", `${arm("la", [356, 236, 356, 252])}${line("M352 260l16-26", "#ffb52e", 4.5)}<path d="M350 264l1-6 4 2z" fill="#43281a"/>`, "0 100%")}${move("gs-stir", arm("la", [284, 236, 290, 256]), "100% 0")}</g>${both("la", "")}`, "50% 100%")}${zzz(374, 186)}`, 320, 280)}
+      work: (c) => `${at(240, 350, 1.84, `${move("gs-breathe", `${figure("la", c, { arms: false, legs: false })}<g class="gs-do">${move("gs-write", `${arm("la", [356, 236, 356, 252])}${line("M352 260l16-26", "#ffb52e", 4.5)}<path d="M350 264l1-6 4 2z" fill="#43281a"/>`, "0 100%")}${move("gs-stir", arm("la", [284, 236, 290, 256]), "100% 0")}</g>${both("la", "", c)}`, "50% 100%")}${zzz(374, 186)}`, 320, 280)}
         <path d="M70 363q-4-46 52-56 120-16 260-6 92 6 84 62z" fill="#74857d"/><path d="M84 330q10-20 46-22 130-14 250-4 46 4 64 18" fill="none" stroke="#a5b5ab" stroke-width="7" stroke-linecap="round"/><path d="M96 340q22-8 40 0M390 336q20-8 44 2" stroke="#5aa85f" stroke-width="9" stroke-linecap="round" fill="none"/>
         <g transform="translate(298 306)"><path d="M-74 8q34-20 74-4 40-16 74 4l8 22q-44-14-82 2-38-16-82-2z" fill="#7c4c26"/><path d="M-70 4q34-18 70-3v26q-38-14-78-2zM70 4Q36-14 0 1v26q38-14 78-2z" fill="#fff8e6"/><path d="M-54 6q20-6 42 0M-57 14q22-6 45 0M14 5l10-5 12 7 12-6" fill="none" stroke="#b9a37a" stroke-width="3" stroke-linecap="round"/><path d="M32 17q-8-9 0-17 9 8 0 17z" fill="#6bb56e"/></g>
         <g transform="translate(140 306)"><path d="M-14-6h28v10h-28z" fill="#3a2f36"/><path d="M-12-38h24v32h-24z" fill="#ffe9a8" opacity=".9"/><path d="M-15-44h30v8h-30z" fill="#3a2f36"/>${line("M-12-46q12-20 24 0", "#3a2f36", 3.5)}<circle class="gs-lit" cy="-22" r="46" fill="${c("halo")}"/>${move("gs-flame", '<path d="M0-34q9 12 0 22-9-10 0-22z" fill="#ffb13d"/>', "50% 100%")}</g>
@@ -308,11 +316,13 @@ const GuideScene = (() => {
         <div class="fund-sea-car gs-ride">${layer("gs-roll", w.ride(c))}</div>
         <div class="fund-sea-party-caption">${text("full")}${text(g)}</div></div></div>`;
   }
-  // Bạn nhỏ bám góc ô "Còn thiếu": nằm ngoài vùng chữ, chớp mắt và đung đưa
-  function perch(g) {
-    const n = ++count, c = (k, id) => id ? `gs${n}-${k}` : `url(#gs${n}-${k})`, a = WHO[g], [vx, vy, vw, vh] = a.perch.split(" ").map(Number), r = vw * .09;
-    return `<span class="gs-perch" aria-hidden="true"><svg viewBox="${a.perch}"><defs>${DEFS(c)}</defs>${move("gs-peek", `<g class="gs-calm">${a.body(a.ink, c)}</g><g class="gs-glad">${a.body({ ...a.ink, joy: true }, c)}</g>`, "20% 70%")}${[.5, .74].map((k) => dot(vx + vw * .1, vy + vh * k, r, a.skin[0], `stroke="${a.skin[1]}" stroke-width="2.5"`)).join("")}</svg></span>`;
+  // Nhân vật đứng riêng, có đủ chân tay: dùng ở đầu trang, thẻ nhắc, thanh bên, khung trò chuyện. names: các hành động có thể diễn
+  function actor(g, act = "idle", names = [act]) {
+    const all = [...new Set([...names, act])];
+    if (!(g in WHO)) return `<span class="actor sea-actor" data-act="${act}" aria-hidden="true"><img src="media/${{ list: "song-fund-point", flag: "song-fund-cheer", love: "song-fund-cheer", dance: "song-fund-cheer", wow: "song-fund-cheer", sun: "song-lounge" }[act] || "song"}.webp" alt="" decoding="async"><svg viewBox="0 0 200 200">${GuideAct.bits(act)}</svg></span>`;
+    const n = ++count, c = (k, id) => id ? `gs${n}-${k}` : `url(#gs${n}-${k})`, a = WHO[g];
+    return `<span class="actor" data-act="${act}" aria-hidden="true"><svg viewBox="${a.mid - 98} 118 196 178"><defs>${DEFS(c)}</defs><ellipse cx="${a.mid}" cy="287" rx="46" ry="6" fill="#0b2035" opacity=".16"/>${move("gs-breathe", `${a.back?.(c) || ""}${a.legs}${a.body({ ...a.ink }, c)}${GuideAct.draw(a, c, TINT[g], all)}`, "50% 100%")}</svg></span>`;
   }
   document.addEventListener("song-lang", () => document.querySelectorAll("[data-gs-text]").forEach((el) => { el.textContent = L(...TEXT[el.dataset.gsText]); }));
-  return { has: (g) => g in WORLD, html, perch, dream };
+  return { has: (g) => g in WORLD, html, dream, actor };
 })();

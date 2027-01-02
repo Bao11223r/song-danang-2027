@@ -48,21 +48,12 @@ const FundSea = (() => {
       </div>
       <div class="fund-sea-party-caption"><span>Đủ quỹ rồi! 🎉</span><span>Ra biển thôi! 🌊</span></div>
     </div>`;
-  const MASCOT = `
-    <span class="fund-sea-mascot" aria-hidden="true">
-      <span class="fund-sea-mascot-pose">
-        <img src="media/song-fund-perch.webp" width="216" height="197" alt="" decoding="async">
-        <i class="fund-sea-eyelid fund-sea-eyelid-left"></i>
-        <i class="fund-sea-eyelid fund-sea-eyelid-right"></i>
-        <i class="fund-sea-grin"></i>
-      </span>
-    </span>`;
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const observer = "IntersectionObserver" in window
     ? new IntersectionObserver(entries => {
         for (const entry of entries) {
           if (entry.target === card) visible = entry.isIntersecting;
-          if (entry.target === scene) sceneVisible = entry.intersectionRatio >= .55;
+          if (entry.target === scene.parentNode) sceneVisible = entry.intersectionRatio >= .55;
           if (entry.target === target) targetVisible = entry.isIntersecting;
         }
         sync();
@@ -90,6 +81,7 @@ const FundSea = (() => {
     target.toggleAttribute("data-fund-point-motion", point);
     const animateScene = animate && sceneVisible;
     card.toggleAttribute("data-office-motion", animateScene && !party.complete);
+    GuideAct.direct(card, scene.querySelector(".gs")?.className.match(/gs-(\w+)/)?.[1] || "song", animateScene && !party.complete && current !== "night"); // đêm thì để nhân vật ngủ
     if (animateScene && party.complete && !party.requested) loadPartySprites(party);
     card.toggleAttribute("data-sea-party-paused", !animateScene);
     if (!party.complete || motion.matches) {
@@ -117,9 +109,13 @@ const FundSea = (() => {
   }
 
   document.addEventListener("visibilitychange", sync);
+  // Chạm vào cảnh: nhân vật đáp lại bằng một cử chỉ. Vừa góp tiền xong: nhân vật ăn mừng
+  document.addEventListener("click", (e) => { if (!motion.matches && card && !party.complete && e.target.closest?.(".fund-sea-scene") && card.contains(e.target)) GuideAct.poke(card); });
   motion.addEventListener?.("change", sync);
 
+  let had = null; // số đã góp lần trước, để biết vừa góp thêm
   function render(host, data) {
+    const grew = had !== null && data.contributed > had && host === card; had = data.contributed;
     last = data;
     const {total, contributed, percent, completion, status, hasNextPayment, calendarText, dated = true, personalTotal, tripTotal} = data;
     const place = typeof SongTrip === "undefined" ? null : SongTrip.place();
@@ -128,38 +124,48 @@ const FundSea = (() => {
     if (host !== card || nextWorld !== world) {
       world = nextWorld;
       if (card) observer?.unobserve(card);
-      if (scene) observer?.unobserve(scene);
+      if (scene?.parentNode) observer?.unobserve(scene.parentNode);
       if (target) observer?.unobserve(target);
       card = host;
       visible = sceneVisible = targetVisible = !observer;
       card.innerHTML = `
-        <div class="fund-sea-scene" aria-hidden="true">
-          ${own ? GuideScene.html(place) : SEA}
-        </div>
+        <div class="ov-hero"><div class="fund-sea-scene" aria-hidden="true">
+          ${own ? GuideScene.html(place) : SEA + GuideAct.sea()}
+          <p class="ga-say" data-no-i18n data-keep></p>
+        </div></div>
         <div class="fund-sea-content">
-          <div class="fundcopy">
-            <div class="fund-sea-title"><h2>Quỹ đi Đà Nẵng</h2><span class="pill"></span></div>
-            <div class="fund-sea-balance" aria-label="Đã góp trên mục tiêu quỹ"><strong class="fund-sea-paid"></strong><span class="fund-sea-total"></span></div>
-            <small class="fund-sea-estimate"></small>
-            <progress aria-label="Tiến độ góp quỹ"></progress>
-            <b class="fund-sea-completion"></b>
-          </div>
-          <div class="fund-tank" aria-hidden="true"><i class="water"></i><b></b></div>
-          <div class="fund-sea-target">
-            <div class="fund-sea-target-label">
-              <span class="fund-sea-short">Còn thiếu</span>
-              <span class="fund-sea-enough" data-no-i18n data-keep></span>
-              <strong class="fund-sea-value">
-                <span class="fund-sea-amount"></span>
-                ${own ? "" : MASCOT}
-              </strong>
-              ${own ? GuideScene.perch(place.guide) : ""}
+          <div class="ov-stats">
+            <div class="ov-fund">
+              <div class="fund-tank" aria-hidden="true"><i class="water"></i><b></b></div>
+              <div class="fundcopy">
+                <div class="fund-sea-title"><h2>Quỹ đi Đà Nẵng</h2><span class="pill"></span></div>
+                <div class="fund-sea-balance" aria-label="Đã góp trên mục tiêu quỹ"><strong class="fund-sea-paid"></strong><span class="fund-sea-total"></span></div>
+                <small class="fund-sea-estimate"></small>
+                <progress aria-label="Tiến độ góp quỹ"></progress>
+                <b class="fund-sea-completion"></b>
+              </div>
             </div>
+            <div class="ov-stat ov-days" data-no-i18n data-keep></div>
+            <div class="ov-stat ov-prep" data-no-i18n data-keep></div>
           </div>
-          <div class="fund-sea-actions">
-            <button type="button" class="fund-sea-pay" data-go="pay">＋ Góp tiền</button>
-            <button type="button" class="fund-sea-more" data-go="pay" data-no-i18n></button>
-            <button type="button" class="calendarLink" data-dl="ics"></button>
+          <div class="ov-row">
+            <div class="ov-next" data-no-i18n data-keep></div>
+            <div class="ov-deep">
+              <div class="ov-tip" data-no-i18n data-keep></div>
+              <div class="fund-sea-target">
+                <div class="fund-sea-target-label">
+                  <span class="fund-sea-short">Còn thiếu</span>
+                  <span class="fund-sea-enough" data-no-i18n data-keep></span>
+                  <strong class="fund-sea-value"><span class="fund-sea-amount"></span></strong>
+                </div>
+              </div>
+              <div class="fund-sea-actions">
+                <button type="button" class="fund-sea-pay" data-go="pay">＋ Góp tiền</button>
+                <button type="button" class="fund-sea-more" data-go="pay" data-no-i18n></button>
+                <button type="button" class="calendarLink" data-dl="ics"></button>
+              </div>
+              <div class="ov-pal" data-no-i18n data-keep></div>
+            </div>
           </div>
           <details class="fund-ledger"><summary></summary><div class="fund-ledger-body"></div></details>
         </div>`;
@@ -176,7 +182,7 @@ const FundSea = (() => {
         card.removeAttribute("data-sea-party");
       });
       observer?.observe(card);
-      observer?.observe(scene);
+      observer?.observe(scene.parentNode); // khung nhìn thấy, vì trên điện thoại cảnh rộng hơn khung
       observer?.observe(target);
     }
     const remaining = Math.max(0,total-contributed);
@@ -219,6 +225,7 @@ const FundSea = (() => {
     party.complete = complete;
     if (!party.complete) party.played = false;
     sync();
+    if (grew && !complete && !motion.matches) setTimeout(() => card.isConnected && GuideAct.play(card, "dance"), 400);
   }
 
   return { render };

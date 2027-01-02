@@ -128,25 +128,7 @@
 .fund-sea-scene .gs-splash { animation:gs-splash .5s ease-in-out infinite alternate; }
 .fund-sea-scene .gs-oar { animation:gs-oar .7s ease-in-out infinite alternate; }
 
-/* Bạn nhỏ bám góc ngoài bên phải ô "Còn thiếu" */
-.fund-sea-target-label:has(.gs-perch) { position:relative; }
-.fund-sea-target-label > .gs-perch { position:absolute; left:calc(100% - 7px); top:-17px; width:38px; pointer-events:none; text-shadow:none; }
-.fund-sea-target-label > .gs-perch svg { display:block; width:100%; height:auto; overflow:visible; }
-@media (min-width:681px) { .fund-sea-target-label > .gs-perch { left:auto; right:calc(100% - 7px); } .fund-sea-target-label > .gs-perch svg { scale:-1 1; } } /* ô nằm sát mép phải thẻ: bám góc trái */
 .fund-sea-scene .fund-sea-payday b { font-weight:inherit; }
-.gs-perch .gs-a { transform-box:fill-box; transform-origin:var(--o,50% 50%); }
-.gs-perch .gs-glad, [data-fund-complete] .gs-perch .gs-calm { display:none; }
-[data-fund-complete] .gs-perch .gs-glad { display:inline; }
-.gs-perch :is(.gs-grin,.gs-yawn,.gs-glow) { opacity:0; }
-@media (prefers-reduced-motion:no-preference) {
-  [data-fund-point-start] .gs-perch { animation:fund-climb 1.35s both; }
-  [data-fund-point-start] .gs-perch .gs-peek { animation:gs-peek 4.8s 1.35s ease-in-out infinite; }
-  [data-fund-point-start] .gs-perch .gs-blink { animation:gs-blink 3.3s infinite; }
-  [data-fund-point-start] .gs-perch .gs-look { animation:gs-look 4.8s 1.35s infinite; }
-  [data-fund-point-start] .gs-perch .gs-smile { animation:gs-hide 4.8s 1.35s infinite; }
-  [data-fund-point-start] .gs-perch .gs-grin { animation:gs-show 4.8s 1.35s infinite; }
-  [data-fund-point-start]:not([data-fund-point-motion]) .gs-perch, [data-fund-point-start]:not([data-fund-point-motion]) .gs-perch * { animation-play-state:paused; }
-}
 
 @keyframes gs-strip { to { transform:translateX(-50%); } }
 @keyframes gs-sunrise { from { transform:translateY(24%); opacity:.1; } }
@@ -199,4 +181,3 @@
 @keyframes gs-dust { from { opacity:.8; transform:scale(.5); } to { opacity:0; transform:translateX(-22px) scale(1.4); } }
 @keyframes gs-splash { from { opacity:.4; transform:scaleY(.6); } }
 @keyframes gs-oar { from { transform:rotate(-15deg); } to { transform:rotate(17deg); } }
-@keyframes gs-peek { 0%,45%,100% { transform:none; } 12%,30% { transform:rotate(8deg) translateY(-3px); } 62%,84% { transform:rotate(-7deg) scale(1.04); } }
