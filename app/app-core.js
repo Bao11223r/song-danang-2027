@@ -89,6 +89,8 @@ const durationLabel = ms => {
   return [hours ? hours + " giờ" : "", minutes % 60 ? minutes % 60 + " phút" : ""].filter(Boolean).join(" ") || "0 giờ";
 };
 const countdownText = () => {
+  // Nơi ngoài Đà Nẵng không có ngày mặc định nào đáng tin. Chuyến Đà Nẵng có ngày đi chung của nhóm (TRIP.departureDate) nên vẫn đếm.
+  if (U() && VNPlan.of(P()) && !P().departDate) return typeof SongI18n !== "undefined" && SongI18n.lang() !== "vi" ? "No dates chosen yet" : "Chưa chọn ngày đi";
   const days = daysLeft();
   return days ? `Còn ${days} ngày nữa là đi biển!`
     : vietnamDay.format() === departureDate() ? "Hôm nay lên đường! 🌊" : "Xem lịch chuyến đi Đà Nẵng 🌊";

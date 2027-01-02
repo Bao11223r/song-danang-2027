@@ -141,3 +141,22 @@ def test_hoi_gia_noi_tiep_va_goi_y(app):
     assert "AI tự nêu" not in d.say("vé Fansipan thế nào"); assert "AI tự nêu" in d.say("giá bao nhiêu")
     ctx = app.ai_calls[-1]["body"]["context"]; assert ctx["talking_about"] == "Đỉnh Fansipan" and "đã tra" in ctx["details"][0] and not {"name", "income", "age"} & set(ctx)
     assert app.errors == []
+
+def test_quy_theo_diem_da_chon_va_so_tu_nhap(app):
+    """Vé các điểm đang chọn vào quỹ; bỏ điểm thì giảm; So sánh ra cùng số; số tự nhập không đổi khi giá tải xong."""
+    c = app.new_user("vnve1", WORKER); p = c.p; go(c, "Huế"); c.js("VNInfo.load()"); p.wait_for_timeout(300)
+    fund = lambda: c.js("computePlan(U()).fund"); tab(c, "overview"); assert "Chưa chọn ngày đi" in p.inner_text("#overview .beach-hero") and "ngày nữa" not in p.inner_text("#overview .beach-hero")
+    tab(c, "explore"); text = p.inner_text("#explore"); assert "15/6" not in text and "15/06" not in text and "tháng 6" not in p.inner_text("#itinerary-day-1") and "vé 4 điểm" in p.inner_text("#vnLines") and "Địa điểm nổi tiếng" not in text.split("Sửa hoạt động")[0]
+    a = fund(); assert a == c.js("(u=>VNPlan.quick(u,VNEngine.byId('hue'),{days:computePlan(u).days.length,level:{save:'save',comfy:'high'}[P().budget]||'mid',from:P().from}).total)(U())")
+    i = c.js("VNEngine.byId('hue').sights.findIndex((_,i)=>VNEngine.visit('hue-s'+i).fee>0)"); c.js(f"U().plan['vn-hue-s{i}']=0; SongActions.commit()"); b = fund(); assert b < a
+    tab(c, "profile"); assert "Địa điểm nổi tiếng" not in p.inner_text("#profile")
+    # giá tải xong sau khi người dùng đã nhập số riêng: số đó giữ nguyên
+    c.js("P().edits={fun:111000}; VNInfo.parse('@hue|a|b|c|d\\n'+'s|ditich|900|Sáng|x\\n'.repeat(8)); document.dispatchEvent(new Event('song-info'))"); p.wait_for_timeout(200)
+    assert c.js("[computePlan(U()).activityTotal, VNEngine.visit('hue-s0').fee]") == [111000, 900000] and app.errors == []
+
+def test_o_ngay_noi_den_va_chua_biet_di_dau(app):
+    c = app.new_user("vnnha1", WORKER); p = c.p; c.js("P().from='hanoi'"); go(c, "Hà Nội"); tab(c, "explore"); t = p.inner_text("#explore")
+    assert "Đến Hà Nội" not in t and "chặng về" not in t and "Ở nhà" in t and c.js("computePlan(U()).stayTotal") == 0
+    find(c, "chưa biết đi đâu"); assert c.js("SongVN.result.q.from") == "hanoi" and c.js("SongVN.result.place.months.includes(SongVN.result.q.month)")
+    find(c, "tôi ở Đà Nẵng, 2 ngày, 3 triệu"); p.click("[data-tool-open]"); assert p.input_value("[data-set=from]") == "danang" and p.input_value("[data-set=days]") == "2" and p.input_value("[data-set=limit]") == "3000000"
+    assert app.errors == []

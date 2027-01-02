@@ -783,6 +783,9 @@ html[data-guide]:not([data-theme=dark]){--layout-gap:12px;--layout-surface:#faff
 :where(html[data-guide]:not([data-theme=dark])) .vt-count{background:oklch(from #006e6e l calc(c*1.25) var(--gh));color:#fff}
 :where(html[data-guide]:not([data-theme=dark])) #journey .vt-row button{border:1px solid oklch(from #c8e0e5 l calc(c*1.25) var(--gh));background:#fff;color:oklch(from #123e52 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) :is(.vt-row [aria-pressed="true"],.vt-heart[aria-pressed="true"]) svg{fill:hsl(352 73% 58%);stroke:hsl(352 73% 58%)}
+:where(html[data-guide]:not([data-theme=dark])) #journey .vt-more{border:0;background:none;color:oklch(from #075c69 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) .vt-more svg{fill:none;stroke:currentColor}
+:where(html[data-guide]:not([data-theme=dark])) .vt-why{color:oklch(from #4a6876 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) :is(#journey .vx-place,#vnTools) .vt-heart{border:0;background:none;color:#fff}
 :where(html[data-guide]:not([data-theme=dark])) .vt-heart::before{background:oklch(from #04202a8c l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .vt-heart[aria-pressed="true"]::before{background:hsl(0 0% 100% / .95)}
