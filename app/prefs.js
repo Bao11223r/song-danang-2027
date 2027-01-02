@@ -19,7 +19,7 @@ const SongPrefs = (() => {
   // Màu theo nhân vật: chỉ tải phần sáng hoặc tối đang dùng
   function guideCss() {
     const dark = document.documentElement.dataset.theme === "dark", id = dark ? "guideDarkCss" : "guideCss";
-    if (!document.getElementById(id)) document.head.append(Object.assign(document.createElement("link"), { id, rel: "stylesheet", href: dark ? "guide-dark.css?v=9" : "guide.css?v=10" }));
+    if (!document.getElementById(id)) document.head.append(Object.assign(document.createElement("link"), { id, rel: "stylesheet", href: dark ? "guide-dark.css?v=9" : "guide.css?v=11" }));
   }
   paint();
   media.addEventListener("change", paint);

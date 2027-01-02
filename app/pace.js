@@ -1,9 +1,9 @@
-/* Nhịp hình cho cảnh động lớn (Tổng quan, đầu trang bản cài về máy). Cảnh vẽ bằng SVG nên mỗi khung hình phải tô lại cả ảnh bìa:
-   để trình duyệt tự chạy thì tô 60 lần mỗi giây và máy yếu bị lag. Ở đây các chuyển động lặp đi chung một nhịp: nhân vật 20 hình/giây, phong cảnh (mây trôi, cây lay, nằm ở lớp riêng) 10 hình/giây,
-   đang cuộn thì đứng yên để trang cuộn mượt, lâu không ai chạm thì giảm một nửa. Chuyển động một lần (ăn mừng, mặt trời mọc) giữ nguyên. */
+/* Nhịp hình cho nhân vật ở Tổng quan và cảnh đầu trang bản cài về máy. Hai thứ này vẽ bằng SVG nên mỗi khung hình trình duyệt phải tô lại:
+   để tự chạy thì tô 60 lần mỗi giây và máy yếu bị lag. Ở đây chuyển động lặp đi chung một nhịp: nhân vật 30 hình/giây, cảnh đầu trang 15 hình/giây,
+   đang cuộn thì đứng yên, lâu không ai chạm thì giảm một nửa. Ảnh bìa (ov-photos.js) chỉ phóng và trượt cả lớp, card đồ họa tự lo nên để chạy hết cỡ. */
 const SongPace = (() => {
-  const FPS = 20, IDLE = 10, REST = 20000, mine = new WeakSet(), app = document.querySelector(".app"), root = document.documentElement;
-  const BACK = ".gs-l:not(.gs-work), .gs-fall, .gs-pass, #appScene", back = new WeakMap(); // phong cảnh đi cách nhịp
+  const FPS = 30, IDLE = 15, REST = 20000, mine = new WeakSet(), app = document.querySelector(".app"), root = document.documentElement;
+  const BACK = "#appScene", back = new WeakMap(); // đi cách nhịp
   let n = 0, last = 0, touched = performance.now(), scrolled = -1e4;
   const roots = () => app.inert || document.hidden ? [] : [...document.querySelectorAll("#overview.active .fund-sea[data-sea-motion]"), ...(root.dataset.rest === undefined ? document.querySelectorAll("#appScene") : [])];
   function tick() {

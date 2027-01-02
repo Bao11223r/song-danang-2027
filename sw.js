@@ -5,13 +5,12 @@ importScripts("./app/remind-core.js");
 const scope = new URL(self.registration.scope);
 const app = new URL("app/", scope);
 const core = ["manifest.webmanifest", "icons/vietnam-192.png", "icons/vietnam-apple-180.png", "icons/vietnam-64.png", "icons/vietnam-badge-96.png",
-  "app/hotel-directory.js?v=1", "app/i18n-en.js?v=10", "app/dark.css?v=12", "app/guide.css?v=10", "app/guide-dark.css?v=9", "app/vn-info.js?v=3", "app/vn-photos.js?v=4", "app/media/da-nang-beach-poster.jpg", "app/media/login-coconut-palm.webp",
+  "app/hotel-directory.js?v=1", "app/i18n-en.js?v=10", "app/dark.css?v=12", "app/guide.css?v=11", "app/guide-dark.css?v=9", "app/vn-info.js?v=3", "app/vn-photos.js?v=4", "app/media/da-nang-beach-poster.jpg", "app/media/login-coconut-palm.webp",
   "app/media/login-golden-sand.webp", "app/media/song-lounge-wink.webp",
   "app/media/song-lounge.webp", "app/media/song-mini.webp", "app/media/cast/may.svg", "app/media/cast/pho.svg", "app/media/cast/den.svg", "app/media/cast/sen.svg", "app/media/cast/la.svg",
-  "app/media/fund-sea-dawn.webp?v=2", "app/media/fund-sea-day.webp",
-  "app/media/fund-sea-dusk.webp", "app/media/fund-sea-night.webp?v=2", "app/media/song-fund-perch.webp",
+  "app/media/song-fund-perch.webp", "app/media/song.webp",
   "app/media/song-fund-cheer.webp", "app/media/song-fund-convertible.webp",
-  "app/media/song-fund-office.webp", "app/media/places/cruise.jpg"].map(path => new URL(path, scope).href);
+  "app/media/places/cruise.jpg"].map(path => new URL(path, scope).href);
 
 async function prepareOfflineShell() {
   const pages = await Promise.all([scope, app].map(async url => {

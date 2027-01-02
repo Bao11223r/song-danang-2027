@@ -84,10 +84,10 @@ const GuideAct = (() => {
     list: () => at(34, 128, fx("ga-rockit", board), 1.7, -8), flag: () => at(174, 92, flag("#0f8f98"), 1.9, 12), coin: () => at(30, 96, fx("ga-toss", fx("ga-flip", coin)), 1.9), binoc: () => at(176, 40, fx("ga-visit", butterfly), 1.6),
   };
   const bits = (n) => BITS[n]?.() || "";
-  const sea = () => { // các lớp hành động của Sóng trong cảnh biển; ảnh chỉ tải khi cảnh bắt đầu chạy
+  const sea = () => { // các lớp hành động của Sóng trên ảnh bìa; hình chỉ tải khi bắt đầu diễn
     const img = (f) => `<img data-act-src="media/${f}.webp" alt="" decoding="async">`, act = (n, ...f) => `<div class="sea-act sea-${n}">${f.map(img).join("")}<svg viewBox="0 0 200 200">${bits(n)}</svg></div>`;
     const wave = `<div class="sea-act sea-surf"><svg viewBox="0 0 200 200"><path class="sa-wave" d="M-90 214q40-64 96-62 20-46 66-44-26 18-10 40 60-10 150 30l40 36z" fill="#37b8d6" opacity=".95"/><path class="sa-wave" d="M-70 214q50-42 104-40 70-8 190 40z" fill="#1c94bb"/><path class="sa-wave" d="M4 152q20-46 66-44-10 6-13 13-28 2-40 34z" fill="#e9fbff"/></svg>${img("song")}<svg viewBox="0 0 200 200"><g class="sa-board"><path d="M18 184q66-22 166-6-16 20-84 20-62 0-82-14z" fill="#ffd34d"/><path d="M30 184q66-12 142-5" fill="none" stroke="#e4543a" stroke-width="5"/></g>${many(9, (i) => `<circle class="sa-spray" style="--i:${i}" cx="${14 + (i * 17) % 60}" cy="${176 + (i * 7) % 20}" r="${3 + i % 3 * 1.6}" fill="#f4fdff"/>`)}<path class="sa-wave" d="M-90 222q60-34 130-24t110 2 90 22z" fill="#6fd6ea" opacity=".85"/></svg></div>`;
-    return `<div class="sea-acts">${(act("hi", "song") + act("love", "song-fund-cheer") + act("wow", "song-fund-cheer") + act("dance", "song-fund-cheer") + act("sun", "song-lounge", "song-lounge-wink") + wave).replaceAll("gs-a ", "sa-a ")}</div>`;
+    return `<div class="sea-acts">${(act("idle", "song") + act("hi", "song") + act("love", "song-fund-cheer") + act("wow", "song-fund-cheer") + act("dance", "song-fund-cheer") + act("sun", "song-lounge", "song-lounge-wink") + wave).replaceAll("gs-a ", "sa-a ")}</div>`;
   };
 
   /* ---------- lời nói theo hành động ---------- */
@@ -100,7 +100,7 @@ const GuideAct = (() => {
   const say = (n) => { const t = SAY[n]; return t ? (typeof SongI18n !== "undefined" && SongI18n.lang() !== "vi" ? t[1] : t[0]) : ""; };
   const TIME = { hi: 3600, love: 4000, wow: 2600, dance: 5000, blow: 5600, tea: 5600, coffee: 5600, photo: 5200, light: 5600, fan: 5400, juggle: 5600, lotus: 5600, binoc: 6000, map: 6000, surf: 6000, sun: 6400 };
 
-  /* ---------- đạo diễn: làm việc, rồi xen từng hành động ----------
+  /* ---------- đạo diễn: đứng chơi, rồi xen từng hành động ----------
      play(el, tên): diễn ngay, dùng khi chạm vào nhân vật hay có tin vui. direct() tắt khi khung khuất màn hình, ẩn tab, ban đêm hoặc giảm chuyển động. */
   const state = new WeakMap(), images = (el) => { for (const i of el.querySelectorAll("img[data-act-src]:not([src])")) i.src = i.dataset.actSrc; };
   const of = (el) => { let s = state.get(el); if (!s) state.set(el, s = { n: 0 }); return s; };
@@ -113,7 +113,7 @@ const GuideAct = (() => {
   function direct(el, guide, on) {
     const s = of(el); if (s.on === on && s.guide === guide) return; stop(el); s.on = on; s.guide = guide; if (!on) return; images(el);
     const list = ["hi", OWN[guide][0], "love", OWN[guide][1], "dance"], live = () => s.on && s.guide === guide;
-    s.next = () => { if (live()) s.t = setTimeout(() => { if (live()) play(el, list[s.n++ % list.length]); }, s.n ? 6500 : 1800); }; s.next();
+    s.next = () => { if (live()) s.t = setTimeout(() => { if (live()) play(el, list[s.n++ % list.length]); }, s.n ? 3200 : 1000); }; s.next();
   }
   const poke = (el) => { const pool = ["hi", "wow", "love", "dance", ...OWN[of(el).guide || "song"]].filter((x) => x !== el.dataset.act); play(el, pool[Math.floor(Math.random() * pool.length)]); };
   return { draw, bits, sea, direct, play, stop, poke, say, OWN, TIME };

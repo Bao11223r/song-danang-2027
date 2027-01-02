@@ -4,7 +4,7 @@
 .ga .gs-a, .gf .gs-a, .actor .gs-a, .sea-act .sa-a { transform-box:fill-box; transform-origin:var(--o,50% 50%); }
 [data-act] :is(.gs-do,.gs-rest,.gf-base) { display:none; }
 /* hiện đúng hành động */
-[data-act=idle] .ga-idle0, [data-act=hi] .ga-hi, [data-act=love] .ga-love, [data-act=wow] .ga-wow, [data-act=dance] .ga-dance, [data-act=think] .ga-think, [data-act=talk] .ga-talk, [data-act=list] .ga-list, [data-act=flag] .ga-flag0, [data-act=coin] .ga-coin,
+[data-act=idle] .ga-idle0, .fund-sea:not([data-act]) .gs-work .ga-idle0, [data-act=hi] .ga-hi, [data-act=love] .ga-love, [data-act=wow] .ga-wow, [data-act=dance] .ga-dance, [data-act=think] .ga-think, [data-act=talk] .ga-talk, [data-act=list] .ga-list, [data-act=flag] .ga-flag0, [data-act=coin] .ga-coin,
 [data-act=blow] .ga-blow, [data-act=tea] .ga-tea, [data-act=coffee] .ga-coffee, [data-act=photo] .ga-photo, [data-act=light] .ga-light, [data-act=fan] .ga-fan0, [data-act=lotus] .ga-lotus, [data-act=juggle] .ga-juggle, [data-act=binoc] .ga-binoc, [data-act=map] .ga-map { display:inline; }
 /* nét mặt */
 :is([data-act=love],[data-act=dance],[data-act=fan],[data-act=flag],[data-act=juggle]) .gf-joy, :is([data-act=hi],[data-act=photo],[data-act=coin]) .gf-wink, [data-act=wow] .gf-wow, [data-act=blow] .gf-puff, :is([data-act=tea],[data-act=coffee],[data-act=lotus]) .gf-calm, :is([data-act=talk],[data-act=light],[data-act=map]) .gf-talk, :is([data-act=think],[data-act=list],[data-act=binoc],[data-act=idle]) .gf-look { display:inline; }
@@ -64,15 +64,14 @@
   .sea-actor:is([data-act=dance],[data-act=flag],[data-act=love],[data-act=wow]) > img { animation:ga-dance .96s ease-in-out infinite; }
 }
 
-/* ---------- Sóng trong cảnh biển ---------- */
-.sea-acts { position:absolute; inset:0; pointer-events:none; } .sea-act { display:none; position:absolute; left:20%; bottom:-2%; height:86%; aspect-ratio:1; }
+/* ---------- Sóng trên ảnh bìa ---------- */
+.sea-acts { position:absolute; inset:0; pointer-events:none; } .sea-act { display:none; position:absolute; left:16%; bottom:19%; height:74%; aspect-ratio:1; }
 .sea-act > img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; transform-origin:50% 90%; } .sea-act > svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
-.fund-sea-desk { transition:opacity .18s; } [data-act] .fund-sea-desk, [data-act] .fund-sea-dream { opacity:0; animation:none!important; }
-[data-act=hi] .sea-hi, [data-act=love] .sea-love, [data-act=wow] .sea-wow, [data-act=dance] .sea-dance, [data-act=surf] .sea-surf, [data-act=sun] .sea-sun { display:block; }
-.sea-surf { left:16%; bottom:2%; } .sea-surf > img { top:7%; } .sea-sun img + img { opacity:0; }
+.fund-sea:not([data-act]) .sea-idle, [data-act=hi] .sea-hi, [data-act=love] .sea-love, [data-act=wow] .sea-wow, [data-act=dance] .sea-dance, [data-act=surf] .sea-surf, [data-act=sun] .sea-sun { display:block; }
+.sea-surf { left:13%; } .sea-surf > img { top:7%; } .sea-sun img + img { opacity:0; }
 @media (prefers-reduced-motion:no-preference) {
   .sea-act { animation:ga-in .3s ease-out both; }
-  .sea-hi > img { animation:ga-lean .6s ease-in-out infinite alternate; } .sea-love > img { animation:ga-rock .9s ease-in-out infinite alternate; } .sea-wow > img { animation:ga-jump .62s cubic-bezier(.3,0,.6,1) infinite; } .sea-dance > img { animation:ga-dance .96s ease-in-out infinite; }
+  .sea-idle > img { animation:sa-float 1.9s ease-in-out infinite alternate; } .sea-hi > img { animation:ga-lean .6s ease-in-out infinite alternate; } .sea-love > img { animation:ga-rock .9s ease-in-out infinite alternate; } .sea-wow > img { animation:ga-jump .62s cubic-bezier(.3,0,.6,1) infinite; } .sea-dance > img { animation:ga-dance .96s ease-in-out infinite; }
   .sea-surf { animation:sa-ride 6s ease-in-out both; } .sea-surf > img { animation:sa-balance .9s ease-in-out infinite alternate; } .sa-board { transform-box:fill-box; transform-origin:50% 50%; animation:sa-balance .9s ease-in-out infinite alternate; } .sa-wave { animation:sa-wave 1.1s ease-in-out infinite alternate; } .sa-spray { transform-box:fill-box; animation:sa-spray .7s calc(var(--i)*-.12s) ease-out infinite; }
   .sea-sun > img { animation:sa-float 2s ease-in-out infinite alternate; } .sea-sun > img + img { animation:sa-float 2s ease-in-out infinite alternate,sa-wink 3.2s infinite; }
 }

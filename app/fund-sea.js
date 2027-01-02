@@ -1,9 +1,10 @@
-// Chọn cảnh biển theo giờ địa phương và cập nhật khi người dùng quay lại Tổng quan.
+// Thẻ quỹ ở Tổng quan: ảnh bìa là ảnh thật của nơi đến (ov-photos.js), nhân vật của chuyến đứng trước ảnh và ngủ sau 23 giờ.
 const FundSea = (() => {
   let card;
   let scene;
   let target;
   let party;
+  let guide = "song";
   let world; // nơi và nhân vật đang vẽ: đổi chuyến thì dựng lại cả thẻ
   let visible = false;
   let sceneVisible = false;
@@ -12,30 +13,10 @@ const FundSea = (() => {
   const L = (vi, en) => typeof SongI18n !== "undefined" && SongI18n.lang() !== "vi" ? en : vi;
   let last; // lần vẽ gần nhất, để viết lại chữ khi đổi ngôn ngữ
   document.addEventListener("song-lang", () => { if (last && card?.isConnected) render(card, last); });
-  const SEA = `
-    <i class="fund-sea-sun"></i>
-    <div class="fund-sea-stars"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <i class="fund-sea-reflection"></i>
-    <div class="fund-sea-work">
-      <div class="fund-sea-desk">
-        <img data-sprite="media/song-fund-office.webp" width="450" height="340" alt="" decoding="async">
-        <i class="fund-sea-work-hand fund-sea-work-hand-near"></i>
-        <i class="fund-sea-work-hand fund-sea-work-hand-far"></i>
-        <span class="fund-sea-office-face">
-          <span class="fund-sea-office-eye near"><i></i></span>
-          <span class="fund-sea-office-eye far"><i></i></span>
-          <i class="fund-sea-office-nose"></i>
-          <span class="fund-sea-office-mouth"><i></i></span>
-        </span>
-        <i class="fund-sea-office-sleeve"></i>
-        <i class="fund-sea-office-reach"></i>
-        <i class="fund-sea-typing"></i>
-      </div>
-      <div class="fund-sea-dream"><span>🌊</span><span>🥥</span><span>👫</span></div>
-      <div class="fund-sea-payday"><span>📅</span> Mong tới ngày lương để góp tiếp!</div>
-    </div>
+  const sea = () => `
+    <div class="fund-sea-work">${GuideAct.sea()}</div>
+    <div class="fund-sea-payday"><span>📅</span> Mong tới ngày lương để góp tiếp!</div>
     <div class="fund-sea-party">
-      <div class="fund-sea-sand-road"><i class="fund-sea-tracks"></i></div>
       <div class="fund-sea-confetti"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div class="fund-sea-cheer"><img data-sprite="media/song-fund-cheer.webp" alt=""></div>
       <div class="fund-sea-car">
@@ -62,7 +43,7 @@ const FundSea = (() => {
 
   function phase(date) {
     const hour = date.getHours();
-    if (hour < 5 || hour >= 19) return "night";
+    if (hour < 5 || hour >= 23) return "night"; // nhân vật đi ngủ
     if (hour < 8) return "dawn";
     if (hour < 17) return "day";
     return "dusk";
@@ -80,8 +61,9 @@ const FundSea = (() => {
     if (point) target.setAttribute("data-fund-point-start", "");
     target.toggleAttribute("data-fund-point-motion", point);
     const animateScene = animate && sceneVisible;
+    OvPhotos.run(card, animateScene);
     card.toggleAttribute("data-office-motion", animateScene && !party.complete);
-    GuideAct.direct(card, scene.querySelector(".gs")?.className.match(/gs-(\w+)/)?.[1] || "song", animateScene && !party.complete && current !== "night"); // đêm thì để nhân vật ngủ
+    GuideAct.direct(card, guide, animateScene && !party.complete && current !== "night"); // đêm thì để nhân vật ngủ
     if (animateScene && party.complete && !party.requested) loadPartySprites(party);
     card.toggleAttribute("data-sea-party-paused", !animateScene);
     if (!party.complete || motion.matches) {
@@ -119,18 +101,19 @@ const FundSea = (() => {
     last = data;
     const {total, contributed, percent, completion, status, hasNextPayment, calendarText, dated = true, personalTotal, tripTotal} = data;
     const place = typeof SongTrip === "undefined" ? null : SongTrip.place();
-    const own = Boolean(place && typeof GuideScene !== "undefined" && GuideScene.has(place.guide)); // Mây, Phố, Đèn, Sen, Lá có cảnh riêng; Sóng dùng cảnh biển ở mọi nơi có biển
-    const nextWorld = own ? place.id : "sea";
+    const own = Boolean(place && GuideScene.has(place.guide)); // Mây, Phố, Đèn, Sen, Lá vẽ bằng SVG; Sóng là hình 3D
+    const nextWorld = place?.id || "danang";
     if (host !== card || nextWorld !== world) {
       world = nextWorld;
+      guide = own ? place.guide : "song";
       if (card) observer?.unobserve(card);
       if (scene?.parentNode) observer?.unobserve(scene.parentNode);
       if (target) observer?.unobserve(target);
       card = host;
       visible = sceneVisible = targetVisible = !observer;
       card.innerHTML = `
-        <div class="ov-hero"><div class="fund-sea-scene" aria-hidden="true">
-          ${own ? GuideScene.html(place) : SEA + GuideAct.sea()}
+        <div class="ov-hero"><div class="ov-photos" data-no-i18n data-keep></div><div class="fund-sea-scene" aria-hidden="true">
+          ${own ? GuideScene.html(place) : sea()}
           <p class="ga-say" data-no-i18n data-keep></p>
         </div></div>
         <div class="fund-sea-content">
@@ -170,9 +153,6 @@ const FundSea = (() => {
         </div>`;
       scene = card.querySelector(".fund-sea-scene");
       target = card.querySelector(".fund-sea-target");
-      scene.querySelector(".fund-sea-desk img")?.addEventListener("load", () => {
-        scene.setAttribute("data-office-ready", "");
-      }, { once:true });
       const stage = scene.querySelector(".fund-sea-party");
       party = { stage, complete:false, requested:false, ready:false, played:false };
       stage.querySelector(".fund-sea-car").addEventListener("animationend", event => {
@@ -180,6 +160,7 @@ const FundSea = (() => {
         party.played = true;
         card.removeAttribute("data-sea-party");
       });
+      OvPhotos.mount(card.querySelector(".ov-photos"), world);
       observer?.observe(card);
       observer?.observe(scene.parentNode); // khung nhìn thấy, vì trên điện thoại cảnh rộng hơn khung
       observer?.observe(target);
@@ -206,8 +187,6 @@ const FundSea = (() => {
     card.toggleAttribute("data-fund-empty", contributed <= 0); // chưa góp: "còn thiếu" trùng với tổng nên ẩn
     card.toggleAttribute("data-fund-undated", !dated && !complete); // ảnh bìa đã nói "Chưa chọn ngày đi"
     card.toggleAttribute("data-fund-nearly", stage === "near");
-    const office = scene.querySelector(".fund-sea-desk img");
-    if (office && !complete && !office.hasAttribute("src")) office.src = office.dataset.sprite;
     // Đủ quỹ: không còn "Còn thiếu 0đ"; góp thêm thành việc phụ
     const amount = target.querySelector(".fund-sea-amount"), enough = target.querySelector(".fund-sea-enough"), more = card.querySelector(".fund-sea-more");
     amount.toggleAttribute("data-no-i18n", complete);

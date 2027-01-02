@@ -399,34 +399,6 @@ html[data-guide]:not([data-theme=dark]){--ink:#113954;--sea:oklch(from #006e81 l
 :where(html[data-guide]:not([data-theme=dark])) .calm-ask .kind-btns [data-x="ok"]{background:oklch(from #07687a l calc(c*1.25) var(--gh));color:#fff}
 :where(html[data-guide]:not([data-theme=dark])) .typing i{background:oklch(from #7fb7c4 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .board .fund-sea{background:#0b3349;color:oklch(from #f4ffff l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) .fund-sea-sun{background:radial-gradient(circle at 47% 43%,#fff8d7 10%,#ffe29c 67%,#ffbd7575 100%);box-shadow:0 0 24px 6px #ffac5c70}
-:where(html[data-guide]:not([data-theme=dark])) .fund-sea-stars i{background:oklch(from #ebfaff l calc(c*1.25) var(--gh));box-shadow:0 0 5px oklch(from #9cddff l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) .fund-sea-stars i:nth-child(1){--delay:0s}
-:where(html[data-guide]:not([data-theme=dark])) .fund-sea-stars i:nth-child(2){--delay:.8s}
-:where(html[data-guide]:not([data-theme=dark])) .fund-sea-stars i:nth-child(3){--delay:1.6s}
-:where(html[data-guide]:not([data-theme=dark])) .fund-sea-stars i:nth-child(4){--delay:.3s}
-:where(html[data-guide]:not([data-theme=dark])) .fund-sea-stars i:nth-child(5){--delay:1.2s}
-:where(html[data-guide]:not([data-theme=dark])) .fund-sea-stars i:nth-child(6){--delay:2.1s}
-:where(html[data-guide]:not([data-theme=dark])) .fund-sea-reflection{background:repeating-linear-gradient(175deg,transparent 0 14px,var(--water-glint) 16px,transparent 21px)}
-:where(html[data-guide]:not([data-theme=dark])) .fund-sea-work{--office-cycle:7.8s}
-:where(html[data-guide]:not([data-theme=dark])) .fund-sea-office-eye{background:radial-gradient(ellipse,var(--office-skin) 60%,transparent 75%)}
-:where(html[data-guide]:not([data-theme=dark])) .fund-sea-office-eye.near{--office-skin:oklch(from #36e0d6 l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) .fund-sea-office-eye.far{--office-skin:oklch(from #2bd4cf l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) .fund-sea-office-eye i{background:linear-gradient(125deg,oklch(from #174c60 l calc(c*1.25) var(--gh)) 8%,#072b3c 75%)}
-:where(html[data-guide]:not([data-theme=dark])) .fund-sea-office-eye i::after{background:oklch(from #f2fcff l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) .fund-sea-office-nose{background:radial-gradient(ellipse at 40% 33%,oklch(from #83ebe3 l calc(c*1.25) var(--gh)) 8%,oklch(from #51d8d1 l calc(c*1.25) var(--gh)) 40%,oklch(from #1caaa66b l calc(c*1.25) var(--gh)) 64%,transparent 75%)}
-:where(html[data-guide]:not([data-theme=dark])) .fund-sea-office-mouth{background:radial-gradient(ellipse at 54% 39%,oklch(from #2ddbd3 l calc(c*1.25) var(--gh)) 58%,oklch(from #2ad1cd l calc(c*1.25) var(--gh)) 65%,transparent 76%)}
-:where(html[data-guide]:not([data-theme=dark])) .fund-sea-office-mouth i{border-bottom:clamp(1px,.25vw,3px) solid oklch(from #113b49 l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) .fund-sea-office-mouth i::after{background:radial-gradient(ellipse at 51% 105%,#ff9da7 24%,transparent 41%),oklch(from #123b4b l calc(c*1.25) var(--gh))}
-:where(html[data-guide]:not([data-theme=dark])) .fund-sea-office-sleeve{background:radial-gradient(ellipse at 35% 23%,oklch(from #27c6c3 l calc(c*1.25) var(--gh)),oklch(from #0c9b9f l calc(c*1.25) var(--gh)) 53%,oklch(from #144759 l calc(c*1.25) var(--gh)) 88%)}
-:where(html[data-guide]:not([data-theme=dark])) .fund-sea-office-reach::before{background:radial-gradient(ellipse at 42% 43%,oklch(from #54e2d8 l calc(c*1.25) var(--gh)) 4%,transparent 46%),
-    linear-gradient(101deg,oklch(from #0d959d l calc(c*1.25) var(--gh)),oklch(from #27ccc9 l calc(c*1.25) var(--gh)) 52%,oklch(from #118c9b l calc(c*1.25) var(--gh)) 88%)}
-:where(html[data-guide]:not([data-theme=dark])) .fund-sea-office-reach::after{background:radial-gradient(ellipse at 31% 51%,oklch(from #5ce6db l calc(c*1.25) var(--gh)) 20%,transparent 36%),
-    radial-gradient(ellipse at 47% 24%,oklch(from #83f1e4 l calc(c*1.25) var(--gh)),transparent 67%),
-    linear-gradient(143deg,oklch(from #31d4ca l calc(c*1.25) var(--gh)),oklch(from #149aa9 l calc(c*1.25) var(--gh)) 98%)}
-:where(html[data-guide]:not([data-theme=dark])) .fund-sea-typing{background:radial-gradient(ellipse,oklch(from #cbfcfa90 l calc(c*1.25) var(--gh)),transparent 70%)}
-:where(html[data-guide]:not([data-theme=dark])) .fund-sea-dream{border:1px solid #fffdf2e0;background:linear-gradient(135deg,#fff8e9,oklch(from #d7f8f4 l calc(c*1.25) var(--gh)));box-shadow:0 4px 16px #072c4d3d}
-:where(html[data-guide]:not([data-theme=dark])) .fund-sea-dream::before,:where(html[data-guide]:not([data-theme=dark])) .fund-sea-dream::after{background:oklch(from #dff9f4 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .fund-sea-payday{border:1px solid #fff6d691;background:oklch(from #133d50ee l calc(c*1.25) var(--gh));color:#fff3d0}
 :where(html[data-guide]:not([data-theme=dark])) .fund-sea-content{background:linear-gradient(120deg,#092c40,oklch(from #10465b l calc(c*1.25) var(--gh)))}
 :where(html[data-guide]:not([data-theme=dark])) [data-sea-phase="night"] .fund-sea-content{background:linear-gradient(120deg,#0c2339,#12354e)}
@@ -463,13 +435,6 @@ html[data-guide]:not([data-theme=dark]){--ink:#113954;--sea:oklch(from #006e81 l
 :where(html[data-guide]:not([data-theme=dark])) .fund-sea-confetti i:nth-child(8){--left:82%;--color:#ffdf77;--delay:.38s;--drift:19px}
 :where(html[data-guide]:not([data-theme=dark])) .fund-sea-confetti i:nth-child(9){--left:93%;--color:oklch(from #7ef7d6 l calc(c*1.25) var(--gh));--delay:.6s;--drift:-15px}
 :where(html[data-guide]:not([data-theme=dark])) .fund-sea-racer::before{background:radial-gradient(ellipse,#3320148c,transparent 70%)}
-:where(html[data-guide]:not([data-theme=dark])) .fund-sea-sand-road{background:radial-gradient(ellipse at 23% 31%,#f9de9cbd,transparent 56%),
-    radial-gradient(ellipse at 83% 42%,#fff0c4ac,transparent 46%),
-    linear-gradient(177deg,#f0d2a2 1%,#eac08d 51%,#bf895a 97%);box-shadow:0 -2px 10px #ffdaae60}
-:where(html[data-guide]:not([data-theme=dark])) .fund-sea-sand-road::before{background-image:radial-gradient(ellipse at 31% 24%,#ffe8b779 .4px,transparent .85px),
-    radial-gradient(ellipse at 62% 67%,#80532c4c .35px,transparent .8px),
-    radial-gradient(ellipse at 15% 27%,#fff2cf97 .55px,transparent 1px)}
-:where(html[data-guide]:not([data-theme=dark])) .fund-sea-tracks{border-block:1px solid #98614070;background:repeating-linear-gradient(125deg,transparent 0 5px,#88543140 6px 7px,transparent 8px 11px)}
 :where(html[data-guide]:not([data-theme=dark])) .fund-sea-dust i{background:radial-gradient(ellipse at 25% 60%,#ffe6bb9e,transparent 42%),
     radial-gradient(ellipse at 60% 56%,#f6d398bc,transparent 54%),
     radial-gradient(ellipse at 77% 71%,#d4a476a0,transparent 39%)}
