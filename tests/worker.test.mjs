@@ -1,7 +1,7 @@
 // Kiểm tra máy chủ trung gian AI: xác thực token, giới hạn lượt, chặn trang lạ, ghép hội thoại.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import worker, { verifyFirebaseToken, buildMessages } from "../worker/song-ai.js";
+import worker, { verifyFirebaseToken, buildMessages, lighten } from "../worker/song-ai.js";
 
 const enc = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
 const kp = await crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
@@ -274,4 +274,13 @@ test("Tra giá: thiếu khóa, sai mã, AI bịa số, và trả lời đúng", 
     assert.equal(readPick({ response: { i: 1 } }).i, 1); assert.equal(readPick({ response: 'Đây: {"i":2}' }).i, 2); assert.equal(readPick({ response: "hỏng" }), null); // Workers AI hay trả sẵn đối tượng
     said = "không phải json"; assert.equal((await findPrice(env, "u", q))[0].none, true); assert.equal((await findPrice(env, "u", q))[1], 429);
   } finally { globalThis.fetch = real; }
+});
+
+test("Hỏi nhiều thì chuyển sang mô hình nhẹ chứ không từ chối, sang ngày mới thì trở lại", () => {
+  const env = { LIGHT_AFTER: "3", LIGHT_AFTER_ALL: "5" }, day = new Date("2030-01-01T05:00:00Z"), next = new Date("2030-01-02T05:00:00Z");
+  const ask = (uid, when = day) => lighten(env, uid, plan({ model: "bao-1.3" }), when).tier.label;
+  assert.deepEqual([ask("a"), ask("a"), ask("a"), ask("a")], ["Bảo 1.3", "Bảo 1.3", "Bảo 1.3", "Bảo 1.1"]); // quá mức riêng
+  assert.deepEqual([ask("b"), ask("b"), ask("b")], ["Bảo 1.3", "Bảo 1.3", "Bảo 1.1"]);                        // quá mức chung
+  assert.equal(ask("a", next), "Bảo 1.3");
+  assert.equal(lighten({}, "a", plan({ model: "bao-1.3" }), next).tier.label, "Bảo 1.3");                        // không cấu hình thì như cũ
 });

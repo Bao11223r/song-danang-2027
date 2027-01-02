@@ -187,7 +187,7 @@ const Agent = (() => {
   /* ---------- câu hỏi chung về chuyến đi ---------- */
   function packing() {
     const m = Season.tripMonth(), x = Season.MONTHS[m];
-    const sea = x.beach >= 1, hot = x.heat >= 2, rain = x.rain >= 1;
+    const dated = hasDates(), sea = !dated || x.beach >= 1, hot = !dated || x.heat >= 2, rain = !dated || x.rain >= 1;
     const list = [
       "🪪 CCCD (bắt buộc khi đi máy bay, nhận phòng), ít tiền mặt + thẻ/ví điện tử",
       "🔌 Sạc, sạc dự phòng (dưới 20.000mAh mới được mang lên máy bay, để ở hành lý xách tay)",
@@ -195,11 +195,11 @@ const Agent = (() => {
       sea && "🩱 Đồ bơi, dép lê, khăn mỏng, túi chống nước cho điện thoại",
       hot && "🧴 Kem chống nắng, mũ rộng vành, kính râm, bình nước",
       rain && "☔ Áo mưa mỏng hoặc ô gấp",
-      !hot && "🧥 Một áo khoác mỏng cho buổi tối",
+      (!dated || !hot) && "🧥 Một áo khoác mỏng cho buổi tối",
       "🏍️ Bằng lái xe máy nếu thuê xe tự lái",
     ].filter(Boolean);
-    return `🎒 <b>Đi Đà Nẵng tháng ${m} nên mang:</b><ul>${list.map((x) => `<li>${x}</li>`).join("")}</ul>` +
-      `<span class="hint">${esc(x.text)}. Bay giá rẻ thường chỉ có 7kg xách tay, gói đồ gọn cho đỡ tốn phí hành lý nha.</span>`;
+    return `🎒 <b>Đi Đà Nẵng${dated ? ` tháng ${m}` : ""} nên mang:</b><ul>${list.map((x) => `<li>${x}</li>`).join("")}</ul>` +
+      `<span class="hint">${dated ? esc(x.text) : "Bạn chưa chọn ngày đi nên mình liệt kê đủ cho cả nắng lẫn mưa"}. Bay giá rẻ thường chỉ có 7kg xách tay, gói đồ gọn cho đỡ tốn phí hành lý nha.</span>`;
   }
   function bestTime() {
     const m = Season.tripMonth(), x = Season.MONTHS[m];
@@ -207,8 +207,8 @@ const Agent = (() => {
     return `📅 Đà Nẵng đẹp nhất từ <b>tháng 3 đến tháng 8</b>: khô ráo, biển xanh, tắm biển được. ` +
       `Tháng 3–4 nắng dịu, ít đông; tháng 6–7 biển đẹp nhất nhưng nóng và đông, giá phòng cao. ` +
       `Nên tránh tháng 10–11 vì mưa nhiều, có thể có bão.<br>` +
-      `Chuyến của bạn đang là <b>tháng ${m}</b>: ${esc(x.text.charAt(0).toLowerCase() + x.text.slice(1))}. ` +
-      (good ? "Thời điểm này ổn nha 👍" : "Nếu dời được, bạn chọn tháng 3–8 sẽ đẹp hơn. Đổi ngày đi ở mục <b>Kế hoạch</b>.");
+      (!hasDates() ? "Bạn chưa chọn ngày đi, chọn ở Tổng quan nha." : `Chuyến của bạn đang là <b>tháng ${m}</b>: ${esc(x.text.charAt(0).toLowerCase() + x.text.slice(1))}. ` +
+      (good ? "Thời điểm này ổn nha 👍" : "Nếu dời được, bạn chọn tháng 3–8 sẽ đẹp hơn. Đổi ngày đi ở mục <b>Tổng quan</b>."));
   }
   function handle(text) {
     if (!U() || !P().onboarded || String(text).startsWith("__")) return false;

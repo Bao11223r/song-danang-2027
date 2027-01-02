@@ -67,3 +67,25 @@
 }
 @media (min-width:1400px) { #overview { --dates:112px; } }
 html[lang=en] #overview .fund-sea-total::after { content:" ⓘ details"; }
+
+/* ---------- Gọn mắt: mỗi thông tin chỉ nói một lần ---------- */
+#overview .fund-tank { display:none; } /* phần trăm: thanh tiến độ đã cho thấy */
+#overview .fund-sea[data-fund-empty]:not([data-fund-complete]) .fund-sea-target { display:none; }
+#overview .fund-sea[data-fund-undated] .pill { display:none; }
+#overview .trip-dates:not([data-trip-dates-ready]) .trip-date-summary { display:none; }
+#overview .trip-dates > p { margin:2px 0 8px; font-size:var(--fs-sm); }
+#overview .trip-date-times, #overview .trip-date-times summary { background:none; box-shadow:none; border:0; }
+#overview .trip-date-times { margin:8px 0 0; padding:0; }
+#overview .trip-date-times summary { padding:6px 0; font-size:var(--fs-sm); font-weight:600; }
+#overview .trip-dates form > button[type=submit] { width:100%; margin:8px 0 0; min-height:44px; }
+#overview .friends-card { align-self:start; }
+/* Cột trái hẹp: xếp dọc hai ô ngày để không cắt chữ */
+@media (min-width:1000px) and (max-width:1299px) {
+  #overview .trip-dates #tripDatesForm .cost-grid { grid-template-columns:minmax(0,1fr); gap:8px; }
+}
+#overview .fund-sea[data-fund-empty]:not([data-fund-complete]) :is(.fundcopy, .fund-sea-actions) { grid-column:1/-1; justify-self:stretch; justify-content:flex-start; }
+#overview .fund-sea[data-fund-empty]:not([data-fund-complete]) :is(.fund-sea-title, .fund-sea-balance) { padding-right:0; }
+@media (min-width:1000px) {
+  #overview.active:has(.trip-dates:not([data-trip-dates-ready])) .board .beach-hero { min-height:120px; } /* chưa có ngày: nhường chỗ cho ô chọn ngày */
+  #overview:has(.trip-dates:not([data-trip-dates-ready])) .hero-copy b { font-size:var(--fs-xl); }
+}

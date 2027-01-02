@@ -121,7 +121,7 @@ const FundSea = (() => {
 
   function render(host, data) {
     last = data;
-    const {total, contributed, percent, completion, status, hasNextPayment, calendarText, personalTotal, tripTotal} = data;
+    const {total, contributed, percent, completion, status, hasNextPayment, calendarText, dated = true, personalTotal, tripTotal} = data;
     const place = typeof SongTrip === "undefined" ? null : SongTrip.place();
     const own = Boolean(place && typeof GuideScene !== "undefined" && GuideScene.has(place.guide)); // Mây, Phố, Đèn, Sen, Lá có cảnh riêng; Sóng dùng cảnh biển ở mọi nơi có biển
     const nextWorld = own ? place.id : "sea";
@@ -198,6 +198,8 @@ const FundSea = (() => {
     const stage = fundStage(contributed, total);
     const complete = stage === "complete";
     card.toggleAttribute("data-fund-complete", complete);
+    card.toggleAttribute("data-fund-empty", contributed <= 0); // chưa góp: "còn thiếu" trùng với tổng nên ẩn
+    card.toggleAttribute("data-fund-undated", !dated && !complete); // ảnh bìa đã nói "Chưa chọn ngày đi"
     card.toggleAttribute("data-fund-nearly", stage === "near");
     const office = scene.querySelector(".fund-sea-desk img");
     if (office && !complete && !office.hasAttribute("src")) office.src = office.dataset.sprite;

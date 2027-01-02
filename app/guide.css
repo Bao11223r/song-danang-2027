@@ -653,7 +653,8 @@ html[data-guide]:not([data-theme=dark]){--layout-gap:12px;--layout-surface:#faff
 :where(html[data-guide]:not([data-theme=dark])) #overview .trip-more summary{background:none;box-shadow:none;color:oklch(from #075c69 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) #overview .overview-details article:not(.fund-sea,.trip-card,.qr-card) button[data-go]{border:1px solid oklch(from #cce4e8 l calc(c*1.25) var(--gh));background:#fff;color:oklch(from #065768 l calc(c*1.25) var(--gh))}
 @media (min-width:1400px){:where(html[data-guide]:not([data-theme=dark])) #overview{--dates:112px}
-}:where(html[data-guide]:not([data-theme=dark])) .kit-list li{border-top:1px solid oklch(from #e3eff1 l calc(c*1.25) var(--gh))}
+}:where(html[data-guide]:not([data-theme=dark])) #overview .trip-date-times,:where(html[data-guide]:not([data-theme=dark])) #overview .trip-date-times summary{background:none;box-shadow:none;border:0}
+:where(html[data-guide]:not([data-theme=dark])) .kit-list li{border-top:1px solid oklch(from #e3eff1 l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .kit-list li:first-child{border-top:0}
 :where(html[data-guide]:not([data-theme=dark])) .kit-list :checked + span{color:oklch(from #54707a l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) .kit-list li > button{border:0;background:none;color:oklch(from #54707a l calc(c*1.25) var(--gh))}

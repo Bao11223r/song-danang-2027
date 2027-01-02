@@ -538,6 +538,7 @@ html[data-guide][data-theme=dark] #overview .trip-dates .trip-date-summary{borde
 html[data-guide][data-theme=dark] #overview .trip-dates[data-trip-dates-ready]:not([data-trip-dates-editing]) .trip-date-summary{border:0}
 html[data-guide][data-theme=dark] #overview .trip-more{border:0;background:none;box-shadow:none}
 html[data-guide][data-theme=dark] #overview .trip-more summary{background:none;box-shadow:none;color:oklch(from #99d1dc l calc(c*1.25) var(--gh))}
+html[data-guide][data-theme=dark] #overview .trip-date-times,html[data-guide][data-theme=dark] #overview .trip-date-times summary{background:none;box-shadow:none;border:0}
 html[data-guide][data-theme=dark] .kit-list li{border-top:1px solid oklch(from #354447 l calc(c*1.25) var(--gh))}
 html[data-guide][data-theme=dark] .kit-list li:first-child{border-top:0}
 html[data-guide][data-theme=dark] .kit-list :checked + span{color:oklch(from #a5bdc6 l calc(c*1.25) var(--gh))}

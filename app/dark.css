@@ -560,6 +560,7 @@ html[data-theme=dark] #overview .trip-dates .trip-date-summary{border:0;border-t
 html[data-theme=dark] #overview .trip-dates[data-trip-dates-ready]:not([data-trip-dates-editing]) .trip-date-summary{border:0}
 html[data-theme=dark] #overview .trip-more{border:0;background:none;box-shadow:none}
 html[data-theme=dark] #overview .trip-more summary{background:none;box-shadow:none;color:#99d1dc}
+html[data-theme=dark] #overview .trip-date-times,html[data-theme=dark] #overview .trip-date-times summary{background:none;box-shadow:none;border:0}
 html[data-theme=dark] .kit-list li{border-top:1px solid #354447}
 html[data-theme=dark] .kit-list li:first-child{border-top:0}
 html[data-theme=dark] .kit-list :checked + span{color:#a5bdc6}

@@ -30,9 +30,24 @@ def test_chon_ngay_xong_thi_co_lich_gop(app):
     assert c.js("schedule(U()).at(-1).date < new Date('2028-02-18')")
     assert "Chưa có lịch góp" not in p.inner_text("#overview"); tab(c, "explore"); assert "tháng 2" in p.inner_text("#explore")
 
-def test_chuyen_da_nang_van_dung_ngay_chung_cua_nhom(app):
-    c = app.new_user("khongngay3", WORKER)
-    assert c.js("[P().departDate ?? null, hasDates(), schedule(U()).length > 0, departureDate()]") == [None, True, True, "2027-06-15"]
+def test_chuyen_da_nang_cung_khong_co_ngay_gia(app):
+    c = app.new_user("khongngay3", WORKER); p = c.p
+    assert c.js("[P().departDate ?? null, hasDates(), schedule(U()).length, Season.monthName(), Season.planIssues(U()).length]") == [None, False, 0, "mùa đẹp", 0]
+    for t in ["overview", "explore", "profile", "menu"]:
+        tab(c, t); text = p.inner_text("#" + t); assert not re.search(r"tháng 6(?!\d)", text.replace("tháng 6–", "")) and "NaN" not in text and "undefined" not in text, t
+    c.js("P().departDate='2028-04-18';P().returnDate='2028-04-20';SongActions.commit()")
+    assert c.js("hasDates() && schedule(U()).length > 1") and c.js("Season.monthName()") == "tháng 4"
+
+def test_bay_toi_noi_co_gio_lay_hanh_ly(app):
+    c = app.new_user("khongngay4", WORKER); go(c, "TP. Hồ Chí Minh"); c.js("P().travel='plane'")
+    first = c.js("(()=>{const pl=computePlan(U()),t=pl.trip,v=pl.days[0].visits[0];return pl.days[0].day+v.minute*6e4-t.arrival})()"); assert first >= 90 * 60e3
+
+def test_tong_quan_moi_thong_tin_noi_mot_lan(app):
+    c = app.new_user("khongngay5", WORKER); p = c.p; go(c, "TP. Hồ Chí Minh")
+    for w, h in [(1054, 667), (390, 844)]:
+        p.set_viewport_size({"width": w, "height": h}); tab(c, "overview"); text = p.inner_text("#overview")
+        assert text.count("Chưa chọn ngày đi") == 1 and text.count(c.js("fmt(computePlan(U()).fund)")) == 1, (w, text)
+        assert p.evaluate("[...document.querySelectorAll('#tripDatesForm input[type=date]')].every(x=>x.clientWidth>=140)"), w
 
 def test_luat_may_chu_cho_luu_dia_diem_nhom():
     used = set(re.findall(r'putItem\("(\w+)"', (ROOT / "app/teamcloud.js").read_text())); rule = re.search(r"kind in \[([^\]]*'expense'[^\]]*)\]", (ROOT / "firestore.rules").read_text())[1]

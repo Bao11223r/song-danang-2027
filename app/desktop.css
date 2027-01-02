@@ -68,3 +68,10 @@
 @media (min-width:1000px) and (max-height:700px) { .app > .hero { min-height:84px; } .app > .hero #mascot { width:56px; height:56px; } #deskFoot .dk-keys { display:none; } }
 @media (prefers-reduced-motion:reduce) { :is(.vx-card,.vx-place,.menu-card,.tab):hover { transform:none!important; } #deskScene * { animation:none!important; } }
 html[data-still] #deskScene * { animation-play-state:paused!important; }
+
+/* ---------- Tổng quan ở nền tối (mọi cỡ màn hình). Để ở đây vì build-dark không đọc tệp này, màu được giữ đúng như viết ----------
+   Thẻ sáng hơn nền, chữ thường một màu, màu nhấn chỉ dành cho nút. */
+html[data-theme=dark] #overview#overview :is(.trip-dates, .board article:not(.fund-sea,.beach-hero)) { background:#ffffff12; border:1px solid #ffffff24; box-shadow:none; }
+html[data-theme=dark] #overview#overview :is(.trip-dates, .board article:not(.fund-sea,.beach-hero)) :is(h2,h3,h4,b,strong) { color:#fff; }
+html[data-theme=dark] #overview#overview :is(.trip-dates, .board article:not(.fund-sea,.beach-hero)) :is(p,small,label,summary,.lineitem span) { color:#ffffffcc; }
+html[data-theme=dark] #overview#overview .season-card .season-warn { color:#ffd08a; }

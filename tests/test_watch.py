@@ -28,7 +28,7 @@ def test_couple_group_vs_profile_people_and_no_spam(app):
 
 
 def test_fund_schedule_and_history_stay_in_sync(app):
-    c = app.new_user("sync1", WORKER)
+    c = app.new_user("sync1", WORKER); c.js("P().departDate=vietnamDay.format(new Date(Date.now()+160*864e5));SongActions.commit()")
     led = lambda: c.js("ledgerHtml(U()).body")
     assert "Đã góp đủ" not in led() and "Chưa có khoản góp" in led()       # quỹ 0đ: không kỳ nào "đã góp"
     c.say("góp 500k"); c.tap("✅ Đúng, ghi lại")

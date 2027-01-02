@@ -63,6 +63,18 @@ async function allow(env, uid, cost = 1) {
   return true;
 }
 
+// Không bao giờ từ chối vì hỏi nhiều. Quá mức thì chuyển sang mô hình nhẹ (tốn ít hạn mức hơn khoảng 6 lần) để phần miễn phí chung còn đủ cho cả ngày.
+// Đếm trong bộ nhớ của từng máy chủ Cloudflare nên chỉ là gần đúng.
+let usage = { day: "", total: 0, by: new Map() };
+export function lighten(env, uid, p, now = new Date()) {
+  const day = now.toISOString().slice(0, 10), one = +env.LIGHT_AFTER || 0, all = +env.LIGHT_AFTER_ALL || 0;
+  if (usage.day !== day) usage = { day, total: 0, by: new Map() };
+  const mine = usage.by.get(uid) || 0, over = one && mine >= one || all && usage.total >= all;
+  if (over) return { ...p, tier: TIERS["bao-1.1"] };
+  usage.by.set(uid, mine + p.cost); usage.total += p.cost;
+  return p;
+}
+
 // Người thật không gửi 20 câu một phút; chặn để một máy gửi tự động không dùng hết phần AI của mọi người.
 const recent = new Map();
 function burst(env, uid, now = Date.now()) {
@@ -409,9 +421,10 @@ export default {
       try { const [body, status] = await findPrice(env, uid, input); return json(body, status, origin); } catch { return json({ error: "search" }, 502, origin); }
     }
     if (typeof input.question !== "string" || !input.question.trim()) return json({ error: "empty" }, 400, origin);
-    const p = plan(input);
+    let p = plan(input);
     if (burst(env, uid)) return json({ error: "limit", retryAfter: 60 }, 429, origin);
     if (!(await allow(env, uid, p.cost))) return json({ error: "limit", retryAfter: Math.ceil((Date.parse(new Date().toISOString().slice(0,10)+"T00:00:00Z")+86400000-Date.now())/1000) }, 429, origin);
+    p = lighten(env, uid, p);
     let reply, lastModel;
     try { ({ text: reply, model: lastModel } = await ask(env, buildMessages(input, p.effort.hist), p, input.lang, guideOf(input), !["shared", "consultation"].includes(input.context?.task_scope))); }
     catch (e) { return json({ error: "upstream" }, 502, origin); }

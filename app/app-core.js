@@ -83,9 +83,9 @@ function affordability(u) {
 const computePlan = u => calculateBudget(budgetData, u);
 const currentTrip = (u = U()) => tripWindow(budgetData, u?.profile || {});
 const dateLabel = date => date.split("-").reverse().join("/");
-// Nơi ngoài Đà Nẵng không có ngày mặc định nào đáng tin: chưa chọn ngày thì không chia lịch góp, không đếm ngày, không kết luận về mùa.
-// Riêng Đà Nẵng vẫn dùng mốc tạm TRIP.departureDate để chia lịch góp khi chưa chọn ngày.
-const hasDates = (u = U()) => !VNPlan.of(u?.profile || {}) || Number.isFinite(tripTimestamp(u.profile.departDate || ""));
+// Chưa chọn ngày đi thì không chia lịch góp, không đếm ngày, không kết luận về mùa.
+// TRIP.departureDate chỉ còn là khung để xếp lịch nháp "Ngày 1, Ngày 2…", không bao giờ được coi là ngày đi của ai.
+const hasDates = (u = U()) => Number.isFinite(tripTimestamp(u?.profile?.departDate || ""));
 const MAX_UNDATED_MONTHS = 12; // chưa có ngày đi thì cho chọn góp tối đa chừng này tháng
 const departureDate = (u = U()) => tripDay(currentTrip(u).start);
 const durationLabel = ms => {
@@ -93,7 +93,7 @@ const durationLabel = ms => {
   return [hours ? hours + " giờ" : "", minutes % 60 ? minutes % 60 + " phút" : ""].filter(Boolean).join(" ") || "0 giờ";
 };
 const countdownText = () => {
-  // Chỉ đếm khi người dùng đã chọn ngày. TRIP.departureDate chỉ là mốc tạm để tính lịch góp, không phải ngày đi của ai cả.
+  // Chỉ đếm khi người dùng đã chọn ngày.
   if (!U() || !P().departDate) return typeof SongI18n !== "undefined" && SongI18n.lang() !== "vi" ? "No dates chosen yet" : "Chưa chọn ngày đi";
   const days = daysLeft(), to = VNEngine.byId(P().trip || "danang")?.name || "nơi bạn chọn";
   return days ? `Còn ${days} ngày nữa tới ${to}`

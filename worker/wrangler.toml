@@ -10,6 +10,9 @@ FIREBASE_PROJECT = "song-danang"
 MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
 # 0 = không giới hạn số câu mỗi người. Hạn mức chung của tài khoản Cloudflare vẫn áp dụng.
 DAILY_LIMIT = "0"
+# Hỏi quá số này trong ngày thì vẫn trả lời, nhưng bằng mô hình nhẹ để không hết hạn mức chung (10.000 neuron/ngày ở gói miễn phí). 0 = tắt.
+LIGHT_AFTER = "25"
+LIGHT_AFTER_ALL = "50"
 MINUTE_LIMIT = "20"
 # Set live only after payment secrets, D1 schema, integration tests and consent are complete.
 BILLING_MODE = "setup"

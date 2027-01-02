@@ -5,7 +5,7 @@ from harness import WORKER
 CASES = [
  # Quỹ & lịch góp
  ("còn thiếu bao nhiêu", "rule", ["thiếu","còn"]),
- ("lịch góp của mình thế nào", "rule", ["kỳ"]),
+ ("lịch góp của mình thế nào", "rule", ["lịch góp"]),
  ("tháng này phải góp bao nhiêu", "rule", ["đ"]),
  ("góp 300k", "rule", ["300.000"]),
  ("mình có kịp đủ quỹ không", "rule", ["Kịp","kịp","thiếu"]),

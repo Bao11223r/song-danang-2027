@@ -34,7 +34,7 @@ function tripWindow({TRIP, TRAVEL_OPTIONS}, profile) {
 
 function tripDaySlots(window, day) {
   // Dành thời gian gửi đồ lúc đến và chuẩn bị rời nơi lưu trú trước lúc về.
-  const from = Math.max(day + 5.5 * 60 * TRIP_MINUTE, window.arrival + 30 * TRIP_MINUTE);
+  const from = Math.max(day + 5.5 * 60 * TRIP_MINUTE, window.arrival + (window.mode === "plane" ? 90 : 30) * TRIP_MINUTE); // đi máy bay: thêm giờ lấy hành lý và về trung tâm
   const to = Math.min(day + 22 * 60 * TRIP_MINUTE, window.leave - 30 * TRIP_MINUTE);
   const fits = (minute, length) => day + minute * TRIP_MINUTE >= from && day + (minute + length) * TRIP_MINUTE <= to;
   return {from, to, fits, meals: tripMeals.filter(([minute]) => fits(minute, 45))};
@@ -226,7 +226,7 @@ function calculateBudget({ hotelData, TRIP, CARRIERS, PEAK_MONTHS, planeFare, TR
     const c = (CARRIERS.plane || []).find((x) => x.id === p.carrier);
     const peak = (PEAK_MONTHS || []).includes(month);
     lines.push({ group: "🚌 Đi lại", label: "Hà Nội ⇄ Đà Nẵng: ✈️ " + (c ? c.name : "máy bay, giá trung bình các hãng") + " (khứ hồi)",
-      amount: planeFare(p.carrier, month), note: `Ước tính tháng ${month} (${peak ? "cao điểm" : "mùa thường"}), đã gồm thuế phí. Giá thật xem trên trang hãng khi đặt` });
+      amount: planeFare(p.carrier, month), note: `${p.departDate ? `Ước tính tháng ${month} (${peak ? "cao điểm" : "mùa thường"})` : "Chưa chọn ngày đi, tạm tính giá cao điểm"}, đã gồm thuế phí. Giá thật xem trên trang hãng khi đặt` });
   } else lines.push({ group: "🚌 Đi lại", label: "Hà Nội ⇄ Đà Nẵng: " + tv.label, amount: tv.amount, note: tv.note });
   const fare = lines[0];
   FIXED_COSTS.forEach((c) => lines.push({ group: "🚌 Đi lại", label: c.label, amount: c.amount, note: c.note }));

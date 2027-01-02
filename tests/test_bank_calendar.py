@@ -18,7 +18,8 @@ def test_bank_deeplink(onboarded):
 
 
 def test_google_calendar_link(onboarded):
-    c = onboarded
+    c = onboarded; d = c.js("vietnamDay.format(new Date(Date.now()+160*864e5))")
+    c.js(f"P().departDate='{d}';SongActions.commit()")                          # chưa chọn ngày đi thì không có kỳ góp nào
     links = c.js("""() => { const u = U(); const ev = calendarPending(u, {time:'20:00', early:true, money:true}).fresh;
       return [ev.length, googleCalendarLinks(ev, {time:'20:00', early:true, money:true}, freqOf(u)).map(l => [l.href, l.count])]; }""")
     total, links = links

@@ -8,7 +8,7 @@ def test_onboarding_worker(app):
     assert "tuổi" in c.say("tên mình là Hùng nha")
     for a in WORKER[1:]:
         last = c.say(a)
-    assert "Mỗi tháng bạn để dành khoảng" in last
+    assert "Chọn ngày đi" in last and "Kỳ cuối" not in last     # chưa có ngày đi thì chưa chia kỳ góp
     assert c.js("P().name") == "Hùng" and c.js("P().onboarded")
 
 

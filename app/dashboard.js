@@ -244,6 +244,7 @@ function renderDashboard() {
     status:status.text,
     hasNextPayment:Boolean(next),
     calendarText:calendarLabel(),
+    dated:hasDates(u),
     personalTotal:plan.personalTotal,
     tripTotal:plan.tripTotal
   });
@@ -271,7 +272,7 @@ function renderDashboard() {
         <strong>${fmt(spent)}</strong>Đã góp trừ đã chi · ${fmt(paidNow-spent)}
         ${(u.expenses||[]).slice(-5).reverse().map(c=>`<div class="rowline lineitem"><span>${esc(c.label)}</span><b>${fmt(c.amount)}</b></div>`).join("")}
         <div><button data-go="expense">Thêm khoản chi</button>${spent?'<button data-go="undo">Hoàn tác chi</button>':""}</div></article>`:""}
-      ${`<article class="wide season-card"><h3>🌦️ Gợi ý hợp ${Season.monthName()}</h3>
+      ${`<article class="wide season-card"><h3>🌦️ ${hasDates(u) ? `Gợi ý hợp ${Season.monthName()}` : "Gợi ý ở Đà Nẵng"}</h3>
         <p class="season-sum">${esc(Season.summary())}</p>
         <h4>📍 Nên đi</h4>
         <div class="season-places">${Season.rank(["place","photo"]).slice(0,3).map(r=>`<div class="rowline lineitem"><span>${r.it.emoji} ${esc(r.it.name)}<small>${esc(r.why)}</small></span><b>${u.plan[r.it.id]?"✓ đã có":r.it.price?fmt(r.it.price):"Miễn phí"}</b></div>`).join("")}</div>

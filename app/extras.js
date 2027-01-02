@@ -61,6 +61,8 @@ const DNWeather = (() => {
   let data = null, at = 0, fail = false, busy = null, spotKey = "";
   const spot = () => { const s = SongTrip.spot(), k = s.lat + "," + s.lon; if (k !== spotKey) { spotKey = k; data = null; busy = null; fail = false; } return s; }; // đổi nơi đến thì bỏ dự báo cũ
   const icon = (c) => c === 0 ? "☀️" : c <= 2 ? "🌤️" : c === 3 ? "☁️" : c <= 48 ? "🌫️" : c <= 57 ? "🌦️" : c <= 67 ? "🌧️" : c <= 77 ? "🌨️" : c <= 82 ? "🌦️" : "⛈️";
+  // Mã mưa nhẹ mà khả năng mưa dưới 20% thì coi là nhiều mây, để hình và số không trái nhau
+  const sky = (d, i) => { const c = d.weather_code[i], r = d.precipitation_probability_max?.[i]; return c >= 51 && c <= 82 && Number.isFinite(r) && r < 20 ? 3 : c; };
   const text = (c) => !Number.isFinite(c) ? "Chưa rõ" : c === 0 ? "Nắng đẹp" : c <= 2 ? "Nắng nhẹ, ít mây" : c === 3 ? "Nhiều mây" : c <= 48 ? "Sương mù" : c <= 57 ? "Mưa phùn" : c <= 67 ? "Có mưa" : c <= 82 ? "Mưa rào" : "Dông";
   const dayLabel = new Intl.DateTimeFormat("vi-VN", {weekday:"short", timeZone:"UTC"});
   const dateShort = date => dateLabel(date).slice(0, 5);
@@ -105,7 +107,7 @@ const DNWeather = (() => {
     return `<details class="wx-trip" data-weather-range="${datesKey}" ${openRange === datesKey ? "open" : ""}>
       <summary><span><b>Thời tiết trong chuyến đi</b><small>${dates} · Có dự báo ${indices.length}/${tripDays} ngày</small></span><span class="wx-chevron" aria-hidden="true">⌄</span></summary>
       <ul class="wx-trip-days">${indices.map(i => `<li>
-        <span class="wx-trip-date"><span class="wx-trip-icon" aria-hidden="true">${icon(d.weather_code[i])}</span><span><b>${dateShort(d.time[i])}</b><small>${text(d.weather_code[i])}</small></span></span>
+        <span class="wx-trip-date"><span class="wx-trip-icon" aria-hidden="true">${icon(sky(d, i))}</span><span><b>${dateShort(d.time[i])}</b><small>${text(sky(d, i))}</small></span></span>
         <b>${range(d, i)}</b><small>Mưa ${rainChance(d, i)}</small>
       </li>`).join("")}</ul>
     </details>`;
@@ -123,7 +125,7 @@ const DNWeather = (() => {
     </div>
     ${next.length ? `<h4 class="wx-subtitle">${next.length} ngày tới</h4><ul class="wx-days">${next.map(i => `<li>
       <span>${dayLabel.format(new Date(d.time[i] + "T00:00:00Z"))} ${dateShort(d.time[i])}</span>
-      <b class="wx-day-icon" role="img" aria-label="${text(d.weather_code[i])}">${icon(d.weather_code[i])}</b>
+      <b class="wx-day-icon" role="img" aria-label="${text(sky(d, i))}">${icon(sky(d, i))}</b>
       <b>${range(d, i)}</b><small>Mưa ${rainChance(d, i)}</small>
     </li>`).join("")}</ul>` : ""}
     ${tripForecast(d)}
@@ -191,7 +193,7 @@ const DNWeather = (() => {
 function seasonAdvice(t) {
   DNWeather.load();
   const food = /ăn|món|uống|đặc sản/.test(t), place = /đi đâu|chơi|địa điểm|nên đi/.test(t) || !food;
-  const line = (r) => `• ${r.it.emoji} <b>${esc(r.it.name)}</b> – ${esc(r.why || "hợp mùa")}`;
+  const line = (r) => `• ${r.it.emoji} <b>${esc(r.it.name)}</b> ${r.why || hasDates() ? " – " + esc(r.why || "hợp mùa") : ""}`;
   let msg = `🌦️ Bạn đi Đà Nẵng <b>${Season.monthName()}</b>: ${esc(Season.summary())}`;
   if (place) {
     const pl = Season.rank(["place", "photo"]);

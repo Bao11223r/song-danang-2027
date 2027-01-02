@@ -9,7 +9,7 @@ const SongPrefs = (() => {
     // Chỉ tải dark.css khi cần, để người dùng giao diện sáng không phải tải thêm
     if (dark && !document.getElementById("darkCss")) {
       const l = document.createElement("link");
-      l.id = "darkCss"; l.rel = "stylesheet"; l.href = "dark.css?v=9";
+      l.id = "darkCss"; l.rel = "stylesheet"; l.href = "dark.css?v=10";
       document.head.appendChild(l);
     }
     document.documentElement.dataset.theme = dark ? "dark" : "light";
@@ -19,7 +19,7 @@ const SongPrefs = (() => {
   // Màu theo nhân vật: chỉ tải phần sáng hoặc tối đang dùng
   function guideCss() {
     const dark = document.documentElement.dataset.theme === "dark", id = dark ? "guideDarkCss" : "guideCss";
-    if (!document.getElementById(id)) document.head.append(Object.assign(document.createElement("link"), { id, rel: "stylesheet", href: dark ? "guide-dark.css?v=6" : "guide.css?v=6" }));
+    if (!document.getElementById(id)) document.head.append(Object.assign(document.createElement("link"), { id, rel: "stylesheet", href: dark ? "guide-dark.css?v=7" : "guide.css?v=7" }));
   }
   paint();
   media.addEventListener("change", paint);

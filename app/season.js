@@ -44,6 +44,7 @@ const Season = (() => {
     return s;
   }
   // Điểm hợp mùa của một mục (dương: nên đi, âm: nên cân nhắc) kèm lý do ngắn
+  const dated = () => typeof hasDates !== "function" || hasDates(); // chưa chọn ngày thì không nói gì về tháng
   function score(id, s = now()) {
     const t = TAGS[id] || [], R = [];
     let v = 0;
@@ -67,22 +68,23 @@ const Season = (() => {
     if (t.includes("seafood")) s.rain === 2 ? add(-1, "tàu ít ra khơi, hải sản ít và đắt hơn") : s.beach === 2 && add(1, "mùa biển lặng, hải sản tươi");
     R.sort((a, b) => b[0] - a[0]);
     const pick = R.find((r) => (v >= 0 ? r[1] : !r[1])) || R[0];
-    return { v, why: pick ? pick[2] : "" };
+    return { v, why: pick && dated() ? pick[2] : "" };
   }
-  const label = (v) => (v >= 2 ? "good" : v <= -2 ? "bad" : "ok");
+  const label = (v) => (!dated() ? "ok" : v >= 2 ? "good" : v <= -2 ? "bad" : "ok");
   function rank(cats, opts = {}) {
     const s = now();
     return CATALOG.filter((x) => cats.includes(x.cat) && (!opts.exclude || !opts.exclude(x)))
       .map((x, i) => ({ it: x, i, ...score(x.id, s) })).sort((a, b) => b.v - a.v || a.i - b.i);
   }
-  const monthName = () => `tháng ${tripMonth()}`;
+  const monthName = () => dated() ? `tháng ${tripMonth()}` : "mùa đẹp";
   function summary() {
+    if (!dated()) return "Đà Nẵng đẹp nhất từ tháng 3 đến tháng 8. Tháng 6–7 thường có Lễ hội pháo hoa DIFF. Chọn ngày đi để xem gợi ý đúng tháng của bạn.";
     const s = now();
     return `${s.text}${s.fromForecast ? " (theo dự báo cho ngày đi)" : ""}.${s.heat === 2 ? " Ra ngoài trời nên đi sáng sớm hoặc sau 15h30, nhớ kem chống nắng, mũ và nước." : ""}${s.rain === 2 ? " Mang áo mưa, ưu tiên điểm trong nhà, theo dõi tin bão trước ngày đi." : ""}${[6, 7].includes(s.month) ? " Mùa này thường có Lễ hội pháo hoa DIFF tối thứ Bảy (lịch 2027 chưa công bố)." : ""}`;
   }
   // Các mục trong kế hoạch không hợp mùa và gợi ý thay
   function planIssues(u) {
-    const s = now(), out = [], used = new Set();
+    const s = now(), out = [], used = new Set(); if (!dated()) return out;
     for (const [id, q] of Object.entries(u.plan || {})) {
       if (!q) continue;
       const it = CATALOG.find((x) => x.id === id);

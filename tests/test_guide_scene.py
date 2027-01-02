@@ -73,7 +73,8 @@ def test_chu_trong_canh_doi_theo_ngon_ngu_va_dung_yen_khi_giam_chuyen_dong(app, 
 def test_du_quy_thi_o_con_thieu_doi_thanh_da_du(app, c):
     for trip in ("hue", "danang"):
         overview(c, trip); card = c.p.inner_text("#overview .fund-sea")
-        assert "Còn thiếu" in card and "Góp tiền" in card and "Góp thêm" not in card
+        assert "Còn thiếu" not in card and "Góp tiền" in card and "Góp thêm" not in card      # chưa góp: số còn thiếu trùng với tổng nên không lặp lại
+        c.js("U().contributions=[{amount:1000,date:new Date().toISOString()}];refreshPanels('overview')"); assert "Còn thiếu" in c.p.inner_text("#overview .fund-sea"); c.js("U().contributions=[];0")
         overview(c, trip, full=True); card = c.p.inner_text("#overview .fund-sea")
         assert "Đã đủ" in card and "Góp thêm" in card and "Còn thiếu" not in card and "Góp tiền" not in card
     c.js("SongI18n.set('en')"); assert until(c, "document.querySelector('.fund-sea-amount').textContent.startsWith('All set')")
