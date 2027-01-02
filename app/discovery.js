@@ -86,15 +86,16 @@ const Discovery = (() => {
   function placeAnswer(item, intent = "") {
     selected = item;
     const info = more(item), details = tips[item.id] || (info?.when ? {best: info.when} : item);
+    const best = info?.when ? ` data-keep data-no-i18n lang="${info.lang}"` : "";
     const nearby = (details.near || []).map(find).filter(Boolean);
     const place = item.area ? `<p class="discovery-area">${esc(item.area)}</p>` : "";
     const price = info ? `<span data-no-i18n>${SongExplore.priceHtml(item.id)}</span>` : item.priceNote ? "Chưa có giá, bạn xem tại nơi bán nhé." : item.price ? `${catalogPrice(item)} / ${esc(item.unit)} (tham khảo)` : "Miễn phí";
     const lead = intent === "price" ? `<p><strong>${price}</strong>${item.price ? " · Kiểm tra giá trước ngày đi nha." : ""}</p>`
-      : intent === "when" ? `<p>${esc(details.best || (item.cat === "food" || item.cat === "drink"
+      : intent === "when" ? `<p${best}>${esc(details.best || (item.cat === "food" || item.cat === "drink"
         ? "Chọn theo giờ ăn hoặc giờ nghỉ của nhóm. Kiểm tra giờ mở cửa nếu bạn đã nhắm một quán cụ thể."
         : "Chọn lúc cả nhóm có thời gian thong thả. Kiểm tra giờ mở cửa và điều kiện tại chỗ trước khi đi."))}</p>`
       : intent === "pair" ? `<p>${nearby.length ? "Các điểm dễ ghép cùng buổi." : "Xem thêm điểm cùng chủ đề trong Khám phá."}</p>`
-      : `<p${info?.desc ? ' data-keep data-no-i18n lang="vi"' : ""}>${esc(info?.desc || item.desc || (item.cat === "food" ? "Món nên thử ở " : "Điểm nên ghé ở ") + SongTrip.name() + ".")}</p>${details.best ? `<p>${esc(details.best)}</p>` : ""}`;
+      : `<p${info?.desc ? ` data-keep data-no-i18n lang="${info.lang}"` : ""}>${esc(info?.desc || item.desc || (item.cat === "food" ? "Món nên thử ở " : "Điểm nên ghé ở ") + SongTrip.name() + ".")}</p>${details.best ? `<p${best}>${esc(details.best)}</p>` : ""}`;
     answer.innerHTML = `<h3>${item.emoji} ${esc(item.name)}</h3>${place}${lead}
       ${intent === "pair" && nearby.length ? `<div class="discovery-guide-list">${nearby.map(other => `<button type="button" data-guide-place="${other.id}">${esc(other.name)}</button>`).join("")}</div>` : ""}
       <div class="discovery-guide-links"><button type="button" data-guide-locate="${item.id}">Xem thẻ</button>
