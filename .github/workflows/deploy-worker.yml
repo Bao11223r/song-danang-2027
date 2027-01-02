@@ -2,6 +2,7 @@
 # Cần 2 secret trong GitHub → Settings → Secrets and variables → Actions:
 #   CLOUDFLARE_API_TOKEN  (tạo ở Worker song-ai → Settings → Builds → API token for external CI/CD; chỉ quyền Individual Workers Editor)
 #   CLOUDFLARE_ACCOUNT_ID (c4dd6ed084b24e9f0e79af9f952bc7e8)
+# Tuỳ chọn: TAVILY_API_KEY (khoá tìm kiếm web để AI tự tra giá, lấy ở app.tavily.com) — có thì workflow tự cài vào worker.
 # Dùng Wrangler 4 mới hỗ trợ quyền giới hạn theo Worker.
 # Tuỳ chọn: VAPID_PRIVATE_KEY (khoá thông báo nhóm) — có thì workflow tự cài vào worker.
 name: Deploy máy chủ AI
@@ -19,6 +20,7 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+      TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -40,6 +42,10 @@ jobs:
         if: env.CLOUDFLARE_API_TOKEN != '' && env.VAPID_PRIVATE_KEY != ''
         working-directory: worker
         run: printf '%s' "$VAPID_PRIVATE_KEY" | npx --yes wrangler@4.174.0 secret put VAPID_PRIVATE_KEY --config wrangler.toml
+      - name: Cài khoá tìm kiếm giá
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.TAVILY_API_KEY != ''
+        working-directory: worker
+        run: printf '%s' "$TAVILY_API_KEY" | npx --yes wrangler@4.174.0 secret put TAVILY_API_KEY --config wrangler.toml
       - name: Kiểm tra máy chủ sau deploy
         if: env.CLOUDFLARE_API_TOKEN != ''
         run: |

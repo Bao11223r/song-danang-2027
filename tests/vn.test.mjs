@@ -98,11 +98,15 @@ test("Một bộ tính: Đi đâu, So sánh và Kế hoạch ra cùng tổng; qu
     const u = { profile: { trip: p.id, from, budget, days }, plan: VNPlan.all(p) }, x = plan(u), tag = [p.id, from, budget, days].join();
     assert.equal(x.fund, F.cost(p, { days, level: LV[budget], from }).total, tag); assert.equal(x.fund, VNPlan.quick(u, p, { days, level: LV[budget], from }).total, tag);
     assert.ok(x.activityTotal >= F.tickets(p).total, tag);
-    for (const k of Object.keys(u.plan).filter((k) => /-s\d+$/.test(k) && F.visit(k.slice(3)).fee > 0)) assert.ok(plan({ ...u, plan: { ...u.plan, [k]: 0 } }).fund < x.fund, tag + k);
+    for (const k of Object.keys(u.plan).filter((k) => /-s\d+$/.test(k) && F.visit(k.slice(3)).fee > 0)) { const rest = { ...u.plan, [k]: 0 }, same = F.tickets(p, rest).total === F.tickets(p, u.plan).total; if (same) { assert.ok(/^vn-(hoian|halong|bachma|cattien)-/.test(k), tag + k); continue; } assert.ok(plan({ ...u, plan: { ...u.plan, [k]: 0 } }).fund < x.fund, tag + k); }
   }
   const hue = F.byId("hue"), u = { profile: { trip: "hue", from: "hanoi", days: 4, edits: { fun: 123000 } }, plan: VNPlan.all(hue) };
   assert.equal(plan(u).activityTotal, 123000); // số tự nhập không bị giá vé ghi đè
   const s = F.tickets(hue); assert.equal(s.paid + s.free + s.unknown + s.waiting, hue.sights.length); assert.equal(s.waiting, 0);
+});
+test("Vé dùng chung chỉ tính một lần", () => {
+  const { VNEngine: F } = full, h = F.byId("hoian"), only = (...i) => Object.fromEntries(i.map((n) => [`vn-hoian-s${n}`, 1]));
+  assert.equal(F.tickets(h, only(0)).total, 80000); assert.equal(F.tickets(h, only(0, 1, 2)).total, 80000); assert.equal(F.tickets(h, only(0, 1, 2)).real, 80000);
 });
 test("Lịch theo Nên đi: không xếp trái buổi, không chồng giờ, ngày nào cũng có việc", () => {
   const { VN_PLACES, VNPlan, VNEngine: F, plan } = full, ok = { dawn: [0, 560], early: [0, 720], morning: [0, 720], noon: [600, 1080], afternoon: [600, 1080], late: [840, 1200], sunset: [840, 1200], evening: [960, 1320] };

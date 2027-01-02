@@ -153,22 +153,33 @@ const VNEngine = (() => {
     [/chiều muộn|chiều mát|cuối chiều|sau 1[567] giờ|late afternoon|after [345] ?p\.?m/g, "late"], [/chiều|afternoon/g, "afternoon"], [/trưa|ngày mưa|midday|\bnoon|rainy/g, "noon"], [/sáng|morning/g, "morning"], [/(^|[^\p{L}])(tối|đêm)(?!\p{L})|evening|\bnight|after dark/gu, "evening"]];
   function times(text) { let t = String(text || "").normalize("NFC").toLowerCase(); const out = new Set(); for (const [re, k] of TIMES) t = t.replace(re, () => { k.split(" ").forEach((x) => x && out.add(x)); return " # "; }); return [...out]; }
   const GATED = new Set(["ditich", "baotang", "vuichoi"]); // nơi có cổng, có vé: thường chưa mở lúc 6 giờ, kể cả khi nên đi sáng sớm (chợ thì khác)
+  // Một vé dùng cho nhiều điểm: chỉ tính một lần, lấy mức cao nhất trong nhóm
+  const SHARED = [["hoian-s0", "hoian-s1", "hoian-s2"], ["halong-s0", "halong-s1", "halong-s2"], ["bachma-s0", "bachma-s1", "bachma-s2"], ["cattien-s2", "cattien-s4", "cattien-s5"]];
   const live = (key) => typeof VNInfo === "undefined" ? null : VNInfo.item(key);
   // fee: tiền một người (giá khoảng thì lấy trung bình) · null: có vé, chưa rõ giá · undefined: chưa có dữ liệu
   function visit(key) {
-    const it = live(key), old = kept[key], x = it?.price; if (!it) return old ? { fee: old[0], at: old[1], after: old[2], gate: old[3] } : { fee: undefined, at: [], after: 0, gate: 0 };
+    const it = live(key), old = kept[key], x = it?.price; if (!it) return old ? { fee: old[0], at: old[1], after: old[2], gate: old[3], real: old[4] || 0 } : { fee: undefined, at: [], after: 0, gate: 0, real: 0 };
     const fee = !x ? undefined : x.free ? 0 : x.lo === null ? null : r1((x.lo + x.hi) / 2);
-    return { fee, gate: GATED.has(it.kind) || fee !== 0 && it.kind !== "cho" ? 1 : 0, ...(it.lang === "en" && old ? { at: old[1], after: old[2] } : { at: times(it.when), after: /trước hoặc sau khi|^sau khi xuống/i.test(it.when) ? 1 : 0 }) };
+    return { fee, real: x?.url ? 1 : 0, gate: GATED.has(it.kind) || fee !== 0 && it.kind !== "cho" ? 1 : 0, ...(it.lang === "en" && old ? { at: old[1], after: old[2] } : { at: times(it.when), after: /trước hoặc sau khi|^sau khi xuống/i.test(it.when) ? 1 : 0 }) };
   }
   // Gọi khi VNInfo tải xong. Trả về true nếu giá hoặc giờ khác lần trước, tức là cần tính lại.
   function remember() {
-    const now = {}; for (const p of VN_PLACES) p.sights.forEach((_, i) => { const k = `${p.id}-s${i}`, v = visit(k); if (v.fee !== undefined) now[k] = [v.fee, v.at, v.after, v.gate]; });
+    const now = {}; for (const p of VN_PLACES) p.sights.forEach((_, i) => { const k = `${p.id}-s${i}`, v = visit(k); if (v.fee !== undefined) now[k] = [v.fee, v.at, v.after, v.gate, v.real]; });
     const text = JSON.stringify(now), changed = text !== JSON.stringify(kept); kept = now; if (changed) try { localStorage.setItem(KEEP, text); } catch {} return changed;
   }
   // Vé của các điểm đang chọn. plan: {"vn-sapa-s0": 1…}; không có thì tính mọi điểm
+  // Tiền vé thực trả của từng điểm: nhóm dùng chung vé thì điểm đầu chịu cả vé, các điểm sau là 0
+  function charges(keys) {
+    const out = new Map(keys.map((k) => [k, visit(k).fee || 0]));
+    for (const g of SHARED) { const mine = g.filter((k) => out.has(k)); if (mine.length < 2) continue; const top = Math.max(...mine.map((k) => out.get(k))); mine.forEach((k, i) => out.set(k, i ? 0 : top)); }
+    return out;
+  }
+  // real: phần đã tra nguồn · phần còn lại của total là ước tính
   function tickets(p, plan) {
-    const out = { total: 0, paid: 0, free: 0, unknown: 0, waiting: 0 };
-    p.sights.forEach((_, i) => { const k = `${p.id}-s${i}`, n = plan ? plan["vn-" + k] || 0 : 1; if (!(n > 0)) return; const { fee } = visit(k); if (fee > 0) { out.total += fee * n; out.paid++; } else out[fee === 0 ? "free" : fee === null ? "unknown" : "waiting"]++; });
+    const out = { total: 0, real: 0, paid: 0, free: 0, unknown: 0, waiting: 0 }, count = new Map();
+    p.sights.forEach((_, i) => { const k = `${p.id}-s${i}`, n = plan ? plan["vn-" + k] || 0 : 1; if (n > 0) count.set(k, n); });
+    const pay = charges([...count.keys()]);
+    for (const [k, n] of count) { const { fee, real } = visit(k), x = pay.get(k) * n; out.total += x; if (real) out.real += x; if (fee > 0) out.paid++; else out[fee === 0 ? "free" : fee === null ? "unknown" : "waiting"]++; }
     return out;
   }
   /* BỘ TÍNH DUY NHẤT: Đi đâu, Muốn đi, Theo tháng, So sánh và Kế hoạch đều gọi hàm này, nên cùng đầu vào thì cùng tổng.
@@ -205,7 +216,7 @@ const VNEngine = (() => {
     return { visits: out, left: list.map((_, i) => i).filter((i) => !where.has(i)) };
   }
   const monthly = (total, paid, start, today = new Date()) => { const left = Math.max(0, total - paid), d = start ? Math.ceil((new Date(start + "T00:00:00") - today) / 864e5) : 0, months = Math.max(1, Math.floor(d / 30)); return { left, days: d, months, each: Math.ceil(left / months / 1e4) * 1e4 }; };
-  return { norm, parse, find, cost, travel, options, best, ride, tickets, visit, times, remember, arrange, monthly, byId, origin, km, LEVELS };
+  return { norm, parse, find, cost, travel, options, best, ride, tickets, charges, visit, times, remember, arrange, monthly, byId, origin, km, LEVELS };
 })();
 
 /* VNPlan: ngày đi, dự toán và lịch của chuyến ngoài Đà Nẵng, trả về đúng khuôn của tripWindow và calculateBudget (functions/budget.js),
@@ -241,7 +252,7 @@ const VNPlan = (() => {
   function days(p, trip, plan) {
     const list = items(p), sights = list.filter((x) => x.cat === "place" && plan?.[x.id] > 0), foods = list.filter((x) => x.cat === "food" && plan?.[x.id] > 0), out = [], slots = [];
     for (let day = trip.firstDay; day <= trip.lastDay; day += DAY) { const s = tripDaySlots(trip, day); slots.push(s); out.push({ day, visits: [] }); }
-    const fee = (x) => E.visit(x.id.slice(3)).fee || 0, made = E.arrange(sights.map((x) => ({ key: x.id.slice(3) })), out.length, (d, m, n) => slots[d].fits(m, n));
+    const pay = E.charges(sights.map((x) => x.id.slice(3))), fee = (x) => pay.get(x.id.slice(3)) || 0, made = E.arrange(sights.map((x) => ({ key: x.id.slice(3) })), out.length, (d, m, n) => slots[d].fits(m, n));
     for (const v of made.visits) out[v.day].visits.push({ minute: v.minute, length: 75, item: sights[v.i], price: fee(sights[v.i]) });
     let meal = 0;
     out.forEach((d, i) => {
@@ -256,7 +267,7 @@ const VNPlan = (() => {
     const from = E.origin(profile.from), meals = made.days.flatMap((d) => d.visits.filter((y) => y.meal)).length;
     const own = (k) => Number.isFinite(edits[k]) && edits[k] >= 0, note = (k, text) => own(k) ? L("Bạn đã nhập", "You entered this") : text;
     const assumed = L("Mức giả định, sửa được ở Kế hoạch", "Assumed amount, editable under Plan"), money = (a) => L(Math.round(a).toLocaleString("vi-VN") + "đ", "₫" + Math.round(a).toLocaleString("en-US"));
-    const fee = [L(`Đi lại tại chỗ ${money(c.local)} (giả định)`, `Local travel ${money(c.local)} (assumed)`), t.paid && L(`vé ${t.paid} điểm ${money(t.total)}`, `tickets for ${t.paid} sights ${money(t.total)}`), t.unknown && L(`${t.unknown} điểm có vé nhưng chưa rõ giá, chưa cộng`, `${t.unknown} ticketed sights with unknown prices, not included`), t.waiting && L(`chưa tải được giá ${t.waiting} điểm, chưa cộng`, `prices for ${t.waiting} sights not loaded, not included`)].filter(Boolean).join(" · ");
+    const fee = [L(`Đi lại tại chỗ ${money(c.local)} (giả định)`, `Local travel ${money(c.local)} (assumed)`), t.paid && L(`vé ${t.paid} điểm ${money(t.total)} (${t.real >= t.total ? "đã tra nguồn" : t.real ? `đã tra nguồn ${money(t.real)}, còn lại ước tính` : "ước tính"})`, `tickets for ${t.paid} sights ${money(t.total)} (${t.real >= t.total ? "checked" : t.real ? `${money(t.real)} checked, the rest estimated` : "estimated"})`), t.unknown && L(`${t.unknown} điểm có vé nhưng chưa rõ giá, chưa cộng`, `${t.unknown} ticketed sights with unknown prices, not included`), t.waiting && L(`chưa tải được giá ${t.waiting} điểm, chưa cộng`, `prices for ${t.waiting} sights not loaded, not included`)].filter(Boolean).join(" · ");
     const lines = [
       { key: "go", group: "🚌 Đi lại", label: near ? L("Bạn ở ngay đây, không tính vé khứ hồi", "You live here, no return fare") : `${from ? from.name + " ⇄ " : ""}${p.name}: ${go.label} (khứ hồi)`, amount: x.go, note: note("go", from ? assumed : L("Chưa chọn nơi xuất phát", "No starting city yet")) },
       { key: "stay", group: "🏨 Chỗ ở", label: near ? L("Ở nhà, không tính tiền phòng", "Staying at home, no room cost") : L(`Phòng dự trù · ${trip.nights} đêm`, `Room estimate · ${trip.nights} night${trip.nights === 1 ? "" : "s"}`), amount: x.stay, note: note("stay", assumed) },

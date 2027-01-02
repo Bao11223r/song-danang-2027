@@ -69,7 +69,7 @@ class App:
                 self.ai_calls.append({"body": body, "auth": r.request.headers.get("authorization")})
                 out = ai(body)
                 if out is None: return r.fulfill(status=502, headers={"access-control-allow-origin": "*"}, body="{}")
-                r.fulfill(status=200, content_type="application/json", headers={"access-control-allow-origin": "*"}, body=json.dumps({"reply": out}))
+                r.fulfill(status=200, content_type="application/json", headers={"access-control-allow-origin": "*"}, body=json.dumps(out if isinstance(out, dict) else {"reply": out}))
             c.route("https://song-ai.test.workers.dev/**", ai_route)
         c.route(re.compile(r"https://(identitytoolkit|securetoken|firestore)\.googleapis\.com/.*"), handler)
         c.route(re.compile(r"https://(fonts|www\.tiktok|.*wikipedia|commons|api\.open-meteo).*"), lambda r: r.fulfill(status=404, body=""))

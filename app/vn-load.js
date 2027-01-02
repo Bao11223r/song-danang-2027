@@ -2,7 +2,7 @@
    vn-info.js (chữ, VN_INFO_ROWS) và vn-photos.js (ảnh, VN_PHOTOS). Mọi trang và AI đọc qua đây, không đọc thẳng hai tệp đó.
    Khóa của một mục: "<nơi>-s<thứ tự>" cho điểm chơi, "<nơi>-f<thứ tự>" cho món ăn, đúng thứ tự trong vn-data.js. Mã trong CATALOG là "vn-" + khóa. */
 const VNInfo = (() => {
-  const FILES = ["vn-info.js?v=2", "vn-photos.js?v=3"], places = new Map(), items = new Map();
+  const FILES = ["vn-info.js?v=3", "vn-photos.js?v=3"], places = new Map(), items = new Map();
   let wait = null, ok = false;
   const have = new Map(); // tệp đã tải xong thì không nạp lại khi thử lần hai
   const script = (src) => { if (!have.has(src)) have.set(src, new Promise((done, fail) => { const s = document.createElement("script"); s.src = src; s.onload = done; s.onerror = () => { s.remove(); have.delete(src); fail(Error(src)); }; document.head.append(s); })); return have.get(src); };
@@ -22,7 +22,7 @@ const VNInfo = (() => {
     }
   }
   // Bản tiếng Anh (vn-info-en.js, VN_INFO_EN_ROWS): chỉ có chữ, cùng thứ tự: @nơi|intro|around|gifts|note · s|when|desc · f|desc. Thiếu dòng nào thì dùng tiếng Việt dòng đó.
-  const EN = "vn-info-en.js?v=2", enPlaces = new Map(), enItems = new Map(); let enWait = null;
+  const EN = "vn-info-en.js?v=3", enPlaces = new Map(), enItems = new Map(); let enWait = null;
   const english = () => typeof SongI18n !== "undefined" && SongI18n.lang() !== "vi";
   function parseEn(rows) {
     let id = "", s = 0, f = 0;
@@ -49,7 +49,9 @@ const VNInfo = (() => {
     const src = name.endsWith(".webp") ? `https://commons.wikimedia.org/wiki/Special:FilePath/${e}?width=${w}` : `https://upload.wikimedia.org/wikipedia/commons/thumb/${h[0]}/${h}/${e}/${w}px-${e}`;
     return { src, page: "https://commons.wikimedia.org/wiki/File:" + e, by, license: LICENSE[license], about };
   }
+  // Giá người dùng vừa tra trên web và chọn dùng (price-look.js) thay cho giá ước tính
+  const found = (id, it) => { const x = it && typeof SongPrice !== "undefined" && SongPrice.get(id); return x ? { ...it, price: { free: false, lo: x.lo, hi: x.hi, url: x.url, at: x.at } } : it; };
   // Trang có ảnh đúng nơi đó: chỉ dùng khi chưa có ảnh đúng
   const photoLink = (id) => { if (!ok || typeof VN_PHOTO_LINKS === "undefined") return ""; const x = photo(id, 250); return x && !x.about ? "" : VN_PHOTO_LINKS[key(id)] || ""; };
-  return { load, get ready() { return ok; }, place: (id) => localize(places.get(id), enPlaces.get(id)), item: (id) => localize(items.get(key(id)), enItems.get(key(id))), photo, photoLink, price, parse, parseEn };
+  return { load, get ready() { return ok; }, place: (id) => localize(places.get(id), enPlaces.get(id)), item: (id) => found(key(id), localize(items.get(key(id)), enItems.get(key(id)))), photo, photoLink, price, parse, parseEn };
 })();

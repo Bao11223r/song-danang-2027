@@ -6,13 +6,13 @@
    giá: free · ? (có phí, chưa rõ) · 20-40 (nghìn đồng, ước tính) · 70 https://nguồn (đã tra) */
 const VN_INFO_ROWS = `
 @halong|Thành phố bên vịnh di sản với hàng nghìn đảo đá vôi. Ngoài đi tàu còn có bãi tắm, khu vui chơi và bảo tàng ngay trong thành phố.|Trong phố đi taxi hoặc xe máy. Ra vịnh phải mua vé và lên tàu ở cảng, không tự đi được.|Chả mực giã tay, mực khô, ruốc hàu, sá sùng khô|Mùa bão khoảng tháng 6–9, tàu có thể bị cấm ra vịnh vào phút chót nên hỏi trước khi đi. Mùa đông biển lạnh, hay có sương.
-s|vuichoi|500-1500|Ngày lặng gió, tháng 3–5 và 9–11|Đi tàu giữa các đảo đá vôi, ghé hang, chèo kayak hoặc tắm biển tùy tuyến. Giá ước tính cho chuyến trong ngày, ngủ đêm trên tàu đắt hơn nhiều.
+s|vuichoi|460-510 https://sunparadiseland.com/SunParadiseLandQuangNinh/tin-tuc/gia-ve-tham-quan-vinh-ha-long-moi-nhat-va-thong-tin-chi-tiet-31043|Ngày lặng gió, tháng 3–5 và 9–11|Đi tàu giữa các đảo đá vôi, ghé hang, chèo kayak hoặc tắm biển tùy tuyến. Giá gồm vé vịnh, phí cảng và tàu ghép tuyến 1, 2; ngủ đêm trên tàu đắt hơn nhiều.
 s|hang|250 https://sunparadiseland.com/SunParadiseLandQuangNinh/tin-tuc/gia-ve-tham-quan-vinh-ha-long-moi-nhat-va-thong-tin-chi-tiet-31043|Sáng sớm, trước khi tàu đoàn tới|Hang lớn trên đảo Bồ Hòn, vào trong có nhiều ngăn rộng và nhũ đá trên trần. Giá là vé tuyến vịnh có cả Ti Tốp, chưa gồm tiền tàu.
 s|bien|250 https://sunparadiseland.com/SunParadiseLandQuangNinh/tin-tuc/gia-ve-tham-quan-vinh-ha-long-moi-nhat-va-thong-tin-chi-tiet-31043|Sáng hoặc chiều mát|Đảo nhỏ có bãi cát cong và lối bậc thang lên đỉnh nhìn toàn cảnh vịnh. Thường đi chung tuyến và chung vé với hang Sửng Sốt, tiền tàu tính riêng.
-s|baotang|30-60|Ngày mưa hoặc trưa nắng|Tòa nhà ốp kính đen bên bờ vịnh, trưng bày về biển, lịch sử Quảng Ninh và nghề khai thác than.
+s|baotang|40 https://baovanhoa.vn/quang-ninh-mien-phi-tham-quan-5-diem-di-san-vao-ngay-23-va-24-11-tu-nam-2027.html|Ngày mưa hoặc trưa nắng|Tòa nhà ốp kính đen bên bờ vịnh, trưng bày về biển, lịch sử Quảng Ninh và nghề khai thác than.
 s|nui|free|Sáng sớm hoặc gần hoàng hôn|Núi đá ngay trung tâm Hòn Gai, nhìn được cầu Bãi Cháy và vịnh. Đường lên dốc và có lúc bị đóng, nên hỏi người dân trước.
 s|bien|free|Chiều mát, tháng 5–9|Bãi cát nhân tạo dài bên vịnh, hợp đi dạo và tắm biển cùng trẻ nhỏ. Xung quanh nhiều khách sạn và quán ăn.
-s|tamlinh|?|Mùa xuân, sáng sớm|Dãy núi gắn với vua Trần Nhân Tông và thiền phái Trúc Lâm, có chùa Đồng trên đỉnh. Leo bộ hoặc đi cáp treo, cách Hạ Long khoảng một giờ xe.
+s|tamlinh|free https://thesaigontimes.vn/saigontimes/mien-phi-tham-quan-di-tich-yen-tu-lam-kinh-thanh-nha-ho/|Mùa xuân, sáng sớm|Dãy núi gắn với vua Trần Nhân Tông và thiền phái Trúc Lâm, có chùa Đồng trên đỉnh. Miễn phí vé tham quan từ 2026 đến hết 2028, cáp treo tính tiền riêng.
 f|50-120|Mực tươi giã tay rồi chiên vàng, dai và thơm, thường ăn với xôi trắng hoặc bánh cuốn.
 f|150-500|Loài giun biển sống trong cát, tươi thì xào hoặc nướng, khô thì rang giòn hay nấu nước dùng. Hàng khô rất đắt nên hỏi giá kỹ.
 f|40-70|Bún nước ngọt thanh với bề bề bóc vỏ, chả mực và rau sống.
@@ -82,11 +82,11 @@ f|40-80|Rong tươi giòn trộn chua ngọt với đậu phộng, có khi thêm
 f|600-1500|Cua vỏ đỏ nhiều gai, thịt chắc, hấp hoặc nấu cháo. Bán theo cân và giá cao, hỏi trước khi gọi.
 f|100-250|Ốc lớn vỏ xoắn, thịt giòn, thái lát nướng hoặc trộn gỏi.
 @quynhon|Thành phố biển yên, gần nhiều bãi đá đẹp và tháp Chăm. Hải sản và bún cá ngon, giá vừa phải. Nay thuộc Gia Lai.|Xe máy hoặc taxi. Ra Kỳ Co, Eo Gió khoảng nửa giờ xe qua cầu Thị Nại.|Nem chợ Huyện, tré, rượu Bàu Đá, bánh ít lá gai|Mưa bão nhiều từ tháng 9 đến tháng 12, khi đó ca nô ra đảo thường nghỉ. Mùa hè nắng gắt.
-s|bien|100-400|Sáng, tháng 3–8|Bãi cát vàng có vách đá ôm lấy, nước trong nhiều màu xanh. Đi ca nô hoặc xe trung chuyển, giá tùy gói.
-s|checkin|20-50|Hoàng hôn|Eo biển kẹp giữa hai vách đá, có lối đi bộ men sườn núi. Gió mạnh, giữ chặt mũ nón.
+s|bien|60-210 https://mia.vn/cam-nang-du-lich/du-lich-quy-nhon-11819|Sáng, tháng 3–8|Bãi cát vàng có vách đá ôm lấy, nước trong nhiều màu xanh. Vé bãi 60 nghìn, đi ca nô thêm 150 nghìn.
+s|checkin|25 https://mia.vn/cam-nang-du-lich/du-lich-quy-nhon-11819|Hoàng hôn|Eo biển kẹp giữa hai vách đá, có lối đi bộ men sườn núi. Gió mạnh, giữ chặt mũ nón.
 s|bien|free|Chiều|Khu đồi và ghềnh đá sát thành phố, có bãi đá tròn và mộ nhà thơ Hàn Mặc Tử. Đi bộ nhẹ.
 s|ditich|10-30|Sáng hoặc chiều|Hai ngọn tháp Chăm đứng cạnh nhau ngay trong thành phố, gạch nung và chạm khắc đá còn khá rõ.
-s|bien|200-500|Tháng 3–8, khi nước rút|Đảo nhỏ ở Nhơn Hải, lặn ngắm san hô và ăn hải sản. Giá ước tính theo tour trong ngày.
+s|bien|230 https://mia.vn/cam-nang-du-lich/du-lich-quy-nhon-11819|Tháng 3–8, khi nước rút|Đảo nhỏ ở Nhơn Hải, lặn ngắm san hô và ăn hải sản. Giá gồm vé đảo và ca nô khứ hồi.
 s|bien|free|Sáng sớm|Xóm chài nhỏ phía nam thành phố, bãi hẹp và yên, có vài quán và chỗ nghỉ sát biển.
 s|ditich|10-30|Chiều muộn|Cụm tháp Chăm trên đồi ở Tuy Phước, nhìn bốn phía là đồng ruộng và sông.
 f|30-60|Bánh xèo nhỏ đổ tôm đất tươi, cuốn bánh tráng và rau, chấm nước mắm đậu phộng.
@@ -106,8 +106,8 @@ f|80-150|Sò ở đầm Ô Loan nướng mỡ hành hoặc tái chanh, thịt d�
 f|30-60|Bánh hỏi phết dầu hẹ, ăn với đĩa lòng heo nóng và bát cháo.
 f|30-50|Cơm nấu nước luộc gà, gà xé trộn rau răm, kèm nước mắm ớt tỏi.
 @nhatrang|Thành phố biển đông vui với đảo, san hô và khu vui chơi lớn. Tắm biển được gần như quanh năm trừ mấy tháng mưa.|Đi bộ dọc đường Trần Phú, xe máy hoặc taxi cho các điểm xa. Ra đảo đi tàu, ca nô.|Yến sào, nước mắm, mực rim, nem Ninh Hòa|Mưa và biển động thường vào tháng 10–12. Hỏi giá hải sản theo cân trước khi gọi.
-s|ditich|20-40|Sáng sớm|Cụm tháp Chăm thờ nữ thần Po Nagar trên đồi cạnh sông Cái, vẫn còn lễ hội hằng năm. Vào tháp cần mặc kín đáo.
-s|bien|300-900|Tháng 3–8|Khu bảo tồn biển với rạn san hô, đi tàu ra lặn ống thở hoặc lặn bình khí. Giá ước tính theo tour, tùy kiểu lặn.
+s|ditich|22 https://mia.vn/cam-nang-du-lich/cap-nhat-gia-ve-cac-diem-tham-quan-co-thu-phi-o-nha-trang-1084|Sáng sớm|Cụm tháp Chăm thờ nữ thần Po Nagar trên đồi cạnh sông Cái, vẫn còn lễ hội hằng năm. Vào tháp cần mặc kín đáo.
+s|bien|272-322 https://mia.vn/cam-nang-du-lich/cap-nhat-gia-ve-cac-diem-tham-quan-co-thu-phi-o-nha-trang-1084|Tháng 3–8|Khu bảo tồn biển với rạn san hô, đi tàu ra lặn ống thở hoặc lặn bình khí. Giá gồm vé vào và tàu gỗ hoặc ca nô, chưa gồm lặn bình khí.
 s|checkin|20-40|Bình minh hoặc chiều|Bãi đá lớn xếp chồng nhô ra biển, gần đó có nhà rường trưng bày. Nhìn được vịnh Nha Trang.
 s|baotang|40 https://mia.vn/cam-nang-du-lich/cap-nhat-gia-ve-cac-diem-tham-quan-co-thu-phi-o-nha-trang-1084|Trưa nắng hoặc ngày mưa|Nơi nghiên cứu biển lâu đời, có bể cá sống, mẫu sinh vật và bộ xương cá voi lớn. Trẻ em rất thích.
 s|tamlinh|free|Sáng sớm|Chùa có tượng Phật trắng ngồi trên đồi Trại Thủy, leo bậc thang lên nhìn toàn thành phố.
@@ -224,7 +224,7 @@ s|checkin|20-50|Sáng, ngày quang|Cột cờ trên núi Rồng ở gần điể
 s|nui|free|Trưa tới chiều, ngày ráo|Đèo men vách đá giữa Đồng Văn và Mèo Vạc, nhìn thẳng xuống hẻm Tu Sản. Chỉ dừng ở chỗ rộng.
 s|vuichoi|100-200|Sáng, mùa khô nước xanh|Đi thuyền giữa hẻm Tu Sản, hai bên là vách đá dựng đứng. Giá ước tính vé thuyền, chưa gồm xe xuống bến.
 s|pho|free|Tối và sáng sớm chủ nhật|Dãy nhà tường đất, mái ngói dưới chân núi đá. Chợ phiên họp sáng chủ nhật.
-s|ditich|20-50|Buổi sáng|Dinh của vua Mèo ở Sà Phìn, kết hợp đá, gỗ và chạm khắc, giữa rừng sa mộc.
+s|ditich|20 https://vietnamdiscovery.com/vi/ha-giang/the-ultimate-ha-giang-travel-guide-for-tourists/|Buổi sáng|Dinh của vua Mèo ở Sà Phìn, kết hợp đá, gỗ và chạm khắc, giữa rừng sa mộc.
 s|checkin|free|Sáng sớm|Điểm dừng đầu tiên lên cao nguyên đá, nhìn xuống Tam Sơn và cặp núi Đôi tròn trịa.
 s|lang|free|Tháng 10–11|Xã nhỏ của người Mông với nhà đất, hàng rào đá và ruộng hoa tam giác mạch vào mùa.
 f|40-70|Cháo nấu củ ấu tẩu ninh rất kỹ với chân giò, vị hơi đắng. Củ này có độc nên chỉ ăn ở quán quen nghề.
@@ -233,10 +233,10 @@ f|15-30|Viên bột nếp như bánh trôi, chan nước đường gừng nóng,
 f|10-25|Bánh tròn dày làm từ hạt tam giác mạch xay, hấp rồi nướng, mềm và hơi bùi.
 @mocchau|Cao nguyên chè và bò sữa ở Sơn La, mát quanh năm. Mùa đông và đầu xuân có hoa cải, hoa mận, hoa đào.|Thuê xe máy hoặc ô tô vì các đồi chè, thác, rừng thông nằm xa nhau.|Sữa và bánh sữa, chè, mận, thịt trâu gác bếp|Mùa đông rét và có sương muối, đường đèo trơn. Không hái hoa, giẫm luống chè của dân.
 s|checkin|0-30|Sáng sớm|Luống chè uốn thành hình trái tim, nhìn từ trên đồi là rõ nhất. Có nơi thu phí vào vườn.
-s|thac|30-80|Tháng 5–9 khi nhiều nước|Thác hai tầng đổ giữa vách đá, có lối đi bộ và cầu kính ngắn trong khu du lịch.
-s|rung|20-60|Sáng có sương|Rừng thông quanh hồ nước, hợp cắm trại, đi dạo và nướng đồ ăn theo nhóm.
+s|thac|100 https://mia.vn/cam-nang-du-lich/mach-ban-nhung-kinh-nghiem-di-thac-dai-yem-moc-chau-chi-tiet-4038|Tháng 5–9 khi nhiều nước|Thác hai tầng đổ giữa vách đá, có lối đi bộ và cầu kính ngắn trong khu du lịch.
+s|rung|50-100|Sáng có sương|Rừng thông quanh hồ nước, hợp cắm trại, đi dạo và nướng đồ ăn theo nhóm.
 s|nui|0-50|Tháng 1–2 mùa hoa, tháng 5–6 mùa quả|Thung lũng trồng kín mận, hoa trắng vào đầu xuân, đầu hè hái quả tại vườn.
-s|vuichoi|400-700|Ngày trời quang, ít gió|Cầu đi bộ sàn kính rất dài bắc qua thung lũng. Người sợ độ cao nên cân nhắc.
+s|vuichoi|650 https://www.greensm.com/vn-vi/news/moc-chau-co-gi-dep|Ngày trời quang, ít gió|Cầu đi bộ sàn kính rất dài bắc qua thung lũng. Người sợ độ cao nên cân nhắc.
 s|nui|?|Tháng 10–3, trời ráo|Đỉnh núi có vách đá phẳng nhô ra vực, sát biên giới Lào. Cần đăng ký với biên phòng và thuê người dẫn.
 f|120-220|Thịt bê non chao nhanh trong dầu nóng, mềm và có lớp bì giòn, chấm tương gừng.
 f|50-120|Cá suối ướp mắc khén, kẹp tre nướng than, xương mềm.
@@ -309,8 +309,8 @@ f|20-50|Bánh sắn hoặc nếp nhuộm màu, thái mỏng phơi khô, chiên p
 @dalat|Thành phố cao nguyên mát quanh năm, nhiều rừng thông, hoa, thác và quán cà phê. Ban đêm lạnh.|Xe máy hoặc taxi, phố nhiều dốc. Ra Cầu Đất, Langbiang nên đi buổi sáng.|Mứt, atisô, hồng treo gió, dâu, cà phê|Mưa chiều thường gặp từ tháng 5 đến tháng 10. Mang áo ấm, cẩn thận dốc và sương mù.
 s|ho|free|Sáng sớm hoặc chiều|Hồ giữa trung tâm, đi bộ hoặc đạp xe một vòng quanh bờ. Gần quảng trường và vườn hoa.
 s|nui|50 https://junglebosstours.com/vi/kham-pha/blog-du-lich/dinh-langbiang-da-lat|Sáng, ngày quang|Núi gắn với truyện tình của chàng Lang và nàng Biang, đi bộ hoặc xe jeep lên. Tiền xe jeep tính riêng.
-s|thac|50-300|Sáng, mùa khô|Thác gần trung tâm trên đèo Prenn, nổi tiếng với máng trượt xuyên rừng. Giá tùy chỉ vào cổng hay gồm máng trượt.
-s|checkin|10-60|Sáng sớm|Ga tàu cũ với mái nhọn và kính màu, có đầu tàu hơi nước. Có chuyến tàu ngắn đi Trại Mát tính vé riêng.
+s|thac|30 https://vietnamdiscovery.com/vi/dalat/attractions/datanla-falls/|Sáng, mùa khô|Thác gần trung tâm trên đèo Prenn, nổi tiếng với máng trượt xuyên rừng. Giá chỉ là vé vào cổng, trò chơi tính riêng từ 60 nghìn.
+s|checkin|50 https://mia.vn/cam-nang-du-lich/du-lich-da-lat-12034|Sáng sớm|Ga tàu cũ với mái nhọn và kính màu, có đầu tàu hơi nước. Có chuyến tàu ngắn đi Trại Mát tính vé riêng.
 s|tamlinh|free|Sáng sớm|Thiền viện yên tĩnh trên đồi thông cạnh hồ Tuyền Lâm. Mặc đồ kín đáo và nói khẽ.
 s|cho|free|Tối|Khu chợ trước chợ Đà Lạt với đồ nướng, sữa nóng, áo len. Đông người nên giữ ví và hỏi giá trước.
 s|checkin|0-50|Bình minh|Đồi chè lâu năm phía đông thành phố, sáng sớm hay có mây và thấy tua-bin gió.
@@ -422,7 +422,7 @@ s|tamlinh|free|Sáng sớm|Nhà thờ gạch đỏ kiểu Pháp ở trung tâm, 
 s|cho|free|Sáng hoặc chiều|Chợ lâu đời có tháp đồng hồ, bán vải, quà và đồ ăn. Trả giá nhẹ nhàng trước khi mua.
 s|baotang|40 https://www.vietnamairlines.com/at/vi/plan-book/travel/travel-guide/museum-in-ho-chi-minh|Sáng|Ảnh và hiện vật chiến tranh, máy bay và xe tăng ngoài sân. Nhiều hình ảnh nặng, cân nhắc với trẻ nhỏ.
 s|pho|free|Tối|Phố đi bộ rộng từ Ủy ban nhân dân ra sông Sài Gòn, có nhạc đường phố và chung cư cà phê.
-s|ditich|40-130|Sáng, mùa khô|Mạng đường hầm dưới đất thời chiến, khách được chui thử một đoạn. Hai khu Bến Đình và Bến Dược có giá khác nhau.
+s|ditich|35-110|Sáng, mùa khô|Mạng đường hầm dưới đất thời chiến, khách được chui thử một đoạn. Hai khu Bến Đình và Bến Dược có giá khác nhau.
 s|cho|free|Sáng|Khu người Hoa với chợ Bình Tây, hội quán, tiệm thuốc và quán ăn. Dịp Trung thu phố đèn lồng rất đông.
 s|checkin|free|Hoàng hôn|Tòa nhà cao nhất thành phố, bên dưới là trung tâm mua sắm và công viên ven sông. Đài ngắm cảnh mua vé riêng.
 f|40-90|Cơm nấu gạo tấm với sườn nướng, bì, chả trứng, chan nước mắm ngọt.
@@ -454,9 +454,9 @@ f|15-35|Cơm nguội trộn hến xào, tóp mỡ, rau thơm, đậu phộng, m�
 f|30-70|Ba loại bánh bột nhỏ với tôm cháy, chấm nước mắm ngọt. Giá cho một phần thập cẩm.
 f|10-30|Nhiều loại chè nấu từ hạt sen, bắp, đậu, khoai môn, có cả chè bột lọc bọc heo quay.
 @hoian|Phố cổ bên sông Hoài với nhà gỗ, hội quán và đèn lồng. Gần đó có biển, làng rau và rừng dừa nước. Nay thuộc Đà Nẵng.|Đi bộ trong phố cổ, đạp xe ra biển và làng rau. Xe máy không được vào phố cổ theo khung giờ.|Đèn lồng, đồ may đo, bánh đậu xanh, tương ớt|Mưa lũ thường vào tháng 10–11, phố thấp có thể ngập. Tối và ngày rằm rất đông.
-s|ditich|80-120|Sáng sớm|Cây cầu gỗ có mái và miếu nhỏ, do người Nhật góp tiền dựng từ mấy thế kỷ trước. Vào bên trong dùng vé phố cổ.
-s|pho|80-120|Sáng sớm và buổi tối|Những dãy nhà gỗ, tường vàng, hội quán và xưởng thủ công. Vé cho vào một số nhà cổ, giá là ước tính.
-s|ditich|80-120|Sáng|Hội quán người Hoa với cổng nhiều màu, thờ bà Thiên Hậu, trong có mô hình thuyền và vòng hương lớn. Dùng vé phố cổ.
+s|ditich|80 https://hoianheritage.danang.gov.vn/en/news/news-events/announcement-of-the-visiting-in-hoi-an-ancient-town-125.html|Sáng sớm|Cây cầu gỗ có mái và miếu nhỏ, do người Nhật góp tiền dựng từ mấy thế kỷ trước. Vào bên trong dùng vé phố cổ.
+s|pho|80 https://hoianheritage.danang.gov.vn/en/news/news-events/announcement-of-the-visiting-in-hoi-an-ancient-town-125.html|Sáng sớm và buổi tối|Những dãy nhà gỗ, tường vàng, hội quán và xưởng thủ công. Vé cho vào 3 điểm, khách nước ngoài 120 nghìn vào 5 điểm.
+s|ditich|80 https://hoianheritage.danang.gov.vn/en/news/news-events/announcement-of-the-visiting-in-hoi-an-ancient-town-125.html|Sáng|Hội quán người Hoa với cổng nhiều màu, thờ bà Thiên Hậu, trong có mô hình thuyền và vòng hương lớn. Dùng vé phố cổ.
 s|rung|100-250|Sáng sớm hoặc chiều|Ngồi thúng len trong rừng dừa nước ở Cẩm Thanh, xem múa thúng và câu cua. Giá ước tính mỗi người.
 s|bien|free|Sáng hoặc chiều, tháng 4–8|Bãi biển cách phố cổ vài cây số, có ghế nằm và quán ăn sát cát. Đạp xe ra được.
 s|lang|0-50|Sáng sớm|Làng trồng rau thơm bằng rong biển, có thể xem tưới rau hoặc học nấu ăn. Lớp nấu ăn tính tiền riêng.
@@ -466,8 +466,8 @@ f|25-50|Bánh giòn, pa-tê, thịt, trứng, rau thơm và nước sốt riêng
 f|40-70|Cơm vàng nấu nước luộc gà, gà xé trộn hành và rau răm, kèm đu đủ bào.
 f|50-90|Bánh bột gạo mỏng gói nhân tôm hoặc thịt, hấp, rắc hành phi, hình như bông hồng trắng.
 @ninhbinh|Vùng núi đá vôi ngập nước với hang xuyên thủy, cố đô và chùa lớn. Gần Hà Nội nên đi 1–3 ngày đều hợp.|Thuê xe máy hoặc đạp xe, các điểm chính cách nhau 5–20 km. Có taxi từ ga.|Cơm cháy, rượu Kim Sơn, đồ cói, mắm tép|Mùa lễ hội đầu năm rất đông. Đi thuyền mang mũ và áo mưa, chùa đền mặc kín đáo.
-s|hang|250-300 https://sunparadiseland.com/SunParadiseLandHaNam/tin-tuc/cap-nhat-gia-ve-trang-an-2026-va-thong-tin-tham-quan-moi-nhat-37312|Sáng sớm hoặc đầu giờ chiều|Ngồi thuyền chèo tay qua hang xuyên núi và đền cổ, di sản thế giới. Có vài tuyến, mỗi tuyến khoảng 2–3 giờ.
-s|hang|150-350|Tháng 5–6 khi lúa chín|Đi thuyền trên sông Ngô Đồng qua ba hang, hai bên là lúa. Bích Động là chùa cổ trên núi gần đó. Giá ước tính gồm đò.
+s|hang|300 https://vietnamdiscovery.com/vi/ninh-binh/attractions/trang-an-complex/|Sáng sớm hoặc đầu giờ chiều|Ngồi thuyền chèo tay qua hang xuyên núi và đền cổ, di sản thế giới. Có vài tuyến, mỗi tuyến khoảng 2–3 giờ.
+s|hang|250 https://vietnamdiscovery.com/vi/ninh-binh/attractions/tam-coc-bich-dong/|Tháng 5–6 khi lúa chín|Đi thuyền trên sông Ngô Đồng qua ba hang, hai bên là lúa. Bích Động là chùa cổ trên núi gần đó. Vé chung cả tuyến, thêm xe điện là 350 nghìn.
 s|nui|80-150|Sáng sớm hoặc hoàng hôn|Leo khoảng 500 bậc đá lên đỉnh có tượng rồng, nhìn xuống Tam Cốc. Bậc dốc, mang nước và giày tốt.
 s|ditich|20-40|Sáng hoặc chiều|Kinh đô của nhà Đinh và Tiền Lê, nay còn đền thờ vua Đinh và vua Lê giữa vùng núi đá.
 s|tamlinh|free|Ngày thường, buổi sáng|Quần thể chùa rất lớn với hành lang La Hán và tượng Phật đồng. Vào chùa miễn phí, xe điện và bảo tháp tính tiền riêng.

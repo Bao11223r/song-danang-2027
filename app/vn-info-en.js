@@ -2,13 +2,13 @@
    @nơi | intro | around | gifts | note · s | when | desc · f | desc */
 const VN_INFO_EN_ROWS = `
 @halong|A city on a World Heritage bay of thousands of limestone islands. Besides cruises it has a beach, rides and a good museum.|Taxi or motorbike in town. To see the bay you need a ticket and a boat from the pier.|Squid cakes, dried squid, dried peanut worms|Storm season is roughly June to September and boats can be cancelled at short notice. Winters are cool and misty.
-s|Calm days, March–May and September–November|Sail between limestone islands, with caves, kayaking or swimming depending on the route. The price is for a day trip; overnight cruises cost much more.
+s|Calm days, March–May and September–November|Cruise among limestone islands, stopping for caves, kayaking or swimming depending on the route. The price covers the bay ticket, port fee and a shared boat on routes 1 and 2; overnight cruises cost far more.
 s|Early morning, before tour boats arrive|A large cave on Bo Hon island with several wide chambers and a dripstone ceiling. The fee covers the bay route that includes Ti Top, not the boat.
 s|Morning or late afternoon|A small island with a curved beach and steps up to a full view of the bay. Usually on the same route and ticket as Sung Sot Cave; boat extra.
 s|A rainy day or hot midday|A black glass building on the waterfront covering the sea, local history and coal mining.
 s|Early morning or near sunset|A rocky hill in central Hon Gai with views of the bridge and bay. The path is steep and sometimes closed, so ask locally.
 s|Late afternoon, May–September|A long man-made beach on the bay, good for walks and a swim with children. Plenty of hotels and restaurants nearby.
-s|Spring, early morning|Mountains tied to King Tran Nhan Tong and Truc Lam Zen Buddhism, with a bronze pagoda on top. Hike or take the cable car, about an hour from Ha Long.
+s|Spring, early morning|Mountains tied to King Tran Nhan Tong and Truc Lam Zen, with the Bronze Pagoda on the summit. Admission is free from 2026 to the end of 2028; the cable car costs extra.
 f|Squid cakes: fresh squid pounded by hand and fried golden, chewy and fragrant, eaten with sticky rice or rice rolls.
 f|Peanut worms, a marine worm from the sand. Stir-fried or grilled fresh, or dried for snacks and broth. The dried kind is very expensive.
 f|Mantis shrimp noodles in a light sweet broth with squid cakes and herbs.
@@ -78,11 +78,11 @@ f|Crunchy fresh seaweed in a sweet and sour dressing with peanuts, sometimes shr
 f|Red spiny "emperor" crab with firm meat, steamed or in porridge. Sold by weight and pricey.
 f|A large spiral sea snail, sliced and grilled or served as a salad.
 @quynhon|A relaxed seaside city near beautiful coves and Cham towers, with good seafood at fair prices. Now part of Gia Lai.|Motorbike or taxi. Ky Co and Eo Gio are about half an hour away over Thi Nai bridge.|Cho Huyen pork rolls, Bau Da rice wine, gai leaf cakes|Heavy rain from about September to December, when island boats often stop. Summer sun is fierce.
-s|Morning, March–August|Golden sand under cliffs with water in several blues. Go by speedboat or shuttle; price depends on the package.
+s|Morning, March–August|A golden beach hugged by cliffs with clear blue-green water. Beach entry is 60,000 VND; the speedboat adds 150,000 VND.
 s|Sunset|A windy inlet between two cliffs with a walkway along the hillside. Hold on to your hat.
 s|Afternoon|Hills and rocky shore beside the city, with a beach of round stones and the tomb of poet Han Mac Tu.
 s|Morning or afternoon|Two Cham towers side by side in the city, with brickwork and stone carving still clear.
-s|March–August at low tide|A small island at Nhon Hai for snorkelling and seafood. Estimate for a day tour.
+s|March–August at low tide|A small island off Nhon Hai for snorkelling and seafood. The price covers island entry and the return speedboat.
 s|Early morning|A small fishing hamlet south of the city with a narrow quiet beach and a few seaside stays.
 s|Late afternoon|A cluster of Cham towers on a hill in Tuy Phuoc, looking over rice fields and rivers.
 f|Small sizzling pancakes with fresh river shrimp, rolled in rice paper with herbs and peanut fish sauce.
@@ -103,7 +103,7 @@ f|Fine woven rice noodles with chive oil, a plate of hot pork offal and a bowl o
 f|Rice cooked in chicken stock with shredded chicken, Vietnamese coriander and garlic chilli fish sauce.
 @nhatrang|A busy beach city with islands, coral and a large theme park. Swimming is good most of the year except the rainy months.|Walk along Tran Phu street, use motorbikes or taxis for the rest. Boats go to the islands.|Bird's nest, fish sauce, sweet dried squid, Ninh Hoa pork rolls|Rain and rough seas are usual in October–December. Ask seafood prices per kilo before ordering.
 s|Early morning|Cham towers for the goddess Po Nagar on a hill by the Cai River, still used for an annual festival. Dress modestly inside.
-s|March–August|A marine reserve with coral, visited by boat for snorkelling or diving. Estimate depends on the type of dive.
+s|March–August|A marine reserve with coral reefs for snorkelling or diving. The price covers entry plus a wooden boat or speedboat, not scuba diving.
 s|Sunrise or afternoon|Huge stacked boulders jutting into the sea, with a traditional house nearby and wide bay views.
 s|Hot midday or a rainy day|A long-running marine institute with live tanks, specimens and a large whale skeleton. Children love it.
 s|Early morning|A pagoda with a large white seated Buddha on Trai Thuy hill. Climb the steps for a city view.
@@ -305,7 +305,7 @@ f|Cassava or rice crackers in natural colours, sliced, dried and fried crisp. Pr
 @dalat|A cool highland city of pines, flowers, waterfalls and cafés. Nights are cold.|Motorbike or taxi; the streets are hilly. Go to Cau Dat and Langbiang in the morning.|Jams, artichoke tea, dried persimmon, strawberries, coffee|Afternoon rain is common May–October. Bring a jacket and take care on slopes in fog.
 s|Early morning or afternoon|The lake in the centre. Walk or cycle around it, close to the square and flower garden.
 s|Morning, clear days|A mountain tied to the love story of Lang and Biang. Walk or take a jeep; the jeep is extra.
-s|Morning, dry season|A waterfall on Prenn pass known for its alpine coaster. The price depends on whether the ride is included.
+s|Morning, dry season|A waterfall near the centre on Prenn Pass, known for its alpine coaster. The price is entry only; rides cost extra from 60,000 VND.
 s|Early morning|An old station with pointed roofs, stained glass and a steam engine. A short train to Trai Mat has its own ticket.
 s|Early morning|A peaceful Zen monastery among pines by Tuyen Lam Lake. Dress modestly and speak softly.
 s|Evening|Grills, hot soy milk and woollens in front of Da Lat market. Crowded, so watch your wallet and ask prices.
@@ -451,7 +451,7 @@ f|Three small steamed rice and tapioca cakes with shrimp, dipped in sweet fish s
 f|Many sweet soups of lotus seed, corn, beans or taro, even one with roast pork in tapioca.
 @hoian|A riverside old town of wooden houses, assembly halls and lanterns, with a beach, herb village and coconut waterways nearby. Now part of Da Nang.|Walk in the old town and cycle to the beach and villages. Motorbikes are banned there at set hours.|Lanterns, tailored clothes, mung bean cakes, chilli sauce|Rain and floods usually come October–November and low streets may flood. Evenings and full-moon nights are crowded.
 s|Early morning|A covered wooden bridge with a small shrine, first built by Japanese traders centuries ago. Going inside uses the old town ticket.
-s|Early morning and evening|Streets of wooden houses, yellow walls and workshops. The ticket admits you to some old houses; the price is an estimate and foreigners may pay more.
+s|Early morning and evening|Rows of wooden houses, yellow walls, assembly halls and craft workshops. The 80,000 VND ticket covers 3 sites; foreign visitors pay 120,000 VND for 5 sites.
 s|Morning|A Chinese assembly hall with a colourful gate, dedicated to Thien Hau, with ship models and big incense coils. Uses the old town ticket.
 s|Early morning or afternoon|Ride a round basket boat through water palms in Cam Thanh, with spinning shows and crab fishing. Estimate per person.
 s|Morning or afternoon, April–August|A beach a few kilometres from town with sunbeds and food by the sand. Easy by bike.
@@ -463,7 +463,7 @@ f|Turmeric rice cooked in chicken stock with shredded chicken, onion, herbs and 
 f|"White rose" dumplings of thin rice dough with shrimp or pork, steamed and topped with fried shallots.
 @ninhbinh|Flooded karst country with river caves, an ancient capital and huge pagodas. Close to Hanoi, good for one to three days.|Rent a motorbike or bicycle; main sights are 5–20 km apart. Taxis from the station.|Crispy rice, Kim Son rice wine, sedge goods, shrimp paste|Very crowded in the early-year festival season. Take a hat and raincoat on boats and dress modestly at temples.
 s|Early morning or early afternoon|Hand-rowed boats through caves to old temples in a World Heritage landscape. Several routes, about 2–3 hours each.
-s|May–June, ripe rice|Boats on the Ngo Dong River through three caves between rice fields, plus the old cliffside Bich Dong Pagoda. Estimate includes the boat.
+s|May–June, ripe rice|Boat along the Ngo Dong River through three caves between rice fields. Bich Dong is an old pagoda on a nearby hill. One ticket covers the route; with the electric shuttle it is 350,000 VND.
 s|Early morning or sunset|About 500 stone steps to a dragon statue with views over Tam Coc. Steep, so bring water and good shoes.
 s|Morning or afternoon|The capital of the Dinh and Early Le dynasties, now with temples to both kings among karst hills.
 s|Weekday mornings|A vast pagoda complex with a corridor of arhats and giant bronze Buddhas. Entry is free; electric carts and the tower cost extra.

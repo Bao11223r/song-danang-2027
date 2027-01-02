@@ -113,6 +113,18 @@ const SongAI = (() => {
       return {reply:tidy(reply),tier};
     }finally{clearTimeout(timeout);}
   }
+  // Tra giá một điểm hoặc món trên web. Chỉ gửi mã, tên và nơi, không gửi gì về người dùng
+  async function price(item,controller=new AbortController()){
+    if(!enabled())throw new Error("off");
+    const timeout=setTimeout(()=>controller.abort(),25000);
+    try{
+      const token=await Cloud.idToken();
+      const r=await fetch(SONG_AI_URL,{method:"POST",signal:controller.signal,headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({action:"price",groupCode:U()?.group?.pending?null:U()?.group?.code,...item})});
+      const x=await r.json().catch(()=>({}));
+      if(!r.ok)throw new Error(x.error||"http "+r.status);
+      return x;
+    }finally{clearTimeout(timeout);}
+  }
   async function ask(text,hist=null){return (await request(text,hist)).reply;}
   async function askGroup(text,hist=[]){
     const plan=typeof SongBrain!=="undefined"?SongBrain.analyze(text):{domain:"general"};
@@ -199,7 +211,7 @@ const SongAI = (() => {
     if (!enabled() || !aiFirst(text)) return false;
     return answer(text, () => { skipOnce = String(text); rest(text); });
   }
-  return { answer, answerFirst, aiFirst, ask, askGroup, askGuide, newTurn, tidy, enabled, looksLikeQuestion, isSideQuestion, MODELS, EFFORTS, pref, setPref, labelOf };
+  return { answer, answerFirst, aiFirst, ask, askGroup, askGuide, price, newTurn, tidy, enabled, looksLikeQuestion, isSideQuestion, MODELS, EFFORTS, pref, setPref, labelOf };
 })();
 
 // Khi quy tắc không hiểu: hỏi AI trước, AI lỗi thì quay về câu "chưa bắt được ý"

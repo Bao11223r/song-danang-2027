@@ -247,3 +247,28 @@ test("Lời dặn: nhân vật nào cũng có quy tắc về giá, không bịa,
   for (const id of Object.keys(GUIDES)) { const s = guideSystem(id); for (const w of ["096 306 1414", "115", "Không bịa giá", "ước tính", "đã tra", "Hoàng Văn Bảo", "Cách nói"]) assert.ok(s.includes(w), id + w); assert.ok(s.length < 2000, id); }
   for (const w of ["096 306 1414", "Không bịa giá", "consultation", "shared"]) assert.ok(SYSTEM.includes(w));
 });
+
+/* ---------- tra giá trên web ---------- */
+const { amounts, checkPrice, findPrice } = await import("../worker/song-ai.js");
+test("Đọc đúng số tiền tiếng Việt", () => {
+  assert.deepEqual(amounts("Vé 120.000 VNĐ, trẻ em 60k, combo 1,2 triệu, gửi xe 5 nghìn"), [120000, 60000, 1200000, 5000]);
+  assert.deepEqual(amounts("năm 2026, mở cửa 7:00, dài 250 m, tầng 3"), []);
+});
+const PAGES = [{ title: "Hang Múa Ninh Bình", url: "https://a.vn/x", content: "Giá vé Hang Múa: 100.000 đồng/người lớn, trẻ em 50.000 đồng." }, { title: "Cẩm nang Ninh Bình", url: "https://b.vn/y", content: "Hang Múa mở 7h, vé 100k." }];
+test("Chỉ nhận giá có nguyên văn trong nguồn và đúng tên", () => {
+  const ok = { i: 1, lo: 100000, hi: 100000, quote: "Giá vé Hang Múa: 100.000 đồng/người lớn" }, r = checkPrice(ok, PAGES, "Hang Múa");
+  assert.equal(r.lo, 100000); assert.equal(r.agree, 2); assert.equal(r.host, "a.vn");
+  for (const bad of [{ ...ok, lo: 90000 }, { ...ok, quote: "Giá vé Hang Múa chỉ 100.000 đồng thôi" }, { ...ok, i: 3 }, { ...ok, hi: 999000 }, {}, null]) assert.equal(checkPrice(bad, PAGES, "Hang Múa"), null);
+  assert.equal(checkPrice(ok, PAGES, "Địa đạo Củ Chi"), null);
+});
+test("Tra giá: thiếu khóa, sai mã, AI bịa số, và trả lời đúng", async () => {
+  const q = { key: "ninhbinh-s2", name: "Hang Múa", place: "Ninh Bình", kind: "ticket" }, real = globalThis.fetch; let sent, said = '{"i":1,"lo":100000,"hi":100000,"quote":"Giá vé Hang Múa: 100.000 đồng/người lớn"}';
+  const env = { TAVILY_API_KEY: "k", PRICE_LIMIT: "3", AI: { run: async () => ({ response: said }) } };
+  globalThis.fetch = async (u, o) => { sent = [u, o]; return new Response(JSON.stringify({ results: PAGES })); };
+  try {
+    assert.equal((await findPrice({}, "u", q))[1], 501); assert.equal((await findPrice(env, "u", { ...q, key: "../x" }))[1], 400); assert.equal(sent, undefined);
+    const [x, code] = await findPrice(env, "u", q); assert.equal(code, 200); assert.equal(x.lo, 100000); assert.equal(sent[1].headers.Authorization, "Bearer k");
+    said = '{"i":1,"lo":80000,"hi":80000,"quote":"Giá vé Hang Múa: 80.000 đồng"}'; assert.equal((await findPrice(env, "u", q))[0].none, true);
+    said = "không phải json"; assert.equal((await findPrice(env, "u", q))[0].none, true); assert.equal((await findPrice(env, "u", q))[1], 429);
+  } finally { globalThis.fetch = real; }
+});

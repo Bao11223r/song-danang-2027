@@ -196,3 +196,25 @@ def test_chu_tri_hoi_giua_khao_sat(app):
     c.say("An"); assert c.js("P().name") == "An"
     r = c.say("giá vé Langbiang"); assert "Langbiang" in r and "nói lại tuổi" not in r and "tuổi" in c.bubbles()[-1]["t"]
     c.say("24"); assert c.js("P().age") == 24 and app.errors == []
+
+def test_tu_tra_gia_tren_web(app):
+    """Giá chưa có nguồn: AI tự tra, hiện nguồn, quỹ chỉ đổi khi người dùng bấm dùng. Không gửi gì về người dùng."""
+    seen = []
+    def ai(b):
+        if b.get("action") != "price": return "Giá đó là ước tính trong app."
+        seen.append(b)
+        if b["key"] == "sapa-s4": return {"none": True, "at": "2027-01-02"}
+        return {"lo": 300000, "hi": 300000, "url": "https://vidu.vn/gia-ve", "host": "vidu.vn", "quote": "Giá vé người lớn 300.000 đồng", "agree": 2, "at": __import__("datetime").date.today().isoformat()}
+    c = app.new_user("vngia1", WORKER, ai=ai); p = c.p; go(c, "Sa Pa"); c.js("VNInfo.load()"); p.wait_for_timeout(600)
+    fund = lambda: c.js("computePlan(U()).fund"); tab(c, "chat"); a = fund()
+    c.say("giá vé Bản Cát Cát bao nhiêu"); p.wait_for_timeout(900); last = c.bubbles()[-1]["t"]
+    assert "300.000đ" in last and "vidu.vn" in last and "2 trang" in last and fund() == a
+    assert seen[0]["key"] == "sapa-s1" and seen[0]["name"] == "Bản Cát Cát" and not {"history", "context", "income"} & set(seen[0])
+    assert "Quỹ đổi từ" in c.tap("Dùng giá này") and fund() > a
+    n = len(seen); c.say("giá vé Bản Cát Cát bao nhiêu"); p.wait_for_timeout(600); assert len(seen) == n  # đã có nguồn thì không tra lại
+    # Khám phá: nút tra giá, trường hợp không tìm thấy
+    tab(c, "menu"); p.wait_for_timeout(500); assert "đã tra nguồn" in p.inner_text("#discovery-vn-sapa-s1 .vx-price") and p.locator("#discovery-vn-sapa-s1 [data-look]").count() == 0
+    p.click('[data-look="sapa-s4"]'); p.wait_for_timeout(600); assert "Chưa tìm thấy giá" in p.inner_text("#discovery-vn-sapa-s4 .vx-look")
+    p.click('[data-look="sapa-f0"]'); p.wait_for_timeout(600); assert "Dùng giá này" in p.inner_text("#discovery-vn-sapa-f0 .vx-look")
+    assert c.js("document.querySelector('#menu').scrollWidth<=document.querySelector('#menu').clientWidth+1"); p.locator("#discovery-vn-sapa-f0 .vx-look").scroll_into_view_if_needed(); p.screenshot(path="/tmp/gia.png")
+    assert app.errors == []

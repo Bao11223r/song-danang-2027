@@ -203,6 +203,7 @@ const SongTrip = (() => {
   const NEAR = ["hoian", "hue", "bachma"]; // đi trong ngày từ Đà Nẵng được
   let goal = null;
   function elsewhere(raw) {
+    if (SongPrice.command(raw)) return true;
     const m = /^__(near|open):([a-z]+)$/.exec(raw), to = m ? E.byId(m[2]) : raw.startsWith("__") || !P().onboarded ? null : other(raw); if (!to) return false;
     if (m?.[1] === "open") { SongVN.choose(to.id, goal?.id === to.id ? goal.q : null, { stay: true }); goal = null; return true; }
     if (m) { goal = null; bot(L(`Ừ, giữ nguyên chuyến ${name()}. Nếu muốn ghé ${to.name}, bạn mở Khám phá để thêm điểm, hoặc nhắn tên điểm kèm chữ “thêm”.`, `OK, your ${name()} trip stays as it is. To visit ${to.name}, add a place under Explore.`), menuChips()); return true; }
@@ -235,6 +236,7 @@ const SongTrip = (() => {
     typing.remove(); if (U() !== u || place() !== p) return;
     hist.push({ role: "user", text: text.slice(0, 400) }, { role: "assistant", text: out.slice(0, 400) }); if (hist.length > 20) hist.splice(0, hist.length - 20);
     speak(out, note, doing);
+    SongPrice.chat(other(text) || p, text); // giá chưa có nguồn thì tự tra trên web
   }
   // Việc về quỹ, lịch góp, hồ sơ, nhóm: dùng đúng các lệnh của Sóng. Còn lại nhân vật tư vấn.
   const FUND = / (lich (gop|dong|nhac)|gop|dong quy|nop|quy|con thieu|tien do|lich su|du bao|hoan tac|chi phi|du toan|ngan sach|het bao nhieu|ton bao nhieu|nhac|thong bao|lien ket lich|excel|sua thong tin|doi (phuong tien|ngay|so thich|nhip)|thu nhap|luong|nhom|lich trinh|khao sat|dang xuat|da chi|da tieu|bu duoc khong|deposit|fund) /;
