@@ -144,3 +144,4 @@
 }
 @media (min-width:1000px) { #menuBody .vx-filters { flex-wrap:wrap; } }
 @media (prefers-reduced-motion:reduce) { .vx-tools button i, .vx-tools button i::after, .vx-pic > img { transition:none; } .vx-place:hover .vx-pic > img { scale:none; } }
+.vx-src { display:inline-flex; align-items:center; min-height:44px; color:#00677a; font-size:14px; font-weight:600; text-decoration:underline; text-underline-offset:3px; }
