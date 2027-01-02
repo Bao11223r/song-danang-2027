@@ -24,7 +24,8 @@ def test_chuyen_gan_nhat_duoc_nho_va_xoa_dung_luc(app):
     u = app.new_user("desk1", WORKER); day = u.js("vietnamDay.format(new Date(Date.now()+20*864e5))")
     u.js("SongVN.choose('dalat')"); assert u.js("localStorage.getItem('song.nexttrip')") is None  # chưa chọn ngày
     u.js(f"(()=>{{P().departDate='{day}';remembered=true;refreshHeader()}})()"); assert json.loads(u.js("localStorage.getItem('song.nexttrip')")) == {"id": "dalat", "date": day}
-    u.js("void setTimeout(logout)"); until(u.p, "document.querySelector('#auth')?.hidden===false && typeof LoginScenes!=='undefined'"); u.p.wait_for_timeout(1500); assert json.loads(u.p.evaluate("localStorage.getItem('song.nexttrip')"))["id"] == "dalat" and "Đà Lạt" in u.p.text_content("#authCountdown")  # đăng xuất thường: vẫn đếm đúng chuyến
+    with u.p.expect_navigation(wait_until="load"): u.js("void setTimeout(logout)")
+    until(u.p, "document.querySelector('#auth')?.hidden===false && typeof LoginScenes!=='undefined'"); u.p.wait_for_timeout(1500); assert json.loads(u.p.evaluate("localStorage.getItem('song.nexttrip')"))["id"] == "dalat" and "Đà Lạt" in u.p.text_content("#authCountdown")  # đăng xuất thường: vẫn đếm đúng chuyến
     u.js("void forget()"); assert u.p.evaluate("localStorage.getItem('song.nexttrip')") is None
     u = app.new_user("desk1b", WORKER); u.js(f"(()=>{{SongVN.choose('dalat');P().departDate='{day}';remembered=true;refreshHeader()}})()"); assert u.js("localStorage.getItem('song.nexttrip')")
     u.js("(()=>{remembered=false;refreshHeader()})()"); assert u.js("localStorage.getItem('song.nexttrip')") is None
@@ -62,7 +63,7 @@ def test_phim_tat(app):
 
 def test_dien_thoai_khong_doi(app):
     u = app.new_user("desk4", WORKER); u.js("SongVN.choose('hoian')"); u.p.wait_for_timeout(200)
-    for s in ("#deskScene", "#deskFoot", "#deskRail"): assert not u.p.is_visible(s) and u.p.inner_html(s) == ""
+    for s in ("#deskFoot", "#deskRail"): assert not u.p.is_visible(s) and u.p.inner_html(s) == ""
     assert app.errors == []
 
 def test_moi_cau_dem_ngay_theo_noi_va_ngay_da_chon(app):

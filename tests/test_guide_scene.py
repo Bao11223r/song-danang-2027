@@ -34,8 +34,8 @@ def test_moi_nhan_vat_mot_the_gioi(app, c, trip, guide):
         skies.add(c.js(f"getComputedStyle({SCENE}.querySelector('.gs')).getPropertyValue('--s1')"))
     assert len(skies) == 4
     assert until(c, f"{SCENE}.closest('.fund-sea').hasAttribute('data-office-motion')")
-    # Bạn nhỏ bám ô "Còn thiếu" không đè lên chữ, không tràn khỏi thẻ
-    assert c.js("(() => { const b = (s) => document.querySelector('#overview ' + s).getBoundingClientRect(), m = b('.gs-perch svg'), t = b('.fund-sea-amount'); return m.left >= t.right && m.right <= b('.fund-sea').right; })()")
+    # Nhân vật ở thẻ nhắc không đè lên chữ và nút
+    assert c.js("(() => { const b = (s) => document.querySelector('#overview ' + s).getBoundingClientRect(), m = b('.ov-pal'); return m.left >= b('.fund-sea-pay').right && m.left >= b('.fund-sea-target-label').right && m.right <= b('.ov-deep').right; })()")
     assert c.js("(() => { const ids = [...document.querySelectorAll('[id^=gs]')].map((x) => x.id); return ids.length === new Set(ids).size; })()")
     overview(c, trip, full=True)
     card = f"{SCENE}.closest('.fund-sea')"
@@ -54,7 +54,7 @@ def test_phu_quoc_dung_canh_bien_va_da_nang_nhu_cu(app, c):
     overview(c, "phuquoc"); assert c.js(look) == sea and c.p.is_visible("#overview .fund-sea-desk")
     overview(c, "phuquoc", full=True)
     assert until(c, f"{SCENE}.closest('.fund-sea').hasAttribute('data-sea-party')") and c.p.is_visible("#overview .fund-sea-cheer")
-    overview(c, "danang"); assert c.js(look) == sea and c.js("document.querySelectorAll('.gs,.gs-perch').length") == 0
+    overview(c, "danang"); assert c.js(look) == sea and c.js("document.querySelectorAll('.fund-sea-scene .gs').length") == 0
     assert app.errors == []
 
 

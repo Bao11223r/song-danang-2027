@@ -108,7 +108,7 @@ const GuideAct = (() => {
   function play(el, name, after) {
     const s = of(el); clearTimeout(s.t); images(el); el.removeAttribute("data-act"); void el.offsetWidth; el.setAttribute("data-act", name);
     const b = el.querySelector(".ga-say"); if (b) { b.textContent = say(name); b.classList.toggle("on", Boolean(b.textContent)); }
-    s.t = setTimeout(() => { stop(el); (after || (s.on && s.next))?.(); }, TIME[name] || 4000);
+    s.t = setTimeout(() => { stop(el); if (after) after(); else if (s.on) s.next();  }, TIME[name] || 4000);
   }
   function direct(el, guide, on) {
     const s = of(el); if (s.on === on && s.guide === guide) return; stop(el); s.on = on; s.guide = guide; if (!on) return; images(el);

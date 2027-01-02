@@ -82,7 +82,8 @@ const SongLook = (() => {
   let t = 0; const soon = () => { clearTimeout(t); t = setTimeout(all, 30); };
   const dash0 = renderDashboard; renderDashboard = function () { dash0.apply(this, arguments); if (U() && app.querySelector(".panel.active")?.id === "overview") overview(); else soon(); };
   const tab0 = switchTab; switchTab = function () { const r = tab0.apply(this, arguments); all(); return r; };
-  new MutationObserver(soon).observe(app, { attributes: true, attributeFilter: ["data-g", "data-trip", "inert"] });
+  let at = ""; // đổi chuyến: các mục trở về đầu trang
+  new MutationObserver(() => { const now = U() ? P().trip : ""; if (now !== at) { at = now; for (const x of app.querySelectorAll(".panel:not(#chat)")) x.scrollTop = 0; } soon(); }).observe(app, { attributes: true, attributeFilter: ["data-g", "data-trip", "inert"] });
   new MutationObserver(soon).observe(document.getElementById("adminBody"), { childList: true });
   SongBus.on("data", soon); for (const x of ["song-info", "song-lang", "song-rail"]) document.addEventListener(x, soon);
   soon();

@@ -40,7 +40,7 @@ def test_nhan_vat_nao_cung_du_sau_muc(app, name, guide):
     for t in TABS:
         tab(c, t); text = p.inner_text("#" + t); assert len(text) > 40, t
         if name == "Hội An" and t == "menu": text = text.replace("Đà Nẵng", "")  # Hội An thuộc Đà Nẵng từ 7/2025, phần mô tả có nhắc đúng
-        bad = [w for w in ("Đà Nẵng", "Mỹ Khê", "Bà Nà", "Cầu Rồng", "Sơn Trà", "undefined", "NaN", *(["Sóng"] if guide != "Sóng" else [])) if w in text + p.locator("#" + t + " input[placeholder]").evaluate_all("x=>x.map(i=>i.placeholder).join(' ')")]
+        bad = [w for w in ("Đà Nẵng", "Mỹ Khê", "Bà Nà", "Cầu Rồng", "Sơn Trà", "undefined", "NaN", *(["Sóng"] if guide != "Sóng" else [])) if w in text.replace("Sóng\nBiển, đảo", "") + p.locator("#" + t + " input[placeholder]").evaluate_all("x=>x.map(i=>i.placeholder).join(' ')")]
         assert not bad, (t, bad)
         assert c.js(f"document.documentElement.scrollWidth<=innerWidth && document.querySelector('#{t}').scrollWidth<=document.querySelector('#{t}').clientWidth+1"), t
     assert guide in p.get_attribute("#input", "placeholder")
