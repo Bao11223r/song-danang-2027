@@ -3,9 +3,11 @@
    Chủ đề đang nói được suy ra từ lịch sử chat của chuyến (hist), nên đổi chuyến là tự đổi chủ đề. Không dùng DOM hay mạng (tests/vn-know.test.mjs chạy thẳng). */
 const VNKnow = (() => {
   /* ---------- so khớp chữ: người dùng gõ có dấu thì phải đúng dấu ("bạn" khác "bản"), gõ không dấu thì bỏ qua dấu ---------- */
-  const words = (s) => (String(s || "").toLowerCase().normalize("NFC").match(/[\p{L}\p{M}\p{N}]+/gu) || []).map((w) => {
-    const d = w.normalize("NFD"); return { n: d.replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d"), a: [...d].sort().join(""), plain: !/[\u0300-\u036fđ]/.test(d) };
-  });
+  const MARK = /[\u0300-\u036fđ]/;
+  // loose: cả câu gõ không dấu, nên chữ không dấu được khớp với chữ có dấu ("chay" trong câu có dấu thì không phải "chảy")
+  const words = (s) => { const typed = MARK.test(String(s || "").toLowerCase().normalize("NFD")); return (String(s || "").toLowerCase().normalize("NFC").match(/[\p{L}\p{M}\p{N}]+/gu) || []).map((w) => {
+    const d = w.normalize("NFD"); return { n: d.replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d"), a: [...d].sort().join(""), plain: !MARK.test(d), loose: !typed, raw: w };
+  }); };
   const cache = new Map(), phrase = (p) => cache.get(p) || (cache.set(p, { strict: p[0] === "!", w: words(p) }), cache.get(p));
   // Vị trí của cụm từ trong câu, -1 nếu không có. "!" ở đầu: chỉ nhận khi gõ đủ dấu (chữ không dấu dễ nhầm, như "cho", "den")
   const at = (q, p) => { const { strict, w } = phrase(p); for (let i = 0; i + w.length <= q.length; i++) if (w.every((x, j) => q[i + j].a === x.a || !strict && q[i + j].plain && q[i + j].n === x.n)) return i; return -1; };
@@ -14,7 +16,7 @@ const VNKnow = (() => {
   /* ---------- điểm chơi và món ăn của một nơi ---------- */
   const PREFIX = ["bảo tàng", "vườn quốc gia", "làng chài", "làng gốm", "làng rau", "làng đá", "nhà thờ", "thung lũng", "hải đăng", "bán đảo", "đồi chè", "đồi cát", "chợ nổi", "chợ đêm", "hội quán", "thánh địa", "thiền viện", "cáp treo", "địa đạo", "tượng đài", "cố đô", "cột cờ", "đỉnh", "đèo", "bản", "buôn", "đảo", "hòn", "núi", "bãi", "biển", "hồ", "thác", "chùa", "đền", "tháp", "hang", "động", "lăng", "cầu", "vịnh", "đầm", "phá", "suối", "dinh", "phố", "chợ", "làng", "rừng", "ga", "tượng", "mũi", "sông", "gành", "ghềnh"];
   const KINDS = {
-    bien: [["biển, đảo", "sea"], ["biển", "tắm biển", "bơi", "beach", "beaches", "swim"], ["biển", "bãi", "vịnh", "đảo", "hòn", "gành", "ghềnh", "bán đảo"]],
+    bien: [["biển, đảo", "sea"], ["biển", "!bãi", "bãi biển", "bãi tắm", "tắm biển", "bơi", "beach", "beaches", "swim"], ["biển", "bãi", "vịnh", "đảo", "hòn", "gành", "ghềnh", "bán đảo"]],
     nui: [["núi, đèo", "mountain"], ["núi", "leo núi", "đèo", "trekking", "mountain", "mountains", "hiking"], ["núi", "đỉnh", "đèo", "đồi", "cổng trời", "thung lũng"]],
     thac: [["thác nước", "waterfall"], ["thác", "waterfall", "waterfalls"], ["thác"]],
     ho: [["hồ", "lake"], ["!hồ", "lake", "lakes"], ["hồ", "đầm", "biển hồ"]],
@@ -53,9 +55,18 @@ const VNKnow = (() => {
   const typeOf = (x) => x.food ? "food" : info(x)?.kind || kindOf(x.name);
   // Các mục được nhắc tên, theo thứ tự trong câu. Tên dài xét trước và chiếm chỗ, để "phố cổ" không bị hiểu thành "phở"
   function mentions(place, text) {
-    const q = typeof text === "string" ? words(text) : [...text], hit = [], all = items(place).flatMap((x) => x.names.map((n) => ({ x, n, len: words(n).length, size: n.length }))).sort((a, b) => b.len - a.len || b.size - a.size);
-    for (const { x, n, len } of all) for (let i; (i = at(q, n)) >= 0;) { if (!hit.some((h) => h.x === x)) hit.push({ x, i }); for (let j = i; j < i + len; j++) q[j] = { n: "#", a: "#", plain: false }; }
+    const q = typeof text === "string" ? words(text) : text, hit = [], all = items(place).flatMap((x) => x.names.map((n) => ({ x, n, len: words(n).length, size: n.length }))).sort((a, b) => b.len - a.len || b.size - a.size);
+    for (const { x, n, len } of all) for (let i; (i = at(q, n)) >= 0;) { if (!hit.some((h) => h.x === x)) hit.push({ x, i }); for (let j = i; j < i + len; j++) q[j] = gone; }
     return hit.sort((a, b) => a.i - b.i).map((h) => h.x);
+  }
+
+  // Che tên các nơi trước khi dò ý: "An" trong "Hoi An" không phải "ăn"
+  const gone = { n: "#", a: "#", plain: false, loose: false, raw: "" };
+  let spots = null;
+  function hidePlaces(q) {
+    spots ||= VN_PLACES.flatMap((p) => [p.name, ...p.alias]).map((n) => ({ n, k: words(n).map((w) => w.n) })).map((x) => ({ ...x, mark: VN_PLACES.some((p) => VNEngine.norm(p.name) === x.k.join(" ")) ? gone : { ...gone, n: "@" } })).sort((a, b) => b.k.length - a.k.length);
+    for (const { n, k, mark } of spots) for (let i; (i = k.length > 1 ? q.findIndex((_, i) => k.every((x, j) => q[i + j]?.n === x)) : at(q, n)) >= 0;) for (let j = 0; j < k.length; j++) q[i + j] = mark; // "@": tên gọi khác hoặc điểm chưa có dữ liệu riêng, như Sơn Đoòng
+    return q;
   }
 
   /* ---------- người dùng hỏi gì ---------- */
@@ -64,16 +75,16 @@ const VNKnow = (() => {
     gifts: ["mua gì", "mua quà", "làm quà", "!quà", "quà gì", "mang gì về", "mang về", "souvenir", "souvenirs", "gift", "gifts", "buy"],
     pack: ["mang gì", "chuẩn bị", "mang theo", "đồ đạc", "pack", "bring"],
     note: ["lưu ý", "chú ý", "cẩn thận", "cần biết", "kinh nghiệm", "an toàn", "mẹo", "tips", "careful", "safe", "safety", "watch out"],
-    season: ["mùa nào", "mùa", "tháng mấy", "tháng nào", "thời tiết", "weather", "season", "month"],
+    season: ["mùa nào", "mùa", "tháng mấy", "tháng nào", "thời tiết", "!mưa", "có mưa", "hay mưa", "mưa không", "mưa nhiều", "nắng", "lạnh", "nóng", "!bão", "ngập", "weather", "season", "month", "rain", "rainy", "cold", "hot", "storm"],
     compare: ["so sánh", "so với", "hay", "hơn", "khác nhau", "khác gì", "chọn", "or", "vs", "versus", "compare", "better", "difference"],
     price: ["!giá", "giá vé", "giá bao nhiêu", "giá cả", "giá sao", "mấy tiền", "bao nhiêu tiền", "!vé", "vé vào", "vé tham quan", "tốn", "đắt", "rẻ", "how much", "price", "prices", "cost", "costs", "ticket", "tickets", "fee", "cheap", "expensive"],
     when: ["mấy giờ", "giờ nào", "lúc nào", "khi nào", "buổi nào", "sáng hay chiều", "thời điểm", "what time", "when", "best time"],
     hours: ["mở cửa", "đóng cửa", "opening hours", "open", "close"],
     far: ["bao xa", "cách nhau", "cách bao nhiêu", "bao nhiêu km", "how far", "distance"],
     around: ["đi lại", "thuê xe", "di chuyển trong", "di chuyển ở", "đi quanh", "get around", "getting around", "rent"],
-    there: ["di chuyển", "đi bằng gì", "máy bay", "xe", "tàu", "đường", "bao xa", "get there", "flight", "bus", "train", "far"],
+    there: ["di chuyển", "đi bằng gì", "máy bay", "xe", "tàu", "đường", "bao xa", "get there", "how do i get", "how to get", "how far", "flight", "bus", "train", "far"],
     food: ["ăn", "món", "đặc sản", "ẩm thực", "quán", "eat", "food", "foods", "dish", "dishes"],
-    sights: ["chơi", "đi đâu", "điểm", "tham quan", "xem", "see", "do", "visit", "sights"],
+    sights: ["chơi", "đi đâu", "điểm", "tham quan", "xem", "to see", "can i see", "to do", "things to do", "visit", "sights"],
     intro: ["giới thiệu", "có gì hay", "có gì đặc biệt", "nổi tiếng", "kể về", "tell me about", "famous", "special"],
     where: ["ở đâu", "chỗ nào", "đường đến", "where"],
     what: ["là gì", "thế nào", "ra sao", "có gì", "có đẹp", "có ngon", "đáng", "nên đi", "nên thử", "what is", "like", "worth"],
@@ -85,23 +96,27 @@ const VNKnow = (() => {
     const s = new Set(Object.keys(ASK).filter((k) => has(q, ASK[k])));
     if (!s.has("price") && has(q, ["bao nhiêu"]) && !has(q, COUNT)) s.add("price");
     if (s.has("gifts")) { s.delete("pack"); s.delete("food"); }
+    if (s.has("food") && !has(q, ["mùa", "tháng mấy", "tháng nào", "thời tiết", "weather", "season"])) s.delete("season"); // "món nóng" không phải hỏi thời tiết
     return s;
   }
   // Chữ đệm, không nói lên điều đang tìm
-  const STOP = "mua tháng cho mình tôi bạn nhé với của này không được muốn thế nào như nên chơi bao nhiêu giá mấy giờ lúc các những một hai đâu vào đóng cổng mất tiền phí tốn đẹp ngon khác vậy sao rồi thì còn nhỉ bây hiện hỏi hết đắt khoảng tầm hợp nhất kia đây đấy xem ngắm nơi điểm thích chưa gần biết cần hay hơn loại kiểu chỗ mùa người quán gọi thử and for what how with you can should much does cost price ticket tickets entrance time best there worth open are get where when which good nice place places that this some any the near free see visit".split(" ").flatMap(words);
-  const gist = (q) => q.filter((w) => w.n.length > 2 && !STOP.some((y) => same(w, y))), same = (w, y) => y.a === w.a || w.plain && y.n === w.n;
+  const STOP = "mua tháng cho mình tôi bạn nhé với của này không được muốn thế nào như nên chơi bao nhiêu giá mấy giờ lúc các những một hai đâu vào đóng cổng mất tiền phí tốn đẹp ngon khác vậy sao rồi thì còn nhỉ bây hiện hỏi hết đắt khoảng tầm hợp nhất kia đây đấy xem ngắm nơi điểm thích chưa gần biết cần hay hơn loại kiểu chỗ mùa người quán gọi thử ừm chút vậy nữa luôn cùng bữa sáng trưa chiều tối đêm ngày buổi đầu đi gì có là ở trong tới đến từ ra về cả tất thứ vài hãy giúp chỉ cứ sẽ đang đã nếu mà bè gia đình nhóm nổi tiếng rẻ and for what how with you can should much does cost price ticket tickets entrance time best there worth open are get where when which good nice place places that this some any the near free see visit need any there here must try local eat food have has had does about want would could tell show give please people who then than your our mine they them was were will shall may might just also very really most more".split(" ").flatMap(words);
+  const gist = (q) => q.filter((w) => w.n.length > 2 && !STOP.some((y) => y.a === w.a || w.plain && y.n === w.n)), same = (w, y) => y.a === w.a || w.loose && y.n === w.n;
+  // Những chữ còn lại sau khi bỏ chữ đệm và mọi cụm từ app hiểu được: còn chữ nào thì app chưa chắc hiểu đúng câu hỏi
+  const KNOWN = () => [...Object.values(ASK), ...Object.values(KINDS).map((k) => k[1]), COUNT, ONE, OTHER, ON, ...NTH].flat();
+  function unknown(q) { const rest = [...q]; for (const p of KNOWN()) { const i = at(q, p); if (i >= 0) for (let j = 0; j < phrase(p).w.length; j++) rest[i + j] = gone; } return gist(rest); }
   const OWN = ["food", "sights", "gifts", "note", "pack", "season", "around", "there", "intro"]; // hỏi chung cả nơi, không phải về một mục
   const LEAD = ["price", "when", "where", "what", "free", "hours"];
   // Gộp câu đang hỏi với chủ đề gần nhất: trả về các mục đang nói tới và ý hỏi
   function resolve(place, text, st) {
-    const q = words(text), want = asks(q), named = mentions(place, q), kinds = Object.keys(KINDS).filter((k) => has(q, KINDS[k][1])); let keys = named, lost = false;
+    const q = words(text), named = mentions(place, q), want = asks(hidePlaces(q)), kinds = Object.keys(KINDS).filter((k) => has(q, KINDS[k][1])); let keys = named, lost = false;
     const nth = has(q, UNIT) ? NTH.findIndex((p) => has(q, p)) : -1, on = has(q, ON), other = has(q, OTHER), one = has(q, ONE);
     if (!named.length) {
       if (nth >= 0) { keys = st.listed.slice(nth, nth + 1); lost = !keys.length; }
       else if (other) { keys = st.focus[1] ? [st.focus[1]] : []; lost = !keys.length; }
       else if (want.has("compare") && has(q, ["so sánh", "compare", "nên chọn", "better"])) keys = st.focus.slice(0, 2);
       else if (one) { keys = st.focus.slice(0, 1); lost = !keys.length && !st.listed.length; }
-      else if (!kinds.length && !OWN.some((k) => want.has(k)) && LEAD.some((k) => want.has(k)) && !gist(q).length && !has(q, ["chỗ nào", "nơi nào", "điểm nào"])) keys = st.focus.filter((x) => !x.food || !want.has("when") && !want.has("hours")).slice(0, 1);
+      else if (!kinds.length && !OWN.some((k) => want.has(k)) && LEAD.some((k) => want.has(k)) && !gist(q).length && !q.some((w) => w === gone || w.n === "@") && !has(q, ["chỗ nào", "nơi nào", "điểm nào"])) keys = st.focus.filter((x) => !x.food || !want.has("when") && !want.has("hours")).slice(0, 1);
     } else if (named.length === 1 && want.has("compare") && has(q, ["so với", "so sánh", "hơn", "compare", "better", "vs"])) { const o = st.focus.find((x) => x !== named[0]); if (o) keys = [named[0], o]; }
     const clear = [...want].some((k) => LEAD.includes(k) || k === "compare" || k === "far");
     if (keys.length && !clear && on && st.want) for (const k of st.want) want.add(k); // "còn Bản Cát Cát thì sao" sau khi hỏi giá: vẫn là hỏi giá
@@ -125,28 +140,29 @@ const VNKnow = (() => {
   }
 
   /* ---------- diễn đạt ---------- */
-  const money = (n) => n.toLocaleString("vi-VN") + "đ", hostOf = (url) => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return ""; } };
+  const money = (n, en) => en ? "₫" + n.toLocaleString("en-US") : n.toLocaleString("vi-VN") + "đ", hostOf = (url) => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return ""; } };
   // Luôn nói rõ giá từ đâu: đã tra ở nguồn nào, hay chỉ là ước tính
   function priceText(x, en) {
     const p = info(x)?.price, L = (vi, e) => en ? e : vi, host = p && hostOf(p.url); if (!p) return L("chưa có giá", "no price yet");
     if (p.free) return host ? L(`miễn phí (đã tra ở ${host})`, `free (checked at ${host})`) : L("miễn phí (chưa tra nguồn)", "free (not checked at a source)");
     if (p.lo == null) return L("có phí, chưa rõ mức", "there is a fee, amount unknown");
-    const v = p.lo === 0 ? L(`miễn phí đến ${money(p.hi)}`, `free to ${money(p.hi)}`) : p.lo === p.hi ? money(p.lo) : `${money(p.lo).slice(0, -1)}–${money(p.hi)}`;
+    const v = p.lo === 0 ? L(`miễn phí đến ${money(p.hi)}`, `free to ${money(p.hi, 1)}`) : p.lo === p.hi ? money(p.lo, en) : en ? `${money(p.lo, 1)}–${money(p.hi, 1)}` : `${money(p.lo).slice(0, -1)}–${money(p.hi)}`;
     return host ? L(`${v} (giá đã tra ở ${host})`, `${v} (checked at ${host})`) : L(`khoảng ${v} (ước tính)`, `about ${v} (estimate)`);
   }
   // Câu trong mô tả nói giá tính theo gì ("Giá mỗi xiên", "giá cho cáp treo khứ hồi"): thiếu câu này thì con số dễ bị hiểu sai
-  const basis = (x) => String(info(x)?.desc || "").split(/(?<=[.!?])\s+/).find((t) => /(^|[\s,])(giá|vé|phí|tính riêng|thuê cả)(?=[\s,.])/i.test(t)) || "";
+  const basis = (x) => String(info(x)?.desc || "").split(/(?<=[.!?])\s+/).find((t) => /(^|[\s,])(giá|vé|phí|tính riêng|thuê cả|prices?|tickets?|fees?|per)(?=[\s,.])/i.test(t)) || "";
   const first = (s, n = 110) => { const t = String(s || "").split(/(?<=[.!?])\s+/)[0]; return t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : t; };
   const dot = (s) => s && !/[.!?…]$/.test(s) ? s + "." : s, low1 = (s) => s && s[0].toLowerCase() + s.slice(1);
   const kindName = (x, en) => x.food ? en ? "food" : "món ăn" : KINDS[typeOf(x)]?.[0][en ? 1 : 0] || "";
-  const viNote = (s, en) => en ? `Note in Vietnamese: “${s.replace(/\.$/, "")}”` : s;
+  const viNote = (s, en, d) => en && d?.lang !== "en" ? `Note in Vietnamese: “${s.replace(/\.$/, "")}”` : s;
+  const q2 = (d) => d.lang === "en" ? low1(d.when.replace(/\.$/, "")) : `“${d.when}”`; // ghi chú chưa dịch thì để trong ngoặc kép
   function tell(x, en) {
     const d = info(x), L = (vi, e) => en ? e : vi, kind = kindName(x, en);
     if (!d) return L(`${x.name} có trong danh sách ${x.food ? "món nên thử" : "điểm chơi"} nhưng mình chưa có mô tả và giá.`, `${x.name} is on the list, but I don't have a description or price yet.`);
-    return [en ? `${x.name}${kind ? ` (${kind})` : ""}.` : "", d.desc ? en ? dot(viNote(d.desc, en)) : `${x.name}: ${dot(d.desc)}` : en ? "" : `${x.name}${kind ? ` (${kind})` : ""}.`, `${L("Giá", "Price")}: ${priceText(x, en)}.`, d.when ? L(`Nên đi: ${low1(dot(d.when))}`, `Best time: “${d.when}”.`) : ""].filter(Boolean).join(" ");
+    return [en ? `${x.name}${kind ? ` (${kind})` : ""}.` : "", d.desc ? en ? dot(viNote(d.desc, en, d)) : `${x.name}: ${dot(d.desc)}` : en ? "" : `${x.name}${kind ? ` (${kind})` : ""}.`, `${L("Giá", "Price")}: ${priceText(x, en)}.`, d.when ? L(`Nên đi: ${low1(dot(d.when))}`, `Best time: ${q2(d)}.`) : ""].filter(Boolean).join(" ");
   }
   function rows(list, en, max = 5) {
-    const line = (x) => { const d = info(x), b = basis(x), more = !en && b && d.price.lo != null && !d.price.free && !dot(first(d.desc)).includes(b) ? " " + dot(b) : ""; return `• ${x.name}${d?.desc && !en ? `: ${dot(first(d.desc))}` : en && kindName(x, en) ? ` (${kindName(x, en)}).` : d ? "." : ""}${d ? ` ${en ? "Price" : "Giá"}: ${priceText(x, en)}.${more}` : ""}`; };
+    const line = (x) => { const d = info(x), b = basis(x), more = (!en || d.lang === "en") && b && d.price.lo != null && !d.price.free && !dot(first(d.desc)).includes(b) ? " " + dot(b) : ""; return `• ${x.name}${d?.desc && (!en || d.lang === "en") ? `: ${dot(first(d.desc))}` : en && kindName(x, en) ? ` (${kindName(x, en)}).` : d ? "." : ""}${d ? ` ${en ? "Price" : "Giá"}: ${priceText(x, en)}.${more}` : ""}`; };
     return list.slice(0, max).map(line).join("\n") + (list.length > max ? "\n" + (en ? `${list.length - max} more under Explore: ` : `Còn ${list.length - max} mục nữa: `) + list.slice(max).map((x) => x.name).join(", ") + "." : "");
   }
   function versus([a, b], en) {
@@ -169,21 +185,24 @@ const VNKnow = (() => {
       if (keys.length > 1) return lead(want.has("compare") ? versus(keys, en) : want.has("price") || want.has("free") ? "\n" + keys.map((x) => `• ${x.name}: ${priceText(x, en)}.`).join("\n") : "\n" + keys.slice(0, 4).map((x) => "• " + tell(x, en)).join("\n"));
       const x = keys[0], d = info(x), out = [];
       if (want.has("hours")) out.push(L(`Mình chưa có giờ mở cửa đã kiểm tra của ${x.name}, bạn xem lại ở trang chính thức trước khi đi.`, `I don't have checked opening hours for ${x.name}. Please look at its official page before you go.`));
-      if (want.has("price") || want.has("free")) out.push(`${x.name}: ${priceText(x, en)}.` + (basis(x) && d.price.lo != null && !d.price.free ? " " + dot(viNote(basis(x), en)) : "") + (d?.price?.url ? " " + L("Giá có thể đổi, bạn xem lại trước khi đi.", "Prices change, so check before you go.") : ""));
-      if (want.has("when") || want.has("hours") || want.has("season")) { if (d?.when) out.push(L(`Nên đi ${x.short}: ${low1(dot(d.when))}`, `Best time for ${x.short}: “${d.when}”.`)); else if (want.has("when") && !want.has("hours")) out.push(L(`Mình chưa có ghi chú về giờ đẹp của ${x.name}.`, `I don't have a note on the best time for ${x.name}.`)); if (want.has("season") && o.season) out.push(o.season()); }
+      if (want.has("price") || want.has("free")) out.push(`${x.name}: ${priceText(x, en)}.` + (basis(x) && d.price.lo != null && !d.price.free ? " " + dot(viNote(basis(x), en, d)) : "") + (d?.price?.url ? " " + L("Giá có thể đổi, bạn xem lại trước khi đi.", "Prices change, so check before you go.") : ""));
+      if (want.has("when") || want.has("hours") || want.has("season")) { if (d?.when) out.push(L(`Nên đi ${x.short}: ${low1(dot(d.when))}`, `Best time for ${x.short}: ${q2(d)}.`)); else if (want.has("when") && !want.has("hours")) out.push(L(`Mình chưa có ghi chú về giờ đẹp của ${x.name}.`, `I don't have a note on the best time for ${x.name}.`)); if (want.has("season") && o.season) out.push(o.season(text)); }
       if (!out.length) { out.push(tell(x, en)); if (want.has("where")) out.push(L(...TRY_MAP)); }
       return lead(out.join(" "));
     }
-    if (want.has("gifts")) { if (P.gifts) return lead(L(`Mang về làm quà: ${low1(dot(P.gifts))} Nhớ hỏi giá trước khi mua.`, `Souvenirs from ${place.name}: “${P.gifts}”. Ask the price before you buy.`)); return lead(L(`Mình chưa có gợi ý quà riêng ở ${place.name}. Món ở đây có ${place.foods.join(", ")}.`, `I don't have souvenir notes for ${place.name} yet. Local food: ${place.foods.join(", ")}.`)); }
+    if (want.has("gifts")) { if (P.gifts) return lead(L(`Mang về làm quà: ${low1(dot(P.gifts))} Nhớ hỏi giá trước khi mua.`, `Souvenirs from ${place.name}: ${P.lang === "en" ? P.gifts.replace(/\.$/, "") : `“${P.gifts}”`}. Ask the price before you buy.`)); return lead(L(`Mình chưa có gợi ý quà riêng ở ${place.name}. Món ở đây có ${place.foods.join(", ")}.`, `I don't have souvenir notes for ${place.name} yet. Local food: ${place.foods.join(", ")}.`)); }
     if (want.has("pack")) return o.pack ? lead(o.pack()) : "";
-    if (want.has("note")) return lead([P.note && (en ? dot(viNote(P.note, en)) : dot(P.note)), ...(en ? [] : VN_GUIDES[place.guide].tips.slice(0, P.note ? 1 : 3))].filter(Boolean).join(" ") || (o.pack ? o.pack() : ""));
+    if (want.has("note")) return lead([P.note && (en ? dot(viNote(P.note, en, P)) : dot(P.note)), ...(en ? [] : VN_GUIDES[place.guide].tips.slice(0, P.note ? 1 : 3))].filter(Boolean).join(" ") || (o.pack ? o.pack() : ""));
     if (has(q, ["khách sạn", "homestay", "chỗ ở", "nhà nghỉ", "resort", "hotel", "hotels", "hostel"])) return lead(L(`mình chưa có danh sách phòng đã kiểm chứng ở ${place.name}. Mở Khám phá → Khách sạn để xem giá mới nhất; mức dự trù nằm ở Kế hoạch.`, `I don't have a verified room list for ${place.name}. Open Explore → Hotels for current prices; the estimate is under Plan.`));
     // Tìm theo điều được nhắc trong mô tả: "chỗ nào ngắm hoàng hôn"
-    const ask = gist(q), vague = !LEAD.concat(OWN).some((k) => want.has(k)), near = ask.length ? all.filter((x) => { const d = info(x), own = d && words([x.name, d.desc, d.when].join(" ")), n = d ? ask.filter((w) => own.some((y) => same(w, y))).length : 0; return n === ask.length && (n > 1 ? ask.some((w, i) => i && own.some((y, j) => j && same(w, y) && same(ask[i - 1], own[j - 1]))) : !vague); }) : [];
+    const ask = unknown(q), vague = !LEAD.concat(OWN).some((k) => want.has(k)), near = ask.length ? all.filter((x) => { const d = info(x), own = d && words([x.name, d.desc, d.when].join(" ")), n = d ? ask.filter((w) => own.some((y) => same(w, y))).length : 0; return n === ask.length && (n > 1 ? ask.some((w, i) => i && own.some((y, j) => j && same(w, y) && same(ask[i - 1], own[j - 1]))) : !vague); }) : [];
     if (near.length && !kinds.length && (vague || ["sights", "food", "where", "when", "what", "free"].some((k) => want.has(k)) && !want.has("there") && !want.has("around"))) return lead(L("theo ghi chú của mình thì có:\n", "from my notes:\n") + near.slice(0, 5).map((x) => "• " + tell(x, en)).join("\n"));
     // Hỏi về một nhóm mục: món ăn, loại điểm (biển, chùa…), miễn phí, giá, giờ
     const food = want.has("food"), season = want.has("season") || want.has("when") && !food && !kinds.length && !has(q, ["mấy giờ", "giờ nào", "lúc nào", "buổi nào", "what time"]);
-    if (season) return o.season ? lead(o.season()) : "";
+    if (season) return o.season ? lead(o.season(text)) : "";
+    // Còn chữ chưa hiểu ("ăn chay", "xe lăn"): nói chưa có dữ liệu, không đưa danh sách chung chung
+    const none = () => { const what = ask.slice(0, 4).map((w) => w.raw).join(" "); return lead(L(`mình chưa có dữ liệu về “${what}” ở ${place.name} nên không dám đoán. Bạn tìm trên bản đồ hoặc hỏi chỗ ở giúp nhé.`, `I don't have data about “${what}” in ${place.name}, so I won't guess. Try a map search or ask where you're staying.`)); };
+    if (ask.length && (food || want.has("sights") )) return none();
     const byPrice = (a, b) => (info(a)?.price?.lo ?? 1e12) - (info(b)?.price?.lo ?? 1e12);
     let list = food ? all.filter((x) => x.food) : all.filter((x) => !x.food);
     if (want.has("free") && !food) {
@@ -197,11 +216,12 @@ const VNKnow = (() => {
       if (kinds.some((k) => !["vuichoi", "checkin"].includes(k))) return lead(L(`danh sách ở ${place.name} chưa có mục nào thuộc loại ${what}. Ở đây có ${place.sights.slice(0, 4).join(", ")}.`, `my ${place.name} list has nothing under ${what}. It does have ${place.sights.slice(0, 4).join(", ")}.`));
     }
     if (food) { if (want.has("price")) list = [...list].sort(byPrice); return lead(L("nên thử:\n", "try these:\n") + rows(list, en) + "\n" + L("Mình chưa có danh sách quán đã kiểm chứng ở đây.", "I don't have a verified list of restaurants here.")); }
-    if (want.has("around") && P.around) return lead(L(dot(P.around), dot(viNote(P.around, en))));
-    if ((want.has("there") || want.has("around")) && o.there) { const s = o.there(); if (s) return lead(s); }
-    if (want.has("price")) { const some = st.listed.length && !ask.length ? st.listed : list.filter((x) => info(x)).sort(byPrice); return lead(some.some((x) => info(x)) ? (ask.length ? L("mình chưa có giá đúng thứ bạn hỏi. Giá đang có:\n", "I don't have that exact price. Prices I have:\n") : L("giá mình đang có:\n", "prices I have:\n")) + some.slice(0, 7).map((x) => `• ${x.name}: ${priceText(x, en)}.`).join("\n") : L(`mình chưa có giá từng điểm ở ${place.name}. Phần ước tính cả chuyến nằm ở mục Kế hoạch.`, `I don't have item prices for ${place.name} yet. The trip estimate is under Plan.`)); }
-    if (want.has("when")) { const t = list.filter((x) => info(x)?.when); if (t.length) return lead(L("giờ hợp để ghé:\n", "good times to go (notes in Vietnamese):\n") + t.slice(0, 6).map((x) => `• ${x.name}: ${low1(dot(info(x).when))}`).join("\n")); return o.season ? lead(o.season()) : ""; }
-    if (want.has("intro") && P.intro) return lead(en ? `${place.name}: ${dot(viNote(P.intro, en))} Sights: ${place.sights.slice(0, 4).join(", ")}.` : `${dot(P.intro)} Nổi bật có ${place.sights.slice(0, 4).join(", ")}.`);
+    if (o.there && (want.has("far") || want.has("there") && VNEngine.parse(text).fromPlace)) { const s = o.there(text); if (s) return lead(s); }
+    if (want.has("around") && P.around) return lead(L(dot(P.around), dot(viNote(P.around, en, P))));
+    if ((want.has("there") || want.has("around")) && o.there) { const s = o.there(text); if (s) return lead(s); }
+    if (want.has("price")) { const some = st.listed.length && !ask.length ? st.listed : list.filter((x) => info(x)).sort(byPrice); return lead(some.some((x) => info(x)) ? (ask.length || q.some((w) => w.n === "@") ? L("mình chưa có giá đúng thứ bạn hỏi. Giá đang có:\n", "I don't have that exact price. Prices I have:\n") : L("giá mình đang có:\n", "prices I have:\n")) + some.slice(0, 7).map((x) => `• ${x.name}: ${priceText(x, en)}.`).join("\n") : L(`mình chưa có giá từng điểm ở ${place.name}. Phần ước tính cả chuyến nằm ở mục Kế hoạch.`, `I don't have item prices for ${place.name} yet. The trip estimate is under Plan.`)); }
+    if (want.has("when")) { const t = list.filter((x) => info(x)?.when); if (t.length) return lead(L("giờ hợp để ghé:\n", "good times to go:\n") + t.slice(0, 6).map((x) => `• ${x.name}: ${en ? q2(info(x)) + "." : low1(dot(info(x).when))}`).join("\n")); return o.season ? lead(o.season(text)) : ""; }
+    if (want.has("intro") && P.intro) return lead(en ? `${place.name}: ${dot(viNote(P.intro, en, P))} Sights: ${place.sights.slice(0, 4).join(", ")}.` : `${dot(P.intro)} Nổi bật có ${place.sights.slice(0, 4).join(", ")}.`);
     if (want.has("sights") || want.has("intro")) return lead(L(`${place.name} có:\n`, `in ${place.name}:\n`) + rows(list, en) + "\n" + L("Lịch từng ngày nằm ở mục Kế hoạch.", "The day-by-day plan is under Plan."));
     return "";
   }
@@ -260,5 +280,7 @@ const VNKnow = (() => {
     return amounts(reply).filter((n) => !ok.has(n));
   }
   const names = (place) => items(place).map((x) => x.name);
-  return { answer, context, suggest, unverified, mentions: (p, t) => mentions(p, t).map((x) => x.key), topic, names, priceText: (key, en) => priceText({ key }, en) };
+  // Câu này hỏi gì: dùng để quyết định ai trả lời khi nhắc tới nơi khác
+  const about = (place, text) => { const r = resolve(place, text, fresh()); return { want: r.want, keys: r.keys.map((x) => x.key) }; };
+  return { answer, about, context, suggest, unverified, mentions: (p, t) => mentions(p, t).map((x) => x.key), topic, names, priceText: (key, en) => priceText({ key }, en) };
 })();

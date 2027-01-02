@@ -149,7 +149,7 @@ def test_ai_fallback_only_when_rules_fail(app):
     call = app.ai_calls[-1]
     assert call["auth"].startswith("Bearer tok-")              # gửi kèm token đăng nhập
     assert "income" not in call["body"]["context"]             # không gửi thu nhập
-    assert call["body"]["context"]["name"] == "Hùng"
+    assert "name" not in call["body"]["context"]             # hỏi du lịch thì không gửi tên
 
 
 def test_ai_error_falls_back(app):

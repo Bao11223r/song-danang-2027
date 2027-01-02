@@ -20,6 +20,7 @@ def mock(ctx, rows=ROWS, photos=PHOTOS, broken="Hong"):
     """Thay hai tệp dữ liệu và ảnh Commons; ảnh có chữ `broken` trong tên thì lỗi."""
     asked = []
     ctx.route("**/vn-info.js*", lambda r: r.fulfill(content_type="text/javascript", body="const VN_INFO_ROWS=" + json.dumps(rows)) if rows else r.abort())
+    ctx.route("**/vn-info-en.js*", lambda r: r.fulfill(content_type="text/javascript", body="const VN_INFO_EN_ROWS=" + json.dumps("@none|a|b|c|d")))
     ctx.route("**/vn-photos.js*", lambda r: r.fulfill(content_type="text/javascript", body="const VN_PHOTO_FILES=" + json.dumps(FILES) + ",VN_PHOTOS=" + json.dumps(photos)))
     def img(r):
         asked.append(r.request.url)

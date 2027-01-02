@@ -21,7 +21,7 @@ const SongActions = (() => {
     }
     if (k === "depart" || k === "back") {
       if (!ISO.test(v) || !Number.isFinite(Date.parse(v)) || tripDay(Date.parse(v)) !== v || v < vietnamDay.format()) return fail("Ngày này chưa hợp lệ hoặc đã qua.", "That date isn't valid or has passed.");
-      return { say: k === "depart" ? L(`ngày đi ${dateLabel(v)}`, `leaving ${dateLabel(v)}`) : L(`ngày về ${dateLabel(v)}`, `back on ${dateLabel(v)}`), do: () => { const len = p.departDate && p.returnDate ? (Date.parse(p.returnDate) - Date.parse(p.departDate)) / TRIP_DAY : nDays() - 1; if (k === "depart") { p.departDate = v; p.returnDate = shift(v, len); } else { p.returnDate = v; if (!p.departDate || p.departDate > v) p.departDate = shift(v, -len); } } };
+      return { say: k === "depart" ? L(`ngày đi ${dateLabel(v)}`, `leaving ${dateLabel(v)}`) : L(`ngày về ${dateLabel(v)}`, `back on ${dateLabel(v)}`), do: () => { const want = nDays(), had = p.departDate && p.returnDate, len = had ? (Date.parse(p.returnDate) - Date.parse(p.departDate)) / TRIP_DAY : nDays() - 1; if (k === "depart") { p.departDate = v; p.returnDate = shift(v, len); for (let i = 0; i < 4 && !had && (!currentTrip().confirmed || nDays() < want); i++) p.returnDate = shift(p.returnDate, 1); /* đường xa: nới ngày về để vẫn đủ số ngày đã chọn */ } else { p.returnDate = v; if (!p.departDate || p.departDate > v) p.departDate = shift(v, -len); } } };
     }
     if (k === "from") { const o = originId(v); return o ? { say: L(`đi từ ${VN_ORIGINS[o][0]}`, `from ${VN_ORIGINS[o][0]}`), do: () => { p.from = o; const t = VNPlan.target(p); if (t) { p.travel = VNPlan.best(t, o); delete p.carrier; } /* xa quá thì đổi sang bay, gần thì đi xe */ else { p.travel = TRAVEL_OPTIONS[p.travel] ? p.travel : "bus"; if (p.carrier === undefined) p.carrier = null; } } } : fail("Mình chưa có nơi xuất phát này. Bạn chọn thành phố gần nhất nhé.", "I don't have that starting city. Try the nearest big one."); }
     if (k === "travel") { const o = VNPlan.options(SongTrip.place(), p.from).find((x) => x.key === v); return o ? { say: L(`đi bằng ${o.label.replace(/^\S+ /, "").toLowerCase()}`, v === "plane" ? "by plane" : "by road or rail"), do: () => { p.travel = v; } } : fail("Chặng này không có phương tiện đó.", "That option isn't available for this route."); }
@@ -55,13 +55,30 @@ const SongActions = (() => {
   /* ---------- hiểu câu nhắn ---------- */
   const ASK = /(?:^| )(?:bao nhieu|co nen|co duoc|thi sao|the nao|nhu nao|neu|tai sao|vi sao|lam gi|may gio|khi nao|mat bao lau|bao lau|what|how|should|why|when|if)(?: |$)/;
   const GO = /^(?:\w+ ){0,3}?(?:chuyen sang|chuyen qua|doi sang|doi qua|mo|xem|quay lai|quay ve|tro lai|tro ve|ve lai|sang|qua|switch to|open|go back to|back to)(?: lai)? (?:chuyen |trip |the )?(?:di )?/;
+  // "đi ngày 10/3/2027", "ngày 10 tháng 3", "10/3 đến 13/3". Không ghi năm thì lấy lần tới gần nhất
+  function dates(text) {
+    const now = vietnamDay.format(), iso = (d, m, y) => { const two = (x) => String(x).padStart(2, "0"), make = (yy) => `${yy}-${two(m)}-${two(d)}`; if (y) return make(y.length === 2 ? "20" + y : y); const a = make(now.slice(0, 4)); return a >= now ? a : make(+now.slice(0, 4) + 1); };
+    return [...text.matchAll(/(?<![\d\/])(\d{1,2})(?:\s*\/\s*(\d{1,2})(?:\s*\/\s*(\d{4}|\d{2}))?|-(\d{1,2})-(\d{4})|\s+(?:tháng|thang)\s+(\d{1,2})(?:\s*(?:năm|nam|\/)?\s*(\d{4}))?)(?![\d\/]|\s*(?:ngày|ngay|đêm|dem|người|nguoi))/gi)].slice(0, 2).map((m) => iso(m[1], m[2] || m[4] || m[6], m[3] || m[5] || m[7]));
+  }
+  // "khách sạn 600k một đêm" khi đi đông: chưa rõ giá phòng hay giá mỗi người thì hỏi lại, không tự nhân
+  function stayAsk(list, text) {
+    const p = P(), n = " " + E.norm(text) + " ", job = list?.find(([k]) => k === "stay"); if (!job || p.people === 1 || / (moi nguoi|mot nguoi|1 nguoi|per person|each|dau nguoi) |\/ ?(người|nguoi|person)/i.test(n + text)) return false;
+    const many = p.people || 2, rooms = Math.ceil(many / 2), each = Math.round(job[1] * rooms / many / 1000) * 1000;
+    if (/ (phong|room) /.test(n) && p.people) { job[1] = each; return false; }
+    bot(L(`Số tiền này là giá <b>một phòng</b> hay giá <b>mỗi người</b>? Chưa sửa gì cả.`, `Is that <b>per room</b> or <b>per person</b>? Nothing has changed yet.`), [
+      { label: L(`🛏️ Giá phòng (${rooms} phòng cho ${many} người)`, `🛏️ Per room (${rooms} room${rooms > 1 ? "s" : ""} for ${many})`), value: "__do:stay=" + each }, { label: L("👤 Giá mỗi người", "👤 Per person"), value: "__do:stay=" + job[1] }, ...menuChips()]);
+    return true;
+  }
   function parse(raw) {
     const text = String(raw), s = E.norm(text), n = " " + s + " "; if (!s || text.startsWith("__") || text.length > 160) return null;
     const q = E.parse(text), to = q.named[0] && E.byId(q.named[0]);
     // đổi chuyến: "chuyển sang Huế", "mở chuyến Đà Nẵng", "quay lại Sa Pa"
     if (to && GO.test(s)) { const rest = s.replace(GO, ""), names = [E.norm(to.name), E.norm(to.name).replace(/^tp /, ""), ...to.alias.map(E.norm)]; if (names.some((x) => rest === x || rest.startsWith(x + " ") || rest === x.replace(/ /g, ""))) return [["trip", to.id]]; }
     if (!P().onboarded || /\?\s*$/.test(text) || / khong$/.test(s) && !/^khong /.test(s) || ASK.test(s) || / (gop|da chi|da tieu|vua chi|nop|rut|dong quy) /.test(n)) return null;
+    if (to && to.id !== P().trip && !/^(them|cho them|bo|xoa|add|remove|skip) /.test(s)) return null; // đang nói về nơi khác: không sửa chuyến đang mở
     const out = [], vn = Boolean(SongTrip.place()); let m;
+    const day = (vn || P().days && !P().returnDate) && / (di|ve|ngay|khoi hanh|xuat phat|leave|leaving|depart|from|return|back) /.test(n) ? dates(text) : [];
+    if (day.length) return day.length > 1 ? [["depart", day[0]], ["back", day[1]]] : [[/ (ngay ve|ve ngay|tro ve|quay ve|return|back) /.test(n) && !/ (ngay di|di ngay|xuat phat|khoi hanh) /.test(n) ? "back" : "depart", day[0]]];
     if ((m = / (?:doi|sua|chinh|tang|giam|rut|keo dai|thanh|len|con|xuong|di|o|choi|go for|make it|change)(?: \w+){0,3}? (\d{1,2}) ?(?:ngay|n\d?d?|days?) /.exec(n)) && !/ \d{1,2} ngay (nua|truoc|toi|qua|sau) /.test(n)) out.push(["days", m[1]]);
     else if ((m = / (them|bot|keo dai them|rut bot|giam) (\d) ngay /.exec(n))) out.push(["days", nDays() + (/them/.test(m[1]) ? +m[2] : -m[2])]);
     if (q.from && !q.near && (!to || to.id === P().trip) && / (tu|xuat phat|khoi hanh|o|from) /.test(n) && q.from !== P().from) out.push(["from", q.from]);
@@ -86,7 +103,7 @@ const SongActions = (() => {
     const s = String(raw), m = /^__do:([a-z]+)=(.{1,80})$/.exec(s);
     if (m) return run([[m[1], m[2]]]) || (bot(L("Việc này không còn áp dụng được.", "That no longer applies."), menuChips()), true);
     if (s === "__undo_do") { undo(); return true; }
-    const list = parse(s); return list ? run(list) : false;
+    const list = parse(s); return list ? stayAsk(list, s) || run(list) : false;
   }
   return { parse, run, extract, handle, commit, check };
 })();

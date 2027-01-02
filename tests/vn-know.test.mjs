@@ -1,7 +1,7 @@
 /* Trả lời về nơi đang đi khi không có AI, hiểu câu nối tiếp, chọn dữ liệu gửi cho AI. Dữ liệu ở đây là dữ liệu giả, không phải giá thật. */
 import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs"; import vm from "node:vm";
 const load = (info) => {
-  const c = { console, URL }; vm.createContext(c);
+  const c = { console, URL, document: { addEventListener() {}, dispatchEvent() {} } }; vm.createContext(c);
   vm.runInContext(["system.js", "vn-data.js", "vn-load.js", "vn-engine.js", "vn-know.js"].map((f) => fs.readFileSync(new URL("../app/" + f, import.meta.url), "utf8")).join("\n") + ";globalThis.X={VN_PLACES,VN_GUIDES,VNEngine,VNInfo,VNKnow}", c);
   if (info) c.X.VNInfo.parse(info); return c.X;
 };
@@ -87,6 +87,18 @@ test("Dữ liệu thật: mọi nơi trả lời được, ngữ cảnh gọn, g
   assert.match(k.answer(hue, "Đại Nội giá vé bao nhiêu", [], O), /^[^\n]*Đại Nội Huế: /);
   assert.doesNotMatch(k.answer(sp, "chỗ nào ngắm hoàng hôn", [], O), /Fansipan/); // "Hoàng Liên Sơn" không phải hoàng hôn
   assert.match(k.answer(sp, "đồ nướng giá bao nhiêu", [], O), /mỗi xiên/);
+});
+test("Chủ trì thử, tắt AI: không lẫn tên nơi, không lạc đề", () => {
+  const Z = load(fs.readFileSync(new URL("../app/vn-info.js", import.meta.url), "utf8").match(/`\n([\s\S]*)`/)[1]), k = Z.VNKnow, hoian = Z.VNEngine.byId("hoian"), hue = Z.VNEngine.byId("hue"), en = { ...O, en: true };
+  for (const t of ["how do I get from Da Nang airport to Hoi An", "đi từ Huế ra Hội An bao xa", "di tu Hue ra Hoi An bao xa"]) assert.match(k.answer(hoian, t, [], t[0] === "h" ? en : O), /DUONG$/, t);
+  assert.doesNotMatch(k.answer(hoian, "go back to Hoi An", [], en), /Cao lầu/);
+  for (const [t, o, w] of [["ăn chay ở đâu", O, /chưa có dữ liệu về “chay”/], ["any vegetarian food?", en, /don't have data about “vegetarian”/]]) { const a = k.answer(hue, t, [], o); assert.match(a, w, t); assert.doesNotMatch(a, /Sông Hương|Bún bò/); }
+  const pn = Z.VNEngine.byId("phongnha"), h = [{ role: "user", text: "động Thiên Đường thế nào" }, { role: "assistant", text: "Động Thiên Đường" }];
+  assert.match(k.answer(pn, "Sơn Đoòng giá bao nhiêu", h, O), /chưa có giá đúng thứ bạn hỏi/); // không lấy giá của điểm vừa nói
+  assert.equal(k.answer(hue, "do I need a visa", [], en), "");
+  for (const t of ["tháng 11 có mưa không", "thang 11 co mua khong", "Huế có lạnh không?"]) assert.match(k.answer(hue, t, [], O), /MUA$/, t);
+  for (const t of ["ăn gì ngon?", "tối nay ăn gì", "có món gì ngon ở Huế", "chơi ở đâu", "ở đây có gì chơi", "what should I eat?", "what is there to see?"]) assert.match(k.answer(hue, t, [], /^what/.test(t) ? en : O), /Bún bò|Đại Nội/, t);
+  assert.match(k.answer(hue, "how much is Đại Nội", [], en), /₫200,000 \(checked/); assert.match(k.answer(Z.VNEngine.byId("sapa"), "how much is Cát Cát", [], en), /about ₫100,000–₫200,000/);
 });
 test("Phát hiện số tiền AI tự nêu", () => {
   const ctx = { details: ["giá: 700.000–850.000đ"], fund: 2000000 };

@@ -160,3 +160,39 @@ def test_o_ngay_noi_den_va_chua_biet_di_dau(app):
     find(c, "chưa biết đi đâu"); assert c.js("SongVN.result.q.from") == "hanoi" and c.js("SongVN.result.place.months.includes(SongVN.result.q.month)")
     find(c, "tôi ở Đà Nẵng, 2 ngày, 3 triệu"); p.click("[data-tool-open]"); assert p.input_value("[data-set=from]") == "danang" and p.input_value("[data-set=days]") == "2" and p.input_value("[data-set=limit]") == "3000000"
     assert app.errors == []
+
+def test_chu_tri_nhac_noi_khac(app):
+    """N2: nhắc nơi khác khi đang ở Đà Nẵng thì hỏi lại, không tự sửa chuyến; hỏi thông tin thì trả lời đúng nơi."""
+    c = app.new_user("vnkhac1", WORKER); p = c.p; state = "JSON.stringify([P().trip,P().days,P().departDate,computePlan(U()).fund])"; old = c.js(state)
+    for t in ("mình muốn đi Huế 4 ngày", "đi Hội An 2 ngày"):
+        assert "trong ngày" in c.say(t) and c.js(state) == old and len(c.chips()) == 2
+    assert "giữ nguyên" in c.tap("trong ngày") and c.js(state) == old
+    assert "Đại Nội" in c.say("giá vé Đại Nội") and "vbpl.vn" in c.bubbles()[-1]["t"]
+    r = c.say("tháng 11 đi Huế có mưa không"); assert "Huế" in r and "10–12" in r and "tháng 6" not in r.lower()
+    c.say("mình muốn đi Huế 4 ngày"); c.p.locator("#chips button", has_text="Mở chuyến Huế").click(); p.wait_for_timeout(500)
+    assert c.js("[P().trip,currentTrip().nights+1]") == ["hue", 4] and c.js("JSON.stringify(U().tripBox.danang.p.days||null)") == "null"
+    # ở chuyến Huế: nói sang nơi khác cũng không sửa chuyến Huế
+    now = c.js(state); assert "Mở chuyến" in " ".join([c.say("đi Hội An 2 ngày"), *c.chips()]) and c.js(state) == now
+    assert "Sa Pa" in c.say("Sa Pa mùa nào đẹp?") and "Huế" not in c.bubbles()[-1]["t"]
+    assert app.errors == []
+
+def test_chu_tri_ngay_di_va_gia_phong(app):
+    """V4, V5, V6."""
+    c = app.new_user("vnngay1", WORKER); c.say("đi 4 ngày"); c.say("đi ngày 10/3/2027")
+    assert c.js("[P().departDate,currentTrip().nights+1]") == ["2027-03-10", 4]
+    go(c, "Huế"); tab(c, "chat"); c.say("đi 4 ngày"); c.say("đi ngày 10/3/2027"); assert c.js("[P().departDate,currentTrip().nights+1]") == ["2027-03-10", 4]
+    c.say("đi từ 12/3/2027 đến 15/3/2027"); assert c.js("[P().departDate,P().returnDate]") == ["2027-03-12", "2027-03-15"]
+    assert "10–12" in c.say("tháng 11 có mưa không")
+    c.say("nhóm 5 người"); n = c.js("currentTrip().nights"); old = c.js("computePlan(U()).stayTotal")
+    assert "một phòng" in c.say("khách sạn 600k một đêm") and c.js("computePlan(U()).stayTotal") == old
+    c.tap("Giá phòng"); assert c.js("computePlan(U()).stayTotal") == 360000 * n
+    c.say("khách sạn 600k một đêm"); c.tap("mỗi người"); assert c.js("computePlan(U()).stayTotal") == 600000 * n
+    assert app.errors == []
+
+def test_chu_tri_hoi_giua_khao_sat(app):
+    """V7: đang làm quen, AI tắt: trả lời rồi hỏi tiếp."""
+    c = app.new_user("vngiua1", danang=False); go(c, "Đà Lạt"); tab(c, "chat")
+    r = c.say("Đà Lạt có lạnh không?"); assert "chưa thấy tên" not in r and "Đà Lạt" in r and "gọi bạn là gì" in c.bubbles()[-1]["t"] and not c.js("P().name")
+    c.say("An"); assert c.js("P().name") == "An"
+    r = c.say("giá vé Langbiang"); assert "Langbiang" in r and "nói lại tuổi" not in r and "tuổi" in c.bubbles()[-1]["t"]
+    c.say("24"); assert c.js("P().age") == 24 and app.errors == []
