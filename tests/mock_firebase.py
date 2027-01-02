@@ -1,11 +1,12 @@
 """Máy chủ Firebase giả (Auth + Firestore REST) cho bộ kiểm tra: chạy hoàn toàn trong trình duyệt thử, không chạm dữ liệu thật."""
-import json, uuid, re
+import hashlib, json, uuid, re
 from urllib.parse import urlparse, parse_qs, unquote
 USERS={}; DOCS={}; LOG=[]; READS=[]
 H={"access-control-allow-origin":"*","access-control-allow-headers":"*","access-control-allow-methods":"*"}
 ROOT="/v1/projects/song-danang/databases/(default)/documents/"
 def J(route,code,obj): route.fulfill(status=code,content_type="application/json",headers=H,body=json.dumps(obj))
-def doc(path): return {"name":"projects/song-danang/databases/(default)/documents/"+path,"fields":DOCS[path]}
+def stamp(path): return "t"+hashlib.md5(json.dumps(DOCS[path],sort_keys=True).encode()).hexdigest()  # thay cho updateTime: đổi nội dung là đổi dấu
+def doc(path): return {"name":"projects/song-danang/databases/(default)/documents/"+path,"fields":DOCS[path],"updateTime":stamp(path)}
 def handler(route):
     req=route.request; url=req.url
     if req.method=="OPTIONS": return route.fulfill(status=204,headers=H,body="")
@@ -53,6 +54,9 @@ def handler(route):
         if req.method=="PATCH":
             b=json.loads(req.post_data)["fields"]
             if q.get("currentDocument.exists",[""])[0]=="false" and p in DOCS: return J(route,409,{"error":{"status":"ALREADY_EXISTS"}})
+            if q.get("currentDocument.exists",[""])[0]=="true" and p not in DOCS: return J(route,404,{"error":{"status":"NOT_FOUND"}})
+            want=q.get("currentDocument.updateTime",[None])[0]
+            if want and (p not in DOCS or stamp(p)!=want): return J(route,400,{"error":{"status":"FAILED_PRECONDITION"}})
             mask=q.get("updateMask.fieldPaths")
             if mask and p in DOCS: DOCS[p].update({k:b[k] for k in mask})
             else: DOCS[p]=b
