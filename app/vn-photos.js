@@ -1,6 +1,6 @@
 /* Ảnh thật từ Wikimedia Commons, đã xem từng ảnh và đối chiếu tên. Chỉ tải khi cần (vn-load.js).
    VN_PHOTO_FILES: "2 ký tự đầu của md5 tên tệp + tệp|tác giả|giấy phép|bề ngang nếu dưới 1280". VN_PHOTOS: khóa → số thứ tự tệp, kèm "~chú thích" khi ảnh không chụp đúng mục đó
-   mà chụp nơi gần nhất có ảnh (tên nơi trong ảnh) hoặc món cùng loại ("Ảnh minh họa"). Giấy phép: s4 = CC BY-SA 4.0, b4 = CC BY 4.0, 0 = CC0, p = phạm vi công cộng. */
+   mà chụp nơi gần nhất có ảnh (tên nơi trong ảnh) hoặc món cùng loại ("Ảnh minh họa"). Giấy phép: s4 = CC BY-SA 4.0, b4 = CC BY 4.0, 0 = CC0, p = phạm vi công cộng, px = giấy phép Pexels (tệp ghi "--" rồi tới đường dẫn đầy đủ). */
 const VN_PHOTO_FILES = `
 6aHang_Sửng_Sốt_3.jpg|Mike Colvin|b2
 5dĐảo_Ti_Tốp.jpg|NKSTTSSHNVN|s4
@@ -409,6 +409,7 @@ f0Ba_khía_muối.jpg|Baoothersks|s4|1161
 f8The_Museum_of_Dien_Bien_Phu_Victory_(front,_2022).jpg|Ioe2015|s4
 64Tranh_Ông_Tơ_-_Bà_Nguyệt_dân_gian_Đông_Hồ.jpg|Làng tranh Đông Hồ|p|1062
 b6Ba_Be_Lake_-_Puong_cave.JPG|Ba Be National Park|s3
+--https://images.pexels.com/photos/37443359/pexels-photo-37443359.jpeg|Bảo Cá|px
 `.trim().split("\n");
 const VN_PHOTOS = {
   "halong": 1, "halong-s0": 191, "halong-s1": 0, "halong-s2": 1, "halong-s3": 2, "halong-s4": "192~Vịnh Hạ Long", "halong-s5": 3, "halong-s6": 193, "halong-f0": 297, "halong-f1": "298~Ảnh minh họa", "halong-f2": "299~Ảnh minh họa",
@@ -437,7 +438,7 @@ const VN_PHOTOS = {
   "tamdao": 235, "tamdao-s0": "235~Thị trấn Tam Đảo", "tamdao-s1": "81~Thác Bạc, Tây Thiên", "tamdao-s2": "236~Thị trấn Tam Đảo", "tamdao-s3": "237~Dãy Tam Đảo", "tamdao-s4": "238~Khu du lịch Tam Đảo", "tamdao-f0": "341~Ảnh minh họa", "tamdao-f2": 331,
   "maichau": 82, "maichau-s0": 82, "maichau-s1": "82~Bản Lác", "maichau-s2": "82~Bản Lác", "maichau-s3": "239~Nhà sàn Mai Châu", "maichau-s4": 240, "maichau-s5": 241, "maichau-f0": "342~Ảnh minh họa", "maichau-f1": 331, "maichau-f2": 343, "maichau-f3": "334~Ảnh minh họa",
   "dienbien": 84, "dienbien-s0": 83, "dienbien-s1": 404, "dienbien-s2": 242, "dienbien-s3": 243, "dienbien-s4": 84, "dienbien-s5": "84~Đèo Pha Đin", "dienbien-f0": "335~Ảnh minh họa", "dienbien-f1": 334, "dienbien-f2": "336~Ảnh minh họa",
-  "dalat": 87, "dalat-s0": 85, "dalat-s1": "244~Khu điêu khắc đất sét Đà Lạt", "dalat-s2": 86, "dalat-s3": 87, "dalat-s4": 88, "dalat-s5": 89, "dalat-s6": 90, "dalat-f0": "344~Ảnh minh họa", "dalat-f1": "345~Ảnh minh họa", "dalat-f2": "319~Ảnh minh họa", "dalat-f3": "346~Ảnh minh họa",
+  "dalat": 87, "dalat-s0": 85, "dalat-s1": 407, "dalat-s2": 86, "dalat-s3": 87, "dalat-s4": 88, "dalat-s5": 89, "dalat-s6": 90, "dalat-f0": "344~Ảnh minh họa", "dalat-f1": "345~Ảnh minh họa", "dalat-f2": "319~Ảnh minh họa", "dalat-f3": "346~Ảnh minh họa",
   "mangden": 91, "mangden-s0": 91, "mangden-s1": "91~Hồ Đắk Ke", "mangden-s2": 245, "mangden-s3": "91~Hồ Đắk Ke", "mangden-s4": "246~Làng Kon Pring, Măng Đen", "mangden-s5": 92, "mangden-f0": "342~Ảnh minh họa", "mangden-f2": 347, "mangden-f3": "348~Ảnh minh họa",
   "buonmathuot": 93, "buonmathuot-s0": 93, "buonmathuot-s1": "97~Bảo tàng Đắk Lắk", "buonmathuot-s2": 94, "buonmathuot-s3": 95, "buonmathuot-s4": 96, "buonmathuot-s5": 97, "buonmathuot-f0": 349, "buonmathuot-f1": "350~Ảnh minh họa", "buonmathuot-f2": "342~Ảnh minh họa", "buonmathuot-f3": "351~Ảnh minh họa",
   "pleiku": 98, "pleiku-s0": 98, "pleiku-s1": "98~Biển Hồ", "pleiku-s2": 99, "pleiku-s3": "98~Biển Hồ", "pleiku-s4": "98~Biển Hồ", "pleiku-s5": 247, "pleiku-f0": 352, "pleiku-f3": "342~Ảnh minh họa",
