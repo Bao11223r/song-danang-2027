@@ -28,7 +28,8 @@ async function prepareOfflineShell() {
     }
   }
   const cache = await caches.open(CACHE);
-  await cache.addAll([...assets].map(url => new Request(url, { cache: "reload" })));
+  // no-cache: hỏi lại máy chủ nhưng tệp trang vừa tải thì chỉ nhận 304, không tải toàn bộ giao diện lần thứ hai
+  await cache.addAll([...assets].map(url => new Request(url, { cache: "no-cache" })));
   await Promise.all(pages.map(({url, response}) => cache.put(url.href, response)));
 }
 
@@ -66,9 +67,38 @@ async function loadFromNetwork(request, cache, key, revalidate) {
   }
 }
 
+/* Ảnh nơi đến (Wikimedia) đã xem: giữ lại để xem khi mất mạng, không quá PHOTO_LIMIT ảnh, cũ nhất bỏ trước.
+   Tách khỏi CACHE nên lên bản mới không mất. Tải kiểu cors vì ảnh không đọc được (opaque) bị trình duyệt tính dung lượng rất lớn. */
+const PHOTOS = "song-photos-1", PHOTO_LIMIT = 200;
+const isPhoto = url => url.origin === "https://upload.wikimedia.org" && url.pathname.startsWith("/wikipedia/");
+const photoFile = url => url.replace(/\/\d+px-[^/]*$/, "/"); // cùng một ảnh, khác cỡ
+let trimming = Promise.resolve();
+const trimPhotos = cache => trimming = trimming.then(async () => {
+  const keys = await cache.keys();
+  await Promise.all(keys.slice(0, Math.max(0, keys.length - PHOTO_LIMIT)).map(key => cache.delete(key)));
+}).catch(() => {});
+async function loadPhoto(event) {
+  const {request} = event, cache = await caches.open(PHOTOS).catch(() => null);
+  const hit = await cache?.match(request.url);
+  if (hit) return hit;
+  try {
+    const response = await fetch(request.url, { mode:"cors", credentials:"omit", referrerPolicy:"no-referrer" });
+    if (response.ok && cache) {
+      const copy = response.clone();
+      event.waitUntil(cache.put(request.url, copy).then(() => trimPhotos(cache)).catch(() => {}));
+    }
+    return response;
+  } catch {
+    // Mất mạng: cỡ khác của đúng ảnh này vẫn hơn là ô trống
+    const file = photoFile(request.url), other = /\/\d+px-/.test(request.url) && (await cache?.keys())?.find(key => photoFile(key.url) === file);
+    return (other && await cache.match(other)) || fetch(request).catch(() => Response.error());
+  }
+}
+
 self.addEventListener("fetch", event => {
   const request = event.request;
   const url = new URL(request.url);
+  if (request.method === "GET" && request.destination === "image" && isPhoto(url)) return event.respondWith(loadPhoto(event));
   if (request.method !== "GET" || url.origin !== scope.origin || request.headers.has("range")) return;
   const entry = request.mode === "navigate" ? entries.get(url.pathname) : null;
   const appAsset = asset.test(url.pathname) && (
