@@ -270,6 +270,7 @@ test("Tra giá: thiếu khóa, sai mã, AI bịa số, và trả lời đúng", 
     const [x, code] = await findPrice(env, "u", q); assert.equal(code, 200); assert.equal(x.lo, 100000); assert.equal(sent[1].headers.Authorization, "Bearer k");
     said = '{"i":1,"lo":80000,"hi":80000,"quote":"Giá vé Hang Múa: 80.000 đồng"}'; assert.equal((await findPrice(env, "u", q))[0].none, true);
     assert.equal(checkPrice({ i: "1", lo: "100.000", hi: "100.000đ", quote: "Giá vé Hang Múa: 100.000 đồng/người lớn, trẻ em 50.000 đồng" }, PAGES, "Hang Múa").lo, 100000);
+    for (const t of ["Giá vé Hang Múa chỉ còn 100.000 đồng", "Combo vé Hang Múa 100.000 đồng", "Ưu đãi vé Hang Múa 100.000 đồng"]) assert.equal(checkPrice({ i: 1, lo: 100000, hi: 100000, quote: t }, [{ ...PAGES[0], content: t }], "Hang Múa"), null, t);
     assert.equal(readPick({ response: { i: 1 } }).i, 1); assert.equal(readPick({ response: 'Đây: {"i":2}' }).i, 2); assert.equal(readPick({ response: "hỏng" }), null); // Workers AI hay trả sẵn đối tượng
     said = "không phải json"; assert.equal((await findPrice(env, "u", q))[0].none, true); assert.equal((await findPrice(env, "u", q))[1], 429);
   } finally { globalThis.fetch = real; }

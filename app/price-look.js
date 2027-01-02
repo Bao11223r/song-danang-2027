@@ -18,8 +18,8 @@ const SongPrice = (() => {
     const job = SongAI.price({ key, name, place: p.name, kind: m[2] === "f" ? "food" : "ticket" }).then((x) => { return good(x) ? x : { none: true, why: x?.why }; }, (e) => { if (e.message === "no-search") off = true; return { error: e.message }; }).finally(() => busy.delete(key));
     busy.set(key, job); return job;
   }
-  // Hai trang trở lên cùng ghi thì dùng. Chỉ một trang thì số đó phải không lệch quá hai lần so với ước tính trong app, để một trang ghi sai không làm hỏng quỹ
-  function trust(key, x) { const old = VNInfo.item(key)?.price; return good(x) && (x.agree > 1 || !old || old.lo == null || x.lo <= old.hi * 2 && x.hi >= old.lo / 2); }
+  // Gần ước tính trong app (không lệch quá hai lần) thì dùng. Lệch hơn thì phải từ ba trang trở lên cùng ghi, để giá khuyến mãi hay giá ghi sai không làm hỏng quỹ
+  function trust(key, x) { const old = VNInfo.item(key)?.price; return good(x) && (x.agree > 2 || !old || old.lo == null || x.lo <= old.hi * 2 && x.hi >= old.lo / 2); }
   const put = (key, x) => { saved[key] = { lo: x.lo, hi: x.hi, url: x.url, at: x.at || new Date().toISOString().slice(0, 10), agree: x.agree || 1 }; keep(); };
   const tell = () => document.dispatchEvent(new Event("song-info")), fund = () => U() && SongTrip.place() && P().onboarded ? computePlan(U()).fund : 0;
 
