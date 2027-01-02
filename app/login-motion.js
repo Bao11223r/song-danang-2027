@@ -27,14 +27,19 @@
     greeting.setAttribute("role", "status");
     document.body.appendChild(greeting);
 
-    const image = document.createElement("img");
-    image.src = "media/song-mini.webp";
-    image.alt = "";
+    // Đúng nhân vật của chuyến đang mở; nằm dưới thẻ tên để không đè tiêu đề
+    const guide = typeof SongTrip === "undefined" ? "song" : SongTrip.guide(), en = typeof SongI18n !== "undefined" && SongI18n.lang() !== "vi";
+    const { name, icon } = typeof VN_GUIDES === "undefined" ? { name:"Sóng", icon:"🌊" } : VN_GUIDES[guide];
+    greeting.setAttribute("data-no-i18n", "");
+    if (typeof vnGuideArt !== "undefined") greeting.innerHTML = vnGuideArt(guide, 46);
     const words = document.createElement("span");
     const title = document.createElement("b");
-    title.textContent = `Xin chào ${profile.name}! 👋`;
-    words.append(title, "Chào mừng bạn quay lại với Sóng 🌊");
-    greeting.append(image, words);
+    title.textContent = `${en ? "Hi" : "Xin chào"} ${profile.name}! 👋`;
+    words.append(title, `${en ? `Welcome back to ${name}` : `Chào mừng bạn quay lại với ${name}`} ${icon}`);
+    greeting.append(words);
+    const hero = document.querySelector(".app > .hero")?.getBoundingClientRect();
+    if (hero?.height) greeting.style.top = `${Math.round(hero.bottom + 8)}px`;
+    else greeting.classList.add("at-bottom");
 
     setTimeout(() => {
       greeting.classList.add("leaving");

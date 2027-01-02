@@ -48,7 +48,11 @@
   pointer-events: none;
   animation: return-greeting-in 220ms ease-out both;
 }
-.return-greeting img {
+.return-greeting.at-bottom { top: auto; bottom: calc(92px + env(safe-area-inset-bottom)); }
+html[data-guide] .return-greeting { border-color: oklch(.87 .05 var(--gh)); background: oklch(.985 .012 var(--gh)); color: oklch(.36 .07 var(--gh)); }
+html[data-theme=dark] .return-greeting { border-color: #2f5f6c; background: #12313c; box-shadow: 0 8px 22px #0008; color: #dff3f6; }
+html[data-guide][data-theme=dark] .return-greeting { border-color: oklch(.45 .06 var(--gh)); background: oklch(.29 .04 var(--gh)); color: oklch(.94 .02 var(--gh)); }
+.return-greeting .vn-art {
   flex: 0 0 46px;
   width: 46px;
   height: 46px;
@@ -83,7 +87,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .auth .headline, .beach-sparks i, .song-lounge-photo,
-  .return-greeting, .return-greeting img, .return-greeting.leaving { animation: none; }
+  .return-greeting, .return-greeting .vn-art, .return-greeting.leaving { animation: none; }
 }
 
 .beach-bird {
