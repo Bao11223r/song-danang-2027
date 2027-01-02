@@ -1,6 +1,6 @@
 /* Mô tả, giá, mẹo của mọi nơi đến: đủ, khớp thứ tự với vn-data.js, giá đọc được. */
 import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs"; import vm from "node:vm";
-const c = { console }; vm.createContext(c);
+const c = { console, document: {} }; vm.createContext(c);
 vm.runInContext(["system.js", "vn-data.js", "vn-load.js", "vn-info.js"].map((f) => fs.readFileSync(new URL("../app/" + f, import.meta.url), "utf8")).join("\n") + ";globalThis.X={VN_PLACES,VNInfo,VN_INFO_ROWS}", c);
 const { VN_PLACES, VNInfo, VN_INFO_ROWS } = c.X; VNInfo.parse(VN_INFO_ROWS);
 const KINDS = ["bien", "nui", "thac", "ho", "hang", "rung", "ditich", "tamlinh", "baotang", "lang", "pho", "cho", "vuichoi", "checkin"];
