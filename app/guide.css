@@ -448,6 +448,7 @@ html[data-guide]:not([data-theme=dark]){--ink:#113954;--sea:oklch(from #006e81 l
 :where(html[data-guide]:not([data-theme=dark])) .fund-sea-grin::after{background:radial-gradient(ellipse at 56% 100%,#ff8d9e 29%,transparent 42%),oklch(from #123b4b l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) #overview .fund-sea-actions button{color:oklch(from #eafcff l calc(c*1.25) var(--gh));background:oklch(from #14566c l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) #overview .fund-sea-actions [data-go="pay"]{background:oklch(from #def9f4 l calc(c*1.25) var(--gh));color:oklch(from #075450 l calc(c*1.25) var(--gh))}
+:where(html[data-guide]:not([data-theme=dark])) #overview .fund-sea-actions .fund-sea-more{border:1px solid #ffffff73;background:transparent;color:oklch(from #f4ffff l calc(c*1.25) var(--gh))}
 :where(html[data-guide]:not([data-theme=dark])) #overview .fund-sea-actions .calendarLink{background:transparent}
 :where(html[data-guide]:not([data-theme=dark])) .fund-sea-party{--fund-drive-delay:3.9s;--fund-drive-duration:2.85s}
 :where(html[data-guide]:not([data-theme=dark])) .fund-sea-party-caption span{color:#fff;background:#073449ed}
