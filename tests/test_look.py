@@ -80,8 +80,8 @@ def test_nhom_co_muc_luc_va_tin_nhan_sach(app):
 
 def test_canh_dong_di_chung_nhip_va_dung_khi_roi_muc(app):
     """Cảnh bìa không để trình duyệt tự tô 60 hình/giây (từng làm máy lag); vẫn chuyển động, rời Tổng quan thì thôi."""
-    c = app.new_user("lookpace", WORKER); p = c.p; p.evaluate(DAY); c.js("SongVN.choose('sapa')"); p.click('.tab[data-tab="overview"]'); p.wait_for_timeout(1200)
+    c = app.new_user("lookpace", WORKER); p = c.p; p.evaluate(DAY); c.js("SongVN.choose('sapa')"); p.click('.tab[data-tab="overview"]'); p.wait_for_timeout(1200); c.js(f"GuideAct.play({CARD},'dance')"); p.wait_for_timeout(300)
     LOOP = CARD + ".getAnimations({subtree:true}).filter((a)=>a.effect.getTiming().iterations===Infinity)"
     assert c.js(LOOP + ".length") > 10 and until(c, LOOP + ".every((a)=>a.playState==='paused')", 2000)
-    T = CARD + ".querySelector('.gs-clouds').getAnimations()[0].currentTime"; a = c.js(T); p.wait_for_timeout(1000); moved = c.js(T) - a; assert 500 < moved < 2500, moved
+    T = CARD + ".querySelector('.gs-work .gs-breathe').getAnimations()[0].currentTime"; a = c.js(T); p.wait_for_timeout(1000); moved = c.js(T) - a; assert 500 < moved < 2500, moved
     p.click('.tab[data-tab="profile"]'); p.wait_for_timeout(500); a = c.js(T.replace(".querySelector", "?.querySelector").replace("getAnimations()[0].currentTime", "getAnimations()[0]?.currentTime")); p.wait_for_timeout(500); assert c.js(T.replace("getAnimations()[0].currentTime", "getAnimations()[0]?.currentTime")) == a and app.errors == []

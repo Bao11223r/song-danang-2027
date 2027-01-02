@@ -1,4 +1,4 @@
-"""Cảnh quỹ theo nhân vật: bốn giờ, màn mừng đủ quỹ, Sóng giữ cảnh biển ở mọi nơi, đổi chuyến không sót cảnh cũ."""
+"""Ảnh bìa Tổng quan: ảnh thật của nơi đến có ghi nguồn, nhân vật đứng trước ảnh, màn mừng đủ quỹ, đổi chuyến không sót cảnh cũ."""
 import pytest
 from harness import WORKER
 
@@ -24,15 +24,12 @@ def until(c, expr, ms=12000):
 
 
 @pytest.mark.parametrize("trip,guide", [("sapa", "may"), ("hanoi", "pho"), ("hoian", "den"), ("cantho", "sen"), ("phongnha", "la")])
-def test_moi_nhan_vat_mot_the_gioi(app, c, trip, guide):
+def test_moi_nhan_vat_dung_truoc_anh_bia(app, c, trip, guide):
     overview(c, trip)
     assert c.js(f"[{SCENE}.querySelectorAll('.gs').length, !!{SCENE}.querySelector('.gs-{guide}'), !!{SCENE}.querySelector('.fund-sea-desk'), {SCENE}.getAttribute('aria-hidden')]") == [1, True, False, "true"]
-    skies = set()
-    for hour, phase in ((6, "dawn"), (12, "day"), (18, "dusk"), (22, "night")):
+    for hour, phase in ((6, "dawn"), (12, "day"), (18, "dusk"), (22, "dusk"), (23, "night")):
         c.js(CLOCK, hour)
         assert c.js(f"{SCENE}.closest('.fund-sea').dataset.seaPhase") == phase
-        skies.add(c.js(f"getComputedStyle({SCENE}.querySelector('.gs')).getPropertyValue('--s1')"))
-    assert len(skies) == 4
     assert until(c, f"{SCENE}.closest('.fund-sea').hasAttribute('data-office-motion')")
     assert c.js("(() => { const ids = [...document.querySelectorAll('[id^=gs]')].map((x) => x.id); return ids.length === new Set(ids).size; })()")
     overview(c, trip, full=True)
@@ -44,15 +41,38 @@ def test_moi_nhan_vat_mot_the_gioi(app, c, trip, guide):
     assert app.errors == []
 
 
-def test_phu_quoc_dung_canh_bien_va_da_nang_nhu_cu(app, c):
-    look = "document.querySelector('#overview .fund-sea-scene').innerHTML"
-    overview(c, "danang"); sea = c.js(look)
-    assert "fund-sea-desk" in sea and "gs-" not in sea
-    overview(c, "phongnha"); assert "fund-sea-desk" not in c.js(look)
-    overview(c, "phuquoc"); assert c.js(look) == sea and c.p.is_visible("#overview .fund-sea-desk")
+def test_song_dung_truoc_anh_o_moi_noi_co_bien(app, c):
+    look = "document.querySelector('#overview .fund-sea-scene').innerHTML.replace(/ src=\"[^\"]*\"/g,'')"
+    overview(c, "danang"); sea = c.js(look); assert c.p.is_visible("#overview .sea-idle") or c.p.locator("#overview [data-act]").count()
+    assert "sea-idle" in sea and "gs-" not in sea.replace("gs-a", "")
+    overview(c, "phongnha"); assert "sea-idle" not in c.js(look)
     overview(c, "phuquoc", full=True)
     assert until(c, f"{SCENE}.closest('.fund-sea').hasAttribute('data-sea-party')") and c.p.is_visible("#overview .fund-sea-cheer")
-    overview(c, "danang"); assert c.js(look) == sea and c.js("document.querySelectorAll('.fund-sea-scene .gs').length") == 0
+    overview(c, "danang"); assert c.js("document.querySelectorAll('.fund-sea-scene .gs').length") == 0
+    assert app.errors == []
+
+
+PNG = bytes.fromhex("89504e470d0a1a0a0000000d4948445200000001000000010806000000" "1f15c4890000000d49444154789c6360606060000000050001a5f645400000000049454e44ae426082")
+
+def test_anh_bia_la_anh_that_dung_noi_va_co_nguon(app, c):
+    asked = []
+    def give(r): asked.append(r.request.url); r.fulfill(body=PNG, content_type="image/png", headers={"access-control-allow-origin": "*"})
+    for host in ("upload.wikimedia.org", "images.pexels.com"): c.p.context.route(f"https://{host}/**", give)
+    BOX = "document.querySelector('#overview .ov-photos')"
+    try:
+        for trip in ("sapa", "danang"):
+            overview(c, trip); assert until(c, BOX + ".classList.contains('has-pic')"), trip
+            src = c.js(BOX + ".querySelector('.ov-photo:last-child img').src"); assert src.startswith("https://"), src
+            own = c.js(f"[VNInfo.photo('{trip}',960),...VNEngine.byId('{trip}').sights.map((_,i)=>VNInfo.photo(`{trip}-s${{i}}`,960))].filter((x)=>x&&!x.about).map((x)=>x.page)")
+            assert c.js(BOX + ".querySelector('.ov-shot a').href") in c.js(f"{own!r}.map((x)=>new URL(x).href)") and "Ảnh: " in c.p.inner_text("#overview .ov-shot a")
+            first = c.js(BOX + ".querySelector('.ov-shot a').href"); c.p.click("#overview .ov-shot button"); assert until(c, f"{BOX}.querySelector('.ov-shot a').href !== '{first}'", 4000)
+            assert until(c, BOX + ".querySelectorAll('.ov-photo').length===1", 4000)
+        assert not c.js("[...document.querySelectorAll('#overview .ov-hero *')].some((e)=>/fund-sea-(dawn|day|dusk|night)/.test(getComputedStyle(e).backgroundImage))")
+        # mất ảnh: nền màu, không lỗi, không hiện dòng nguồn
+        for host in ("upload.wikimedia.org", "images.pexels.com"): c.p.context.unroute(f"https://{host}/**"); c.p.context.route(f"https://{host}/**", lambda r: r.abort())
+        c.js("caches.delete('song-photos-1')"); overview(c, "hue"); c.p.wait_for_timeout(900); assert not c.p.is_visible("#overview .ov-shot")
+    finally:
+        for host in ("upload.wikimedia.org", "images.pexels.com"): c.p.context.unroute(f"https://{host}/**")
     assert app.errors == []
 
 

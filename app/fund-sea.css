@@ -17,6 +17,7 @@
   inset:0;
 }
 [data-fund-complete] .fund-sea-work { display:none; }
+[data-fund-complete]:not([data-sea-party]) .sea-stand { display:block; } /* mừng xong thì Sóng đứng lại */
 .fund-sea-payday {
   display:none;
   position:absolute;

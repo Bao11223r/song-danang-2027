@@ -108,6 +108,8 @@ const GuideScene = (() => {
       stand: [294, 292, 1.78],
     },
     sen: {
+      boat: (c, fruit = true) => `${fruit ? `${[[236, 250, 10, "#f6a623"], [255, 249, 11, "#e2483d"], [245, 234, 9, "#7cb342"], [276, 250, 9, "#8e4cb5"], [222, 251, 8, "#ffd84d"]].map(([x, y, r, k]) => dot(x, y, r, k)).join("")}<path d="M260 240q8-9 15 0l-3 13h-9z" fill="#e7b34a"/><path d="M267 236q-8-7-5-11 5 2 5 11 0-10 6-12 2 6-6 12z" fill="#3d9a58"/>` : ""}<path d="M184 246q10 32 42 34h118q38-2 52-36-20 10-46 10H232q-28 0-48-8z" fill="${c("wood")}"/><path d="M196 260q12 6 32 6h116q24 0 40-8" fill="none" stroke="#dba36b" stroke-width="3" stroke-linecap="round"/>${dot(196, 254, 3.6, "#fff")}${dot(196, 254, 1.8, "#2c2c3c")}`,
+      // Bán trái cây trên xuồng: giơ trái mời khách, vịt con ngồi mũi
       ride(c) {
         const oar = (i) => move("gs-oar", `${line("M344 214l-36 72", "#8a5a33", 5)}<path d="M312 276l-15 23h17l8-20z" fill="#c8935c"/>${line("M352 238q-10 4-20 0M304 238q12 8 18 4", "#ee8fbb", 8.5)}${hand(332, 238, "#ffe3f0", "#d2609a")}`, "80% 0", i);
         return `${at(430, 300, .9, `${dot(300, 212, 17, "#ffd84d")}<path d="M316 210l15 5-14 6z" fill="#f2863a"/>${dot(305, 207, 2.8, "#3a2a10")}<path d="M282 190q18-16 36 0z" fill="#ef5a3c"/><path d="M276 250q0-28 26-28t26 28z" fill="#ffd84d"/>${this.boat(c, false)}${line("M240 246v-66", "#8a5a33", 3)}<path d="M240 182l-34 9 34 12z" fill="#2aa9a0"/>`, 290, 284)}

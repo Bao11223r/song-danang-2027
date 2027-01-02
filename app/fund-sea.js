@@ -14,7 +14,7 @@ const FundSea = (() => {
   let last; // lần vẽ gần nhất, để viết lại chữ khi đổi ngôn ngữ
   document.addEventListener("song-lang", () => { if (last && card?.isConnected) render(card, last); });
   const sea = () => `
-    <div class="fund-sea-work">${GuideAct.sea()}</div>
+    <div class="fund-sea-work sea-stand">${GuideAct.sea()}</div>
     <div class="fund-sea-payday"><span>📅</span> Mong tới ngày lương để góp tiếp!</div>
     <div class="fund-sea-party">
       <div class="fund-sea-confetti"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>

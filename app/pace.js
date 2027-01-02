@@ -1,8 +1,8 @@
 /* Nhịp hình cho nhân vật ở Tổng quan và cảnh đầu trang bản cài về máy. Hai thứ này vẽ bằng SVG nên mỗi khung hình trình duyệt phải tô lại:
-   để tự chạy thì tô 60 lần mỗi giây và máy yếu bị lag. Ở đây chuyển động lặp đi chung một nhịp: nhân vật 30 hình/giây, cảnh đầu trang 15 hình/giây,
+   để tự chạy thì tô 60 lần mỗi giây và máy yếu bị lag. Ở đây chuyển động lặp đi chung một nhịp: nhân vật 24 hình/giây, cảnh đầu trang 12 hình/giây,
    đang cuộn thì đứng yên, lâu không ai chạm thì giảm một nửa. Ảnh bìa (ov-photos.js) chỉ phóng và trượt cả lớp, card đồ họa tự lo nên để chạy hết cỡ. */
 const SongPace = (() => {
-  const FPS = 30, IDLE = 15, REST = 20000, mine = new WeakSet(), app = document.querySelector(".app"), root = document.documentElement;
+  const FPS = 24, IDLE = 12, REST = 20000, mine = new WeakSet(), app = document.querySelector(".app"), root = document.documentElement;
   const BACK = "#appScene", back = new WeakMap(); // đi cách nhịp
   let n = 0, last = 0, touched = performance.now(), scrolled = -1e4;
   const roots = () => app.inert || document.hidden ? [] : [...document.querySelectorAll("#overview.active .fund-sea[data-sea-motion]"), ...(root.dataset.rest === undefined ? document.querySelectorAll("#appScene") : [])];
