@@ -20,7 +20,7 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
-      TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
+      TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY || secrets.TAIVILY }} # kho đang đặt tên TAIVILY
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
