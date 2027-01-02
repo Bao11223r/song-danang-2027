@@ -283,9 +283,9 @@ const SongTrip = (() => {
   function costHtml(pl) {
     const p = P();
     return `<section class="card cost-edit vn-lines" id="vnLines"><div class="card-title">🧾 ${L("Chi phí một người", "Cost per person")}</div>
-      ${pl.lines.map((x) => `<label><span>${L(...LINE[x.key])}${x.key === "fun" || pl.home && x.key !== "food" ? `<small class="vt-why">${esc(pl.home && x.key !== "fun" ? x.label : x.note)}</small>` : ""}</span><input name="${x.key}" inputmode="numeric" value="${currencyFormat.format(x.amount)}"></label>`).join("")}
+      ${pl.lines.map((x) => `<label><span>${L(...LINE[x.key])}<small class="vt-why">${esc(pl.home && (x.key === "go" || x.key === "stay") ? x.label : x.note)}</small></span><input name="${x.key}" inputmode="numeric" value="${currencyFormat.format(x.amount)}"></label>`).join("")}
       ${budgetTotalsHtml(pl)}${p.people > 1 ? `<p class="hint">${L(`Cả nhóm ${p.people} người: ${fmt(pl.tripTotal * p.people)}`, `All ${p.people} people: ${fmt(pl.tripTotal * p.people)}`)}</p>` : ""}
-      <p class="hint">${L("Tiền vé lấy từ giá ở Khám phá, giá khoảng thì lấy trung bình. Các số khác là mức giả định. Bấm vào để thay bằng giá bạn tìm được; số bạn nhập luôn được giữ.", "Tickets use the prices under Explore, averaged when they are a range. Other numbers are assumptions. Tap to replace them; what you enter is always kept.")}</p>
+      <p class="hint">${L("Vé và món ăn tính theo giá từng mục, AI tự tra mục nào chưa có giá thật rồi cộng lại. Muốn đổi số nào thì bấm vào, số bạn nhập luôn được giữ.", "Tickets and meals use the price of each item; the AI checks any without a real price and adds them up. Tap a number to change it; what you enter is always kept.")}</p>
       ${Object.keys(p.edits || {}).length ? `<button type="button" data-vn-reset>${L("Dùng lại số ước tính", "Reset to estimates")}</button>` : ""}<button type="button" id="editCostsInChat">💬 ${L("Nhờ " + gname() + " chỉnh", "Edit in chat")}</button></section>`;
   }
   const costs0 = costSummaryHtml; costSummaryHtml = (u, pl) => pl.vn ? costHtml(pl) : costs0(u, pl);

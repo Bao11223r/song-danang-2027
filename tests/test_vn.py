@@ -215,6 +215,6 @@ def test_tu_tra_gia_tren_web(app):
     n = len(seen); c.js("SongPrice.sweep()"); p.wait_for_timeout(500); assert len(seen) == n  # không tra lại
     f = c.js("computePlan(U())"); food = next(x for x in f["lines"] if x["key"] == "food"); assert "đã tra" in food["note"] and "ăn sáng" in food["note"]
     assert any(v.get("meal") and v["price"] >= 300000 for d in f["days"] for v in d["visits"])
-    tab(c, "menu"); p.wait_for_timeout(500); assert "300.000đ" in p.inner_text("#discovery-vn-sapa-f0 .vx-price") and p.locator("#menu .vx-price a, #menu .vx-src").count() == 0
-    tab(c, "explore"); p.wait_for_timeout(300); p.screenshot(path="/tmp/gia.png", full_page=True)
+    tab(c, "menu"); p.wait_for_timeout(500); assert "300.000đ" in p.text_content("#discovery-vn-sapa-f0 .vx-price") and p.locator("#menu .vx-price a, #menu .vx-src").count() == 0
+    tab(c, "explore"); p.wait_for_timeout(300); p.locator("#vnLines").scroll_into_view_if_needed(); p.screenshot(path="/tmp/gia.png")
     assert app.errors == []
