@@ -51,6 +51,7 @@ const SongTrip = (() => {
       // Hồ sơ chưa gắn nơi nào (tài khoản mới): giữ chỗ hiện tại cho chuyến đầu tiên
       if (p.trip || touched()) { u.tripBox[p.trip || "danang"] = pack(); put(u.tripBox[id] || fresh()); }
       delete u.tripBox[id]; p.trip = id;
+      if (p.onboarded && !(p.occupation && p.freq && p.styles && p.budget)) p.onboarded = false; // đang làm lại khảo sát dở mà sang chuyến khác: hỏi nốt, không coi là đã đủ
       u.role = u.group?.leader ? "admin" : p.trip === "danang" ? u.role : "member";
     }
     if (q) { if (q.from) p.from = q.from; if (q.days && !p.departDate) p.days = q.days; if (q.people) p.people = q.people; }
@@ -136,22 +137,22 @@ const SongTrip = (() => {
   }
   const short = (n) => n >= 1e6 ? (Math.round(n / 1e5) / 10).toLocaleString("vi-VN") + "tr" : Math.round(n / 1000) + "k";
   function ask(step, p, q) {
-    const to = VNPlan.of(p);
-    if (step === "vnfrom") return q(`Bạn đi ${to.name} từ đâu?`, Object.entries(VN_ORIGINS).map(([k, o]) => ({ label: o[0], value: "__" + k })));
+    const to = VNPlan.target(p); // chuyến Đà Nẵng khởi hành ngoài Hà Nội cũng hỏi ở đây
+    if (step === "vnfrom") return q(`Bạn đi ${name()} từ đâu?`, Object.entries(VN_ORIGINS).map(([k, o]) => ({ label: o[0], value: "__" + k })));
     return q(`Từ ${E.origin(p.from).name} đi ${to.name}, bạn muốn đi bằng gì?`, VNPlan.options(to, p.from).map((o) => ({ label: `${o.label} ~${short(o.amount)}`, value: "__" + o.key })));
   }
   function answer(step, text, p) {
     const n = E.norm(text);
     if (step === "vnfrom") { const k = Object.keys(VN_ORIGINS).find((k) => n === k || (" " + n + " ").includes(" " + E.norm(VN_ORIGINS[k][0]).replace(/^tp /, "") + " ")) || (/sai gon|saigon|hcm/.test(n) ? "hcm" : null); if (!k) return "Mình chưa có nơi này trong danh sách xuất phát. Bạn chọn thành phố gần nhất nha."; p.from = k; return ""; }
     const key = /may bay|\bbay\b|plane|fly|flight/.test(n) ? "plane" : /xe|tau|bus|train|car/.test(n) ? "bus" : null;
-    if (!key || !VNPlan.options(VNPlan.of(p), p.from).some((o) => o.key === key)) return "Bạn chọn một phương tiện bên dưới nha.";
+    if (!key || !VNPlan.options(VNPlan.target(p), p.from).some((o) => o.key === key)) return "Bạn chọn một phương tiện bên dưới nha.";
     if (p.returnDate && !tripWindow(budgetData, { ...p, travel: key }).confirmed) return "Ngày và giờ đã chọn chưa đủ cho cả hai chặng bằng phương tiện này. Bạn chọn cách đi khác, hoặc đổi ngày ở Tổng quan.";
     p.travel = key; return "";
   }
   // Người đã làm quen với Sóng: chỉ hỏi những gì chuyến mới còn thiếu, phần còn lại tự điền và cho sửa
   function prefill() {
     const p = P(), to = place(); if (!p.occupation || !p.freq || !p.styles || !p.budget || !p.from || p.onboarded) return false;
-    p.travel ||= VNPlan.best(to, p.from); if (hasDates()) p.months ??= maxMonths(U()); p.onboarded = true; U().plan = VNPlan.all(to); saveDb(); refreshHeader(); return true;
+    p.travel ||= VNPlan.best(to, p.from); if (hasDates()) p.months ??= maxMonths(U()); p.onboarded = true; if (!Object.keys(U().plan || {}).length) U().plan = VNPlan.all(to); saveDb(); refreshHeader(); return true;
   }
 
   /* ---------- trò chuyện ---------- */

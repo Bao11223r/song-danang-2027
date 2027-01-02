@@ -647,7 +647,7 @@ html[data-theme=dark] .vx-intro{color:#b6d7e5}
 html[data-theme=dark] .vx-facts li{border:1px solid #334547;background:#122228;color:#b1d0dd}
 html[data-theme=dark] .vx-facts b{color:#b7ddea}
 html[data-theme=dark] .vx-facts:focus-visible,html[data-theme=dark] .vx-strip:focus-visible{outline:3px solid #0b8fa0}
-html[data-theme=dark] #menuBody .vx-filters{background:#12222899}
+html[data-theme=dark] #menuBody .vx-filters{background:#122228f0}
 html[data-theme=dark] #menuBody .vx-filters .filter{border:1px solid #314549;background:#112126;color:#b2d3e2}
 html[data-theme=dark] #menuBody .vx-filters .filter.on{border-color:#006e6e;background:#006e6e;color:#fff}
 html[data-theme=dark] .vx-tools button{border:0;background:none;color:#b6d7e5}

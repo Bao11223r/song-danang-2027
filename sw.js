@@ -1,11 +1,11 @@
 /* Giữ đủ giao diện để mở app Việt Nam khi mất mạng, kể cả ngay sau lần truy cập đầu. */
-const CACHE = "song-v118";
+const CACHE = "song-v119";
 importScripts("./app/remind-core.js");
 
 const scope = new URL(self.registration.scope);
 const app = new URL("app/", scope);
 const core = ["manifest.webmanifest", "icons/vietnam-192.png", "icons/vietnam-apple-180.png", "icons/vietnam-64.png", "icons/vietnam-badge-96.png",
-  "app/hotel-directory.js?v=1", "app/i18n-en.js?v=10", "app/dark.css?v=11", "app/guide.css?v=9", "app/guide-dark.css?v=8", "app/vn-info.js?v=3", "app/vn-photos.js?v=4", "app/media/da-nang-beach-poster.jpg", "app/media/login-coconut-palm.webp",
+  "app/hotel-directory.js?v=1", "app/i18n-en.js?v=10", "app/dark.css?v=12", "app/guide.css?v=10", "app/guide-dark.css?v=9", "app/vn-info.js?v=3", "app/vn-photos.js?v=4", "app/media/da-nang-beach-poster.jpg", "app/media/login-coconut-palm.webp",
   "app/media/login-golden-sand.webp", "app/media/song-lounge-wink.webp",
   "app/media/song-lounge.webp", "app/media/song-mini.webp", "app/media/cast/may.svg", "app/media/cast/pho.svg", "app/media/cast/den.svg", "app/media/cast/sen.svg", "app/media/cast/la.svg",
   "app/media/fund-sea-dawn.webp?v=2", "app/media/fund-sea-day.webp",

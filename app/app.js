@@ -19,7 +19,7 @@ function enterApp() {
   if (typeof Talk !== "undefined") Talk.reset();
   switchTab("chat");
   const p = P();
-  if (p.onboarded && (!p.occupation || !p.freq || !p.travel || !OCCUPATION[p.occupation])) { p.onboarded = false; saveDb(); } // tài khoản cũ: hỏi bổ sung
+  if (p.onboarded && (!p.occupation || !p.freq || !p.travel || !p.styles || !p.budget || !OCCUPATION[p.occupation])) { p.onboarded = false; saveDb(); } // tài khoản cũ: hỏi bổ sung
   refreshAll();
   if (typeof SongBilling !== "undefined") SongBilling.start();
   wave();

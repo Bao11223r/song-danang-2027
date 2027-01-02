@@ -65,7 +65,7 @@ html[data-phase=night] { --s1:#060d26; --s2:#14265a; --s3:#39558f; --far:#24386b
   .is-app .app:has(> #overview.active) > .hero { min-height:calc(env(safe-area-inset-top) + 204px); }
   .is-app .app[data-trip] > .hero :is(h1,.trip-tag,.countdown,.progress-label):not(#x) { color:#fff; background:none; }
   .is-app .app > .hero #mascot { width:52px; height:52px; filter:drop-shadow(0 4px 6px #04182d66); transition:width .38s,height .38s,margin .38s; }
-  .is-app .app[data-trip] > .hero :is(#goAnywhere,.logout):not(#x) { min-height:36px; padding:6px 12px; border:1px solid #ffffff66; border-radius:99px; background:#0a1f3a66; color:#fff; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); text-shadow:none; }
+  .is-app .app[data-trip] > .hero :is(#goAnywhere,.logout):not(#x) { min-height:36px; padding:6px 12px; border:1px solid #ffffff66; border-radius:99px; background:#0a1f3a9e; color:#fff; text-shadow:none; }
   .is-app .app:has(> #overview.active) > .hero h1 { font-size:27px; letter-spacing:-.02em; white-space:nowrap; }
   .is-app .app:has(> #overview.active) > .hero #goAnywhere { display:none; }
   .is-app .app:has(> #overview.active) > .hero #mascot { width:74px; height:74px; }

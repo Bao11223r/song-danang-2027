@@ -77,3 +77,11 @@ def test_nhom_co_muc_luc_va_tin_nhan_sach(app):
     c = app.new_user("lookteam", WORKER); p = c.p; c.js("SongVN.choose('cantho')"); p.click('.tab[data-tab="admin"]'); f = p.locator("#admin form").nth(1); f.locator("input").nth(0).fill("Hội miền Tây"); f.locator("input").nth(1).fill("5"); f.locator("button").last.click()
     assert until(c, "document.querySelectorAll('#teamNav button').length===5", 8000) and p.text_content("#pageHead strong") == "Cả nhóm cùng đi"
     p.click("#teamNav >> text=Bình chọn"); p.wait_for_timeout(900); assert c.js("(r=>r.top>=0&&r.top<innerHeight*.6)(document.querySelector('.team-votes').getBoundingClientRect())") and "<small>" not in p.inner_text("#adminBody") and app.errors == []
+
+def test_canh_dong_di_chung_nhip_va_dung_khi_roi_muc(app):
+    """Cảnh bìa không để trình duyệt tự tô 60 hình/giây (từng làm máy lag); vẫn chuyển động, rời Tổng quan thì thôi."""
+    c = app.new_user("lookpace", WORKER); p = c.p; p.evaluate(DAY); c.js("SongVN.choose('sapa')"); p.click('.tab[data-tab="overview"]'); p.wait_for_timeout(1200)
+    LOOP = CARD + ".getAnimations({subtree:true}).filter((a)=>a.effect.getTiming().iterations===Infinity)"
+    assert c.js(LOOP + ".length") > 10 and until(c, LOOP + ".every((a)=>a.playState==='paused')", 2000)
+    T = CARD + ".querySelector('.gs-clouds').getAnimations()[0].currentTime"; a = c.js(T); p.wait_for_timeout(1000); moved = c.js(T) - a; assert 500 < moved < 2500, moved
+    p.click('.tab[data-tab="profile"]'); p.wait_for_timeout(500); a = c.js(T.replace(".querySelector", "?.querySelector").replace("getAnimations()[0].currentTime", "getAnimations()[0]?.currentTime")); p.wait_for_timeout(500); assert c.js(T.replace("getAnimations()[0].currentTime", "getAnimations()[0]?.currentTime")) == a and app.errors == []
